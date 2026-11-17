@@ -1,0 +1,183 @@
+// Commands on single lines: add, done, cancel, tag, edit, archive.
+// They work on every journal page; `date` is a place (core/places.ts): a day
+// like "2026-11-17", or "month:2026-11", "future", "someday", "routines".
+
+import { entryLine, findEntry, putInSection, sectionOf, takeEntry, updateEntry, type Line } from '../format/doc';
+import { parseDraft } from '../format/draft';
+import { newId } from '../format/ids';
+import { archivePath, editDoc } from '../files';
+import type { Mark } from '../model';
+import { editPlace, kindOf, mainSection, monthTarget, placeLink, placeName, type Place } from '../places';
+import { fileTime, isoDate, monthName, nextMonth } from '../rules/time';
+import { moveLine } from './move';
+import type { Command } from './registry';
+import { tracked } from './track';
+
+type At = { date: Place; id: string };
+
+/** Tick a task, or untick it. The time it was finished is written as @hh.mm. */
+const done: Command<At> = {
+  name: 'entry.done',
+  title: 'Mark done / not done',
+  async run(ctx, { date, id }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) =>
+        updateEntry(doc, id, (entry) => {
+          if (entry.mark !== 'task') return;
+          if (entry.state === 'open') {
+            entry.state = 'done';
+            entry.loggedAt = fileTime(ctx.now());
+          } else if (entry.state === 'done') {
+            entry.state = 'open';
+            delete entry.loggedAt;
+          }
+        }),
+      );
+    });
+    return { undo };
+  },
+};
+
+/** Cross a task out, or bring it back. It stays visible, struck through. */
+const cancel: Command<At> = {
+  name: 'entry.cancel',
+  title: 'Cancel / bring back',
+  async run(ctx, { date, id }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) =>
+        updateEntry(doc, id, (entry) => {
+          if (entry.mark !== 'task') return;
+          if (entry.state === 'open') entry.state = 'cancelled';
+          else if (entry.state === 'cancelled') entry.state = 'open';
+        }),
+      );
+    });
+    return { undo };
+  },
+};
+
+const setTag: Command<At & { tag: string }> = {
+  name: 'entry.setTag',
+  title: 'Change the tag',
+  async run(ctx, { date, id, tag }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.tag = tag)));
+    });
+    return { undo };
+  },
+};
+
+interface AddParams {
+  /** The page the line was typed on. */
+  date: Place;
+  mark: Mark;
+  text: string;
+  /** The × on the chip: day and month words stay plain text. */
+  ignoreDate?: boolean;
+  /** A day picked on the page (Month: the selected date diamond). */
+  day?: string;
+  /** A month picked on the page (Future: the month chip). */
+  month?: string;
+}
+
+/**
+ * Add a line from what was typed. A day word ("fri") sends it to that day's
+ * file: a dated plan always lives in its day. On Month and Future a month
+ * word ("jan") picks the month. Someday ignores dates.
+ */
+const add: Command<AddParams> = {
+  name: 'entry.add',
+  title: 'Add a line',
+  async run(ctx, params) {
+    const kind = kindOf(params.date);
+    const today = ctx.today();
+    const ignoreDate = params.ignoreDate || kind === 'someday' || kind === 'routines';
+    const draft = parseDraft(params.mark, params.text, today, { ignoreDate, months: kind === 'future' || kind === 'month' });
+    const { entry } = draft;
+    if (!entry.text) return {};
+    entry.id = newId();
+    // Notes and moods remember when they were written; the Timeline needs it.
+    if (entry.mark === 'note' || entry.mark === 'mood') entry.loggedAt = fileTime(ctx.now());
+
+    const day = draft.date ?? params.day;
+    const month = draft.month ?? params.month ?? (kind === 'future' ? nextMonth(today) : undefined);
+    const target = day
+      ? { place: day, section: mainSection(day) }
+      : month && kind !== 'day'
+        ? monthTarget(month, today)
+        : { place: params.date, section: mainSection(params.date) };
+
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, target.place, (doc) => putInSection(doc, target.section, [entryLine(entry)]));
+    });
+    // "Added" when it stayed on the day you are on; otherwise say where it went ("Added to Someday").
+    const stayed = kindOf(target.place) === 'day' && target.place === params.date && !draft.date;
+    const label = target.place === 'future' ? monthName(target.section, today) : placeName(target.place, today);
+    return { undo, toast: `✓ ${stayed ? 'Added' : `Added to ${label}`} · ${entry.text}` };
+  },
+};
+
+/**
+ * Edit in place. The text is read like the open line, so "#fx" changes the
+ * tag and a day word ("fri") moves the line there.
+ */
+const edit: Command<At & { text: string }> = {
+  name: 'entry.edit',
+  title: 'Edit a line',
+  async run(ctx, { date, id, text }) {
+    const state = { moveTo: undefined as string | undefined };
+    const ignoreDate = ['someday', 'routines'].includes(kindOf(date));
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) =>
+        updateEntry(doc, id, (entry) => {
+          const { entry: typed, date: typedDate } = parseDraft(entry.mark, text, ctx.today(), { ignoreDate });
+          if (!typed.text) return;
+          entry.text = typed.text;
+          if (entry.mark !== 'mood') entry.tag = typed.tag;
+          if (entry.mark === 'event' || (entry.mark === 'task' && entry.state === 'open' && typed.mark === 'event')) {
+            entry.mark = 'event';
+            entry.state = 'open';
+            if (typed.time) entry.time = typed.time;
+            else delete entry.time;
+            delete entry.endTime;
+          }
+          if (typedDate && typedDate !== date) state.moveTo = typedDate;
+        }),
+      );
+      if (state.moveTo) await moveLine(files, date, id, state.moveTo, ctx.today());
+    });
+    return { undo, toast: state.moveTo ? `✓ Moved to ${placeName(state.moveTo, ctx.today())}` : undefined };
+  },
+};
+
+/**
+ * There is no delete. Archiving takes the line (and its focus lines) out of
+ * its page and keeps it in Journal/Archive/<month>.md with where it came from.
+ */
+const archive: Command<At> = {
+  name: 'entry.archive',
+  title: 'Archive',
+  async run(ctx, { date, id }) {
+    const taken = { lines: null as Line[] | null, section: undefined as string | undefined };
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) => {
+        const found = findEntry(doc, id);
+        if (found) taken.section = sectionOf(doc, found.line);
+        taken.lines = takeEntry(doc, id);
+      });
+      if (!taken.lines) return;
+      const [first, ...children] = taken.lines;
+      const now = ctx.now();
+      const from = kindOf(date) === 'future' && taken.section ? `${placeLink(date)}#${taken.section}` : placeLink(date);
+      const archived = { ...first.entry!, from, archivedAt: `${isoDate(now)}T${fileTime(now)}` };
+      const month = isoDate(now).slice(0, 7);
+      await editDoc(files, archivePath(month), `# Archive · ${month}\n`, (doc) =>
+        putInSection(doc, 'Archived', [entryLine(archived), ...children]),
+      );
+    });
+    const text = taken.lines?.[0].entry?.text ?? '';
+    return { undo, toast: undo ? `✓ Archived “${text}”` : undefined };
+  },
+};
+
+export const entryCommands: Command[] = [add, done, cancel, setTag, edit, archive];
