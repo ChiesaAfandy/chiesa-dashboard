@@ -1,0 +1,100 @@
+// Moving keeps history (BuJo migration). A task that moves stays where it was
+// as "› moved to …" (or "‹ scheduled" for a month or Someday) and a copy, with
+// the same id and one more move counted, appears where it went. Events and
+// notes simply go there. Inside one file (Future month → Future month) a
+// line just changes section.
+//
+// From: any place (core/places.ts).
+// To:   a day ("2026-11-18"), a month ("2026-12": the month plan once it has
+//       started, else the Future log), or "someday".
+
+import type { Storage } from '../../platform/storage';
+import { entryLine, findEntry, putInSection, takeEntry, updateEntry, type Line } from '../format/doc';
+import type { Entry } from '../model';
+import { IDEAS, editPlace, isDay, kindOf, mainSection, monthTarget, placePath, readPlace, type Place } from '../places';
+import type { Command } from './registry';
+import { tracked } from './track';
+
+/** Where a move lands: which file and which section. */
+function destination(to: string, today: string): { place: Place; section: string } {
+  if (isDay(to)) return { place: to, section: mainSection(to) };
+  if (to === 'someday') return { place: 'someday', section: IDEAS };
+  return monthTarget(to, today);
+}
+
+/** Moves one line. Returns false when there was nothing that could move. */
+export async function moveLine(files: Storage, from: Place, id: string, to: string, today: string): Promise<boolean> {
+  if (to === from) return false;
+  const dest = destination(to, today);
+
+  // Inside one file: just change section, no history needed.
+  if (placePath(dest.place) === placePath(from)) {
+    let moved = false;
+    await editPlace(files, from, (doc) => {
+      const lines = takeEntry(doc, id);
+      if (!lines) return;
+      putInSection(doc, dest.section, lines);
+      moved = true;
+    });
+    return moved;
+  }
+
+  // Going back to the day that still holds it as "› moved": that line opens
+  // again and this copy goes away, so a task never has two open lines.
+  const back = kindOf(dest.place) === 'day' && (await isMovedOriginal(files, dest.place, id, from));
+  const moving = { copy: null as Entry | null, lines: null as Line[] | null };
+
+  await editPlace(files, from, (doc) => {
+    const found = findEntry(doc, id);
+    if (!found) return;
+    const entry = found.entry;
+    if (entry.mark === 'task') {
+      if (entry.state !== 'open') return;
+      if (back) {
+        moving.copy = entry;
+        takeEntry(doc, id);
+        return;
+      }
+      moving.copy = { ...entry, indent: 0, state: 'open', link: undefined, loggedAt: undefined, moved: (entry.moved ?? 0) + 1 };
+      updateEntry(doc, id, (original) => {
+        original.state = isDay(to) ? 'moved' : 'scheduled';
+        original.link = to === 'someday' ? 'Someday' : to;
+      });
+    } else if (entry.mark === 'event' || entry.mark === 'note') {
+      moving.lines = takeEntry(doc, id);
+    }
+  });
+
+  const { copy, lines } = moving;
+  if (!copy && !lines) return false;
+
+  await editPlace(files, dest.place, (doc) => {
+    if (back) {
+      updateEntry(doc, id, (entry) => {
+        entry.state = 'open';
+        delete entry.link;
+      });
+    } else {
+      putInSection(doc, dest.section, copy ? [entryLine(copy)] : lines!);
+    }
+  });
+  return true;
+}
+
+async function isMovedOriginal(files: Storage, date: string, id: string, from: Place): Promise<boolean> {
+  const entry = findEntry(await readPlace(files, date), id)?.entry;
+  return !!entry && entry.mark === 'task' && entry.state === 'moved' && entry.link === from;
+}
+
+const move: Command<{ date: Place; id: string; to: string }> = {
+  name: 'entry.move',
+  title: 'Move',
+  async run(ctx, { date, id, to }) {
+    const undo = await tracked(ctx, async (files) => {
+      await moveLine(files, date, id, to, ctx.today());
+    });
+    return { undo, toast: undo ? '✓ Moved' : undefined };
+  },
+};
+
+export const moveCommands: Command[] = [move];
