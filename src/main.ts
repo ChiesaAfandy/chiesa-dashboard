@@ -1,6 +1,7 @@
 import { mount } from 'svelte';
 import './ui/fonts.css';
 import './ui/tokens.css';
+import './ui/controls.css';
 import App from './App.svelte';
 import CaptureWindow from './features/capture/CaptureWindow.svelte';
 import ReportWindow from './features/capture/ReportWindow.svelte';

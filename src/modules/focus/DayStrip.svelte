@@ -40,9 +40,9 @@
 
 <style>
   .strip { position: relative; height: 28px; border-radius: 8px; background: #f4f6fb; }
-  .block { position: absolute; top: 4px; height: 20px; min-width: 4px; border-radius: 5px; background: var(--accent-sky); }
+  .block { position: absolute; top: 4px; height: 20px; min-width: 4px; border-radius: 5px; background: var(--action); }
   .block.live { background: #9fdcf5; }
-  .now { position: absolute; top: -4px; width: 2px; height: 36px; background: var(--accent-sky-deep); border-radius: 1px; }
+  .now { position: absolute; top: -4px; width: 2px; height: 36px; background: var(--action-strong); border-radius: 1px; }
   .scale { display: flex; justify-content: space-between; margin: 4px 0 10px; font: 600 10px var(--font-text); color: var(--ink-placeholder); }
   .rows { display: grid; gap: 6px; }
   .row { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 28px; font: 600 14px var(--font-text); }
@@ -50,6 +50,6 @@
   .sign { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--ritual-soft); color: var(--ritual-purple); font: 900 12px var(--font-text); }
   .task { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-primary); }
   b { font: 700 12px var(--font-text); color: var(--ritual-deep); }
-  b.nowtxt { color: var(--accent-sky-deep); }
+  b.nowtxt { color: var(--action-strong); }
   .empty { margin: 4px 0; font: 500 13px var(--font-text); color: var(--ink-placeholder); }
 </style>

@@ -77,7 +77,7 @@
     <Icon name="gear" size={18} />
     <h2>Settings</h2>
     <span class="grow"></span>
-    <button class="close" onclick={() => ctx.close()}>✕ Close <kbd>Esc</kbd></button>
+    <button class="btn small close" onclick={() => ctx.close()}>✕ Close <kbd>Esc</kbd></button>
   </header>
 
   <div class="body">
@@ -85,9 +85,9 @@
     <div class="row">
       <span class="name">Theme</span>
       <span class="pills">
-        <button class="pill on">Light</button>
-        <button class="pill" disabled title="Dark mode comes after v1">Dark</button>
-        <button class="pill" disabled title="Comes with dark mode, after v1">Auto</button>
+        <button class="btn small on">Light</button>
+        <button class="btn small" disabled title="Dark mode comes after v1">Dark</button>
+        <button class="btn small" disabled title="Comes with dark mode, after v1">Auto</button>
       </span>
     </div>
     <div class="row">
@@ -127,10 +127,10 @@
     <p class="group">Home layout</p>
     {#each homeWidgets as w (w.id)}
       <div class="row">
-        <span class="name">{w.name}<small>{w.module} · where its card sits on Home; its peek opens under it</small></span>
+        <span class="name">{w.name}<small>{w.module} · where its card sits on Home; it opens beside its card</small></span>
         <span class="pills">
           {#each ['left', 'right'] as const as side}
-            <button class="pill" class:on={(device.widgetSides[w.id] ?? w.side) === side} onclick={() => prefs.setDevice({ widgetSides: { ...device.widgetSides, [w.id]: side } })}>{side === 'left' ? 'Left column' : 'Right side'}</button>
+            <button class="btn small" class:on={(device.widgetSides[w.id] ?? w.side) === side} onclick={() => prefs.setDevice({ widgetSides: { ...device.widgetSides, [w.id]: side } })}>{side === 'left' ? 'Left column' : 'Right side'}</button>
           {/each}
         </span>
       </div>
@@ -139,7 +139,7 @@
     <p class="group">Days and tags</p>
     <div class="row">
       <span class="name">Tags</span>
-      <button class="value" onclick={() => (tags = !tags)}>
+      <button class="btn small quiet value" onclick={() => (tags = !tags)}>
         {shared.tags.map((t) => t.short).join(' · ')}&nbsp;&nbsp;Rename · colour · add ›
       </button>
     </div>
@@ -151,7 +151,7 @@
       <span class="name">Clock<small>How the clock on Home tells the time</small></span>
       <span class="pills">
         {#each [[false, '12 hour · 6.45 PM'], [true, '24 hour · 18.45']] as const as [h24, name]}
-          <button class="pill" class:on={!!shared.clock.hour24 === h24} onclick={() => void prefs.update((s) => void (s.clock.hour24 = h24))}>{name}</button>
+          <button class="btn small" class:on={!!shared.clock.hour24 === h24} onclick={() => void prefs.update((s) => void (s.clock.hour24 = h24))}>{name}</button>
         {/each}
       </span>
     </div>
@@ -172,7 +172,7 @@
     </div>
     <div class="row">
       <span class="name">Reminder lines<small>{shared.reminders.nudges.length ? shared.reminders.nudges.slice(0, 3).join(' · ') + (shared.reminders.nudges.length > 3 ? ' …' : '') : 'none: the chip just says what is next'}</small></span>
-      <button class="value" onclick={() => (editingNudges = !editingNudges)}>{editingNudges ? 'Done' : `${shared.reminders.nudges.length} lines · edit ›`}</button>
+      <button class="btn small quiet value" onclick={() => (editingNudges = !editingNudges)}>{editingNudges ? 'Done' : `${shared.reminders.nudges.length} lines · edit ›`}</button>
     </div>
     {#if editingNudges}
       <textarea class="nudges" rows="6" aria-label="Reminder lines, one per line" placeholder="Drink some water"
@@ -183,34 +183,34 @@
     {#each sections as Section}<Section {ctx} />{/each}
 
     <p class="group">Shortcuts</p>
-    <div class="row"><span class="name">Capture from anywhere</span><button class="value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
-    <div class="row"><span class="name">Report a bug or idea<small>also: right-click → Report this…</small></span><button class="value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
-    <div class="row"><span class="name">All shortcuts<small>or press ? anywhere on the dashboard</small></span><button class="value" onclick={() => ctx.open('tools', 'keys')}>Show ›</button></div>
+    <div class="row"><span class="name">Capture from anywhere</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
+    <div class="row"><span class="name">Report a bug or idea<small>also: right-click → Report this…</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
+    <div class="row"><span class="name">All shortcuts<small>or press ? anywhere on the dashboard</small></span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>Show ›</button></div>
 
     <p class="group">Files and safety</p>
     <div class="row">
       <span class="name">Journal folder<small>Markdown, Obsidian-friendly</small></span>
-      <button class="value" disabled={!prefs.vault} onclick={() => prefs.openFolder('vault')}>{prefs.vault || 'in the browser: sample data'} ›</button>
+      <button class="btn small quiet value" disabled={!prefs.vault} onclick={() => prefs.openFolder('vault')}>{prefs.vault || 'in the browser: sample data'} ›</button>
     </div>
     <div class="row">
       <span class="name">Daily backup<small>{prefs.backup.folder || 'next to the journal folder'} · keeps 14 days</small></span>
       <span class="pills">
         <span class="value plain" class:bad={prefs.backup.error}>{prefs.backup.error ? 'failed' : backupDate ? `last ${backupDate}` : 'none yet'}</span>
-        <button class="pill" disabled={!prefs.vault || prefs.backup.busy} onclick={() => void prefs.backupNow()}>{prefs.backup.busy ? 'Backing up…' : 'Back up now'}</button>
-        <button class="pill" disabled={!prefs.vault} onclick={() => prefs.openFolder('backups')}>Open</button>
+        <button class="btn small" disabled={!prefs.vault || prefs.backup.busy} onclick={() => void prefs.backupNow()}>{prefs.backup.busy ? 'Backing up…' : 'Back up now'}</button>
+        <button class="btn small" disabled={!prefs.vault} onclick={() => prefs.openFolder('backups')}>Open</button>
       </span>
     </div>
     <div class="row">
       <span class="name">Reports<small>{place?.folder ?? 'in the browser: not saved'}</small></span>
       <span class="pills">
-        <button class="pill" disabled={!place} onclick={() => place && void openReports(place.list)}>{place?.open ?? 0} open · View</button>
-        <button class="pill" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
-        <button class="pill" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
+        <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.list)}>{place?.open ?? 0} open · View</button>
+        <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
+        <button class="btn small" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
       </span>
     </div>
     <div class="row">
       <span class="name">Error log<small>What went wrong, for Claude</small></span>
-      <button class="value" onclick={() => prefs.openFolder('logs')}>Open folder ›</button>
+      <button class="btn small quiet value" onclick={() => prefs.openFolder('logs')}>Open folder ›</button>
     </div>
     <div class="row">
       <span class="name">Home server sync</span>
@@ -227,9 +227,9 @@
     {/each}
     <div class="row restart" class:due={restart} role={restart ? 'status' : undefined}>
       <span class="name">{restart ? 'Restart to apply' : 'Restart the dashboard'}<small>{restart ? 'Module changes take effect after a restart.' : 'Reloads everything.'} Nothing you wrote is lost.</small></span>
-      <button class="pill" class:on={restart} onclick={() => location.reload()}>Restart now</button>
+      <button class="btn small" class:on={restart} onclick={() => location.reload()}>Restart now</button>
     </div>
-    <p class="version label-s">Chiesa Dashboard {version}{#if place} · <button class="value" onclick={() => place && void openReports(place.list)}>{place.open} open reports ›</button>{/if}</p>
+    <p class="version label-s">Chiesa Dashboard {version}{#if place} · <button class="btn small quiet value" onclick={() => place && void openReports(place.list)}>{place.open} open reports ›</button>{/if}</p>
   </div>
 </section>
 
@@ -256,15 +256,15 @@
   header { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding-bottom: 8px; border-bottom: 1px solid var(--journal-divider); color: var(--ink-secondary); }
   h2 { margin: 0; font: 500 21px/1 var(--font-title); color: var(--ink-primary); }
   .grow { flex: 1; }
-  .close { height: 30px; padding: 0 6px 0 12px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); }
+  .close { margin-left: auto; }
   kbd { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent-sky-soft); font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .body { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
   .body :global(.group) { margin: 18px 4px 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .body :global(.row) { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; padding: 4px 4px; }
   .body :global(.name) { display: grid; gap: 2px; font: 500 15px var(--font-text); color: var(--ink-primary); }
   .body :global(small) { font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .body :global(.value) { min-height: 28px; border: none; background: none; padding: 0; cursor: pointer; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
-  .body :global(.value:hover:not(:disabled)) { text-decoration: underline; }
+  .body :global(.value:not(.btn)) { min-height: 28px; border: none; background: none; padding: 0; cursor: pointer; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
+  .body :global(.value:not(.btn):hover:not(:disabled)) { text-decoration: underline; }
   .body :global(.value.plain) { cursor: default; }
   .body :global(.value.bad) { color: var(--signal-red); }
   .version { margin: var(--space-5) 0 var(--space-2); text-align: center; color: var(--ink-placeholder); }
@@ -273,9 +273,6 @@
   .body :global(.time) { width: 64px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
   .body :global(.time:hover), .body :global(.time:focus) { border-color: var(--line-default); background: var(--bg-surface); }
   .pills { display: flex; align-items: center; gap: 8px; }
-  .pill { height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
-  .pill.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
-  .pill:disabled { cursor: default; color: var(--ink-placeholder); }
   .switch { position: relative; flex: none; width: 48px; height: 28px; padding: 0; border: none; border-radius: 14px; background: var(--line-strong); cursor: pointer; transition: background var(--motion-fast); }
   .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: white; transition: transform var(--motion-fast); }
   .switch.on { background: var(--accent-sky); }

@@ -24,7 +24,7 @@
   const inWeek = $derived(sessions.filter((s) => week.includes(s.day)));
 </script>
 
-<section class="panel" data-hit aria-label="Focus" style:view-transition-name="level-focus">
+<section class="panel" data-hit data-skin="focus" aria-label="Focus" style:view-transition-name="level-focus">
   <div class="top">
     <LevelBar {ctx} level={2} module="focus" />
     <CloseButton {ctx} module="focus" onclick={() => ctx.close('focus')} />
@@ -41,7 +41,7 @@
       <WeekBars days={week} today={ctx.today} sessions={inWeek} height={90} />
     </div>
   </div>
-  <p class="hint">Esc hides the panel; the timer keeps running in the clock</p>
+  <p class="hint">Esc closes this; the timer keeps running in the clock</p>
 </section>
 
 <style>

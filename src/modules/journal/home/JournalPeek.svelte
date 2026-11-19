@@ -90,7 +90,7 @@
         <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing in the log yet. Press + on the Today card.'}</p>
       {/each}
     </div>
-    {#if rest.length > MAX}<button class="more" onclick={openPanel}>+{rest.length - MAX} more · Open panel ›</button>{/if}
+    {#if rest.length > MAX}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - MAX} more · Expand ⤢</button>{/if}
   {:else if id === 'month'}
     <h2>{monthName(today.slice(0, 7), today)} · coming up <span>{coming.length} planned</span></h2>
     <div class="rows">
@@ -130,7 +130,7 @@
   .rows :global(.row .mark) { width: 26px; height: 26px; }
   .nothing { margin: 6px 2px; font: 500 14px var(--font-text); color: var(--ink-secondary); }
   .today { padding: 0; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .more { margin-top: 4px; padding: 0; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
+  .more { margin-top: 6px; }
   .ticks { display: flex; flex-wrap: wrap; gap: 6px; }
   .tick { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .tick i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }

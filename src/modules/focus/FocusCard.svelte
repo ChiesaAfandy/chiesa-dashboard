@@ -90,10 +90,10 @@
 
 <!-- Like every Home card: clicking the card (not a control) opens the peek, the title the panel. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<section class="card" data-hit aria-label="Focus"
+<section class="card" data-hit data-skin="focus" aria-label="Focus"
   onclick={(event) => { if (!(event.target as HTMLElement).closest('button, input, select, textarea, label, .menu')) ctx.peek('focus'); }}>
   <div class="row">
-    <button class="tag" title="Open panel" onclick={() => ctx.open('focus', 'focus')}><span class="clock">◷</span>Focus</button>
+    <button class="tag" title="Expand" onclick={() => ctx.open('focus', 'focus')}><span class="clock">◷</span>Focus</button>
 
     {#if phase === 'idle'}
       <span class="anchor grow">
@@ -168,7 +168,7 @@
     {:else if phase === 'running' || phase === 'paused'}
       <span class="meta label-s">{runLine}</span>
     {/if}
-    <button class="link" onclick={() => ctx.peek('focus')}>Peek ›</button>
+    <button class="btn small quiet open" onclick={() => ctx.peek('focus')}>Open ›</button>
     <button class="x" onclick={close} aria-label="Close Focus" title="Close (the timer keeps running in the clock)">✕</button>
   </div>
 </section>
@@ -176,23 +176,23 @@
 <style>
   .card { cursor: pointer; padding: 16px 20px 10px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-card); animation: rise var(--motion-base) ease-out; }
   .row { display: flex; align-items: center; gap: 8px; }
-  .tag { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; padding: 5px 16px 5px 14px; border: none; cursor: pointer; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--accent-sky); font: 500 19px/1.35 var(--font-title); }
-  .tag:hover { box-shadow: 4px 6px 0 var(--accent-sky-deep); }
+  .tag { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; padding: 5px 16px 5px 14px; border: none; cursor: pointer; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--action); font: 500 19px/1.35 var(--font-title); }
+  .tag:hover { box-shadow: 4px 6px 0 var(--action-strong); }
   .clock { font: 700 15px var(--font-text); }
   .grow { flex: 1; min-width: 0; }
   .anchor { position: relative; display: flex; }
 
   button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
-  button:hover { border-color: var(--accent-sky); }
-  button.fill { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); font-weight: 700; }
+  button:hover { border-color: var(--action); }
+  button.fill { color: var(--ink-on-fill); background: var(--action); border-color: var(--action); font-weight: 700; }
   .pick { display: inline-flex; align-items: center; gap: 6px; }
-  .pick.task { flex: 1; min-width: 0; border: 1.5px solid var(--accent-sky); background: var(--accent-sky-soft); }
+  .pick.task { flex: 1; min-width: 0; border: 1.5px solid var(--action); background: var(--action-soft); }
   .pick.task.none { border-color: var(--line-default); background: var(--bg-surface); color: var(--ink-secondary); }
-  .pick b { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .caret { font-size: 11px; color: var(--accent-sky-deep); }
+  .pick b { font: 700 12px var(--font-text); color: var(--action-strong); }
+  .caret { font-size: 11px; color: var(--action-strong); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-  .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--accent-sky); border-radius: 2px; }
-  .dia.on { background: var(--accent-sky); }
+  .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--action); border-radius: 2px; }
+  .dia.on { background: var(--action); }
   .current { display: flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); color: var(--ink-primary); }
   .current.purple { color: var(--ritual-purple); font-weight: 700; }
 
@@ -202,19 +202,19 @@
   .ring { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ritual-purple); }
   .dias { display: flex; gap: 6px; }
   .dias i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.3px solid var(--line-default); border-radius: 2px; background: var(--bg-surface); }
-  .dias i.full { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .dias i.full { background: var(--action); border-color: var(--action); }
   .dias.reached i.full { background: var(--special-gold); border-color: var(--special-gold); }
-  .link { margin-left: auto; height: auto; padding: 0; border: none; background: none; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .open { margin-left: auto; }
   .x { width: 24px; height: 24px; padding: 0; border-radius: 12px; font: 700 10px var(--font-text); color: var(--ink-secondary); }
   .done { margin-top: 12px; }
 
   .menu { display: grid; gap: 2px; }
   .option { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: none; text-align: left; font: 600 13px var(--font-text); }
-  .option:hover, .option.on { background: var(--accent-sky-soft); }
-  .option b { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .option:hover, .option.on { background: var(--action-soft); }
+  .option b { font: 700 12px var(--font-text); color: var(--action-strong); }
   .option.quiet { color: var(--ink-secondary); font-weight: 500; }
   .filter { height: 32px; margin: 6px 0 2px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 8px; font: 500 13px var(--font-text); }
-  .filter:focus { outline: none; border-color: var(--accent-sky); }
+  .filter:focus { outline: none; border-color: var(--action); }
   hr { width: 100%; margin: 4px 0; border: none; border-top: 1px solid var(--line-soft); }
   .empty { margin: 4px 8px; color: var(--ink-secondary); }
 </style>

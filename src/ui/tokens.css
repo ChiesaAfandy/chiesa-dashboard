@@ -1,5 +1,10 @@
-/* Design tokens. Names match the Figma variables ("ink/primary" → --ink-primary).
-   Source of truth: 10-design-system.md. Components use these, never raw values. */
+/* Design tokens, in three layers (docs/00-compass.md §6, Brad Frost's themeable design systems):
+     1. base values   --ink-primary, --accent-sky…   (names match the Figma variables)
+     2. roles         --surface-card, --text-strong, --action…   (what a colour is FOR)
+     3. components    --button-main-bg… (in ui/controls.css)
+   Components use roles and component tokens, never raw values. A theme (dark mode, later)
+   or a module skin ([data-skin], below) only re-points roles; nothing else changes.
+   Docs: docs/03-design-system.md. */
 :root {
   /* ink */
   --ink-primary: #3e4066;
@@ -63,7 +68,7 @@
   --shadow-panel: 0 8px 24px rgb(62 64 102 / 0.16);
   --shadow-pop: 0 8px 24px rgb(62 64 102 / 0.18);
   --shadow-glow: 0 4px 12px rgb(51 185 238 / 0.35);
-  --focus-ring: 0 0 0 3px var(--accent-sky);
+  --focus-ring: 0 0 0 3px var(--action, var(--accent-sky));
 
   /* motion */
   --motion-fast: 120ms;
@@ -76,8 +81,39 @@
   --font-hand: 'Kalam', cursive;
 }
 
+/* 2 · Roles */
+:root {
+  --surface-page: var(--bg-canvas);
+  --surface-card: var(--bg-surface);
+  --surface-sunken: var(--bg-canvas);
+  --text-strong: var(--ink-primary);
+  --text-muted: var(--ink-secondary);
+  --text-faint: var(--ink-placeholder);
+  --text-on-action: var(--ink-on-fill);
+  --line-subtle: var(--line-soft);
+  --line-control: var(--line-default);
+  /* the module's accent: actions, selected things, focus (a skin re-points these three) */
+  --action: var(--accent-sky);
+  --action-strong: var(--accent-sky-deep);
+  --action-soft: var(--accent-sky-soft);
+  /* red only for "missed, and you can do it now" (docs/09 E2) */
+  --attention: var(--signal-red);
+  --attention-soft: var(--signal-red-soft);
+  /* motion character: press is instant, release settles (Keycap, docs/00 §6) */
+  --press-in: 80ms;
+  --press-out: 160ms;
+}
+
+/* Module skins (decided 20 Nov: A · Light touch = accent + motif only).
+   Journal and Calendar keep sky; Focus takes its own violet (not the ritual purple). */
+[data-skin='focus'] {
+  --action: #7366ee;
+  --action-strong: #5246cc;
+  --action-soft: #eeecfd;
+}
+
 /* Settings → Reduce motion: nothing slides, pops or fades. */
-:root.reduce-motion { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; }
+:root.reduce-motion { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; --press-in: 0ms; --press-out: 0ms; }
 :root.reduce-motion *, :root.reduce-motion *::before, :root.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 @media (prefers-reduced-motion: reduce) {

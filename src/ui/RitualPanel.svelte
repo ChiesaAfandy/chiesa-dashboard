@@ -48,7 +48,7 @@
         <span>{step} of {steps.length} · {steps[step - 1]}</span>
       </div>
     {/if}
-    <button class="close" onclick={onclose}>✕ Close <kbd>Esc</kbd></button>
+    <button class="btn small close" onclick={onclose}>✕ Close <kbd>Esc</kbd></button>
   </header>
   <div class="body">{@render children()}</div>
   <footer>{@render footer()}</footer>
@@ -91,11 +91,7 @@
   .bar { width: 22px; height: 1px; background: var(--line-default); }
   .bar.done { background: var(--tone); }
   .steps span { font: 600 12px var(--font-text); color: var(--deep); }
-  .close {
-    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px;
-    border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; margin-left: 16px;
-    font: 700 12px var(--font-text); color: var(--ink-primary);
-  }
+  .close { margin-left: 16px; }
   kbd { padding: 2px 5px; border-radius: 5px; background: var(--accent-sky-soft); font: 700 12px/1 var(--font-text); color: var(--accent-sky-deep); }
   .body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 12px; display: grid; gap: 10px; align-content: start; scrollbar-width: thin; }
   footer { display: flex; align-items: center; gap: 18px; margin: 0 20px; padding: 10px 4px 14px; border-top: 1px solid var(--line-soft); }

@@ -1,0 +1,48 @@
+// Design checks (docs/00-compass.md §6 and §8): the words rule and the tokens rule.
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import baseline from './style-baseline.json';
+
+const files = (dir: string): string[] =>
+  readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
+const svelte = (dirs: string[]) => dirs.flatMap(files).filter((f) => f.endsWith('.svelte'));
+
+/** What a person can read: the markup without script, style, comments and {code}, plus the strings inside {code}. */
+function visibleText(source: string): string {
+  const markup = source.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const strings: string[] = [];
+  let text = markup;
+  // innermost {code} first, until none is left (template strings nest braces)
+  for (let before = ''; before !== text; ) {
+    before = text;
+    text = text.replace(/\{[^{}]*\}/g, (code) => {
+      for (const m of code.matchAll(/'([^']*)'|"([^"]*)"/g)) strings.push(m[1] ?? m[2] ?? '');
+      return ' ';
+    });
+  }
+  // component tags (<Peek …>, <page.panel …>) are code, not words
+  const words = text.replace(/<\/?([A-Z][\w.]*|[a-z]+\.[\w.]+)/g, '<').replace(/\s(class|data-[a-z-]+|id|name|for)="[^"]*"/g, '');
+  return [words, ...strings.filter((s) => !/^[a-z]+(:[a-z]+)?$/.test(s))].join('\n');
+}
+
+describe('words', () => {
+  it('no old level names on screen (decided 20 Nov: Open › · Expand ⤢ · Full page › · ‹ Smaller)', () => {
+    const bad = svelte(['src/features', 'src/modules', 'src/ui'])
+      .flatMap((f) => (visibleText(readFileSync(f, 'utf8')).match(/\b[Pp]eeks?\b|\b[Pp]anels?\b|Open full page|Open calendar/g) ?? []).map((w) => `${f}: ${w}`));
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('tokens', () => {
+  it('no new raw colours in modules and features (only the known ones shrink)', () => {
+    const counts: Record<string, number> = {};
+    for (const f of svelte(['src/features', 'src/modules'])) {
+      const style = readFileSync(f, 'utf8').match(/<style[\s\S]*?<\/style>/)?.[0] ?? '';
+      const n = (style.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? []).length;
+      if (n) counts[f] = n;
+    }
+    const grown = Object.entries(counts).filter(([f, n]) => n > ((baseline as Record<string, number>)[f] ?? 0));
+    expect(grown).toEqual([]);
+  });
+});

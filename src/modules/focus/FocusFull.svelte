@@ -43,7 +43,7 @@
   const close = () => ctx.close();
 </script>
 
-<section class="details" data-hit>
+<section class="details" data-hit data-skin="focus">
   <span class="tag"><span class="clock">◷</span>Focus</span>
   <h1>{longDate(ctx.today).replace(/ \d{4}$/, '')}</h1>
   <p class="sub">{duration(total(today))} focused · {today.length} {today.length === 1 ? 'session' : 'sessions'} today</p>
@@ -88,7 +88,7 @@
 
 <style>
   .details { position: absolute; left: 72px; top: 104px; width: 1110px; height: 900px; box-sizing: border-box; padding: 34px 36px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-panel); overflow: hidden; }
-  .tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px 5px 14px; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--accent-sky); font: 500 20px/1.35 var(--font-title); }
+  .tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px 5px 14px; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--action); font: 500 20px/1.35 var(--font-title); }
   .clock { font: 700 15px var(--font-text); }
   h1 { margin: 18px 0 2px; font: 400 30px var(--font-title); }
   .sub { margin: 0 0 18px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
@@ -104,8 +104,8 @@
   .wd { font: 800 10px var(--font-text); color: var(--ink-placeholder); }
   .dia { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
   .dia::before { content: ''; position: absolute; width: 17px; height: 17px; transform: rotate(45deg); border-radius: 3px; border: 1px solid #bfe3f3; background: var(--bg-surface); }
-  .dia.s1::before { background: #e4f7fd; } .dia.s2::before { background: #9fdcf5; } .dia.s3::before { background: var(--accent-sky); }
-  .dia.today::before { border: 2px solid var(--accent-sky-deep); }
+  .dia.s1::before { background: #e4f7fd; } .dia.s2::before { background: #9fdcf5; } .dia.s3::before { background: var(--action); }
+  .dia.today::before { border: 2px solid var(--action-strong); }
   .dia.later { opacity: 0.4; }
   .dia em { position: relative; font: 700 9px var(--font-text); font-style: normal; color: var(--ink-secondary); }
   .dia.s3 em { color: var(--ink-on-fill); }

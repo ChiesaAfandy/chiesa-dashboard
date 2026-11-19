@@ -1,0 +1,67 @@
+/* The shared controls, decided 20 Nov: C · Keycap (Figma page 4, "R2 · Buttons").
+   Every clickable thing is one of these (docs/00-compass.md §6):
+
+     .btn                 secondary: white key on a grey edge       ‹ Smaller · ✕ Close
+     .btn.main            the one main action: accent key           Start · Save
+     .btn.quiet           a soft accent fill, no edge               Open › · Full page ›
+     .btn.small           28 px tall (in frame heads and cards)
+     .btn[aria-pressed=true], .btn.on   selected (tabs, toggles)
+     .segmented > .btn    a segmented switch: the selected one lifts
+
+   States: hover lightens, pressed pushes the key down (the edge disappears, 80 ms in,
+   160 ms back), focus shows the ring, disabled fades. Colours come from the role
+   tokens, so a module skin ([data-skin]) or a theme changes them everywhere. */
+:root {
+  --button-height: 34px;
+  --button-height-small: 28px;
+  --button-radius: 12px;
+  --button-edge: 3px;
+  --button-bg: var(--surface-card);
+  --button-text: var(--text-strong);
+  --button-border: var(--line-subtle);
+  --button-edge-color: var(--line-control);
+  --button-hover-bg: var(--action-soft);
+  --button-main-bg: var(--action);
+  --button-main-text: var(--text-on-action);
+  --button-main-edge: var(--action-strong);
+  --button-quiet-bg: var(--action-soft);
+  --button-quiet-text: var(--action-strong);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--button-height); padding: 0 14px;
+  border: 1px solid var(--button-border); border-radius: var(--button-radius);
+  background: var(--button-bg); color: var(--button-text);
+  font: 700 13px/1 var(--font-text); white-space: nowrap; cursor: pointer;
+  box-shadow: 0 var(--button-edge) 0 var(--button-edge-color);
+  transform: translateY(0);
+  transition: transform var(--press-out) ease-out, box-shadow var(--press-out) ease-out, background var(--press-out) ease-out;
+}
+.btn.small { height: var(--button-height-small); padding: 0 11px; font-size: 12px; --button-edge: 2px; }
+.btn:hover { background: var(--button-hover-bg); }
+.btn:active:not(:disabled) {
+  transform: translateY(var(--button-edge));
+  box-shadow: 0 0 0 var(--button-edge-color);
+  transition-duration: var(--press-in);
+}
+.btn:focus-visible { box-shadow: 0 var(--button-edge) 0 var(--button-edge-color), var(--focus-ring); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+.btn.main { border-color: transparent; background: var(--button-main-bg); color: var(--button-main-text); --button-edge-color: var(--button-main-edge); }
+.btn.main:hover { background: color-mix(in srgb, var(--button-main-bg) 85%, white); }
+
+.btn.quiet { border-color: transparent; background: var(--button-quiet-bg); color: var(--button-quiet-text); box-shadow: none; }
+.btn.quiet:hover { background: color-mix(in srgb, var(--button-quiet-bg) 70%, var(--action) 18%); }
+.btn.quiet:active:not(:disabled) { transform: translateY(1px); }
+.btn.quiet:focus-visible { box-shadow: var(--focus-ring); }
+
+.btn.on, .btn[aria-pressed='true'] { border-color: var(--action); background: var(--action-soft); color: var(--action-strong); }
+
+.btn kbd { padding: 2px 5px; border-radius: 5px; background: var(--action-soft); font: 700 11px/1 var(--font-text); color: var(--action-strong); }
+
+/* Segmented switch: the track is sunken, the selected one is a lifted white key. */
+.segmented { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--button-radius); background: var(--surface-sunken); }
+.segmented > .btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--text-muted); font-weight: 600; }
+.segmented > .btn:hover { background: color-mix(in srgb, var(--surface-card) 60%, transparent); }
+.segmented > .btn.on, .segmented > .btn[aria-selected='true'] { background: var(--surface-card); color: var(--action-strong); font-weight: 700; box-shadow: 0 2px 6px rgb(62 64 102 / 0.15); }

@@ -479,3 +479,6 @@ Panels are light too (`surfaces.ts`): a blank click closes them; any surface wit
 
 ## R1.2 · 20 Nov
 E5: undo stack keeps `{undo, what}`; Ctrl+Z (App, not while typing, dashboard focused) → `undoLast`, toast "Undone · <what>" ("Nothing to undo" when empty). E4: Search shows "Log … to today" and "Keep … as an idea in Someday" as rows; Enter acts on the highlighted row only. E7: little reminders only on Focus breaks, for a minute after a change (`ui.lastChange`, gap ≥ Settings value), and while nothing waits; never during a running session or over ranks ≤ 35. E14: `core/rules/ranks.ts` + `tests/ranks.test.ts` (no raw ranks in modules). Tests 113.
+
+## R2 · parts kit · 20 Nov
+tokens.css: roles layer (`--surface-*`, `--text-*`, `--action*`, `--attention*`, `--press-in/out`) and the Focus skin (`[data-skin='focus']`, violet). `ui/controls.css`: Keycap `.btn` / `.main` / `.quiet` / `.small` / `.on` / `.segmented`. Switched: CloseButton, ToolPanel/RitualPanel/Settings close, LevelBar (Expand ⤢ / ‹ Smaller / Full page ›), Open › on the Today, This week and Focus cards, "+N more · Expand ⤢", Journal "Full page ›", Settings pills and value buttons. Focus files use role tokens; FocusCard/Panel/Full and peeks carry data-skin. `tests/design.test.ts` (words, colour ratchet via `tests/style-baseline.json`). Tests 115.

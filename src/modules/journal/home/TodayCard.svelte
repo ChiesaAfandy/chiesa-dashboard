@@ -27,7 +27,7 @@
     onclick={() => ctx.addLine(!ctx.view.adding)}><span>+</span></button>
 
   <div class="head">
-    <button class="tag" title="Open panel" onclick={() => ctx.open('journal', 'day')}><span class="tag-diamond"></span>Today</button>
+    <button class="tag" title="Expand" onclick={() => ctx.open('journal', 'day')}><span class="tag-diamond"></span>Today</button>
     <span class="meta label-s">{short} · {count.open || count.logged ? `${count.open} open · ${count.logged} logged` : 'nothing logged yet'}</span>
   </div>
 
@@ -43,7 +43,7 @@
     <p class="empty body-s">{count.logged ? 'No Top 3 yet. Hover a line and press ① to put it here.' : 'Nothing here yet. Press + or Ctrl+Alt+. and write your first line.'}</p>
   {/if}
 
-  <button class="more label-s" onclick={() => ctx.peek('journal')}>Peek ›</button>
+  <button class="btn small quiet more" onclick={() => ctx.peek('journal')}>Open ›</button>
 </section>
 
 {#if ctx.view.adding}
@@ -88,8 +88,7 @@
 
   .rows { display: grid; gap: var(--space-2); }
   .empty { margin: 8px 4px 12px; color: var(--ink-secondary); }
-  .more { display: block; min-height: 28px; margin: 4px 0 -6px auto; padding: 0; border: none; background: none; cursor: pointer; color: var(--accent-sky-deep); }
-  .more:hover { text-decoration: underline; }
+  .more { display: flex; width: fit-content; margin: 6px 0 -4px auto; }
 
   .ribbon {
     position: absolute;

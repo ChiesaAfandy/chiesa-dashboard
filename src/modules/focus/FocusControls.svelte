@@ -211,28 +211,28 @@
   .ring { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ritual-purple); }
   .grow { flex: 1; }
   button { height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
-  button:hover:not(:disabled) { border-color: var(--accent-sky); }
+  button:hover:not(:disabled) { border-color: var(--action); }
   button:disabled { cursor: default; color: var(--ink-secondary); }
-  .modes button.on, button.fill { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
+  .modes button.on, button.fill { color: var(--ink-on-fill); background: var(--action); border-color: var(--action); }
   .modes button.on:disabled { color: var(--ink-on-fill); }
   .len { min-width: 64px; text-align: center; white-space: nowrap; }
-  input.len { height: 32px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: 8px; font: 600 13px var(--font-text); }
-  .len.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
+  input.len { height: 32px; padding: 0 8px; border: 1px solid var(--action); border-radius: 8px; font: 600 13px var(--font-text); }
+  .len.on { color: var(--ink-on-fill); background: var(--action); border-color: var(--action); }
   .head { margin: 16px 0 6px; color: var(--ink-secondary); }
   .tasks { display: grid; gap: 8px; }
   .task, .option { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 12px; text-align: left; font: 500 14px var(--font-text); }
-  .task b { font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
-  .task.on { border: 2px solid var(--accent-sky); background: var(--accent-sky-soft); }
+  .task b { font: 600 12px var(--font-text); color: var(--action-strong); }
+  .task.on { border: 2px solid var(--action); background: var(--action-soft); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--accent-sky); border-radius: 2px; }
-  .task.on .dia { background: var(--accent-sky); }
+  .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--action); border-radius: 2px; }
+  .task.on .dia { background: var(--action); }
   .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
   .pick-wrap { position: relative; }
-  .link { height: auto; min-height: 28px; padding: 0; border: none; background: none; color: var(--accent-sky-deep); font-weight: 600; }
+  .link { height: auto; min-height: 28px; padding: 0; border: none; background: none; color: var(--action-strong); font-weight: 600; }
   .link:hover { text-decoration: underline; }
-  .filter { width: 340px; height: 34px; margin-bottom: 6px; padding: 0 10px; border: 2px solid var(--accent-sky); border-radius: 8px; font: 500 14px var(--font-text); }
+  .filter { width: 340px; height: 34px; margin-bottom: 6px; padding: 0 10px; border: 2px solid var(--action); border-radius: 8px; font: 500 14px var(--font-text); }
   .option { border: none; }
-  .option:hover { background: var(--accent-sky-soft); }
+  .option:hover { background: var(--action-soft); }
   .empty { margin: 4px 2px; color: var(--ink-secondary); }
 
   .small { margin: 2px 0 0; color: var(--ink-secondary); }
@@ -245,9 +245,9 @@
   .side b { font: 600 15px var(--font-text); color: var(--ink-secondary); }
   .side .label-s { color: var(--ink-secondary); }
   .sessions { display: flex; align-items: center; gap: 8px; }
-  .sessions i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--accent-sky); border-radius: 2px; }
-  .sessions i.full { background: var(--accent-sky); }
-  .current { display: flex; align-items: center; gap: 10px; height: 34px; margin: 14px 0 0; padding: 0 12px; border-radius: 8px; background: var(--accent-sky-soft); font: 500 14px var(--font-text); }
+  .sessions i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--action); border-radius: 2px; }
+  .sessions i.full { background: var(--action); }
+  .current { display: flex; align-items: center; gap: 10px; height: 34px; margin: 14px 0 0; padding: 0 12px; border-radius: 8px; background: var(--action-soft); font: 500 14px var(--font-text); }
 
   .card {
     padding: 16px 18px;

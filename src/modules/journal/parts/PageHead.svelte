@@ -26,7 +26,7 @@
     nav?: { back: () => void; home: () => void; next: () => void; backLabel: string; homeLabel: string; nextLabel: string; atHome: boolean };
     /** A sky banner under the heading ("Looking back. Adding a line here writes to that day."). */
     note?: string;
-    /** "Open full page ›": opens this page in the Book. */
+    /** "Full page ›": opens this page in the Book. */
     onfull?: () => void;
   } = $props();
 </script>
@@ -37,7 +37,7 @@
     <span class="levelbar"><LevelBar {ctx} level={2} module="journal" /></span>
   {:else}
     <span class="level" aria-label="Level 2 of 3"><i class="on"></i><i class="on"></i><i></i></span>
-    <button class="grow" onclick={onfull} disabled={!onfull}>Open full page ›</button>
+    <button class="btn small quiet grow" onclick={onfull} disabled={!onfull}>Full page ›</button>
   {/if}
 </div>
 
@@ -61,20 +61,7 @@
   .level { margin-left: auto; display: flex; gap: 4px; margin-right: 6px; }
   .level i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--line-default); background: var(--bg-surface); border-radius: 1px; }
   .level i.on { background: var(--accent-sky); border-color: var(--accent-sky); }
-  .grow {
-    display: inline-flex;
-    align-items: center;
-    height: 30px;
-    padding: 0 14px;
-    border: 1px solid rgb(51 185 238 / 0.6);
-    border-radius: 15px;
-    background: var(--accent-sky-soft);
-    font: 600 12px/1 var(--font-text);
-    color: var(--accent-sky-deep);
-    cursor: pointer;
-  }
-  .grow:hover:not(:disabled) { background: var(--bg-surface); }
-  .grow:disabled { cursor: default; opacity: 0.6; }
+  .grow { margin-left: auto; }
   .heading { display: grid; gap: 2px; }
   h1 { margin: 0; }
   .meta { margin: 0; font: 600 13px/1.3 var(--font-text); color: var(--ink-secondary); }

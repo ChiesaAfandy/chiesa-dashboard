@@ -48,7 +48,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="card" data-hit onclick={peek}>
   <div class="head">
-    <button class="tag" title="Open panel" onclick={(e) => { e.stopPropagation(); ctx.open('calendar', 'week'); }}><span class="tag-diamond"></span>This week</button>
+    <button class="tag" title="Expand" onclick={(e) => { e.stopPropagation(); ctx.open('calendar', 'week'); }}><span class="tag-diamond"></span>This week</button>
     <span class="meta label-s">{range} · {planned} planned{closed ? ` · ${closed} ${closed === 1 ? 'day' : 'days'} closed` : ''}</span>
   </div>
 
@@ -72,7 +72,7 @@
     {:else}
       <span class="next quiet">Nothing timed in the next two weeks</span>
     {/if}
-    <button class="open" onclick={(e) => { e.stopPropagation(); peek(); }}>Peek ›</button>
+    <button class="btn small quiet open" onclick={(e) => { e.stopPropagation(); peek(); }}>Open ›</button>
   </div>
 </div>
 
@@ -126,6 +126,5 @@
   b { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .next { color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .next.quiet { color: var(--ink-secondary); }
-  .open { margin-left: auto; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
-  .open:hover { text-decoration: underline; }
+  .open { margin-left: auto; }
 </style>

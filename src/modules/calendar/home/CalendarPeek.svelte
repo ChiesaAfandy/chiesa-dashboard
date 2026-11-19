@@ -84,7 +84,7 @@
       </button>
     {/each}
   </div>
-  <p class="hint">One line per day · click a day for its panel</p>
+  <p class="hint">One line per day · click a day to open it</p>
 {:else if id === 'activity'}
   <p class="title"><span>This week</span><small>what you did, day by day</small></p>
   <div class="list">

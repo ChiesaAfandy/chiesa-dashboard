@@ -23,8 +23,8 @@
         { keys: 'Ctrl + K', does: 'Search', run: () => ctx.open('tools', 'search') },
         { keys: '?', does: 'This list' },
         { keys: 'Esc', does: 'Close the top thing' },
-        { keys: '← →', does: 'Flip a peek’s tabs' },
-        { keys: 'Click empty space', does: 'Close the peeks' },
+        { keys: '← →', does: 'Flip the tabs of what’s open' },
+        { keys: 'Click empty space', does: 'Close what’s open' },
       ],
     },
     {
