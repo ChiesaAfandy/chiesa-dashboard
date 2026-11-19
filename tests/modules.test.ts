@@ -14,7 +14,7 @@ function filesIn(dir: string): string[] {
 }
 
 describe('modules stay detachable', () => {
-  it('a module imports only core, ui, journal parts and itself', () => {
+  it('a module imports only core, ui, the shared kit and itself', () => {
     const problems: string[] = [];
     for (const moduleId of readdirSync(root).filter((n) => statSync(join(root, n)).isDirectory())) {
       for (const file of filesIn(join(root, moduleId))) {
@@ -26,9 +26,23 @@ describe('modules stay detachable', () => {
             inSrc.startsWith(`modules/${moduleId}/`) ||
             inSrc.startsWith('core/') ||
             inSrc.startsWith('ui/') ||
-            inSrc.startsWith('journal/');
+            inSrc.startsWith('kit/');
           if (!allowed) problems.push(`${file} imports ${path}`);
         }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('nothing outside modules/ imports a module (only the module list in modules/index.ts)', () => {
+    const src = join(import.meta.dirname, '../src');
+    const problems: string[] = [];
+    for (const file of filesIn(src).filter((f) => !f.includes('/src/modules/') && /\.(ts|svelte)$/.test(f))) {
+      const imports = [...readFileSync(file, 'utf8').matchAll(/from\s+'(\.[^']+)'/g)].map((m) => m[1]);
+      for (const path of imports) {
+        const target = join(file, '..', path).replaceAll('\\', '/');
+        const inSrc = target.split('/src/')[1] ?? '';
+        if (inSrc.startsWith('modules/') && inSrc !== 'modules') problems.push(`${file.split('/src/')[1]} imports ${path}`);
       }
     }
     expect(problems).toEqual([]);

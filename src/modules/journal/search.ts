@@ -5,10 +5,14 @@
 import { headings, parseDoc, sectionEntries, type Doc } from '../../core/format/doc';
 import type { Entry } from '../../core/model';
 import { ALSO, ARCHIVED, IDEAS, monthPlace, PAUSED, ROUTINES, type Place } from '../../core/places';
-import { parseRhythm, rhythmLabel } from '../../core/rules/routines';
+import { parseRhythm, rhythmLabel } from './rules/routines';
 import type { ModuleApi } from '../../core/modules';
+import { dayDoc, dayFilesBetween } from '../../core/dates';
+import { sectionText } from '../../core/format/doc';
+import { shortDate } from '../../core/rules/time';
 import { matches, wentNote, type SearchHit, type SearchQuery, type SearchSource } from '../../core/search';
-import { TOP3 } from '../../core/format/day';
+import { MIND } from './commands/day';
+import { LOG, TOP3 } from '../../core/format/day';
 
 const monthLabel = (month: string) => new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
@@ -76,6 +80,29 @@ export function journalSearchSource(files: ModuleApi['files']): SearchSource {
           if (matches(query, entry.text, entry.tag)) {
             hits.push({ group: `Archive · ${monthLabel(month)}`, order: 5, when: month, place: cameFrom(entry), entry, note: 'archived', archived: true });
           }
+        }
+      }
+    }
+    return hits;
+  };
+}
+
+/** The day files' answer: their Top 3 and Log lines (and notes under them), and "On my mind". */
+/** The day files: their Top 3 and Log lines (and notes under them), and "On my mind". `files` sees Days/. */
+export function daySearchSource(files: ModuleApi['vault']): SearchSource {
+  return async (query) => {
+    const hits: SearchHit[] = [];
+    const lastYear = Number(query.today.slice(0, 4)) + 1;
+    for (const date of await dayFilesBetween(files, '2000-01-01', `${lastYear}-12-31`)) {
+      const doc = await dayDoc(files, date);
+      if (!doc) continue;
+      const group = `Day · ${shortDate(date)}`;
+      for (const { entry } of [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)]) {
+        if (matches(query, entry.text, entry.tag)) hits.push({ group, order: 0, when: date, place: date, entry, note: wentNote(entry) });
+      }
+      for (const line of sectionText(doc, MIND).split('\n')) {
+        if (line.trim() && matches(query, line)) {
+          hits.push({ group, order: 0, when: date, place: date, entry: { mark: 'note', state: 'open', text: line.trim(), indent: 0 }, note: 'on my mind' });
         }
       }
     }

@@ -1,29 +1,34 @@
 <script lang="ts">
   // The Panel: a 680 × 770 paper container over the left column. Its tabs are
   // the open module's pages. Each page brings its own content; a page that is
-  // not built yet says so.
-  import { loaded, pageCtx } from '../../boot.svelte';
-  import { ui } from '../../state/ui.svelte';
+  // not built yet says so. One host per Home side (lane): the Journal's panel
+  // on the left can stay open beside the Calendar's on the right.
+  import { findPage, pageCtx } from '../../boot.svelte';
+  import { ui, type Side } from '../../state/ui.svelte';
+  import CloseButton from '../../ui/CloseButton.svelte';
 
-  const module = $derived(loaded.modules.find((m) => m.def.id === ui.panel?.module));
-  const page = $derived(module?.pages.find((p) => p.id === ui.panel?.page));
+  let { side }: { side: Side } = $props();
+  const open = $derived(ui.lanes[side].panel);
+  const found = $derived(open ? findPage(open.module, open.page) : undefined);
+  const module = $derived(found?.module);
+  const page = $derived(found?.page);
 </script>
 
-{#if ui.panel && module && page?.panel && page.frame === 'own'}
-  {#key `${module.def.id}:${page.id}`}<page.panel ctx={pageCtx} date={ui.panel.date} />{/key}
-{:else if ui.panel && module && page}
-  <section class="panel" data-hit aria-label="{module.def.name} · {page.name}">
+{#if open && module && page?.panel && page.frame === 'own'}
+  {#key `${module.def.id}:${page.id}`}<page.panel ctx={pageCtx} date={open.date} />{/key}
+{:else if open && module && page}
+  <section class="panel" data-hit aria-label="{module.def.name} · {page.name}" style:view-transition-name="level-{module.def.id}">
     <div class="tabs">
       {#each module.pages as tab}
         <button class="tab" class:active={tab.id === page.id}
           onclick={() => (ui.panel = { module: module.def.id, page: tab.id })}>{tab.name}</button>
       {/each}
-      <button class="close" onclick={() => (ui.panel = null)}>✕ Close <kbd>Esc</kbd></button>
+      <CloseButton ctx={pageCtx} module={module.def.id} onclick={() => (ui.lanes[side].panel = null)} />
     </div>
     <hr />
 
     {#if page.panel}
-      <page.panel ctx={pageCtx} date={ui.panel.date} />
+      <page.panel ctx={pageCtx} date={open.date} />
     {:else}
       <h1 class="title-l">{page.name}</h1>
       <div class="empty">
@@ -37,10 +42,10 @@
 <style>
   .panel {
     position: absolute;
-    left: 72px;
-    top: 24px;
+    left: var(--zone-edge);
+    top: var(--zone-top);
     width: 680px;
-    height: 770px;
+    height: var(--zone-panel-height);
     padding: 22px 25px 20px;
     display: flex;
     flex-direction: column;
@@ -53,7 +58,7 @@
   }
   /* Figma: tabs 76 × 30, radius 8; Close is a 101 × 30 pill. */
   .tabs { display: flex; gap: 4px; align-items: center; }
-  .tab, .close {
+  .tab {
     height: 30px;
     padding: 0 12px;
     background: rgb(255 255 255 / 0.92);
@@ -64,10 +69,8 @@
     color: var(--ink-secondary);
   }
   .tab { min-width: 76px; }
-  .tab:hover, .close:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
+  .tab:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
   .tab.active { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); font-weight: 700; }
-  .close { margin-left: auto; width: 101px; padding: 0 8px 0 12px; border-radius: 15px; color: var(--ink-primary); font-weight: 700; display: inline-flex; align-items: center; justify-content: space-between; }
-  kbd { padding: 2px 5px; border-radius: 5px; background: var(--accent-sky-soft); font: 700 12px/1 var(--font-text); color: var(--accent-sky-deep); }
   hr { width: 100%; margin: 0; border: none; border-top: 1px solid var(--journal-divider); }
   h1 { margin: 0; }
   .empty {

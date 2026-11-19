@@ -3,6 +3,8 @@
 // any other way.
 
 import type { Storage } from '../../platform/storage';
+import type { LogNote } from '../activity';
+import type { Entry } from '../model';
 
 /** What a command may use. */
 export interface Ctx {
@@ -20,6 +22,16 @@ export interface Result {
   undo?: () => Promise<void>;
   /** Shown as a toast, with an Undo button when `undo` exists. */
   toast?: string;
+  /** What the action log says about it (core/activity.ts), when the command knows best. */
+  log?: LogNote;
+}
+
+/** What `Command.log` may look at, after the command ran. */
+export interface LogLook {
+  result: Result;
+  today: string;
+  /** The line as it is now. */
+  find(place: string, id: string): Promise<Entry | undefined>;
 }
 
 export interface Command<P = any> {
@@ -28,6 +40,8 @@ export interface Command<P = any> {
   /** "Mark done": for the shortcuts list, and later for the assistant. */
   title: string;
   run(ctx: Ctx, params: P): Promise<Result>;
+  /** Describes a run for the action log. Missing (and no `result.log`): the log shows the title. */
+  log?(params: P, look: LogLook): Promise<LogNote | undefined> | LogNote | undefined;
 }
 
 export interface Registry {

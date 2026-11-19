@@ -4,6 +4,6 @@
 import type { ModuleDef } from '../core/modules';
 import calendar from './calendar/module';
 import journal from './journal/module';
-import tools from './tools/module';
+import focus from './focus/module';
 
-export const MODULES: ModuleDef[] = [journal, calendar, tools];
+export const MODULES: ModuleDef[] = [journal, calendar, focus];

@@ -1,27 +1,21 @@
-// Starts the app: picks where files live, builds the command registry,
-// loads the modules, and keeps "today" loaded.
-
 import { isTauri } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
-import { dayCommands } from './core/commands/day';
-import { monthCommands, previousMonth } from './core/commands/month';
-import { focusCommands } from './core/commands/focus';
-import { routineCommands } from './core/commands/routine';
-import { tagCommands } from './core/commands/tags';
-import { between, dayFileSource, loggedDays } from './core/dates';
-import { getMeta, sectionEntries } from './core/format/doc';
-import { monthPlace, placeOfPath, placePath, readPlace } from './core/places';
 import { entryCommands } from './core/commands/entry';
 import { moveCommands } from './core/commands/move';
-import { createRegistry, type Registry } from './core/commands/registry';
-import { top3Commands } from './core/commands/top3';
-import { readDoc } from './core/files';
-import { dayPath, newDayText } from './core/format/day';
-import { loadModules, type LoadedModule, type PageContext } from './core/modules';
-import { needsClosing, quietDays } from './core/rules/day';
-import { daySearchSource, queryOf, searchAll } from './core/search';
-import { addDays, journalDate } from './core/rules/time';
+import { createRegistry, type Command, type Registry, type Result } from './core/commands/registry';
+import { readActions, type LogNote } from './core/activity';
+import { findEntry } from './core/format/doc';
+import { tagCommands } from './core/commands/tags';
+import { createBoard } from './core/connections';
+import { between, loggedDays } from './core/dates';
+import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
+import { placeOfPath, readPlace } from './core/places';
+import { journalDate } from './core/rules/time';
+import { queryOf, searchAll } from './core/search';
 import { MODULES } from './modules';
+import { coreTools } from './features/tools/tools';
+import Clock from './features/home/Clock.svelte';
+import { getAutostart, notify, openFolder, setAlwaysOnTop, setAutostart } from './platform/native';
 import { sampleFiles } from './platform/sample';
 import type { Storage } from './platform/storage';
 import { memoryStorage } from './platform/storage.memory';
@@ -29,15 +23,17 @@ import { tauriStorage } from './platform/storage.tauri';
 import { deviceName, pickVault, savedVault } from './platform/vault';
 import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
-import { startReminders } from './state/reminders.svelte';
+import { snoozedFor, startReminders } from './state/reminders.svelte';
 import { backupFolder, backupToday, guarded, retryUnsaved, safety } from './state/safety.svelte';
-import { getAutostart, openFolder, setAlwaysOnTop, setAutostart } from './platform/native';
-import { journal, loadDay, loadPage, watchDays } from './state/journal.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
-import { noteResult, report, setOverlayMode, showToast, ui } from './state/ui.svelte';
+import { bothOpen, clearLanes, closeModule, noteResult, report, setLaneOf, setOverlayMode, showToast, ui } from './state/ui.svelte';
+import { tick } from 'svelte';
+import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
 let registry: Registry | undefined;
 let storage: Storage;
+/** Where modules offer things to each other (core/connections.ts). */
+const board = createBoard();
 
 /** The modules that are switched on, with their pages and rituals. Filled by `start`. */
 export const loaded: { modules: LoadedModule[] } = $state({ modules: [] });
@@ -53,10 +49,89 @@ export async function run(name: string, params?: unknown): Promise<void> {
   }
 }
 
+/**
+ * Finds a page: in the module itself, or in a module that joins its shelf
+ * (Focus joins "tools"). Undefined when it is not there (its module is off).
+ */
+export function findPage(moduleId: string, pageId: string) {
+  for (const module of loaded.modules) {
+    if (module.def.id !== moduleId && module.def.menu !== moduleId) continue;
+    const page = module.pages.find((p) => p.id === pageId);
+    if (page) return { module, page };
+  }
+  return undefined;
+}
+
+/**
+ * The side of Home a panel covers (docs/HOME-LAYOUT.md): a panel always sits
+ * on one side and covers that column: its module's widget side (the Calendar
+ * right), or the left. Centre tools (Search, Capture) cover nothing.
+ */
+export function panelSide(panel: { module: string; page: string } | null): 'left' | 'right' | null {
+  if (!panel) return null;
+  const found = findPage(panel.module, panel.page);
+  if (!found) return null;
+  if (found.page.place === 'centre') return null;
+  if (found.page.frame !== 'own') return 'left';
+  return found.module.widgets.length ? pageCtx.sideOf(found.module.def.id) : 'left';
+}
+// Home's lanes (state/ui.svelte.ts): a peek goes to its module's side, a panel to the side it covers.
+setLaneOf((what) => ('quick' in what ? pageCtx.sideOf(what.quick.split(':')[0]) : (panelSide(what.panel) ?? 'left')));
+
+/**
+ * Where the open page is (peek, panel or full page), as module + panel page id.
+ * With two lanes open, `of` says which module's (the level control asking).
+ */
+function openPage(of?: string): { module: string; page: string; date?: string } | undefined {
+  if (ui.book) {
+    const module = loaded.modules.find((m) => m.def.id === ui.book!.module) ?? loaded.modules.find((m) => m.pages.some((p) => p.full && p.id === ui.book!.page));
+    return module && { module: module.def.id, page: ui.book.page, date: ui.book.date };
+  }
+  const lanes = [ui.lanes[ui.recent], ui.lanes[ui.recent === 'left' ? 'right' : 'left']];
+  const lane = (of && lanes.find((l) => l.panel?.module === of || l.quick?.split(':')[0] === of)) || lanes[0];
+  if (lane.panel) return { module: lane.panel.module, page: lane.panel.page, date: lane.panel.date };
+  if (lane.quick) {
+    const [module, id] = lane.quick.split(':');
+    const peek = loaded.modules.find((m) => m.def.id === module)?.peeks.find((p) => p.id === id);
+    return peek && { module, page: peek.panel };
+  }
+  return undefined;
+}
+
+/** The same page at another level: its peek page, its panel, or its full page (or the one it points to). */
+function levelTarget(level: 1 | 2 | 3, of?: string): { level: 1 | 2 | 3; module: string; page: string; date?: string } | undefined {
+  const at = openPage(of);
+  if (!at) return undefined;
+  const module = loaded.modules.find((m) => m.def.id === at.module);
+  const page = module?.pages.find((p) => p.id === at.page);
+  if (!module || !page) return undefined;
+  if (level === 1) {
+    const peek = module.peeks.find((p) => p.panel === page.id);
+    return peek && { level, module: module.def.id, page: peek.id };
+  }
+  if (level === 2) return page.panel ? { level, module: module.def.id, page: page.id, date: at.date } : undefined;
+  const full = page.full ? page : module.pages.find((p) => p.id === page.fullPage && p.full);
+  return full && { level, module: module.def.id, page: full.id, date: at.date };
+}
+
+/**
+ * Moving between levels (peek ⇄ panel ⇄ full page): the open frame grows or
+ * shrinks into the next one (a view transition; frames of one module share the
+ * name `level-<module>`). Off with Reduce motion, or where the browser has none.
+ */
+export function morph(change: () => void): void {
+  const doc = document as Document & { startViewTransition?: (update: () => Promise<void>) => unknown };
+  if (device.reduceMotion || !doc.startViewTransition) return change();
+  doc.startViewTransition(async () => {
+    change();
+    await tick();
+  });
+}
+
 /** What pages and rituals get (see PageContext in core/modules.ts). */
 export const pageCtx: PageContext = {
   get today() {
-    return journal.today;
+    return vault.today;
   },
   get now() {
     return clock.now;
@@ -67,52 +142,85 @@ export const pageCtx: PageContext = {
   get clock() {
     return settings.clock;
   },
-  day: (date) => journal.days[date],
+  day: (date) => vault.days[date],
   async ensureDay(date) {
-    if (!journal.days[date]) await loadDay(storage, date);
+    if (!vault.days[date]) await loadDay(storage, date);
   },
   run,
+  has: (module, page) => !!findPage(module, page),
   open(module, page, date) {
+    const found = findPage(module, page);
+    if (!found) return; // its module is switched off
+    if (found.page.place === 'centre') {
+      ui.tool = { module: found.module.def.id, page }; // over the middle, the lanes stay
+      ui.menuOpen = false;
+      ui.shelf = null;
+      return;
+    }
+    ui.tool = null;
     ui.book = null;
-    ui.panel = { module, page, date: date && date !== journal.today ? date : undefined };
-    ui.ritual = null;
-    ui.quick = null;
+    // Always the page's own module (Focus, not the "tools" shelf it joins), so the level control finds it.
+    ui.panel = { module: found.module.def.id, page, date: date && date !== vault.today ? date : undefined };
+    ui.ritual = null; // (the panel took its lane; the other lane stays open)
     ui.menuOpen = false;
     ui.shelf = null;
   },
-  close() {
+  close(module) {
     if (ui.book?.ritual) ui.book = { ...ui.book, ritual: undefined }; // back to the Book's own page
-    ui.panel = null;
+    if (module) closeModule(module);
+    else if (ui.tool) ui.tool = null;
+    else ui.panel = null;
     ui.ritual = null;
   },
   intentionFor,
   get version() {
-    return journal.version;
+    return vault.version;
   },
-  page: (place) => journal.pages[place],
+  page: (place) => vault.pages[place],
   async ensurePage(place) {
-    if (!journal.pages[place]) await loadPage(storage, place);
+    if (!vault.pages[place]) await loadPage(storage, place);
   },
-  between: (from, to) => between([dayFileSource(storage), ...loaded.modules.flatMap((m) => m.dateSources)], from, to),
+  between: (from, to) => between(loaded.modules.flatMap((m) => m.dateSources), from, to),
   loggedDays: (from, to) => loggedDays(storage, from, to),
-  openFull(page, date, ritual) {
-    ui.book = { page, date: date && date !== journal.today ? date : undefined, ritual };
-    ui.panel = null;
+  openFull(page, date, ritual, module) {
+    ui.tool = null;
+    const back = ui.book?.back ?? clearLanes(); // Esc on the full page brings these back
+    ui.book = { page, date: date && date !== vault.today ? date : undefined, ritual, module, back };
     ui.ritual = null;
-    ui.quick = null;
     ui.menuOpen = false;
     ui.shelf = null;
   },
+  level: {
+    get current() {
+      return ui.book ? 3 : ui.panel ? 2 : ui.quick ? 1 : 0;
+    },
+    can: (level, of) => !!levelTarget(level, of),
+    go(level, of) {
+      const target = levelTarget(level, of);
+      if (!target) return;
+      morph(() => {
+        if (target.level === 1) {
+          ui.book = null;
+          ui.quick = `${target.module}:${target.page}`; // takes its panel's lane
+        } else if (target.level === 2) pageCtx.open(target.module, target.page, target.date);
+        else pageCtx.openFull(target.page, target.date, undefined, target.module);
+      });
+    },
+  },
+  MainClock: Clock,
+  sideOf(module) {
+    const widget = loaded.modules.find((m) => m.def.id === module)?.widgets[0];
+    return widget ? (device.widgetSides[widget.id] ?? widget.side) : 'left';
+  },
   ritual(id, options = {}) {
     ui.ritual = { id, ...options };
-    ui.panel = null;
-    ui.quick = null;
+    clearLanes();
+    ui.tool = null;
     ui.menuOpen = false;
     ui.shelf = null;
   },
   search(text, options = {}) {
-    const sources = [daySearchSource(storage), ...loaded.modules.flatMap((m) => m.searchSources)];
-    return searchAll(sources, queryOf(text, journal.today, options.archived));
+    return searchAll(loaded.modules.flatMap((m) => m.searchSources), queryOf(text, vault.today, options.archived));
   },
   openHit(hit) {
     const kind = hit.place.startsWith('month:') ? 'month' : /^\d{4}-\d{2}-\d{2}$/.test(hit.place) ? 'day' : hit.place;
@@ -124,6 +232,58 @@ export const pageCtx: PageContext = {
     setOverlayMode(!ui.overlay);
   },
   focus: focusApi,
+  get view() {
+    return ui;
+  },
+  peek(module, page) {
+    const m = loaded.modules.find((x) => x.def.id === module);
+    const first = m?.peeks[0];
+    if (!first) return;
+    const last = ui.lastPeek[module];
+    const key = page ? `${module}:${page}` : last && m.peeks.some((p) => `${module}:${p.id}` === last) ? last : `${module}:${first.id}`;
+    morph(() => (ui.quick = key));
+  },
+  linked: {
+    get day() {
+      return ui.linked && bothOpen() ? ui.day : null;
+    },
+    get on() {
+      return ui.linked;
+    },
+    get applies() {
+      return bothOpen();
+    },
+    pick(date) {
+      if (!ui.linked || !bothOpen()) return false;
+      ui.day = date === vault.today ? null : date;
+      // A panel open on either side follows too (the Journal's Day panel, the Calendar's month).
+      for (const side of ['left', 'right'] as const) {
+        const panel = ui.lanes[side].panel;
+        if (panel) ui.lanes[side].panel = { ...panel, date: ui.day ?? undefined };
+      }
+      return true;
+    },
+    toggle() {
+      ui.linked = !ui.linked;
+      ui.day = null;
+    },
+  },
+  ask: (name) => board.ask(name),
+  routeCapture(text, options = {}) {
+    for (const router of loaded.modules.flatMap((m) => m.captureRouters)) {
+      const route = router(text, { ...options, today: vault.today });
+      if (route) return route;
+    }
+    return null;
+  },
+  snoozedUntil: (title) => snoozedFor(title),
+  notify(title, body) {
+    void notify(title, body);
+  },
+  log(action, note) {
+    void appendHistory(action, undefined, note).catch(report);
+  },
+  actions: (month) => readActions(storage, month, Object.fromEntries((registry?.list() ?? []).map((c) => [c.name, c.title]))),
   prefs: {
     get shared() {
       return settings;
@@ -143,7 +303,7 @@ export const pageCtx: PageContext = {
     get backup() {
       return { ...safety.backup, folder: backupFolder() };
     },
-    backupNow: () => backupToday(journal.today),
+    backupNow: () => backupToday(vault.today),
     openFolder(which) {
       void openFolder(which === 'logs' ? 'logs' : which === 'vault' ? safety.vault : backupFolder()).catch((error) => showToast(String(error)));
     },
@@ -163,22 +323,47 @@ export async function boot(): Promise<void> {
   }
 }
 
+/** What the dashboard shows right now, in words (for reports). */
+function onScreen(): string {
+  const side = (s: 'left' | 'right') => ui.lanes[s].panel ? `${ui.lanes[s].panel!.module}:${ui.lanes[s].panel!.page} panel` : ui.lanes[s].quick ? `${ui.lanes[s].quick} peek` : null;
+  const parts = [
+    ui.book ? `full page ${ui.book.module ?? 'journal'}:${ui.book.page}${ui.book.ritual ? ` (${ui.book.ritual})` : ''}` : 'Home',
+    side('left') && `left: ${side('left')}`,
+    side('right') && `right: ${side('right')}`,
+    ui.tool && `tool: ${ui.tool.module}:${ui.tool.page}`,
+    ui.ritual && `ritual: ${ui.ritual.id}`,
+    focusApi.state.phase !== 'idle' && `focus: ${focusApi.state.phase}`,
+    ui.menuOpen && 'menu open',
+    ui.overlay && 'overlay on',
+  ];
+  return parts.filter(Boolean).join(', ');
+}
+
 async function bootSteps(): Promise<void> {
   if (isTauri()) {
+    const folder = savedVault();
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
-    // The small Capture window (Ctrl+Alt+.): it asks for today and the tags,
-    // and sends the line here to be written (with Undo in the toast).
-    void listen('capture-hello', () => void emitTo('capture', 'capture-context', { today: journal.today || journalDate(new Date(), settings.clock), tags: settings.tags }));
-    void listen<{ name: string; params: unknown }>('capture', ({ payload }) => {
-      if (ui.stage === 'ready') void run(payload.name, payload.params);
+    // The small Capture window (Ctrl+Alt+.) only draws the box. It asks here
+    // where a line would go (the modules decide), and sends it here to be
+    // written (with Undo in the toast).
+    void listen('capture-hello', () => void emitTo('capture', 'capture-context', { today: vault.today || journalDate(new Date(), settings.clock), tags: settings.tags }));
+    // The Report box (Ctrl+Alt+/) asks what is on screen, so each report says where it happened.
+    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen(), vault: savedVault() ?? '' }));
+    void listen<{ open: number }>('report-saved', ({ payload }) => showToast(`Report saved · ${payload.open} open`));
+    void listen<{ text: string; mark: string; ask: number }>('capture-route', ({ payload }) => {
+      const route = ui.stage === 'ready' ? pageCtx.routeCapture(payload.text, { mark: payload.mark as never }) : null;
+      void emitTo('capture', 'capture-routed', { ask: payload.ask, route });
     });
-    const vault = savedVault();
-    if (!vault) {
+    void listen<{ text: string; mark: string }>('capture', ({ payload }) => {
+      const route: CaptureRoute | null = ui.stage === 'ready' ? pageCtx.routeCapture(payload.text, { mark: payload.mark as never }) : null;
+      if (route?.body) void run(route.name, route.params);
+    });
+    if (!folder) {
       ui.stage = 'vault';
       return;
     }
-    safety.vault = vault;
-    await start(tauriStorage(vault));
+    safety.vault = folder;
+    await start(tauriStorage(folder));
   } else {
     // Plain browser: pretend files, with a sample day.
     await start(memoryStorage(sampleFiles(journalDate(new Date()))));
@@ -206,17 +391,22 @@ async function start(chosen: Storage): Promise<void> {
   }, 30_000);
   ui.starting = 'reading settings.json';
   ui.welcome = await loadSettings(storage);
+  // Browser only, for trying things: ?off=journal starts with that module switched off.
+  if (!isTauri()) for (const id of new URLSearchParams(location.search).getAll('off')) settings.modules[id] = false;
 
   registry = createRegistry(
-    { files: storage, now: () => new Date(), today: () => journal.today || journalDate(new Date(), settings.clock), changed },
+    { files: storage, now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
     (command, params, result) => {
       noteResult(result);
-      if (result.undo) void writeHistory(command.name, params);
+      if (result.undo || result.log) void writeHistory(command, params, result).catch(report);
     },
   );
-  [...entryCommands, ...moveCommands, ...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...tagCommands].forEach((command) => registry!.add(command));
+  // The core's own commands: lines in any page, moving, tags. Modules add theirs in setup.
+  [...entryCommands, ...moveCommands, ...tagCommands].forEach((command) => registry!.add(command));
   ui.starting = 'loading modules';
-  loaded.modules = loadModules(MODULES, settings.modules, { storage, registry });
+  const modules = loadModules(MODULES, settings.modules, { storage, registry, board, ctx: pageCtx });
+  // The core's Tools entry (Capture, Search, Settings) sits among them, after the first two.
+  loaded.modules = [...modules.slice(0, 2), coreTools(), ...modules.slice(2)];
 
   ui.starting = "opening today's page";
   await openToday();
@@ -224,15 +414,38 @@ async function start(chosen: Storage): Promise<void> {
   startReminders();
   void setAlwaysOnTop(device.alwaysOnTop);
   startFocus({
-    run,
-    today: () => journal.today,
+    // Asked each time: the Journal may be off (then only the action log keeps it).
+    get note() {
+      const under = board.ask('noteUnder');
+      const edit = board.ask('editNote');
+      return under && edit ? { under, edit } : undefined;
+    },
+    log: (action, note) => pageCtx.log(action, note),
+    today: () => vault.today,
     // Time is up: show Focus (its done card), unless the Book or a ritual is on screen.
     onFinished: () => {
-      if (!ui.book && !ui.ritual) pageCtx.open('tools', 'focus');
+      if (!ui.book && !ui.ritual) board.ask('focusCard')?.show();
     },
   });
-  watchDays(storage, () => void refreshEvening());
+  watchDays(storage, () => void runBackground());
+  setInterval(() => void runBackground(), 15_000);
   ui.stage = 'ready';
+}
+
+/**
+ * The modules' background jobs (Journal: today's file, the evening state,
+ * the close-the-day pop-up), then today's dated items for the clock ring,
+ * next-up and reminders.
+ */
+async function runBackground(): Promise<void> {
+  for (const job of loaded.modules.flatMap((m) => m.background)) {
+    try {
+      await job(pageCtx);
+    } catch (error) {
+      report(error); // an extra: say so, keep the app running
+    }
+  }
+  if (vault.today) vault.items = await pageCtx.between(vault.today, vault.today).catch(() => []);
 }
 
 /** After a command: reload the journal files it touched that are on screen. */
@@ -242,67 +455,44 @@ async function changed(paths: string[]): Promise<void> {
     const place = placeOfPath(path);
     if (!place) continue;
     any = true;
-    if (journal.days[place] || place === journal.today) await loadDay(storage, place);
-    else if (journal.pages[place]) await loadPage(storage, place);
+    if (vault.days[place] || place === vault.today) await loadDay(storage, place);
+    else if (vault.pages[place]) await loadPage(storage, place);
   }
   if (any) {
-    journal.version++;
-    await refreshEvening();
+    vault.version++;
+    await runBackground();
   }
 }
 
-/** Makes sure today's file exists and is loaded. Runs again when the day turns (04:00). */
+/** Turns to the new day and loads it. Runs again when the day turns (04:00). (The Journal writes the day file.) */
 export async function openToday(): Promise<void> {
   const today = journalDate(clock.now, settings.clock);
-  if (today === journal.today) return;
-  if ((await storage.read(dayPath(today))) === null) {
-    await storage.write(dayPath(today), newDayText(today, intentionFor(today)));
-  }
+  if (today === vault.today) return;
   await loadDay(storage, today);
-  journal.today = today;
-  await refreshEvening();
+  vault.today = today;
+  await runBackground();
   void backupToday(today); // once a day: does nothing when today's zip exists
 }
 
-/** Yesterday not closed? Quiet days before today? */
-async function refreshEvening(): Promise<void> {
-  // The reminders are extras: if reading them fails, say so but keep the app running.
-  try {
-    await readReminders();
-  } catch (error) {
-    report(error);
-  }
-}
-
-async function readReminders(): Promise<void> {
-  const today = journal.today;
-  if (!today) return;
-  const read = async (date: string) => {
-    const text = await storage.read(dayPath(date));
-    return text === null ? null : readDoc(storage, dayPath(date));
-  };
-  journal.yesterdayLate = needsClosing(await read(addDays(today, -1)));
-  journal.quiet = journal.yesterdayLate ? [] : await quietDays(read, today);
-  journal.monthDue = await monthStartDue(today.slice(0, 7));
-}
-
 /**
- * Month start is due when this month has not started yet and the journal was
- * used for planning before: last month had a plan, or Future holds something
- * for this month. (A routine added mid-month does not start it.)
+ * The action log: one line per change, one file per device and month
+ * (.dashboard/history/2026-11.pc-voqk.jsonl). Every command that changed
+ * something lands here; modules add their own actions with ctx.log.
  */
-async function monthStartDue(month: string): Promise<string | null> {
-  if (getMeta(await readPlace(storage, monthPlace(month)), 'started')) return null;
-  const lastMonthUsed = (await storage.read(placePath(monthPlace(previousMonth(month))))) !== null;
-  const future = await readPlace(storage, 'future');
-  const forThisMonth = sectionEntries(future, month).some(({ entry }) => entry.mark !== 'task' || entry.state === 'open');
-  return lastMonthUsed || forThisMonth ? month : null;
+async function writeHistory(command: Command, params: unknown, result: Result): Promise<void> {
+  const find = async (place: string, id: string) => findEntry(await readPlace(storage, place), id)?.entry;
+  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other', item: command.title, matters: false };
+  await appendHistory(command.name, params, note);
 }
 
-/** The edit trail: one line per change, one file per device and month. */
-async function writeHistory(command: string, params: unknown): Promise<void> {
+async function appendHistory(command: string, params: unknown, log: LogNote): Promise<void> {
   const now = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const line = JSON.stringify({ at: now.toISOString(), by: 'user', command, params });
+  const line = JSON.stringify({ at: now.toISOString(), by: 'user', command, params, log });
   await storage.append(`.dashboard/history/${month}.${deviceName()}.jsonl`, line + '\n');
 }
+
+// The app wires itself together at start (boot sets the lane rule in ui, modules
+// register once). Swapping one of these in place while running would leave the
+// halves pointing at different copies, so a change here reloads the page instead.
+import.meta.hot?.accept(() => location.reload());

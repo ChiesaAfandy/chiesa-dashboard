@@ -1,17 +1,17 @@
 // Phase 3: Month, Future, Someday, Routines, Month start and the date spine.
 import { describe, expect, it } from 'vitest';
-import { dayCommands } from '../src/core/commands/day';
+import { dayCommands } from '../src/modules/journal/commands/day';
 import { entryCommands } from '../src/core/commands/entry';
-import { monthCommands, previousMonth } from '../src/core/commands/month';
+import { monthCommands, previousMonth } from '../src/modules/journal/commands/month';
 import { moveCommands } from '../src/core/commands/move';
 import { createRegistry } from '../src/core/commands/registry';
-import { routineCommands } from '../src/core/commands/routine';
-import { top3Commands } from '../src/core/commands/top3';
+import { routineCommands } from '../src/modules/journal/commands/routine';
+import { top3Commands } from '../src/modules/journal/commands/top3';
 import { dayFileSource, loggedDays } from '../src/core/dates';
 import { findMonth } from '../src/core/format/dates';
 import { dayPath } from '../src/core/format/day';
 import { newPlaceText } from '../src/core/places';
-import { isDue, isOnTrack, parseRhythm, formatRhythm, strip, weekCount } from '../src/core/rules/routines';
+import { isDue, isOnTrack, parseRhythm, formatRhythm, strip, weekCount } from '../src/modules/journal/rules/routines';
 import { memoryStorage } from '../src/platform/storage.memory';
 
 const TODAY = '2026-11-17'; // a Tuesday

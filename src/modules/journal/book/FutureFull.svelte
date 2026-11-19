@@ -2,14 +2,14 @@
   // Future · Full page (Figma "Future · Full page"): the quarter over both
   // pages. Left: last month and this month; right: the months ahead and the
   // open line after the last one. Each page scrolls on its own.
-  import { previousMonth } from '../../../core/commands/month';
+  import { previousMonth } from '../commands/month';
   import type { DateItem, PageProps } from '../../../core/modules';
   import { dateOf, isoDate, monthName, nextMonth } from '../../../core/rules/time';
-  import BookHead from '../../../journal/BookHead.svelte';
-  import DateRow from '../../../journal/DateRow.svelte';
-  import JournalRow from '../../../journal/JournalRow.svelte';
-  import OpenLine from '../../../journal/OpenLine.svelte';
-  import Section from '../../../journal/Section.svelte';
+  import BookHead from '../parts/BookHead.svelte';
+  import DateRow from '../parts/DateRow.svelte';
+  import JournalRow from '../parts/JournalRow.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
+  import Section from '../parts/Section.svelte';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import { futureMonth, futureMonths } from '../lists';
 

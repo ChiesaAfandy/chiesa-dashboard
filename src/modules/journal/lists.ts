@@ -1,6 +1,6 @@
 // Reading the Journal's list pages (the files are described in core/places.ts).
 
-import { TICKS } from '../../core/commands/routine';
+import { TICKS } from './commands/routine';
 import { TOP3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
 import { ALSO, IDEAS, PAUSED, ROUTINES } from '../../core/places';

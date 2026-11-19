@@ -7,11 +7,11 @@
   import { getMeta, sectionEntries } from '../../core/format/doc';
   import type { PageProps } from '../../core/modules';
   import { addDays, longDate, shortDate } from '../../core/rules/time';
-  import EmptyCard from '../../journal/EmptyCard.svelte';
-  import JournalRow from '../../journal/JournalRow.svelte';
-  import OpenLine from '../../journal/OpenLine.svelte';
-  import PageHead from '../../journal/PageHead.svelte';
-  import Section from '../../journal/Section.svelte';
+  import EmptyCard from './parts/EmptyCard.svelte';
+  import JournalRow from './parts/JournalRow.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
+  import PageHead from './parts/PageHead.svelte';
+  import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
   import RoutineTicks from './RoutineTicks.svelte';
 
@@ -62,7 +62,7 @@
 </script>
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('day', date)} tag={kind} title={longDate(date)} {meta}
+  <PageHead {ctx} onfull={() => ctx.openFull('day', date)} tag={kind} title={longDate(date)} {meta}
     note={date < ctx.today ? 'Looking back. Adding a line here writes to that day.' : date > ctx.today ? 'Planning ahead. Adding a line here writes to that day.' : ''}
     nav={{ back: () => go(addDays(date, -1)), home: () => go(ctx.today), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: 'Today', nextLabel: short(addDays(date, 1)), atHome: date === ctx.today }} />
 

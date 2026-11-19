@@ -15,7 +15,13 @@ const DEFAULTS: Settings = {
   tags: DEFAULT_TAGS,
   clock: DEFAULT_CLOCK,
   intentions: ["Be actionable with my tasks, so that I don't waste my life."],
-  reminders: { before: 15, closeDay: true },
+  reminders: {
+    before: 15,
+    closeDay: true,
+    nudges: ['Drink some water', 'Stretch your shoulders and neck', 'Look away from the screen for 20 seconds', 'Breathe out slowly, twice', 'Sit up straight'],
+    nudgeEvery: 30,
+  },
+  focus: { goal: 4, breakNudges: true },
 };
 
 const PATH = '.dashboard/settings.json';
@@ -37,6 +43,7 @@ export async function loadSettings(storage: Storage): Promise<boolean> {
     Object.assign(settings, DEFAULTS, saved, {
       clock: { ...DEFAULT_CLOCK, ...saved.clock },
       reminders: { ...DEFAULTS.reminders, ...saved.reminders },
+      focus: { ...DEFAULTS.focus, ...saved.focus },
     });
   } catch {
     // A broken settings file must not stop the app; the defaults stay in use.
@@ -67,7 +74,7 @@ export function intentionFor(date: string): string {
 const DEVICE_KEY = 'device';
 
 function loadDevice(): DevicePrefs {
-  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '' };
+  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {} };
   try {
     // "overlay" was saved on its own before Phase 5.
     const old = localStorage.getItem('overlay') === 'on';

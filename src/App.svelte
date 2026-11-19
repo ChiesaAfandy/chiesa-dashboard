@@ -3,11 +3,13 @@
   // Standalone mode draws the sky background; overlay mode is transparent and
   // lets clicks through wherever nothing is marked `data-hit`.
   import { onMount } from 'svelte';
-  import { boot, openToday, pageCtx } from './boot.svelte';
+  import { applyLayoutVars } from './core/rules/layout';
+  import { boot, morph, openToday, pageCtx } from './boot.svelte';
   import Book from './features/book/Book.svelte';
   import Home from './features/home/Home.svelte';
   import ChooseVault from './features/shell/ChooseVault.svelte';
   import PanelHost from './features/shell/PanelHost.svelte';
+  import ToolHost from './features/shell/ToolHost.svelte';
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, watchHitRects } from './platform/overlay';
   import { setTyping } from './platform/native';
@@ -18,6 +20,7 @@
   import { back, report, ui } from './state/ui.svelte';
   import Problem from './ui/Problem.svelte';
   import Toast from './ui/Toast.svelte';
+  import ContextMenu from './features/shell/ContextMenu.svelte';
 
   onMount(() => {
     // Errors outside rendering (timers, clicks, file reads) land on screen too.
@@ -64,13 +67,21 @@
   });
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && back()) event.preventDefault();
+    if (event.key === 'Escape') {
+      // From a full page opened from a peek or panel, Esc steps back to them (shrinking into place).
+      const stepBack = !!ui.book?.back && !ui.welcome && !ui.adding && !ui.ritual;
+      if (stepBack) morph(() => void back());
+      if (stepBack || back()) event.preventDefault();
+    }
     // Ctrl+K: Search on Home (the Full page has its own bar for it).
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && ui.stage === 'ready' && !ui.book) {
       event.preventDefault();
       pageCtx.open('tools', 'search');
     }
   }
+
+  // Home's zones as CSS variables (core/rules/layout.ts, docs/HOME-LAYOUT.md).
+  applyLayoutVars();
 </script>
 
 <svelte:window {onkeydown} />
@@ -88,12 +99,15 @@
         <Book />
       {:else}
         <Home />
-        <PanelHost />
+        <PanelHost side="left" />
+        <PanelHost side="right" />
+        <ToolHost />
       {/if}
       <RitualHost />
       <ReminderCard />
       <NotSaved />
       <Toast />
+      <ContextMenu />
       {#snippet failed(_error, reset)}
         <Problem text={ui.problem ?? 'Unknown error'} fatal onclose={() => { ui.problem = null; ui.book = null; reset(); }} />
       {/snippet}

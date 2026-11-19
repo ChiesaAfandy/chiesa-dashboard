@@ -2,7 +2,7 @@
   // The Coming months widget (Book, Someday page): what is planned for the next two months.
   import type { DateItem, PageProps } from '../../../core/modules';
   import { dateOf, isoDate, nextMonth } from '../../../core/rules/time';
-  import WidgetCard from '../../../journal/WidgetCard.svelte';
+  import WidgetCard from '../parts/WidgetCard.svelte';
   import { futureMonth } from '../lists';
 
   let { ctx }: PageProps = $props();

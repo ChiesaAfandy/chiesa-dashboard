@@ -2,6 +2,7 @@ mod capture;
 mod files;
 mod notify;
 mod overlay;
+mod report;
 mod safety;
 mod startup;
 mod tray;
@@ -51,11 +52,17 @@ pub fn run() {
             None,
         ))
         // Ctrl+Alt+. from any app: the small Capture box (src/capture.rs).
+        // Ctrl+Alt+/ : a screenshot + the Report box (src/report.rs).
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
-                    if event.state() == ShortcutState::Pressed && *shortcut == capture::shortcut() {
+                    if event.state() != ShortcutState::Pressed {
+                        return;
+                    }
+                    if *shortcut == capture::shortcut() {
                         capture::show(app);
+                    } else if *shortcut == report::shortcut() {
+                        report::open(app);
                     }
                 })
                 .build(),
@@ -77,7 +84,11 @@ pub fn run() {
             files::write_text,
             files::append_text,
             files::modified,
-            files::list_dir
+            files::list_dir,
+            report::report_here,
+            report::report_save,
+            report::report_recent_recording,
+            report::report_discard
         ])
         .setup(|app| {
             if cfg!(debug_assertions) {
@@ -92,9 +103,13 @@ pub fn run() {
             }
             tray::create(app)?;
             capture::create(app.handle())?;
-            // Another program may already own the key; the app still runs without it.
+            report::create(app.handle())?;
+            // Another program may already own a key; the app still runs without it.
             if let Err(error) = app.global_shortcut().register(capture::shortcut()) {
                 log::warn!("Ctrl+Alt+. is taken by another program: {error}");
+            }
+            if let Err(error) = app.global_shortcut().register(report::shortcut()) {
+                log::warn!("Ctrl+Alt+/ is taken by another program: {error}");
             }
             overlay::start(app.handle().clone());
             Ok(())

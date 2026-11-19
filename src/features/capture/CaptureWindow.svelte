@@ -6,11 +6,12 @@
   import { emitTo, listen } from '@tauri-apps/api/event';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { onMount } from 'svelte';
-  import type { CaptureRoute } from '../../core/capture';
+  import type { CaptureRoute } from '../../core/modules';
+  import type { Mark } from '../../core/model';
   import type { Tag } from '../../core/model';
   import { journalDate, shortDate } from '../../core/rules/time';
   import { settings } from '../../state/settings.svelte';
-  import CaptureBox from '../../journal/CaptureBox.svelte';
+  import CaptureBox from '../../kit/CaptureBox.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
 
   let today = $state(journalDate(new Date()));
@@ -41,14 +42,29 @@
     return () => stops.forEach((stop) => void stop.then((off) => off()));
   });
 
-  function save(route: CaptureRoute) {
-    void emitTo('main', 'capture', { name: route.name, params: route.params });
+  // Where a line goes is the dashboard's to say (its modules decide): ask it.
+  let asked = 0;
+  const waiting = new Map<number, (route: CaptureRoute | null) => void>();
+  void listen<{ ask: number; route: CaptureRoute | null }>('capture-routed', ({ payload }) => {
+    waiting.get(payload.ask)?.(payload.route);
+    waiting.delete(payload.ask);
+  });
+  function where(text: string, mark: Mark): Promise<string> {
+    const ask = ++asked;
+    return new Promise((done) => {
+      waiting.set(ask, (route) => done(route?.where ?? ''));
+      void emitTo('main', 'capture-route', { text, mark, ask });
+    });
+  }
+
+  function save(text: string, mark: Mark) {
+    void emitTo('main', 'capture', { text, mark });
     hide();
   }
 </script>
 
 {#key opened}
   <ToolPanel icon="plus" title="Capture" note="logs to today · {shortDate(today)}" place="left: 0; top: 0; right: 0" onclose={hide}>
-    <CaptureBox {today} onsave={save} onclose={hide} />
+    <CaptureBox {where} onsave={save} onclose={hide} />
   </ToolPanel>
 {/key}

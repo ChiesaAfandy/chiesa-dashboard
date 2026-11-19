@@ -1,15 +1,11 @@
-// Search: "where did I write that?" Every module can answer through
-// `api.search.provide`; the day files answer here, in core (like the date
-// spine). A hit is one line, grouped by the page it is on.
+// Search: "where did I write that?" Every module answers through
+// `api.search.provide` (the Journal: its day files and pages). A hit is one
+// line, grouped by the page it is on. This file is the engine: matching,
+// ordering and grouping.
 //
 // Matching is plain: every typed word must appear in the line (any order,
 // case and accents ignored). "vit jap" finds "Japanese vitamins".
 
-import type { Storage } from '../platform/storage';
-import { dayDoc, dayFilesBetween } from './dates';
-import { LOG, TOP3 } from './format/day';
-import { sectionEntries, sectionText } from './format/doc';
-import { MIND } from './commands/day';
 import type { Entry } from './model';
 import type { Place } from './places';
 import { shortDate } from './rules/time';
@@ -81,26 +77,4 @@ export function wentNote(entry: Entry): string | undefined {
     return `moved to ${name}`;
   }
   return `moved to ${entry.link}`;
-}
-
-/** The day files' answer: their Top 3 and Log lines (and notes under them), and "On my mind". */
-export function daySearchSource(files: Storage): SearchSource {
-  return async (query) => {
-    const hits: SearchHit[] = [];
-    const lastYear = Number(query.today.slice(0, 4)) + 1;
-    for (const date of await dayFilesBetween(files, '2000-01-01', `${lastYear}-12-31`)) {
-      const doc = await dayDoc(files, date);
-      if (!doc) continue;
-      const group = `Day · ${shortDate(date)}`;
-      for (const { entry } of [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)]) {
-        if (matches(query, entry.text, entry.tag)) hits.push({ group, order: 0, when: date, place: date, entry, note: wentNote(entry) });
-      }
-      for (const line of sectionText(doc, MIND).split('\n')) {
-        if (line.trim() && matches(query, line)) {
-          hits.push({ group, order: 0, when: date, place: date, entry: { mark: 'note', state: 'open', text: line.trim(), indent: 0 }, note: 'on my mind' });
-        }
-      }
-    }
-    return hits;
-  };
 }

@@ -2,12 +2,12 @@
   // Someday: ideas with no date. Nothing here expires. › "Plan it" sends one
   // to a month or a day; it stays here as "planned" (Picked lately).
   import type { PageProps } from '../../core/modules';
-  import EmptyCard from '../../journal/EmptyCard.svelte';
-  import JournalRow from '../../journal/JournalRow.svelte';
-  import OpenLine from '../../journal/OpenLine.svelte';
-  import PageHead from '../../journal/PageHead.svelte';
-  import Row from '../../journal/Row.svelte';
-  import Section from '../../journal/Section.svelte';
+  import EmptyCard from './parts/EmptyCard.svelte';
+  import JournalRow from './parts/JournalRow.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
+  import PageHead from './parts/PageHead.svelte';
+  import Row from './parts/Row.svelte';
+  import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
   import { someday } from './lists';
   import { monthName, shortDate } from '../../core/rules/time';
@@ -29,7 +29,7 @@
 </script>
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('someday')} tag="Someday" title="Someday" meta="Whims, wishes and ideas. No dates, no pressure." />
+  <PageHead {ctx} onfull={() => ctx.openFull('someday')} tag="Someday" title="Someday" meta="Whims, wishes and ideas. No dates, no pressure." />
 
   <ScrollArea>
     {#if !lists.ideas.length && !lists.picked.length}

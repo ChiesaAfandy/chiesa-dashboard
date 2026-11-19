@@ -5,7 +5,7 @@
   import { untrack } from 'svelte';
   import type { RitualProps } from '../../core/modules';
   import { fileTime, shortDate } from '../../core/rules/time';
-  import MoodPicker from '../../journal/MoodPicker.svelte';
+  import MoodPicker from './parts/MoodPicker.svelte';
   import RitualPanel from '../../ui/RitualPanel.svelte';
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
 
@@ -30,7 +30,7 @@
 </script>
 
 <RitualPanel title={d.yesterday ? 'Close yesterday' : 'Close the day'} icon="☾"
-  meta={d.yesterday ? `${day} · still open` : `${day} · ${fileTime(ctx.now)}`} {step} steps={STEPS} late={d.late} onclose={ctx.close}>
+  meta={d.yesterday ? `${day} · still open` : `${day} · ${fileTime(ctx.now)}`} {step} steps={STEPS} late={d.late} onclose={() => ctx.close()}>
   {#if step === 1}
     <h3>{d.done.length ? `You finished ${plural(d.done.length, 'thing')}${d.yesterday ? ` on ${day}` : ''}` : 'Nothing ticked off today'}</h3>
     {#if d.done.length}
@@ -89,7 +89,7 @@
   {/if}
 
   {#snippet footer()}
-    <button class="quiet" onclick={ctx.close}>Not now</button>
+    <button class="quiet" onclick={() => ctx.close()}>Not now</button>
     <button class="link" onclick={openBook}>Open the full page ›</button>
     <span class="spacer"></span>
     {#if step > 1}<button class="quiet" onclick={() => (step -= 1)}>‹ Back</button>{/if}

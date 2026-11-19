@@ -1,98 +1,60 @@
 <script lang="ts">
-  // The clock diamond. The ring is a 24-hour day: top = midnight, right = 06,
-  // bottom = noon, left = 18. The part of the day already gone is coloured
-  // like the sky at that hour.
-  // While Focus runs it becomes the timer (Figma "Focus · running · hidden"):
-  // the ring is the time left (blue, purple for a break), the big number the
-  // time, the small line "left · Focus · 6.45 PM". A click then opens Focus.
+  // The main clock (Figma 134). The ring is a 24-hour day: top 00 · right 06
+  // · bottom 12 · left 18. The part of the day already gone is coloured like
+  // the sky at that hour (night navy → dawn pink → day sky → sunset orange),
+  // the rest is a light track. Today's events are thick blocks as long as
+  // they last (grey once past), Close the day a purple diamond, now a sun on
+  // the ring (a moon at night). Inside, the sun rises and sets over a small
+  // horizon. Seconds: a thin inner ring that fills once a minute, and ":25"
+  // by the time. 12 or 24 h (Settings → Days and tags).
+  //
+  // While Focus runs it is the timer (Figma 130): the ring is the time left
+  // (sky, purple on a break), the countdown big, and the time of day under
+  // it. A click then opens the Focus card; otherwise the Calendar.
   import { pageCtx } from '../../boot.svelte';
-  import { log, top3 } from '../../core/format/day';
+  import { clockReading, CORNERS, pieces, pointAt, skyAt, sunHeight } from '../../core/rules/clockface';
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
   import { minutesOf } from '../../core/rules/time';
   import { clock } from '../../state/clock.svelte';
-  import { journal } from '../../state/journal.svelte';
   import { settings } from '../../state/settings.svelte';
+  import { vault } from '../../state/vault.svelte';
 
-  const SEGMENTS = 48; // one per half hour
-  const CORNERS = [
-    [120, 12],
-    [228, 120],
-    [120, 228],
-    [12, 120],
-  ];
-
-  /** Sky colours through the day: hour → colour. In between, they blend. */
-  const SKY: Array<[number, [number, number, number]]> = [
-    [0, [62, 64, 102]],
-    [5, [62, 64, 102]],
-    [6.5, [239, 143, 160]],
-    [8, [51, 185, 238]],
-    [16, [51, 185, 238]],
-    [18, [244, 160, 85]],
-    [19.5, [138, 123, 239]],
-    [21, [62, 64, 102]],
-    [24, [62, 64, 102]],
-  ];
-
-  function skyAt(hour: number): string {
-    const next = SKY.findIndex(([h]) => h > hour);
-    const [h1, c1] = SKY[next - 1];
-    const [h2, c2] = SKY[next];
-    const t = (hour - h1) / (h2 - h1);
-    return `rgb(${c1.map((v, i) => Math.round(v + (c2[i] - v) * t)).join(' ')})`;
-  }
-
-  /** The small line for half hour `i`, along the diamond's edge. */
-  function segment(i: number) {
-    const side = Math.floor(i / 12);
-    const [x1, y1] = CORNERS[side];
-    const [x2, y2] = CORNERS[(side + 1) % 4];
-    const from = (i % 12) / 12 + 0.012;
-    const to = ((i % 12) + 1) / 12 - 0.012;
-    return {
-      x1: x1 + (x2 - x1) * from,
-      y1: y1 + (y2 - y1) * from,
-      x2: x1 + (x2 - x1) * to,
-      y2: y1 + (y2 - y1) * to,
-    };
-  }
-
-  /** A point on the ring at a time of day (minutes since midnight). */
-  function pointAt(minutes: number) {
-    const f = (minutes / 1440) * 4;
-    const side = Math.floor(f) % 4;
-    const t = f - Math.floor(f);
-    const [x1, y1] = CORNERS[side];
-    const [x2, y2] = CORNERS[(side + 1) % 4];
-    return { x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t };
-  }
-
-  // Today's events on the ring (from the day file), the next one in sky,
-  // and the evening ritual in purple.
-  const marks = $derived.by(() => {
-    const doc = journal.days[journal.today];
-    const nowMinutes = clock.now.getHours() * 60 + clock.now.getMinutes();
-    const events = doc ? [...top3(doc), ...log(doc)].map((e) => e.entry).filter((e) => e.mark === 'event' && e.time) : [];
-    const next = events.map((e) => minutesOf(e.time!)).filter((m) => m >= nowMinutes).sort((a, b) => a - b)[0];
-    return [
-      ...events.map((e) => {
-        const m = minutesOf(e.time!);
-        return { ...pointAt(m), kind: m === next ? 'next' : m < nowMinutes ? 'past' : 'event', title: `${e.time} ${e.text}` };
-      }),
-      { ...pointAt(minutesOf(settings.clock.closeFrom)), kind: 'ritual', title: `${settings.clock.closeFrom} Close the day` },
-    ];
-  });
+  let { size = 240 }: { size?: number } = $props();
+  const scene = `clock-scene-${Math.random().toString(36).slice(2, 8)}`; // one clip per clock on screen
 
   const now = $derived(clock.now);
-  const passed = $derived((now.getHours() * 60 + now.getMinutes()) / 30);
-  const time = $derived(`${now.getHours() % 12 || 12}.${String(now.getMinutes()).padStart(2, '0')}`);
-  const half = $derived(now.getHours() < 12 ? 'AM' : 'PM');
+  const minutes = $derived(now.getHours() * 60 + now.getMinutes());
+  const reading = $derived(clockReading(now, settings.clock.hour24));
   const date = $derived(`${now.getDate()} / ${now.getMonth() + 1}`);
+  const night = $derived(sunHeight(minutes) < -0.3); // after ~19.10, before ~04.50
 
+  // The day so far, in sky colours, as short pieces.
+  const gone = $derived(pieces(0, minutes, 15));
+  // Today's events as blocks (an hour when the line has no end), Close the day as a purple diamond.
+  const blocks = $derived(
+    vault.items
+      .filter((i) => i.time && i.kind === 'event' && !i.ritual)
+      .flatMap((i) => {
+        const from = minutesOf(i.time!);
+        const to = i.end ? minutesOf(i.end) : from + 60;
+        return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, past: to <= minutes, title: `${i.time} ${i.title}` }));
+      }),
+  );
+  const rituals = $derived(vault.items.filter((i) => i.time && i.ritual).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${i.time} ${i.title}` })));
+  const sun = $derived(pointAt(minutes));
+
+  // Seconds: the inner ring (a smaller diamond) drawn as a dash of the right length.
+  const INNER = CORNERS.map(([x, y]) => [120 + (x - 120) * 0.88, 120 + (y - 120) * 0.88]);
+  const innerPoints = INNER.map((p) => p.join(',')).join(' ');
+  const secondsLit = $derived((clock.second / 60) * 100);
+
+  // The little scene in the bottom corner: the sun's height (or the moon).
+  const sunY = $derived(196 - Math.max(-0.4, Math.min(1, sunHeight(minutes))) * 22);
+
+  // Focus.
   const focus = pageCtx.focus;
   const timing = $derived(isActive(focus.state));
   const fs = $derived(focus.state);
-  // How much of the ring is lit: time left of the whole (a stopwatch fills once an hour).
   const lit = $derived.by(() => {
     if (!timing) return 0;
     const whole = fs.phase === 'break' ? breakMinutes(fs.session) * 60_000 : fs.mode === 'stopwatch' ? 3_600_000 : fs.minutes * 60_000;
@@ -102,56 +64,86 @@
   const focusLine = $derived.by(() => {
     const word = fs.phase === 'break' ? 'break left' : fs.phase === 'paused' ? 'paused' : fs.mode === 'stopwatch' ? 'so far' : 'left';
     const what = fs.phase === 'break' ? '' : fs.mode === 'timer' ? 'Timer' : fs.mode === 'stopwatch' ? 'Stopwatch' : 'Focus';
-    return [word, what, `${time} ${half}`].filter(Boolean).join(' · ');
+    return [word, what].filter(Boolean).join(' · ');
   });
+  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : pageCtx.open('calendar', 'month'));
 </script>
 
-<!-- A click opens the Calendar (Figma "Calendar · Panel (click the clock)"), or Focus while it runs. -->
-<button class="clock" class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} data-hit="diamond"
-  onclick={() => (timing ? pageCtx.open('tools', 'focus') : pageCtx.open('calendar', 'month'))} title={timing ? 'Focus' : 'Calendar'}>
+<button class="clock" class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
+  style:--s="{size}px" style:--k={size / 240} onclick={open} title={timing ? 'Focus' : 'Calendar'}>
   <svg viewBox="0 0 240 240" aria-hidden="true">
+    <defs>
+      <clipPath id={scene}><rect x="90" y="150" width="60" height="47" /></clipPath>
+    </defs>
     <polygon class="face" points="120,4 236,120 120,236 4,120" />
     {#if timing}
       <polygon class="track" points="120,12 228,120 120,228 12,120" />
       <polygon class="left" points="120,12 228,120 120,228 12,120" pathLength="100" stroke-dasharray="{lit} 100" />
     {:else}
-      {#each { length: SEGMENTS } as _, i}
-        <line {...segment(i)} stroke={i < passed ? skyAt(i / 2) : 'var(--line-soft)'} />
-      {/each}
-      {#each marks as mark}
-        <rect class="mark {mark.kind}" x={mark.x - 5} y={mark.y - 5} width="10" height="10" rx="2" transform="rotate(45 {mark.x} {mark.y})"><title>{mark.title}</title></rect>
-      {/each}
+      <!-- the horizon scene -->
+      <g clip-path="url(#{scene})">
+        {#if night}
+          <circle class="moon" cx="120" cy="178" r="8" />
+          <circle class="moon-cut" cx="124" cy="175" r="7" />
+          <circle class="star" cx="100" cy="166" r="1.3" /><circle class="star" cx="140" cy="172" r="1.3" /><circle class="star" cx="106" cy="186" r="1" />
+        {:else}
+          <circle class="sun" class:low={sunHeight(minutes) < 0.35} cx="120" cy={sunY} r="10" />
+        {/if}
+      </g>
+      <line class="horizon" x1="98" y1="197" x2="142" y2="197" />
+
+      <polygon class="track" points="120,12 228,120 120,228 12,120" />
+      {#each gone as p}<line {...p} stroke={skyAt(p.at)} class="gone" />{/each}
+      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:past={b.past}><title>{b.title}</title></line>{/each}
+      {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})"><title>{r.title}</title></rect>{/each}
+      <circle class="now" cx={sun.x} cy={sun.y} r="7" />
+
+      <polygon class="sec-track" points={innerPoints} />
+      <polygon class="sec" points={innerPoints} pathLength="100" stroke-dasharray="{secondsLit} 100" />
     {/if}
   </svg>
   <div class="reading">
     {#if timing}
       <span class="time count">{clockText(focus.shown)}</span>
-      <span class="date label-s focusline">{focusLine}</span>
+      <span class="focusline">{focusLine}</span>
+      <span class="date">{reading.time}{reading.half ? ` ${reading.half}` : ''}</span>
     {:else}
-      <span class="time">{time}<small>{half}</small></span>
-      <span class="date label-m">{date}</span>
+      <span class="time">{reading.time}<span class="side"><i>:{String(clock.second).padStart(2, '0')}</i>{#if reading.half}<small>{reading.half}</small>{/if}</span></span>
+      <span class="date">{date}</span>
     {/if}
   </div>
 </button>
 
 <style>
-  .clock { position: relative; width: 240px; height: 240px; padding: 0; border: none; background: none; cursor: pointer; color: inherit; }
-  .mark { fill: var(--ink-primary); stroke: var(--bg-surface); stroke-width: 1.5; }
-  .mark.next { fill: var(--accent-sky); }
-  .mark.past { fill: var(--line-strong); }
-  .mark.ritual { fill: var(--ritual-purple); }
-  svg { position: absolute; inset: 0; filter: drop-shadow(0 8px 12px rgb(62 64 102 / 0.14)); }
+  .clock { position: relative; width: var(--s); height: var(--s); padding: 0; border: none; background: none; cursor: pointer; color: inherit; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px rgb(62 64 102 / 0.14)); }
   .face { fill: var(--bg-surface); stroke: var(--line-soft); stroke-linejoin: round; stroke-width: 6; }
-  line { stroke-width: 4; stroke-linecap: round; }
-  .reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; }
-  .time { font: 200 54px/1 var(--font-title); letter-spacing: 1px; }
-  small { margin-left: 5px; font: 500 14px/1 var(--font-title); }
-  .date { color: var(--ink-secondary); }
-  .track, .left { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-  .track { stroke: var(--line-soft); }
-  .left { stroke: var(--accent-sky); transition: stroke-dasharray 1s linear; }
-  .count { font-weight: 200; font-variant-numeric: tabular-nums; }
-  .focusline { color: var(--accent-sky-deep); font-weight: 600; white-space: nowrap; }
+  .track { fill: none; stroke: #e9eaf2; stroke-width: 4; stroke-linejoin: round; }
+  .gone { stroke-width: 4; stroke-linecap: round; }
+  .block { stroke: var(--ink-primary); stroke-width: 8; stroke-linecap: round; }
+  .block.past { stroke: var(--line-strong); }
+  .ritual { fill: var(--ritual-purple); stroke: var(--bg-surface); stroke-width: 1.5; }
+  .now { fill: var(--special-gold); stroke: var(--bg-surface); stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgb(62 64 102 / 0.3)); }
+  .night .now { fill: #d9d3fb; }
+  .sec-track { fill: none; stroke: #eef0f6; stroke-width: 1.5; stroke-linejoin: round; }
+  .sec { fill: none; stroke: rgb(51 185 238 / 0.55); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .sun { fill: #f5c46e; }
+  .sun.low { fill: #ed9452; }
+  .moon { fill: #d9d3fb; }
+  .moon-cut { fill: var(--bg-surface); }
+  .star { fill: #b9b2f2; }
+  .horizon { stroke: #e4c9a0; stroke-width: 2; stroke-linecap: round; }
+  .night .horizon { stroke: #c9c1ff; }
+
+  .reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(var(--k) * 2px); padding-bottom: calc(var(--k) * 10px); }
+  .time { display: flex; align-items: center; font: 200 calc(var(--k) * 46px) / 1 var(--font-title); letter-spacing: 0.5px; margin-left: calc(var(--k) * 12px); }
+  .side { display: grid; margin-left: calc(var(--k) * 5px); line-height: 1.1; }
+  .side i { font: 400 calc(var(--k) * 12px) var(--font-title); font-style: normal; color: var(--ink-placeholder); font-variant-numeric: tabular-nums; }
+  .side small { font: 500 calc(var(--k) * 13px) var(--font-title); }
+  .date { font: 600 calc(var(--k) * 13px) var(--font-text); color: var(--ink-secondary); }
+  .left { fill: none; stroke: var(--accent-sky); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; transition: stroke-dasharray 1s linear; }
+  .count { font-weight: 200; font-variant-numeric: tabular-nums; margin-left: 0; }
+  .focusline { font: 700 calc(var(--k) * 12px) var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
   .pausing .count, .pausing .focusline { color: var(--ink-secondary); }
   .pausing .left { stroke: color-mix(in srgb, var(--accent-sky) 45%, white); }
   .resting .left { stroke: var(--ritual-purple); }

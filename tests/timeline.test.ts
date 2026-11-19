@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDoc } from '../src/core/format/doc';
 import { DEFAULT_CLOCK } from '../src/core/rules/time';
-import { buildTimeline, dayMinutes } from '../src/journal/timeline';
+import { buildTimeline, dayMinutes } from '../src/modules/journal/parts/timeline';
 import { mondayOf } from '../src/modules/calendar/items';
 
 const day = parseDoc(`## Top 3
@@ -47,7 +47,7 @@ describe('calendar week', () => {
   });
 });
 
-import { dayCommands } from '../src/core/commands/day';
+import { dayCommands } from '../src/modules/journal/commands/day';
 import { createRegistry } from '../src/core/commands/registry';
 import { memoryStorage } from '../src/platform/storage.memory';
 

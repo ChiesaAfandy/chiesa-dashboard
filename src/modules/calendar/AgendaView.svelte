@@ -1,62 +1,37 @@
 <script lang="ts">
-  // Calendar · Agenda (Figma 116): what is coming, grouped by day, in two
-  // columns so most of a week fits; the rest scrolls. Days with nothing are
-  // skipped, and the next free day is named at the end.
+  // Calendar · Agenda panel (Figma 124): what is coming from today, two
+  // columns of days. Empty days are skipped and named at the bottom.
   import type { PageProps } from '../../core/modules';
   import { addDays, shortDate } from '../../core/rules/time';
+  import AgendaDays from './AgendaDays.svelte';
   import CalendarFrame from './CalendarFrame.svelte';
-  import ItemLine from './ItemLine.svelte';
-  import { itemsBetween, type CalendarItem } from './items';
+  import { daysBetween, type DayInfo } from './items';
 
   let { ctx, date: shown }: PageProps = $props();
 
   const from = $derived(shown && shown > ctx.today ? shown : ctx.today);
-  const to = $derived(addDays(from, 20));
-  let items = $state<CalendarItem[]>([]);
+  const to = $derived(addDays(from, 13));
+  let all = $state<DayInfo[]>([]);
   $effect(() => {
     void ctx.version;
-    void itemsBetween(ctx, from, to).then((found) => (items = found));
+    void daysBetween(ctx, from, to).then((found) => (all = Object.values(found)));
   });
-
-  const groups = $derived.by(() => {
-    const byDay = new Map<string, CalendarItem[]>();
-    for (const item of items) byDay.set(item.date, [...(byDay.get(item.date) ?? []), item]);
-    return [...byDay.entries()];
-  });
-  const name = (d: string) => (d === ctx.today ? `Today · ${shortDate(d).replace(/ \w+$/, '')}` : d === addDays(ctx.today, 1) ? `Tomorrow · ${shortDate(d).replace(/ \w+$/, '')}` : shortDate(d).replace(/ \w+$/, ''));
-  const freeDay = $derived.by(() => {
-    for (let i = 0; i < 21; i++) {
-      const d = addDays(from, i);
-      if (!items.some((item) => item.date === d && !item.ritual)) return d;
-    }
-    return null;
-  });
+  const busy = $derived(all.filter((d) => d.items.length));
+  const free = $derived(all.filter((d) => !d.items.length).slice(0, 3).map((d) => shortDate(d.date).replace(/ \w+$/, '')));
+  const open = (d: string) => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : ctx.openFull('agenda', d, undefined, 'calendar'));
 </script>
 
-<CalendarFrame {ctx} view="agenda" title="Coming up" date={from}
+<CalendarFrame {ctx} view="agenda" title={from === ctx.today ? 'Agenda · from today' : `Agenda · from ${shortDate(from).replace(/ \w+$/, '')}`} date={from}
   nav={{ back: () => ctx.open('calendar', 'agenda', addDays(from, -7)), today: () => ctx.open('calendar', 'agenda'), next: () => ctx.open('calendar', 'agenda', addDays(from, 7)), atToday: from === ctx.today }}>
-  <div class="scroll">
-    <div class="flow">
-      {#each groups as [day, list] (day)}
-        <section>
-          <h3 class:today={day === ctx.today}>{name(day)}</h3>
-          {#each list as item (item.title + (item.time ?? ''))}
-            <ItemLine {item} size={14} onopen={() => ctx.open('journal', 'day', day)} />
-          {/each}
-        </section>
-      {:else}
-        <p class="nothing">Nothing planned in the next three weeks.</p>
-      {/each}
-    </div>
-    {#if freeDay}<p class="free">Next free day: {shortDate(freeDay)}</p>{/if}
+  <div class="wrap">
+    <div class="scroll"><AgendaDays {ctx} days={busy} onopen={open} /></div>
+    <p class="foot"><span>{free.length ? `Days with nothing are skipped · ${free.join(', ')} free` : 'Every day has something'}</span><b>Next 14 days</b></p>
   </div>
 </CalendarFrame>
 
 <style>
-  .scroll { height: 100%; overflow-y: auto; padding: 10px 4px 12px 0; scrollbar-width: thin; }
-  .flow { columns: 2; column-gap: 28px; }
-  section { break-inside: avoid; margin-bottom: 8px; }
-  h3 { margin: 0 0 2px 6px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
-  h3.today { color: var(--accent-sky-deep); }
-  .nothing, .free { margin: 4px 6px; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .wrap { display: flex; flex-direction: column; height: 100%; padding: 12px 0 14px; }
+  .scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .foot { display: flex; justify-content: space-between; margin: 10px 0 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .foot b { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
 </style>

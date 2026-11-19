@@ -1,0 +1,131 @@
+<script lang="ts">
+  // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
+  // the week. Day names in a band, a diamond date, dots for what is on it
+  // (sky = event, hollow = task, purple = ritual), "n planned". Today's column
+  // is sky; a closed day has a purple ✓. Click a day: the panel on that day.
+  // Like every Home card: the card or "Peek ›" opens the peek (the page you
+  // saw last), the title opens the panel. A day: the other side follows it
+  // when both are open and linked, otherwise its day in the panel.
+  import type { SlotProps } from '../../../core/modules';
+  import { addDays, shortDate } from '../../../core/rules/time';
+  import DateMark from '../DateMark.svelte';
+  import { daysBetween, mondayOf, type DayInfo } from '../items';
+
+  let { ctx }: SlotProps = $props();
+
+  const monday = $derived(mondayOf(ctx.today));
+  const dates = $derived(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
+  let days = $state<Record<string, DayInfo>>({});
+  $effect(() => {
+    void ctx.version;
+    void daysBetween(ctx, dates[0], dates[6]).then((found) => (days = found));
+  });
+
+  const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const planned = $derived(Object.values(days).reduce((n, d) => n + d.items.length, 0));
+  const closed = $derived(Object.values(days).filter((d) => d.closed).length);
+  const range = $derived(`${Number(dates[0].slice(8))} – ${shortDate(dates[6]).replace(/^\w+ /, '')}`);
+
+  // The next timed thing from now on, this week or later.
+  let next = $state<{ date: string; time: string; title: string } | null>(null);
+  $effect(() => {
+    void ctx.version;
+    const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
+    void ctx.between(ctx.today, addDays(ctx.today, 13)).then((items) => {
+      const timed = items.filter((i) => i.time && !i.ritual && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
+      next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title } : null;
+    });
+  });
+
+  const kinds = (d: DayInfo | undefined) => (d?.items ?? []).slice(0, 4).map((i) => (i.ritual ? 'ritual' : i.kind === 'task' ? 'task' : 'event'));
+  const peek = () => ctx.peek('calendar');
+  const openDay = (date: string, event: MouseEvent) => {
+    event.stopPropagation();
+    if (!ctx.linked.pick(date)) ctx.open('calendar', 'month', date);
+  };
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="card" data-hit onclick={peek}>
+  <div class="head">
+    <button class="tag" title="Open panel" onclick={(e) => { e.stopPropagation(); ctx.open('calendar', 'week'); }}><span class="tag-diamond"></span>This week</button>
+    <span class="meta label-s">{range} · {planned} planned{closed ? ` · ${closed} ${closed === 1 ? 'day' : 'days'} closed` : ''}</span>
+  </div>
+
+  <div class="week" role="grid" aria-label="This week">
+    {#each dates as date, i (date)}
+      {@const day = days[date]}
+      {@const n = day?.items.length ?? 0}
+      <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} onclick={(e) => openDay(date, e)} title="Open {shortDate(date)}">
+        <span class="name" class:sun={i === 6}>{NAMES[i]}</span>
+        <span class="date"><DateMark num={Number(date.slice(8))} today={date === ctx.today} closed={day?.closed} dim={date < ctx.today} size={30} /></span>
+        <span class="dots">{#each kinds(day) as k}<i class={k}></i>{/each}</span>
+        <span class="count">{n ? `${n} planned` : 'free'}</span>
+      </button>
+    {/each}
+  </div>
+
+  <div class="foot">
+    {#if next}
+      <span class="dot"></span><b>Next</b>
+      <span class="next">{next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} · {next.time} {next.title}</span>
+    {:else}
+      <span class="next quiet">Nothing timed in the next two weeks</span>
+    {/if}
+    <button class="open" onclick={(e) => { e.stopPropagation(); peek(); }}>Peek ›</button>
+  </div>
+</div>
+
+<style>
+  .card {
+    padding: 18px 24px 14px;
+    background: rgb(255 255 255 / 0.96);
+    border: 1px solid var(--line-default);
+    border-radius: var(--radius-glass);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+  }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 18px 5px 16px;
+    color: var(--ink-on-fill);
+    background: var(--ink-primary);
+    border-radius: 6px 12px 6px 12px;
+    box-shadow: 4px 6px 0 var(--accent-sky);
+    font: 500 19px/1.35 var(--font-title);
+  }
+  .tag { border: none; cursor: pointer; }
+  .tag:hover { box-shadow: 4px 6px 0 var(--accent-sky-deep); }
+  .tag-diamond { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid currentColor; border-radius: 2px; }
+  .meta { color: var(--ink-secondary); }
+
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
+  .col { display: grid; justify-items: center; gap: 4px; padding: 0 0 8px; border: none; border-left: 1px solid var(--line-soft); background: none; cursor: pointer; font: inherit; color: inherit; }
+  .col:first-child { border-left: none; }
+  .col:hover { background: var(--accent-sky-soft); }
+  .col.weekend { background: #fdf8ee; }
+  .col.today { background: var(--accent-sky-soft); }
+  .name { justify-self: stretch; padding: 5px 0; background: #f1f9fd; border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
+  .weekend .name { background: #fbf0dc; }
+  .today .name { background: var(--accent-sky); color: var(--ink-on-fill); }
+  .name.sun { color: var(--signal-red); }
+  .today .name.sun { color: var(--ink-on-fill); }
+  .date { margin-top: 4px; }
+  .dots { display: flex; gap: 5px; height: 8px; align-items: center; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-sky); }
+  .dots i.task { width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); background: none; border: 1.3px solid var(--ink-secondary); }
+  .dots i.ritual { background: var(--ritual-purple); }
+  .count { font: 600 11px var(--font-text); color: var(--ink-secondary); }
+  .today .count { color: var(--accent-sky-deep); }
+
+  .foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font: 600 13px var(--font-text); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-sky); }
+  b { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
+  .next { color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .next.quiet { color: var(--ink-secondary); }
+  .open { margin-left: auto; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
+  .open:hover { text-decoration: underline; }
+</style>

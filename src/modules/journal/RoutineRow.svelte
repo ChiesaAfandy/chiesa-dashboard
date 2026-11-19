@@ -4,10 +4,10 @@
   // Hover: II pause · ✎ edit. Clicking today's diamond ticks it.
   import type { Entry } from '../../core/model';
   import type { PageContext } from '../../core/modules';
-  import { isOnTrack, parseRhythm, rhythmLabel, strip, weekCount } from '../../core/rules/routines';
+  import { isOnTrack, parseRhythm, rhythmLabel, strip, weekCount } from './rules/routines';
   import { shortDate } from '../../core/rules/time';
-  import ActionDiamond from '../../journal/ActionDiamond.svelte';
-  import RhythmPicker from '../../journal/RhythmPicker.svelte';
+  import ActionDiamond from './parts/ActionDiamond.svelte';
+  import RhythmPicker from './parts/RhythmPicker.svelte';
   import { tickedIn } from './lists';
 
   let { routine, ctx, paused = false, bare = false, editing, onedit }: {

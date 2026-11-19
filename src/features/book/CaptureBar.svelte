@@ -7,10 +7,9 @@
   //   Future → the typed or next month · Someday → an idea · Routines → a routine
   // /t /f /s /r at the start send it to Today · Future · Someday · a Routine.
   import { pageCtx, run } from '../../boot.svelte';
-  import { routeCapture, type CapturePage } from '../../core/capture';
   import type { SearchHit } from '../../core/search';
   import { shortDate } from '../../core/rules/time';
-  import { journal } from '../../state/journal.svelte';
+  import { vault } from '../../state/vault.svelte';
 
   let { page, date }: { page: string; date?: string } = $props();
 
@@ -24,8 +23,9 @@
     input?.focus();
   }
 
-  const today = $derived(journal.today);
-  const route = $derived(routeCapture(text, today, page as CapturePage, date));
+  const today = $derived(vault.today);
+  // Where Enter puts it: the open Book page's module decides (null = nowhere).
+  const route = $derived(pageCtx.routeCapture(text, { page, date }));
 
   $effect(() => {
     const query = text.trim().replace(/^\/[tfsr]\s*/, '');
@@ -47,7 +47,7 @@
       pageCtx.openHit(hits[picked]);
       text = '';
       input?.blur();
-    } else if (event.key === 'Enter' && route.body) {
+    } else if (event.key === 'Enter' && route?.body) {
       void run(route.name, route.params);
       text = '';
     } else if (event.key === 'Escape') {
@@ -67,7 +67,7 @@
 {#if focused && text.trim()}
   <div class="preview" role="status">
     <p class="label">Enter adds it here</p>
-    <p class="chip" class:dim={picked >= 0}>→ {route.where}</p>
+    <p class="chip" class:dim={picked >= 0}>{route ? `→ ${route.where}` : 'Nothing on this page takes captured lines'}</p>
     <p class="note">On the {PAGE_NAME[page]} page the bar adds to {page === 'day' ? (date && date !== today ? shortDate(date) : 'today') : PAGE_NAME[page]}.  /t /f /s /r sends it elsewhere.</p>
     {#if hits.length}
       <p class="label found">Found in the journal · ↓ to pick, Enter opens</p>

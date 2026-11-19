@@ -3,9 +3,10 @@ import './ui/fonts.css';
 import './ui/tokens.css';
 import App from './App.svelte';
 import CaptureWindow from './features/capture/CaptureWindow.svelte';
+import ReportWindow from './features/capture/ReportWindow.svelte';
 
-// The same page runs in two windows: the dashboard, and the small Capture
-// window that Ctrl+Alt+. opens (it is marked by src-tauri/src/capture.rs).
+// The same page runs in three windows: the dashboard, the small Capture window
+// (Ctrl+Alt+., src-tauri/src/capture.rs) and the Report box (Ctrl+Alt+/, report.rs).
 const view = (window as { __VIEW__?: string }).__VIEW__;
 
-export default mount(view === 'capture' ? CaptureWindow : App, { target: document.getElementById('app')! });
+export default mount(view === 'capture' ? CaptureWindow : view === 'report' ? ReportWindow : App, { target: document.getElementById('app')! });

@@ -74,5 +74,25 @@ export function sampleFiles(today: string): Record<string, string> {
     const existing = files[path(date)] ?? `---\ndate: ${date}\nclosed: ${date}T22.00\n---\n## Top 3\n\n## Log\n- Quiet day at home #me ^q${String(back).padStart(5, '0')}\n`;
     files[path(date)] = `${existing.trimEnd()}\n\n## Routines\n${ticks.join('\n')}\n`;
   }
+  files[`.dashboard/history/${month}.browser.jsonl`] = sampleHistory(today, shift);
   return files;
+}
+
+/** A few days of the action log, so the Calendar's Activity has something to show. */
+function sampleHistory(today: string, shift: (days: number) => string): string {
+  const day = (offset: number, rows: Array<[string, string, string, string?, string?, string?]>) =>
+    rows.map(([time, kind, item, detail, tag, where]) => {
+      const date = shift(offset);
+      if (!date.startsWith(today.slice(0, 7))) return '';
+      const at = new Date(`${date}T${time.replace('.', ':')}:00`).toISOString();
+      const small = ['edited', 'tagged', 'undone'].includes(kind);
+      return JSON.stringify({ at, by: 'user', command: 'sample', log: { kind, item, detail, tag, where: where ?? date, matters: !small } });
+    });
+  const lines = [
+    ...day(-3, [['09.05', 'done', 'Invoice FX', undefined, 'fx'], ['14.00', 'added', 'Call Rina about the playlist', undefined, 'wo', 'someday'], ['21.30', 'closed', '', 'okay · 1 to tomorrow']]),
+    ...day(-2, [['10.10', 'focus', 'Glow Up review', '50 min', 'fx'], ['16.20', 'done', 'Gym', undefined, 'me'], ['17.00', 'edited', 'Gym'], ['22.05', 'closed', '', 'good']]),
+    ...day(-1, [['09.30', 'added', 'Pay the venue deposit', undefined, 'wo'], ['11.00', 'done', 'Client call notes', undefined, 'fx'], ['13.10', 'moved', 'Request reimbursement', 'Fri', 'fx'], ['20.15', 'routine', 'Water the plants'], ['21.40', 'closed', '', 'okay · 2 to tomorrow']]),
+    ...day(0, [['09.12', 'done', 'Room cleanup', undefined, 'me'], ['09.40', 'added', 'Buy vitamins', undefined, 'me'], ['10.20', 'focus', 'WO closing and planning', '25 min', 'wo'], ['10.50', 'focus', 'WO closing and planning', '25 min', 'wo'], ['11.02', 'tagged', 'Buy vitamins', '#me', 'me'], ['11.30', 'top', 'WO closing and planning', undefined, 'wo'], ['13.40', 'mood', 'tired after the meeting, but okay', 'okay']]),
+  ];
+  return lines.filter(Boolean).join('\n') + '\n';
 }

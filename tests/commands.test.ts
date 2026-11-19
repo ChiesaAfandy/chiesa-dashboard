@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dayCommands } from '../src/core/commands/day';
+import { dayCommands } from '../src/modules/journal/commands/day';
 import { entryCommands } from '../src/core/commands/entry';
 import { moveCommands } from '../src/core/commands/move';
 import { createRegistry } from '../src/core/commands/registry';
-import { top3Commands } from '../src/core/commands/top3';
+import { top3Commands } from '../src/modules/journal/commands/top3';
 import { parseDoc } from '../src/core/format/doc';
 import { dayPath, isClosed, log, newDayText, top3 } from '../src/core/format/day';
-import { dayPhase, quietDays } from '../src/core/rules/day';
+import { dayPhase, quietDays } from '../src/modules/journal/rules/day';
 import { DEFAULT_CLOCK, journalDate } from '../src/core/rules/time';
 import { memoryStorage } from '../src/platform/storage.memory';
 

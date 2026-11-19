@@ -18,7 +18,7 @@
 </script>
 
 <RitualPanel icon={welcome ? '✦' : '·'} title={welcome ? `Welcome back, ${ctx.prefs.shared.name}` : `${dates.length} quiet ${dates.length === 1 ? 'day' : 'days'}`}
-  meta={welcome ? `you were away ${dates.length} days` : dates.length <= 2 ? names.join(' and ') : `${names[0]} – ${names.at(-1)}`} onclose={ctx.close}>
+  meta={welcome ? `you were away ${dates.length} days` : dates.length <= 2 ? names.join(' and ') : `${names[0]} – ${names.at(-1)}`} onclose={() => ctx.close()}>
   <p class="note">{welcome ? 'One line per day if you like. All optional, nothing resets.' : `Nothing was logged on ${dates.length === 1 ? 'this day' : 'these days'}. One line each if you like, or skip. Nothing resets.`}</p>
   {#each dates as date, i}
     <label class="day">

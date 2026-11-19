@@ -5,14 +5,14 @@
   //   1 Last month: still open → carry over · someday · drop
   //   2 Future Log: this month's items → this month · pick a day · not yet
   //   3 Welcome: routines keep · change rhythm · pause, and the month's intention
-  import type { CarryChoice, FutureChoice } from '../../core/commands/month';
-  import { previousMonth } from '../../core/commands/month';
+  import type { CarryChoice, FutureChoice } from './commands/month';
+  import { previousMonth } from './commands/month';
   import { findDate } from '../../core/format/dates';
   import type { RitualProps } from '../../core/modules';
   import { monthPlace } from '../../core/places';
-  import { parseRhythm, rhythmLabel } from '../../core/rules/routines';
+  import { parseRhythm, rhythmLabel } from './rules/routines';
   import { monthName, shortDate } from '../../core/rules/time';
-  import RhythmPicker from '../../journal/RhythmPicker.svelte';
+  import RhythmPicker from './parts/RhythmPicker.svelte';
   import RitualPanel from '../../ui/RitualPanel.svelte';
   import Tag from '../../ui/Tag.svelte';
   import { futureMonth, monthAlso, monthTop3, routines } from './lists';
@@ -65,7 +65,7 @@
   const CARRY: Array<[CarryChoice, string]> = [['carry', 'carry over'], ['someday', 'someday'], ['drop', 'drop']];
 </script>
 
-<RitualPanel icon="✦" title="Hello, {name}" meta="Month start · about a minute" {step} steps={STEPS} onclose={ctx.close}>
+<RitualPanel icon="✦" title="Hello, {name}" meta="Month start · about a minute" {step} steps={STEPS} onclose={() => ctx.close()}>
   {#if step === 1}
     {#if lastOpen.length}
       <h3>{lastName} left {lastOpen.length} month {lastOpen.length === 1 ? 'task' : 'tasks'} open</h3>
@@ -130,7 +130,7 @@
   {/if}
 
   {#snippet footer()}
-    <button class="quiet" onclick={ctx.close}>Later</button>
+    <button class="quiet" onclick={() => ctx.close()}>Later</button>
     <span class="spacer"></span>
     {#if step > 1}<button class="quiet" onclick={() => (step -= 1)}>‹ Back</button>{/if}
     {#if step < 3}

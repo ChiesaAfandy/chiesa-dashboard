@@ -7,26 +7,33 @@
   //              diamonds, arrow keys too) and the page's widget
   //   bottom     Settings · Ctrl+K search · Hide
   // The page content comes from the Journal module (`full` and `widget`).
+  // A page with `fullFrame: 'own'` (the Calendar) keeps only the top bar,
+  // the capture bar and the footer, and draws the rest itself.
   import { loaded, pageCtx } from '../../boot.svelte';
   import { intention } from '../../core/format/day';
   import { greeting } from '../../core/rules/time';
   import { clock } from '../../state/clock.svelte';
-  import { journal } from '../../state/journal.svelte';
-  import { settings } from '../../state/settings.svelte';
+  import { vault } from '../../state/vault.svelte';
+  import { intentionFor, settings } from '../../state/settings.svelte';
   import { ui } from '../../state/ui.svelte';
-  import CloseDayBook from '../../modules/journal/CloseDayBook.svelte';
   import CaptureBar from './CaptureBar.svelte';
+  import LevelBar from '../../ui/LevelBar.svelte';
   import Compass from './Compass.svelte';
 
-  const BOOK_PAGES = ['day', 'month', 'future', 'someday', 'routines'];
-
-  const journalModule = $derived(loaded.modules.find((m) => m.def.id === 'journal'));
-  const pages = $derived((journalModule?.pages ?? []).filter((p) => BOOK_PAGES.includes(p.id)));
+  // The Book belongs to one module at a time: the one whose full page is open
+  // (`ui.book.module`, or the first module that has this page). Its ribbons
+  // are that module's full pages.
+  const module = $derived(
+    loaded.modules.find((m) => m.def.id === ui.book?.module) ??
+      loaded.modules.find((m) => m.pages.some((p) => p.full && p.id === ui.book?.page)),
+  );
+  const pages = $derived((module?.pages ?? []).filter((p) => p.full));
   const page = $derived(pages.find((p) => p.id === ui.book?.page) ?? pages[0]);
-  const ritual = $derived(ui.book?.ritual ? journalModule?.rituals.find((r) => r.id === ui.book!.ritual) : undefined);
-  const doc = $derived(journal.days[journal.today]);
-  // A big outlined number behind the left page: the day of the month on Day.
-  const watermark = $derived(page?.id === 'day' ? String(Number((ui.book?.date ?? journal.today).slice(8))) : page?.id === 'future' ? 'Q' : '');
+  const ritual = $derived(ui.book?.ritual ? module?.rituals.find((r) => r.id === ui.book!.ritual && r.full) : undefined);
+  const doc = $derived(vault.days[vault.today]);
+  // The big outlined letters behind the left page, if the page has them ("17" on Day).
+  const own = $derived(page?.fullFrame === 'own' && !!page.full);
+  const watermark = $derived(page?.watermark?.(ui.book?.date, vault.today) ?? '');
 
   let capture = $state<{ focus: () => void }>();
 
@@ -45,7 +52,7 @@
   });
 
   function go(id: string) {
-    ui.book = { page: id };
+    ui.book = { page: id, module: module?.def.id };
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -60,43 +67,49 @@
 <svelte:window {onkeydown} />
 
 {#if ui.book && page}
-  <div class="book-screen" class:ritual={!!ritual}>
+  <div class="book-screen" class:ritual={!!ritual} style:view-transition-name="level-{module?.def.id ?? 'journal'}">
     <div class="topbar" data-hit>
-      <button class="home" onclick={() => (ui.book = null)}><span class="house"></span>Home · Esc</button>
-      <span class="level" aria-label="Level 3 of 3"><i></i><i></i><i></i></span>
+      <button class="home" onclick={() => (ui.book = null)}><span class="house"></span>Home{ui.book.back ? '' : ' · Esc'}</button>
+      <LevelBar ctx={pageCtx} level={3} module={module?.def.id} />
       <div class="hello">
         <p class="greet">{greeting(clock.now)[0].toUpperCase() + greeting(clock.now).slice(1)}, {settings.name}</p>
-        <p class="intent">{doc ? intention(doc) : ''}</p>
+        <p class="intent">{(doc && intention(doc)) || intentionFor(vault.today)}</p>
       </div>
     </div>
 
-    <div class="spread-wrap" data-hit>
-      <nav class="ribbons" aria-label="Pages">
-        {#each pages as p}
-          <button class:on={p.id === page.id} onclick={() => go(p.id)}>{p.name}</button>
-        {/each}
-      </nav>
-      <div class="sheet" aria-hidden="true"></div>
-      <div class="spread">
-        {#if watermark}<span class="watermark" aria-hidden="true">{watermark}</span>{/if}
-        <span class="bookmark" aria-hidden="true"></span>
+    {#if own}
+      <!-- A module with its own full page (the Calendar's board): the capture bar top right, the rest is the page's. -->
+      <div class="own-capture" data-hit><CaptureBar bind:this={capture} page="day" /></div>
+      {#key `${page.id}:${ui.book.date ?? ''}`}<page.full ctx={pageCtx} date={ui.book.date} />{/key}
+    {:else}
+      <div class="spread-wrap" data-hit>
+        <nav class="ribbons" aria-label="Pages">
+          {#each pages as p}
+            <button class:on={p.id === page.id} onclick={() => go(p.id)}>{p.name}</button>
+          {/each}
+        </nav>
+        <div class="sheet" aria-hidden="true"></div>
+        <div class="spread">
+          {#if watermark}<span class="watermark" aria-hidden="true">{watermark}</span>{/if}
+          <span class="bookmark" aria-hidden="true"></span>
+          {#if ritual}
+            <ritual.full ctx={pageCtx} date={ui.book.date} />
+          {:else if page.full}
+            {#key `${page.id}:${ui.book.date ?? ''}`}<page.full ctx={pageCtx} date={ui.book.date} />{/key}
+          {/if}
+        </div>
+      </div>
+
+      <div class="side" data-hit>
+        {#if !ritual}<CaptureBar bind:this={capture} page={page.id} date={ui.book.date} />{/if}
+        <Compass pages={pages} current={page.id} onpick={go} plain={!!ritual} />
         {#if ritual}
-          <CloseDayBook ctx={pageCtx} date={ui.book.date} />
-        {:else if page.full}
-          {#key `${page.id}:${ui.book.date ?? ''}`}<page.full ctx={pageCtx} date={ui.book.date} />{/key}
+          <p class="saves">Everything here saves to {(ui.book.date ?? vault.today) === vault.today ? 'today' : ui.book.date}.<br />You can come back to any part.</p>
+        {:else if page.widget}
+          <div class="widget"><page.widget ctx={pageCtx} date={ui.book.date} /></div>
         {/if}
       </div>
-    </div>
-
-    <div class="side" data-hit>
-      {#if !ritual}<CaptureBar bind:this={capture} page={page.id} date={ui.book.date} />{/if}
-      <Compass current={page.id} onpick={go} plain={!!ritual} />
-      {#if ritual}
-        <p class="saves">Everything here saves to {(ui.book.date ?? journal.today) === journal.today ? 'today' : ui.book.date}.<br />You can come back to any part.</p>
-      {:else if page.widget}
-        <div class="widget"><page.widget ctx={pageCtx} date={ui.book.date} /></div>
-      {/if}
-    </div>
+    {/if}
 
     <footer class="foot" data-hit>
       <button onclick={() => pageCtx.open('tools', 'settings')}><span class="gear"></span>Settings</button>
@@ -107,14 +120,13 @@
 {/if}
 
 <style>
+  .own-capture { position: absolute; left: 1288px; top: 24px; width: 560px; }
   .book-screen { position: absolute; inset: 0; animation: open var(--motion-slow) ease-out; }
   .topbar { position: absolute; left: 72px; top: 24px; display: flex; align-items: center; gap: 16px; }
   .home { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .home:hover { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
   .house { width: 14px; height: 12px; border: 1.4px solid var(--ink-primary); border-top: none; position: relative; margin-top: 4px; }
   .house::before { content: ''; position: absolute; left: -2px; top: -6px; width: 14px; height: 14px; transform: scaleY(0.6) rotate(45deg); border-left: 1.4px solid var(--ink-primary); border-top: 1.4px solid var(--ink-primary); }
-  .level { display: flex; gap: 5px; }
-  .level i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 1px; }
   .hello p { margin: 0; }
   .greet { font: 500 21px/1.2 var(--font-title); }
   .intent { font: 500 13px var(--font-text); color: var(--ink-secondary); }

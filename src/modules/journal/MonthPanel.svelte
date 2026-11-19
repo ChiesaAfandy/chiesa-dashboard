@@ -4,18 +4,18 @@
   // month's Top 3 and "Also this month". Pick a date and the open line writes
   // to that day's file; click the picked date again to open that day.
   // The calendar stays put; the lists under it scroll.
-  import { previousMonth } from '../../core/commands/month';
+  import { previousMonth } from './commands/month';
   import { top3Slots } from '../../core/format/day';
   import { getMeta } from '../../core/format/doc';
   import type { DateItem, PageProps } from '../../core/modules';
   import { monthPlace } from '../../core/places';
   import { dateOf, isoDate, monthName, nextMonth, shortDate } from '../../core/rules/time';
-  import DateDiamonds from '../../journal/DateDiamonds.svelte';
-  import DateRow from '../../journal/DateRow.svelte';
-  import JournalRow from '../../journal/JournalRow.svelte';
-  import OpenLine from '../../journal/OpenLine.svelte';
-  import PageHead from '../../journal/PageHead.svelte';
-  import Section from '../../journal/Section.svelte';
+  import DateDiamonds from '../../kit/DateDiamonds.svelte';
+  import DateRow from './parts/DateRow.svelte';
+  import JournalRow from './parts/JournalRow.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
+  import PageHead from './parts/PageHead.svelte';
+  import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
   import { monthAlso, monthTop3 } from './lists';
 
@@ -73,7 +73,7 @@
 </script>
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('month', first)} tag="Month" title={dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} {meta}
+  <PageHead {ctx} onfull={() => ctx.openFull('month', first)} tag="Month" title={dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} {meta}
     intention={doc ? (getMeta(doc, 'intention') ?? '') : ''}
     note={month < thisMonth ? 'Looking back at a past month.' : month > thisMonth ? 'Planning ahead. A picked date writes to that day.' : ''}
     nav={{ back: () => go(previousMonth(month)), home: () => go(thisMonth), next: () => go(nextMonth(first)), backLabel: short(previousMonth(month)), homeLabel: 'This month', nextLabel: short(nextMonth(first)), atHome: month === thisMonth }} />

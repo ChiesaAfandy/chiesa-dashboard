@@ -3,18 +3,18 @@
   // up and the open line (pick a date to write to that day). Right: this
   // month's Top 3, Also this month, and what waits in the Future log for this
   // month ("put on today").
-  import { previousMonth } from '../../../core/commands/month';
+  import { previousMonth } from '../commands/month';
   import { top3Slots } from '../../../core/format/day';
   import type { DateItem, PageProps } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
   import { dateOf, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules/time';
-  import BookHead from '../../../journal/BookHead.svelte';
-  import DateDiamonds from '../../../journal/DateDiamonds.svelte';
-  import DateRow from '../../../journal/DateRow.svelte';
-  import JournalRow from '../../../journal/JournalRow.svelte';
-  import OpenLine from '../../../journal/OpenLine.svelte';
-  import Row from '../../../journal/Row.svelte';
-  import Section from '../../../journal/Section.svelte';
+  import BookHead from '../parts/BookHead.svelte';
+  import DateDiamonds from '../../../kit/DateDiamonds.svelte';
+  import DateRow from '../parts/DateRow.svelte';
+  import JournalRow from '../parts/JournalRow.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
+  import Row from '../parts/Row.svelte';
+  import Section from '../parts/Section.svelte';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import { futureMonth, monthAlso, monthTop3 } from '../lists';
 

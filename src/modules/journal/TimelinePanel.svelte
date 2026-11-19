@@ -4,9 +4,9 @@
   import { counts, isClosed } from '../../core/format/day';
   import type { PageProps } from '../../core/modules';
   import { longDate } from '../../core/rules/time';
-  import PageHead from '../../journal/PageHead.svelte';
-  import TimelineList from '../../journal/TimelineList.svelte';
-  import { buildTimeline } from '../../journal/timeline';
+  import PageHead from './parts/PageHead.svelte';
+  import TimelineList from './parts/TimelineList.svelte';
+  import { buildTimeline } from './parts/timeline';
   import ScrollArea from '../../ui/ScrollArea.svelte';
 
   let { ctx }: PageProps = $props();
@@ -18,7 +18,7 @@
 </script>
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('day')} tag="Timeline" title={longDate(ctx.today)} {meta} />
+  <PageHead {ctx} onfull={() => ctx.openFull('day')} tag="Timeline" title={longDate(ctx.today)} {meta} />
   <ScrollArea>
     <TimelineList {items} />
     <p class="hint">Lines with a time show here: events, and notes, moods and done tasks at the time you wrote them.</p>

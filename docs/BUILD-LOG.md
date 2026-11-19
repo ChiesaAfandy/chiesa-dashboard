@@ -1,6 +1,159 @@
 # Build log
 Newest first. Each entry: what was built, how it was checked, what Chiesa needs to test on Windows.
 
+## Focus card · strip (17 Nov 2026) — delivered (Figma page 4, "Focus card · round 2", option A)
+
+- The Focus card is a ~96 px strip: [◷ Focus] [task ▾] [length ▾] [Start], and under it today's total, the goal diamonds, Peek › and ✕.
+- Task menu: Top 3, "any open task: type to find…", No task. Length menu: 25 min, 50 min, Other length…, Stopwatch.
+- Running: the task, Pause/Resume · Stop · +5, and "round 1 of 4 · break at 14.50 · the time is on the clock". Break: "break · 4.12 left" + Skip break, with a little reminder. Done/stopped: the purple card under the strip.
+- The peek is still its own box under it (v2). The pill: never empty after a reminder is put away ("All clear").
+
+## Home layout rules (17 Nov 2026) — delivered
+
+Rules in `docs/HOME-LAYOUT.md`, numbers in `src/core/rules/layout.ts` (CSS `--zone-…`), checked by `npm run audit:layout` (≈50 scenes; 0 problems).
+
+**Found by the audit and fixed**
+- With the Calendar moved left, its Month peek (500 tall) and its panel (834 tall) ran into the clock. Now the left column always ends at 796 and peeks give way (min 200); every panel is 772 tall.
+- Settings was 878 × 1030 and covered the clock, chip and dock; now a normal left panel (840 × 772) that covers its column.
+- Search and Capture reached 12 px into both columns and replaced your left peek; now centre tools (688 wide, end above the dock) that take no side: peeks and panels stay open under them.
+- Close the day's ritual card could end 14 px into the clock corner; now stops at 796.
+- A panel without a widget covered nothing (cards showed through under Settings); now it covers its side.
+
+## Pill + Restart (17 Nov 2026) — delivered
+
+- **The pill opens one place:** an event or "Nothing else today" → the Timeline peek only. New: when today has nothing left, the Calendar suggests the first thing in the coming week ("Fri 20 · 15.00 Rina's fitting · in 3 days") → the Agenda peek.
+- **Agenda starts tomorrow** (today is the Timeline's).
+- **Little reminders:** clicking one puts reminders away for at least 30 minutes and shows what's next (before, a new one came back within 10 minutes when nothing was waiting today, so the next thing never showed).
+- **Settings → Modules → Restart:** always there; blue "Restart to apply" when module changes wait. The pop-up bar is gone.
+- The Focus card "grows" try (screens 135–137) was undone; back to the Figma drawing board.
+
+## Peek and panel tidy-up (17 Nov 2026) — delivered
+
+- **Peek head:** the ‹ 1/2 › pager is gone; the tabs stay, and ← → flip them (on the side Esc would close; not while typing).
+- **Esc badge:** with both sides open, only the Close button Esc will close shows `Esc`.
+- **Cards end the same way:** "Peek ›" at the bottom right of Today, This week and Focus; clicking the card's title (the dark tag) opens its panel.
+- **Peek remembers:** a card's peek opens on the page you saw last (the pill still opens Timeline + Agenda).
+- **Grow / shrink:** peek → panel → full page morph into each other (and back with Esc). Off with Reduce motion.
+- **Esc from a full page** opened from a peek or panel goes back to them (both sides as they were). The Home button still goes straight Home.
+- **Linked day:** with both sides open, "⇄ linked" shows on the peeks. Pick a day in the Calendar (Agenda, Week, Month, the This week card) and the Journal's Timeline/Day peek shows that day ("‹ Back to today" returns); an open panel follows too. Click "⇄ linked" to unlink.
+- Not built: hovering a Focus session to light up its task (Focus and the Journal share the left side, so they're never on screen together), and shrinking the other side's cards (panels sit over their own side, so there was nothing to gain).
+
+**Checked here:** type check 0 errors, 99 tests pass. Browser: chip → two peeks with one Esc badge, ← → flip, pick Sat 21 → Journal shows Sat 21, back to today, unlink, peek memory (Week), panel → full page → Esc → panel, title → panel. No errors.
+
+## Side by side + Focus additions (17 Nov 2026) — delivered
+
+**Arrangement rule (Home)**
+- Home has two sides, left and right. Each side holds one peek or one panel; the two sides are independent.
+- So the Journal (left) and the Calendar (right) can each have a peek or a panel open at the same time: peek + peek, panel + panel, or one of each.
+- Two things for the same side replace each other (Focus and Journal are both left, so a Focus panel replaces a Journal peek).
+- Esc closes the most recent side first, then the other. A full page or a ritual closes both.
+- Each level control (peek ⇄ panel ⇄ full page) moves only its own module.
+
+**Next-up chip**
+- An event or "Nothing else today" now opens the Journal Timeline peek and the Calendar Agenda peek beside it (when the Calendar sits on the other side and isn't already open there).
+
+**Focus**
+- After a session: "What got done?" on the done card. It is added to the log line: "◷ 25 min focus 14.00–14.25 · outline done".
+- The Journal shows the focus time on each task: "◷ 1 h 15 so far" (Today card and full pages).
+- Daily goal (Settings → Focus, default 4): the card's diamonds fill up to it and turn gold when reached.
+- Breaks bring a little reminder (Settings → Focus → Break reminders): in the card and on the chip.
+- The card in a break shows a short line; the big countdown stays on the main clock.
+- With the Focus peek open, the date and intention step aside so the card and peek fit (they come back on Esc). The Journal's own peek keeps them.
+
+**Checked here:** type check 0 errors, 99 tests pass (new: focus time under a task). Browser: chip → two peeks, Esc order, Journal panel + Calendar panel, Focus card + Calendar peek, a full session with a note, the break reminder, Settings → Focus. No errors.
+
+## Main clock rebuild + Focus v2 (17 Nov 2026) — delivered (Figma 129–134)
+
+**Main clock (as designed)**
+- The 24-hour ring: the day so far as one smooth band in the sky's colours (night navy → dawn pink → day sky → sunset orange), the rest a light track.
+- Events as thick blocks as long as they last (an hour when the line has no end; grey once past), Close the day as a purple diamond, now as a sun on the ring (a moon at night).
+- Inside the bottom corner the sun rises and sets over a small horizon; a crescent moon and stars at night.
+- Seconds: a thin inner ring that fills once a minute, and ":25" next to the time.
+- Settings → Days and tags → Clock: 12 hour (6.45 PM) or 24 hour (18.45).
+- While Focus runs: the ring is the time left, the countdown big, and the time of day under it.
+
+**Focus v2**
+- The Focus diamond by the clock opens the Focus card under the Today card (quick actions: start, length, task; while running the task and Pause · Stop · +5 min). The clock while running, the next-up chip and Search open it too. ✕ closes it; the timer keeps going in the clock.
+- Open peek: the card takes the Today card's place, the peek (Today · Week) opens under it.
+- Panel: the usual panel over the left column (controls with the countdown, today's sessions, this week).
+- Full page: the details (today, this week, by task, the month, streak, best focus time) and the main clock big with the controls.
+- History comes from the action log (no new files).
+
+**Checked here:** type check 0 errors, 98 tests pass (new: clock face geometry and 12/24 h, focus history). Browser: the clock at 07.10 / 18.45 / 23.30; card → start → peek → panel → full page → back. No errors.
+
+## Fixes (17 Nov 2026) — delivered
+
+- **Peek and panel together on Home:** a peek on the other side stays open when a panel opens (Journal panel on the left + Calendar peek on the right, or the other way). A peek opened on the side a panel covers takes its place. Esc closes the peek first, then the panel.
+- **Focus no longer hides the Today card:** a small tool panel without a Home widget covers nothing; it only takes the left peek spot.
+- **Full page compass (bug):** since the module restructure the diamonds around the clock shifted with every page, so the arrow keys meant something different on each page. Back to fixed slots: ← Day · → Future · ↑ Someday · ↓ Routines, Month takes the slot of the page you are on.
+
+## Calendar v2 · Week, Agenda, level control (17 Nov 2026) — delivered (Figma screens 122–128)
+
+- **Level control (core, every module):** peek ◆◇◇ `Open panel ›` · panel `‹ Peek` ◆◆◇ `Full page ›` · full page `‹ Panel` ◆◆◆. The diamonds are clickable. The page stays the same at every level (Week peek ⇄ Week panel ⇄ Week full page). In the Journal's panels (next to the ribbon), the Calendar's panel (new top row), every peek and the full page's top bar. The Journal's Timeline opens the Day full page.
+- **Calendar Week:** seven columns (cards with time or "to do", title on two lines, tag-colour bar, now line in today's column), "Show hours ›" → hour grid in the same panel (no more tall panel). Full page: the hour grid big.
+- **Calendar Agenda:** two columns of days from today (today / tomorrow / in n days / next week), empty days named at the bottom. Full page: three columns, This week · Next week · In 2 weeks.
+- **Every Calendar page has all four levels.** Peek pages in the tab order: Month · Week · Agenda · Activity (the widget opens Agenda, 3 of 4), with a row of page names to jump.
+- The full pages share one right column (the picked day + the widget).
+
+**Checked here:** type check 0 errors, 96 tests pass. Browser: widget → Agenda peek → Week peek → Week panel → Week full page → ‹ Panel → ‹ Peek; Agenda panel → full page; Journal Day full page → ‹ Panel → ‹ Peek. No errors.
+
+## Calendar module v2 (17 Nov 2026) — delivered (Figma page 1 · "Calendar module · v2", screens 117–121)
+
+**What is there**
+- **Action log v2 (core).** Every command now says what it did, written at the time: `{"kind":"done","item":"Room cleanup","where":"2026-11-17","tag":"me","matters":true}` next to the old fields in `.dashboard/history/<month>.<device>.jsonl`. Older lines still show, as their command's title. `core/activity.ts` reads it back as sentences ("Finished **Room cleanup**", "Moved **Request reimbursement** to Fri 20 Nov", "Focused **25 min** on WO closing") and writes Markdown.
+- **Widget (117):** "This week" on Home, right side. Day-name band, diamond dates, dots, "n planned", today's column sky, ✓ on closed days, the next timed thing. Click a day → the panel on it; click the card → the peek.
+- **Home layout:** Settings → Home layout: each widget on the left column or the right side. A module's peek opens under its widget; its panel covers that side.
+- **Peek (118):** Coming up · This week (what you did each day) · The month at a glance.
+- **Panel (119):** 840 × 790 over the widget's side. Month as a table (first lines, "+n more", ✓, TODAY); the picked day below. New tab **Activity**: the month (deeper sky = busier) and the picked day's log. Week and Agenda keep their look for now.
+- **Full pages (120, 121):** their own layout, not the Book (`fullFrame: 'own'`). Month: the big month title, one tab bar, the month table, the picked day big ("On this day, a year ago"), the widget. Activity: the month at a glance, totals, **Export as Markdown** (writes `Calendar/Activity/<month>.md`), Copy a day as text; the log with What matters / Everything, filters by kind, and a search.
+- The Journal offers `closedDays` on the connections board; with the Journal off the Calendar simply shows no ✓.
+
+**Checked here:** type check 0 errors, 96 tests pass (new: the log's sentences, old lines, Markdown export). Browser: Home, peek pages, panel Month and Activity, both full pages, the widget moved to the left, and the Journal off — no errors. Rust unchanged.
+
+**Your test (10 minutes)**
+1. Home: the week card top right. Click it (peek), flip the pages.
+2. "Open calendar ›": the month table; click a day twice.
+3. Activity tab, then "Whole month…": do a few things in the Journal first (tick a task, add a line), they show up as sentences. Press Export: open `Calendar/Activity/2026-11.md` in your journal folder.
+4. Settings → Home layout: move "This week" to the left column and back.
+5. Note: actions from before today only show their command's title (they were written before the log could describe them).
+
+## Revision 1c · The chip beside the clock, core again; little reminders (17 Nov 2026) — delivered
+
+- **The chip is core** (the clock's caption). Modules suggest (`api.home.next`), the core shows the most pressing one, a click opens where it came from. The Journal suggests, in this order: an event within the hour, Close the day when due, an event within 3 hours, the first open Top 3 task ("Next: … · start Focus", which opens Focus with that task picked), a later event, then "Nothing else today".
+- **Little reminders** (Settings → Notifications): lines like "Drink some water" roll in when nothing is waiting (a new one every 10 minutes), and also every 30 minutes for one minute over the rest, never over an event within the hour. Click one to put it away. You choose how often (only when empty, 15, 30, 60 min, 2 h) and edit the lines, one per line.
+- With every module off, the chip shows only the little reminders.
+
+**Checked here:** type check 0 errors, 93 tests pass; browser at set times: 12:07 → "Next: Prepare MoE… · start Focus" (click opens Focus with it picked), 12:30 → a little reminder rolls in, 21:40 → "Close the day · ready when you are", Journal off → little reminders.
+
+## Revision 1b · Next-up chip in the Journal, restart bar (17 Nov 2026) — delivered
+
+- **The chip beside the clock** ("16.00 SingHealth meeting · in 3 h 51 min") now belongs to the Journal: it reads today's timeline and opens the Timeline peek. With the Journal off it disappears. Core gives a slot for it (`home.besideClock`).
+- **Restart bar in Settings:** switching a module on or off brings up a bar at the bottom: "Restart to apply" with Later and Restart now. It goes away by itself if you switch back to what is running.
+
+**Checked here:** type check 0 errors, 93 tests pass, browser check: the chip shows with the Journal on and is gone with it off; the bar appears and clears.
+
+## Revision 1 · Modules, step 1: restructure (17 Nov 2026) — delivered, nothing looks different
+
+The code now follows the module map (Project doc 14). Nothing on screen changes with all modules on.
+
+**What moved**
+- **Core** (the container): Home, clock, date, menu, panels, overlay, tray, notifications, files, Undo and toasts, Settings, tags, Search, Capture box, reminders, the action log.
+- **Journal module** (`src/modules/journal/`): day files, Top 3, Month, Future, Someday, Routines, Close the day, the evening state, and its Home parts: the Today card (its widget), the peek pages, the dock reminder and its Settings part (close time, late time, close-day pop-up, the key).
+- **Focus** is its own module (`src/modules/focus/`), shown under Tools.
+- **Calendar** stays read-only.
+- **Connections board** (`core/connections.ts`): modules offer things by name and ask for them. The Journal offers tasks and "a line under a task", and Focus asks for them. With the Journal off, Focus still times and writes to the action log only.
+- Where a captured line goes is decided by the modules. With the Journal off, Capture says "Nothing takes captured lines" and Search stops offering "add to Someday".
+
+**Checked here:** type check 0 errors, 93 tests pass, UI build passes, browser check with all modules on and with the Journal off (Home keeps the clock, date, menu, Calendar, Focus, Search; no errors). Rust unchanged.
+**Try in the browser:** `?off=journal` (or `&off=calendar`) starts with that module off.
+
+**Your test (5 minutes)**
+1. Use it as before: nothing should look or behave differently.
+2. Settings → Modules: switch the Journal off, then Restart now. Home should show only the date card, clock and menu; Focus should still run.
+3. Switch it back on.
+
+**Next:** step 2: design the Calendar and Focus four levels (widget, peek, panel, full page) and the Activity view in Figma.
+
 ## Phase 5b · Finish v1 (17 Nov 2026) — delivered: build the installer and you have v1.0
 
 **What is there**
@@ -307,3 +460,9 @@ Built from the Figma "… · Full page" screens (043–110 in `design/screens`).
 
 ## Paper journal style · tried 17 Nov, reverted the same day
 Chiesa wants to use the current journal thoroughly first. The change is kept in tools/paper-journal.tgz to bring back later.
+
+## Report from anywhere · 19 Nov
+Ctrl+Alt+/ (global): `report.rs` screenshots the monitor under the mouse with `xcap` (red ring at the mouse), opens the Report window (`ReportWindow.svelte`): Bug/Idea, text, Enter saves, Esc discards, Ctrl+V pastes your own picture. Saved to `D:\Project\Personal Dashboard\feedback\REPORTS.md` + `shots/`, with the dashboard's on-screen context. Settings lists the key. New deps: xcap 0.9, base64 0.22. Checks: svelte-check 0, vitest 99, cargo check (Linux) clean.
+Same day: right-click anywhere in the dashboard → "Report this…" (`ContextMenu.svelte`, command `report_here`): the ring goes where you right-clicked and the report names what was clicked (labels › class path › text). Text fields keep the native menu.
+Same day: several pictures and videos per report — paste, drop files, Add files… (dialog), and the newest screen recording from the last 15 min is offered (`report_recent_recording`). Files are copied into shots/ as `<time>-<n>.<ext>`; videos are linked as `[▶ video n]`. Box height 600.
+Same day: Ctrl+V also pastes copied videos (Snipping Tool Copy, or files copied in Explorer), up to 100 MB each, with a video preview; Save waits while they are read.

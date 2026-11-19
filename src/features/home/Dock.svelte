@@ -1,46 +1,22 @@
 <script lang="ts">
   // The dock. Home unfolds it into the menu: one diamond per module that is
   // switched on. Clicking a module shows its pages on a shelf above it.
-  import { loaded } from '../../boot.svelte';
-  import { counts } from '../../core/format/day';
-  import { journal } from '../../state/journal.svelte';
-  import { currentEvening, isLate } from '../../state/evening.svelte';
+  import { loaded, pageCtx } from '../../boot.svelte';
   import { ui } from '../../state/ui.svelte';
-  import { pageCtx } from '../../boot.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
 
-  const doc = $derived(journal.days[journal.today]);
-  const open = $derived(doc ? counts(doc).open : 0);
   // Modules sit left and right of Home, in turn, like the staggered menu in the
   // design, unless a module asks for a side (Tools: right, next to Search).
-  const sideOf = (i: number) => loaded.modules[i].def.side ?? (i % 2 === 0 ? 'left' : 'right');
-  const left = $derived(loaded.modules.filter((_, i) => sideOf(i) === 'left'));
-  const right = $derived(loaded.modules.filter((_, i) => sideOf(i) === 'right'));
-
-  // The reminder diamond left of Home: today's count by day, the evening ritual at night.
-  const evening = $derived(currentEvening());
-  const late = $derived(isLate(evening));
-  const reminder = $derived.by(() => {
-    switch (evening.kind) {
-      case 'close': return { tone: 'lilac', icon: 'moon', label: 'close', title: 'Close the day' } as const;
-      case 'late': return { tone: 'red', icon: 'moon', label: 'late', title: "It's late: close the day" } as const;
-      case 'yesterday': return { tone: 'red', icon: 'moon', label: 'late', title: 'Yesterday is still open' } as const;
-      case 'quiet': return { tone: 'lilac', icon: 'sparkle', label: `${evening.dates!.length} days`, title: 'Quiet days' } as const;
-      case 'month': return { tone: 'lilac', icon: 'sparkle', label: 'month', title: 'Month start' } as const;
-      case 'closed': return { tone: 'lilac', icon: 'check', label: 'closed', title: 'Day closed' } as const;
-      default: return { tone: 'soft', icon: 'sun', label: `${open} left`, title: `Today: ${open} open` } as const;
-    }
-  });
-
-  function remind() {
-    if (evening.kind === 'quiet') ui.ritual = { id: 'catchUp', dates: evening.dates };
-    else if (evening.kind === 'month') ui.ritual = { id: 'monthStart', date: `${evening.month}-01` };
-    else if (evening.kind === 'day' || evening.kind === 'closed') return void (ui.quick = 1);
-    else ui.ritual = { id: 'closeDay', date: evening.date };
-    ui.panel = null;
-    ui.menuOpen = false;
-  }
+  // A module that joins another's shelf (Focus → Tools) has no diamond of its own.
+  const entries = $derived(loaded.modules.filter((m) => !m.def.menu));
+  const sideOf = (i: number) => entries[i].def.side ?? (i % 2 === 0 ? 'left' : 'right');
+  const left = $derived(entries.filter((_, i) => sideOf(i) === 'left'));
+  const right = $derived(entries.filter((_, i) => sideOf(i) === 'right'));
+  /** A shelf: the entry's pages, then the pages of modules that join it. */
+  const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages);
+  // The reminder diamond left of Home comes from a module (the Journal's evening rituals).
+  const reminders = $derived(loaded.modules.flatMap((m) => m.dockReminders));
 
   function toggleMenu() {
     ui.menuOpen = !ui.menuOpen;
@@ -58,7 +34,7 @@
   <div class="slot" style:--lift="{lift}px">
     {#if ui.shelf === module.def.id}
       <div class="shelf" data-hit>
-        {#each module.pages as page}
+        {#each shelfOf(module.def.id) as page}
           <Diamond size={62} label={page.name} onclick={() => openPage(module.def.id, page.id)}>
             <Icon name={page.icon} size={16} />
           </Diamond>
@@ -73,17 +49,15 @@
 {/snippet}
 
 <nav class="dock" aria-label="Dock">
-  <div class="slot" style:--lift="-6px">
-    <Diamond size={72} tone={reminder.tone} label={reminder.label} title={reminder.title} onclick={remind}>
-      <Icon name={reminder.icon} size={18} />
-    </Diamond>
-  </div>
+  {#each reminders as Reminder}
+    <div class="slot" style:--lift="-6px"><Reminder ctx={pageCtx} /></div>
+  {/each}
 
   {#if ui.menuOpen}
     {#each left as module}{@render moduleDiamond(module, 6)}{/each}
   {/if}
 
-  <Diamond size={120} tone={ui.menuOpen ? 'ink' : late ? 'red' : 'sky'} label={ui.menuOpen ? 'Close' : 'Home'} onclick={toggleMenu}>
+  <Diamond size={120} tone={ui.menuOpen ? 'ink' : ui.alert ? 'red' : 'sky'} label={ui.menuOpen ? 'Close' : 'Home'} onclick={toggleMenu}>
     <Icon name={ui.menuOpen ? 'close' : 'home'} size={24} />
   </Diamond>
 

@@ -4,13 +4,13 @@
   // column is highlighted) and its rhythm on the right. "This week" is the last
   // 7 days (rolling), so nothing resets on Monday.
   import type { PageProps } from '../../core/modules';
-  import { isOnTrack, parseRhythm } from '../../core/rules/routines';
+  import { isOnTrack, parseRhythm } from './rules/routines';
   import { addDays, dateOf } from '../../core/rules/time';
-  import EmptyCard from '../../journal/EmptyCard.svelte';
-  import OpenLine from '../../journal/OpenLine.svelte';
-  import PageHead from '../../journal/PageHead.svelte';
-  import RhythmPicker from '../../journal/RhythmPicker.svelte';
-  import Section from '../../journal/Section.svelte';
+  import EmptyCard from './parts/EmptyCard.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
+  import PageHead from './parts/PageHead.svelte';
+  import RhythmPicker from './parts/RhythmPicker.svelte';
+  import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
   import { pausedRoutines, routines, tickedIn } from './lists';
   import RoutineRow from './RoutineRow.svelte';
@@ -35,7 +35,7 @@
 </script>
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('routines')} tag="Routines" title="Routines" meta="Small daily quests. Missing a day never resets anything." />
+  <PageHead {ctx} onfull={() => ctx.openFull('routines')} tag="Routines" title="Routines" meta="Small daily quests. Missing a day never resets anything." />
 
   <ScrollArea>
     {#if !active.length && !paused.length}

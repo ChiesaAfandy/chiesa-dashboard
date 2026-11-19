@@ -12,17 +12,19 @@
   const starts = $derived(due ? new Date(due.starts).toTimeString().slice(0, 5) : '');
   const soon = $derived(due ? inWords(due.starts - clock.now.getTime()) : '');
 
+  // "Open Day" opens where the item lives: its day in the Journal, else the Calendar's Agenda.
   function openDay() {
     dismissReminder();
-    pageCtx.open('journal', 'day');
+    if (pageCtx.has('journal', 'day')) pageCtx.open('journal', 'day');
+    else pageCtx.open('calendar', 'agenda');
   }
 </script>
 
 {#if due}
   <section class="reminder" data-hit role="alert" aria-label="Reminder">
     <button class="x" onclick={dismissReminder} aria-label="Dismiss">✕</button>
-    <h2>{due.entry.text} · {soon}</h2>
-    <p class="label-s">{due.entry.time}{due.entry.tag ? ` · ${tagOf(due.entry.tag)?.short ?? due.entry.tag}` : ''}. Starts at {starts}.</p>
+    <h2>{due.item.title} · {soon}</h2>
+    <p class="label-s">{due.item.time}{due.item.tag ? ` · ${tagOf(due.item.tag)?.short ?? due.item.tag}` : ''}. Starts at {starts}.</p>
     <div class="row">
       <button onclick={snooze}>Snooze {SNOOZE_MINUTES} min</button>
       <button class="fill" onclick={openDay}>Open Day</button>

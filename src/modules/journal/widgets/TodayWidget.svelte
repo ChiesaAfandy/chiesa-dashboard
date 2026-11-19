@@ -4,8 +4,8 @@
   import { counts, top3Slots } from '../../../core/format/day';
   import type { PageProps } from '../../../core/modules';
   import { shortDate } from '../../../core/rules/time';
-  import { buildTimeline } from '../../../journal/timeline';
-  import WidgetCard from '../../../journal/WidgetCard.svelte';
+  import { buildTimeline } from '../parts/timeline';
+  import WidgetCard from '../parts/WidgetCard.svelte';
   import Tag from '../../../ui/Tag.svelte';
 
   let { ctx }: PageProps = $props();

@@ -11,6 +11,8 @@ export interface DayClock {
   lateAfter: string;
   /** Bedtime shown at the end of the Timeline ("Lights out"). */
   lightsOut: string;
+  /** The clock face: "18.45" (true) or "6.45 PM" (false, the default). */
+  hour24?: boolean;
 }
 
 export const DEFAULT_CLOCK: DayClock = { dayStartsAt: '04:00', closeFrom: '21:00', lateAfter: '01:00', lightsOut: '23:30' };

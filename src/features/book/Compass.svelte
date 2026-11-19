@@ -1,19 +1,23 @@
 <script lang="ts">
   // The compass in the Book's right column (Figma): the clock in the middle,
-  // the other journal pages as diamonds around it. Arrow keys work too
-  // (when you are not typing). Slots: ← Day · → Future · ↑ Someday · ↓ Routines;
-  // Month takes the slot of the page you are on.
+  // the module's other full pages as diamonds around it. The slots stay put so
+  // the arrow keys always mean the same page: the first page ←, the third →,
+  // the fourth ↑, the fifth ↓, and the second page takes the slot of the page
+  // you are on (Journal: ← Day · → Future · ↑ Someday · ↓ Routines; Month
+  // takes the empty one). Arrow keys work too (when you are not typing).
+  import type { Page } from '../../core/modules';
   import Clock from '../home/Clock.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
 
-  let { current, onpick, plain = false }: { current: string; onpick: (page: string) => void; plain?: boolean } = $props();
+  let { pages, current, onpick, plain = false }: { pages: Page[]; current: string; onpick: (page: string) => void; plain?: boolean } = $props();
 
-  const NAMES: Record<string, string> = { day: 'Day', month: 'Month', future: 'Future', someday: 'Someday', routines: 'Routines' };
-  const ICONS: Record<string, string> = { day: 'sun', month: 'calendar', future: 'calendar', someday: 'cloud', routines: 'repeat' };
+  const NAMES = $derived(Object.fromEntries(pages.map((p) => [p.id, p.name])));
+  const ICONS = $derived(Object.fromEntries(pages.map((p) => [p.id, p.icon])));
   const slots = $derived.by(() => {
-    const base: Record<'left' | 'right' | 'up' | 'down', string> = { left: 'day', right: 'future', up: 'someday', down: 'routines' };
-    for (const key of Object.keys(base) as Array<keyof typeof base>) if (base[key] === current) base[key] = 'month';
+    const ids = pages.map((p) => p.id);
+    const base: Record<'left' | 'right' | 'up' | 'down', string | undefined> = { left: ids[0], right: ids[2], up: ids[3], down: ids[4] };
+    for (const key of Object.keys(base) as Array<keyof typeof base>) if (base[key] === current) base[key] = ids[1];
     return base;
   });
 
@@ -22,9 +26,9 @@
     const target = event.target as HTMLElement;
     if (target.closest('input, textarea, [contenteditable], [data-row]')) return;
     const key = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[event.key] as keyof typeof slots | undefined;
-    if (!key) return;
+    if (!key || !slots[key]) return;
     event.preventDefault();
-    onpick(slots[key]);
+    onpick(slots[key]!);
   }
 </script>
 
@@ -33,14 +37,14 @@
 <div class="compass" class:plain>
   <div class="clock"><Clock /></div>
   {#if !plain}
-    {#each Object.entries(slots) as [slot, page] (slot)}
+    {#each Object.entries(slots).filter(([, page]) => page) as [slot, page] (slot)}
       <div class="sat {slot}">
-        <Diamond size={108} label={NAMES[page]} title="{NAMES[page]} ({ { left: '←', right: '→', up: '↑', down: '↓' }[slot] })" onclick={() => onpick(page)}>
-          <Icon name={ICONS[page]} size={18} />
+        <Diamond size={108} label={NAMES[page!]} title="{NAMES[page!]} ({ { left: '←', right: '→', up: '↑', down: '↓' }[slot] })" onclick={() => onpick(page!)}>
+          <Icon name={ICONS[page!]} size={18} />
         </Diamond>
       </div>
     {/each}
-    <p class="hint">← {NAMES[slots.left]}  ·  → {NAMES[slots.right]}  ·  ↑ {NAMES[slots.up]}  ·  ↓ {NAMES[slots.down]}   (arrow keys too)</p>
+    <p class="hint">{Object.entries(slots).filter(([, p]) => p).map(([slot, p]) => `${{ left: '←', right: '→', up: '↑', down: '↓' }[slot]} ${NAMES[p!]}`).join('  ·  ')}   (arrow keys too)</p>
   {/if}
 </div>
 

@@ -1,0 +1,75 @@
+<script lang="ts">
+  // The right column of every Calendar full page (Figma 120, 125, 126): the
+  // picked day big (its lines, "On this day, a year ago", open in the
+  // Journal), and the widget under it.
+  import type { PageContext } from '../../../core/modules';
+  import { dateOf, longDate } from '../../../core/rules/time';
+  import ItemLine from '../ItemLine.svelte';
+  import WeekWidget from '../home/WeekWidget.svelte';
+  import { daysBetween, itemsBetween, type CalendarItem, type DayInfo } from '../items';
+
+  let { ctx, day }: { ctx: PageContext; day: string } = $props();
+
+  let info = $state<DayInfo | undefined>();
+  let yearAgo = $state<CalendarItem[]>([]);
+  $effect(() => {
+    void ctx.version;
+    const d = day;
+    void daysBetween(ctx, d, d).then((found) => (info = found[d]));
+    const back = `${Number(d.slice(0, 4)) - 1}${d.slice(4)}`;
+    void itemsBetween(ctx, back, back).then((found) => (yearAgo = found));
+  });
+  const items = $derived(info?.items ?? []);
+  const journal = $derived(ctx.has('journal', 'day'));
+  const weekday = $derived(dateOf(day).toLocaleDateString('en-GB', { weekday: 'long' }));
+  const openDay = () => journal && ctx.open('journal', 'day', day);
+</script>
+
+<section class="picked" data-hit>
+  <div class="big">
+    <span class="num">{Number(day.slice(8))}</span>
+    <div>
+      <p class="wd">{weekday}</p>
+      <p class="sub">{longDate(day).replace(/^\w+ \d+ /, '')}{day === ctx.today ? ' · today' : ''}</p>
+      <p class="chips">
+        <span class="chip">{items.filter((i) => !i.ritual).length} planned</span>
+        {#if items.some((i) => i.ritual)}<span class="chip ritual">{items.filter((i) => i.ritual).length} ritual</span>{/if}
+        {#if info?.closed}<span class="chip ritual">✓ closed</span>{/if}
+      </p>
+    </div>
+  </div>
+  <div class="lines">
+    {#each items as item (item.title + (item.time ?? ''))}
+      <ItemLine {item} size={15} onopen={openDay} />
+    {:else}
+      <p class="free">Nothing planned. A free day.</p>
+    {/each}
+  </div>
+  {#if yearAgo.length}
+    <div class="ago">
+      <p class="label">On this day, a year ago</p>
+      {#each yearAgo.slice(0, 2) as item}<p class="line">{item.time ? `${item.time} ` : ''}{item.title}</p>{/each}
+    </div>
+  {/if}
+  {#if journal}<button class="open" onclick={openDay}>Open {weekday.slice(0, 3)} {Number(day.slice(8))} in the Journal ›</button>{/if}
+</section>
+
+<div class="widget"><WeekWidget {ctx} /></div>
+
+<style>
+  .picked { position: absolute; left: 1336px; top: 212px; width: 512px; height: 520px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 28px 24px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
+  .big { display: flex; gap: 20px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+  .num { font: 200 104px/0.95 var(--font-title); color: var(--ink-primary); min-width: 110px; }
+  .wd { margin: 0; font: 400 30px/1.1 var(--font-title); }
+  .sub { margin: 4px 0 8px; font: 500 14px var(--font-text); color: var(--ink-secondary); }
+  .chips { display: flex; gap: 6px; margin: 0; }
+  .chip { padding: 2px 12px; border-radius: 11px; background: var(--accent-sky-soft); font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .chip.ritual { background: var(--ritual-soft); color: var(--ritual-deep); }
+  .lines { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 4px; padding-top: 12px; }
+  .free { margin: 6px; font: 500 15px var(--font-text); color: var(--ink-placeholder); }
+  .ago { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+  .label { margin: 0 0 4px; font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .line { margin: 0; font: 500 13px var(--font-text); color: var(--ink-primary); }
+  .open { height: 44px; border: none; border-radius: 12px; background: var(--accent-sky); cursor: pointer; font: 800 14px var(--font-text); color: var(--ink-on-fill); }
+  .widget { position: absolute; left: 1336px; top: 756px; width: 512px; }
+</style>

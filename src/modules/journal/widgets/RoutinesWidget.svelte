@@ -2,9 +2,9 @@
   // The Routines widget (Book, Day page): Daily · Weekly · Habits, each row
   // with this week's progress and today's tick.
   import type { PageProps } from '../../../core/modules';
-  import { parseRhythm, weekCount } from '../../../core/rules/routines';
+  import { parseRhythm, weekCount } from '../rules/routines';
   import { addDays } from '../../../core/rules/time';
-  import WidgetCard from '../../../journal/WidgetCard.svelte';
+  import WidgetCard from '../parts/WidgetCard.svelte';
   import { routines, tickedIn } from '../lists';
 
   let { ctx }: PageProps = $props();

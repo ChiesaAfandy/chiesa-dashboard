@@ -4,18 +4,18 @@
   // time line, "On my mind" (free text saved in the day file) and the mood.
   import { TOP3, isClosed, isInTop3, log, top3, top3Slots } from '../../../core/format/day';
   import { getMeta, sectionText, sectionEntries } from '../../../core/format/doc';
-  import { MIND } from '../../../core/commands/day';
+  import { MIND } from '../commands/day';
   import type { Mood } from '../../../core/model';
   import type { PageProps } from '../../../core/modules';
   import { addDays, dateOf, longDate, shortDate } from '../../../core/rules/time';
-  import BookHead from '../../../journal/BookHead.svelte';
-  import EmptyCard from '../../../journal/EmptyCard.svelte';
-  import JournalRow from '../../../journal/JournalRow.svelte';
-  import MoodPicker from '../../../journal/MoodPicker.svelte';
-  import OpenLine from '../../../journal/OpenLine.svelte';
-  import Section from '../../../journal/Section.svelte';
-  import TimelineList from '../../../journal/TimelineList.svelte';
-  import { buildTimeline } from '../../../journal/timeline';
+  import BookHead from '../parts/BookHead.svelte';
+  import EmptyCard from '../parts/EmptyCard.svelte';
+  import JournalRow from '../parts/JournalRow.svelte';
+  import MoodPicker from '../parts/MoodPicker.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
+  import Section from '../parts/Section.svelte';
+  import TimelineList from '../parts/TimelineList.svelte';
+  import { buildTimeline } from '../parts/timeline';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import RoutineTicks from '../RoutineTicks.svelte';
 

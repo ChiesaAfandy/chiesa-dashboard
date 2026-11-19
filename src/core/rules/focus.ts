@@ -35,7 +35,8 @@ export interface FocusState {
   /** Pomodoro: which session (1–4). */
   session: number;
   /** After done or stopped: what was written, and the line's id (Edit time). */
-  logged?: { minutes: number; date: string; id: string };
+  /** The line written in the log; `note` is "what got done", added after. */
+  logged?: { minutes: number; date: string; id: string; text?: string; note?: string };
 }
 
 export const SESSIONS = 4;

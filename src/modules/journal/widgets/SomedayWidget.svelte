@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Someday widget (Book, Routines page): four ideas, shuffled on request.
   import type { PageProps } from '../../../core/modules';
-  import WidgetCard from '../../../journal/WidgetCard.svelte';
+  import WidgetCard from '../parts/WidgetCard.svelte';
   import { someday } from '../lists';
 
   let { ctx }: PageProps = $props();

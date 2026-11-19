@@ -3,14 +3,14 @@
   // became of its plans), this month, then the months ahead; it scrolls for
   // later months. Each month shows its Future-log lines (no day yet) and the
   // plans that already have a day, inline: "Cousin's wedding · 18 Oct".
-  import { previousMonth } from '../../core/commands/month';
+  import { previousMonth } from './commands/month';
   import type { DateItem, PageProps } from '../../core/modules';
   import { dateOf, isoDate, monthName, nextMonth } from '../../core/rules/time';
-  import DateRow from '../../journal/DateRow.svelte';
-  import JournalRow from '../../journal/JournalRow.svelte';
-  import OpenLine from '../../journal/OpenLine.svelte';
-  import PageHead from '../../journal/PageHead.svelte';
-  import Section from '../../journal/Section.svelte';
+  import DateRow from './parts/DateRow.svelte';
+  import JournalRow from './parts/JournalRow.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
+  import PageHead from './parts/PageHead.svelte';
+  import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
   import { futureMonth, futureMonths } from './lists';
 
@@ -64,7 +64,7 @@
 {/snippet}
 
 <div class="page">
-  <PageHead onfull={() => ctx.openFull('future')} tag="Future" {title} meta="Plans further out. Each month's items move into that month when it starts." />
+  <PageHead {ctx} onfull={() => ctx.openFull('future')} tag="Future" {title} meta="Plans further out. Each month's items move into that month when it starts." />
 
   <ScrollArea>
     <div data-rows role="list">

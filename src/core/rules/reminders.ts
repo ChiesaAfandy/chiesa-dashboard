@@ -1,14 +1,15 @@
-// When a reminder fires. A timed event reminds `remind` minutes before it
-// (its own "remind:15m", else the default from Settings; 0 = never). Each
-// reminder fires once; Snooze makes it fire again later.
+// When a reminder fires. A timed event (a dated item from any module)
+// reminds `remind` minutes before it (its own "remind:15m", else the
+// default from Settings; 0 = never). Each reminder fires once; Snooze makes
+// it fire again later.
 
-import type { Entry } from '../model';
+import type { DateItem } from '../modules';
 import { addDays, minutesOf, type DayClock } from './time';
 
 export interface Due {
   /** "2026-11-17:e19abc:19.00": a moved event (new time) reminds again. */
   key: string;
-  entry: Entry;
+  item: DateItem;
   /** When the event starts (ms). */
   starts: number;
 }
@@ -23,19 +24,19 @@ export function startOf(date: string, time: string, clock: DayClock): number {
 }
 
 /**
- * Events whose reminder is due now and has not fired yet.
+ * Timed events whose reminder is due now and has not fired yet.
  * @param fired keys already shown (and not snoozed)
  */
-export function dueNow(date: string, entries: Entry[], now: number, before: number, clock: DayClock, fired: Set<string>): Due[] {
-  return entries
-    .filter((e) => e.mark === 'event' && e.time && e.state === 'open' && e.indent === 0)
-    .map((entry) => {
-      const lead = entry.remind ?? before;
-      const starts = startOf(date, entry.time!, clock);
-      return { key: `${date}:${entry.id ?? entry.text}:${entry.time}`, entry, starts, lead };
+export function dueNow(date: string, items: DateItem[], now: number, before: number, clock: DayClock, fired: Set<string>): Due[] {
+  return items
+    .filter((i) => i.kind === 'event' && i.time)
+    .map((item) => {
+      const lead = item.remind ?? before;
+      const starts = startOf(date, item.time!, clock);
+      return { key: `${date}:${item.id ?? item.title}:${item.time}`, item, starts, lead };
     })
     .filter(({ key, starts, lead }) => lead > 0 && !fired.has(key) && now >= starts - lead * 60_000 && now < starts)
-    .map(({ key, entry, starts }) => ({ key, entry, starts }));
+    .map(({ key, item, starts }) => ({ key, item, starts }));
 }
 
 /** "in 15 min", "in 1 h 5 min", "now". */

@@ -11,6 +11,7 @@ import { editPlace, kindOf, mainSection, monthTarget, placeLink, placeName, type
 import { fileTime, isoDate, monthName, nextMonth } from '../rules/time';
 import { moveLine } from './move';
 import type { Command } from './registry';
+import type { LogNote } from '../activity';
 import { tracked } from './track';
 
 type At = { date: Place; id: string };
@@ -36,6 +37,10 @@ const done: Command<At> = {
     });
     return { undo };
   },
+  async log({ date, id }, { find }) {
+    const e = await find(date, id);
+    return e && { kind: e.state === 'done' ? 'done' : 'undone', item: e.text, where: date, tag: e.tag, matters: e.state === 'done' };
+  },
 };
 
 /** Cross a task out, or bring it back. It stays visible, struck through. */
@@ -54,6 +59,10 @@ const cancel: Command<At> = {
     });
     return { undo };
   },
+  async log({ date, id }, { find }) {
+    const e = await find(date, id);
+    return e && { kind: e.state === 'cancelled' ? 'cancelled' : 'restored', item: e.text, where: date, tag: e.tag, matters: e.state === 'cancelled' };
+  },
 };
 
 const setTag: Command<At & { tag: string }> = {
@@ -64,6 +73,10 @@ const setTag: Command<At & { tag: string }> = {
       await editPlace(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.tag = tag)));
     });
     return { undo };
+  },
+  async log({ date, id, tag }, { find }) {
+    const e = await find(date, id);
+    return e && { kind: 'tagged', item: e.text, detail: `#${tag}`, where: date, tag, matters: false };
   },
 };
 
@@ -113,7 +126,8 @@ const add: Command<AddParams> = {
     // "Added" when it stayed on the day you are on; otherwise say where it went ("Added to Someday").
     const stayed = kindOf(target.place) === 'day' && target.place === params.date && !draft.date;
     const label = target.place === 'future' ? monthName(target.section, today) : placeName(target.place, today);
-    return { undo, toast: `✓ ${stayed ? 'Added' : `Added to ${label}`} · ${entry.text}` };
+    const log: LogNote = { kind: 'added', item: entry.text, where: target.place, tag: entry.tag, matters: true };
+    return { undo, log, toast: `✓ ${stayed ? 'Added' : `Added to ${label}`} · ${entry.text}` };
   },
 };
 
@@ -125,7 +139,7 @@ const edit: Command<At & { text: string }> = {
   name: 'entry.edit',
   title: 'Edit a line',
   async run(ctx, { date, id, text }) {
-    const state = { moveTo: undefined as string | undefined };
+    const state = { moveTo: undefined as string | undefined, text: '', tag: undefined as string | undefined };
     const ignoreDate = ['someday', 'routines'].includes(kindOf(date));
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) =>
@@ -133,6 +147,7 @@ const edit: Command<At & { text: string }> = {
           const { entry: typed, date: typedDate } = parseDraft(entry.mark, text, ctx.today(), { ignoreDate });
           if (!typed.text) return;
           entry.text = typed.text;
+          state.text = typed.text;
           if (entry.mark !== 'mood') entry.tag = typed.tag;
           if (entry.mark === 'event' || (entry.mark === 'task' && entry.state === 'open' && typed.mark === 'event')) {
             entry.mark = 'event';
@@ -146,7 +161,10 @@ const edit: Command<At & { text: string }> = {
       );
       if (state.moveTo) await moveLine(files, date, id, state.moveTo, ctx.today());
     });
-    return { undo, toast: state.moveTo ? `✓ Moved to ${placeName(state.moveTo, ctx.today())}` : undefined };
+    const log: LogNote = state.moveTo
+      ? { kind: 'moved', item: state.text, detail: placeName(state.moveTo, ctx.today()), where: date, matters: true }
+      : { kind: 'edited', item: state.text, where: date, matters: false };
+    return { undo, log: state.text ? log : undefined, toast: state.moveTo ? `✓ Moved to ${placeName(state.moveTo, ctx.today())}` : undefined };
   },
 };
 
@@ -176,7 +194,8 @@ const archive: Command<At> = {
       );
     });
     const text = taken.lines?.[0].entry?.text ?? '';
-    return { undo, toast: undo ? `✓ Archived “${text}”` : undefined };
+    const log: LogNote = { kind: 'archived', item: text, where: date, tag: taken.lines?.[0].entry?.tag, matters: true };
+    return { undo, log: undo ? log : undefined, toast: undo ? `✓ Archived “${text}”` : undefined };
   },
 };
 

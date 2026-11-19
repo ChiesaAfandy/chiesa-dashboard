@@ -3,11 +3,11 @@
 // (CloseDayBook.svelte) show the same draft; nothing is written until
 // `finish`, which runs one command (one Undo).
 
-import type { OpenChoice, Top3Pick } from '../../core/commands/day';
+import type { OpenChoice, Top3Pick } from './commands/day';
 import { intention, log, top3 } from '../../core/format/day';
 import type { Entry, Mood } from '../../core/model';
 import type { PageContext } from '../../core/modules';
-import { dayPhase } from '../../core/rules/day';
+import { dayPhase } from './rules/day';
 import { addDays } from '../../core/rules/time';
 
 /** What was filled in when switching between the Panel and the Full page. */

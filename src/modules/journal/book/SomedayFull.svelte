@@ -3,12 +3,12 @@
   // "plan it" and the open line. Right: Picked lately and how it works.
   import type { PageProps } from '../../../core/modules';
   import { monthName, shortDate } from '../../../core/rules/time';
-  import BookHead from '../../../journal/BookHead.svelte';
-  import EmptyCard from '../../../journal/EmptyCard.svelte';
-  import JournalRow from '../../../journal/JournalRow.svelte';
-  import OpenLine from '../../../journal/OpenLine.svelte';
-  import Row from '../../../journal/Row.svelte';
-  import Section from '../../../journal/Section.svelte';
+  import BookHead from '../parts/BookHead.svelte';
+  import EmptyCard from '../parts/EmptyCard.svelte';
+  import JournalRow from '../parts/JournalRow.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
+  import Row from '../parts/Row.svelte';
+  import Section from '../parts/Section.svelte';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import { someday } from '../lists';
 

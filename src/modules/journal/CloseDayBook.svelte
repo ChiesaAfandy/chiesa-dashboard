@@ -6,8 +6,8 @@
   import { untrack } from 'svelte';
   import type { RitualProps } from '../../core/modules';
   import { fileTime, longDate, shortDate } from '../../core/rules/time';
-  import BookHead from '../../journal/BookHead.svelte';
-  import MoodPicker from '../../journal/MoodPicker.svelte';
+  import BookHead from './parts/BookHead.svelte';
+  import MoodPicker from './parts/MoodPicker.svelte';
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
 
   let { ctx, date: given }: RitualProps = $props();
@@ -64,7 +64,7 @@
     <h3 class="plain">Your intention</h3>
     <input class="intention" bind:value={s.nextIntention} placeholder={d.usualIntention} aria-label="Tomorrow's intention" />
 
-    <button class="later" onclick={ctx.close}><span>Later</span></button>
+    <button class="later" onclick={() => ctx.close()}><span>Later</span></button>
     <button class="done" onclick={d.finish}><span>{d.yesterday ? 'Close yesterday' : 'Close the day'} ✓</span></button>
   </div>
 </div>

@@ -1,0 +1,107 @@
+// What the Journal's evening drawer and dock reminder show right now, and
+// the background check that keeps it fresh (it runs every 15 s and after
+// every change, as a module background job).
+// Order: yesterday not closed (red) → quiet days (purple) → Month start (by day) → today's phase.
+
+import { readDoc } from '../../core/files';
+import { counts, dayPath, isClosed, newDayText } from '../../core/format/day';
+import { getMeta, sectionEntries } from '../../core/format/doc';
+import type { ModuleApi, PageContext } from '../../core/modules';
+import { monthPlace, placePath, readPlace } from '../../core/places';
+import { addDays } from '../../core/rules/time';
+import { previousMonth } from './commands/month';
+import { dayPhase, needsClosing, quietDays } from './rules/day';
+import { startOf } from '../../core/rules/reminders';
+
+export type EveningKind = 'day' | 'close' | 'late' | 'closed' | 'yesterday' | 'quiet' | 'month';
+
+export interface Evening {
+  kind: EveningKind;
+  /** The day the ritual is for. */
+  date?: string;
+  dates?: string[];
+  /** Month start: the month to plan ("2026-12"). */
+  month?: string;
+}
+
+/** Worked out from earlier days by `refreshEvening`. */
+const found = $state({
+  yesterdayLate: false,
+  /** Quiet days before today, oldest first. */
+  quiet: [] as string[],
+  /** The month whose Month start is due, or null. */
+  monthDue: null as string | null,
+});
+
+/** Read inside a $derived: it follows the clock and the day files. */
+export function currentEvening(ctx: PageContext): Evening {
+  const today = ctx.today;
+  if (!today) return { kind: 'day' };
+  if (found.yesterdayLate) return { kind: 'yesterday', date: addDays(today, -1) };
+  if (found.quiet.length) return { kind: 'quiet', dates: [...found.quiet] };
+  const phase = dayPhase(ctx.day(today), ctx.now, ctx.clock);
+  // Month start waits for the daytime; the evening belongs to Close the day.
+  if (phase === 'open' && found.monthDue) return { kind: 'month', month: found.monthDue };
+  return { kind: phase === 'open' ? 'day' : phase, date: today };
+}
+
+export const isLate = (evening: Evening) => evening.kind === 'late' || evening.kind === 'yesterday';
+
+/**
+ * The background job: today's file exists (with the day's intention),
+ * yesterday closed? quiet days? Month start due? And one pop-up at the
+ * close-the-day time.
+ * @param files the Journal's own view of the vault (Days and Journal)
+ */
+export async function refreshEvening(ctx: PageContext, files: ModuleApi['vault']): Promise<void> {
+  const today = ctx.today;
+  if (!today) return;
+  // The day file is the Journal's: it writes today's, with the day's intention.
+  if ((await files.read(dayPath(today))) === null) await files.write(dayPath(today), newDayText(today, ctx.intentionFor(today)));
+
+  const read = async (date: string) => ((await files.read(dayPath(date))) === null ? null : readDoc(files, dayPath(date)));
+  found.yesterdayLate = needsClosing(await read(addDays(today, -1)));
+  found.quiet = found.yesterdayLate ? [] : await quietDays(read, today);
+  found.monthDue = await monthStartDue(files, today.slice(0, 7));
+  closeDayNotice(ctx);
+}
+
+/**
+ * Month start is due when this month has not started yet and the journal was
+ * used for planning before: last month had a plan, or Future holds something
+ * for this month. (A routine added mid-month does not start it.)
+ */
+async function monthStartDue(files: ModuleApi['vault'], month: string): Promise<string | null> {
+  if (getMeta(await readPlace(files, monthPlace(month)), 'started')) return null;
+  const lastMonthUsed = (await files.read(placePath(monthPlace(previousMonth(month))))) !== null;
+  const future = await readPlace(files, 'future');
+  const forThisMonth = sectionEntries(future, month).some(({ entry }) => entry.mark !== 'task' || entry.state === 'open');
+  return lastMonthUsed || forThisMonth ? month : null;
+}
+
+/** At the close-the-day time, one Windows notification if the day is still open (not after "late"). */
+function closeDayNotice(ctx: PageContext) {
+  const today = ctx.today;
+  const doc = ctx.day(today);
+  const key = `closeNotice:${today}`;
+  const now = Date.now();
+  if (!ctx.prefs.shared.reminders.closeDay || !doc || isClosed(doc) || remembered(key)) return;
+  if (now < startOf(today, ctx.clock.closeFrom, ctx.clock)) return;
+  remember(key);
+  if (now < startOf(today, ctx.clock.lateAfter, ctx.clock)) ctx.notify('Close the day', `${counts(doc).open} open · about 2 min`);
+}
+
+function remembered(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+function remember(key: string) {
+  try {
+    localStorage.setItem(key, '1');
+  } catch {
+    // Worst case it reminds once more after a restart.
+  }
+}

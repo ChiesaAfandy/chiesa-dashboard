@@ -2,9 +2,9 @@
   // The routines asked for on a day, at the end of the Day page. A click
   // ticks one for that day (and takes the tick back).
   import type { PageContext } from '../../core/modules';
-  import { isDue, parseRhythm } from '../../core/rules/routines';
+  import { isDue, parseRhythm } from './rules/routines';
   import { addDays } from '../../core/rules/time';
-  import Section from '../../journal/Section.svelte';
+  import Section from './parts/Section.svelte';
   import { routines, tickedIn } from './lists';
 
   let { ctx, date }: { ctx: PageContext; date: string } = $props();

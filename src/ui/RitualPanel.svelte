@@ -60,10 +60,10 @@
     --deep: var(--ritual-deep);
     --soft: var(--ritual-soft);
     position: absolute;
-    left: 72px;
+    left: var(--zone-edge);
     top: 480px;
     width: 760px;
-    max-height: 330px;
+    max-height: calc(var(--zone-left-bottom) - 480px);
     display: flex;
     flex-direction: column;
     background: rgb(255 255 255 / 0.96);

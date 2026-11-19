@@ -58,6 +58,10 @@ export const DEFAULT_TAGS: Tag[] = [
 export interface ReminderSettings {
   before: number;
   closeDay: boolean;
+  /** Little reminders ("Drink some water") the chip beside the clock rolls out. */
+  nudges: string[];
+  /** How often one rolls out over the chip, in minutes (0 = only when the chip has nothing else). */
+  nudgeEvery: number;
 }
 
 /** What is in .dashboard/settings.json (shared by every device). */
@@ -70,6 +74,14 @@ export interface Settings {
   /** One of these is shown each day, in turn. */
   intentions: string[];
   reminders: ReminderSettings;
+  focus: FocusSettings;
+}
+
+export interface FocusSettings {
+  /** Sessions a day: the Focus card's diamonds fill up to it. */
+  goal: number;
+  /** A little reminder (Settings → Notifications) on each break. */
+  breakNudges: boolean;
 }
 
 /** Choices that belong to this PC only (kept in the app, not in the vault). */
@@ -79,4 +91,6 @@ export interface DevicePrefs {
   reduceMotion: boolean;
   /** Where the daily backup zips go. Empty = next to the vault ("Dashboard backups"). */
   backupFolder: string;
+  /** Home layout: widget id → side, when moved from where its module puts it. */
+  widgetSides: Record<string, 'left' | 'right'>;
 }

@@ -1,0 +1,65 @@
+<script lang="ts">
+  // The Calendar's date: a soft sky diamond with the day number (Figma 117–121).
+  // Today is filled sky, the picked day has a deeper ring, a closed day gets a
+  // small purple ✓ (the Journal's Close the day).
+  let {
+    num,
+    size = 30,
+    today = false,
+    picked = false,
+    closed = false,
+    dim = false,
+    shade = 0,
+  }: {
+    num: string | number;
+    size?: number;
+    today?: boolean;
+    picked?: boolean;
+    closed?: boolean;
+    dim?: boolean;
+    /** Activity: 0 (none) … 4 (busy), the diamond gets deeper sky. */
+    shade?: number;
+  } = $props();
+</script>
+
+<span class="mark shade-{shade}" class:today class:picked class:dim style:--s="{size}px">
+  <span class="num">{num}</span>
+  {#if closed}<span class="check" title="Day closed">✓</span>{/if}
+</span>
+
+<style>
+  .mark { position: relative; display: inline-grid; place-items: center; width: calc(var(--s) * 1.15); height: calc(var(--s) * 1.15); flex: none; }
+  .mark::before {
+    content: '';
+    position: absolute;
+    width: calc(var(--s) * 0.8);
+    height: calc(var(--s) * 0.8);
+    transform: rotate(45deg);
+    border-radius: calc(var(--s) * 0.16);
+    background: var(--accent-sky-soft);
+    border: 1px solid #bfe3f3;
+  }
+  .num { position: relative; font: 700 calc(var(--s) * 0.42) / 1 var(--font-text); color: var(--ink-primary); }
+  .dim .num { color: var(--ink-placeholder); }
+  .today::before { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .today .num { color: var(--ink-on-fill); font-weight: 800; }
+  .picked::before { border: 2px solid var(--accent-sky-deep); }
+  .shade-1::before { background: #e4f7fd; }
+  .shade-2::before { background: #bfe9fa; }
+  .shade-3::before { background: #8fd8f5; }
+  .shade-4::before { background: #4fc1ef; border-color: #4fc1ef; }
+  .shade-4 .num { color: var(--ink-on-fill); }
+  .check {
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 15px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ritual-purple);
+    font: 900 9px/1 var(--font-text);
+    color: var(--ink-on-fill);
+  }
+</style>

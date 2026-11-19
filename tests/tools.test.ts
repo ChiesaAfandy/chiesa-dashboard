@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { routeCapture } from '../src/core/capture';
-import { focusCommands } from '../src/core/commands/focus';
+import { routeCapture } from '../src/modules/journal/capture';
+import { focusCommands } from '../src/modules/journal/commands/focus';
 import { createRegistry } from '../src/core/commands/registry';
 import { dayPath, newDayText } from '../src/core/format/day';
 import * as focus from '../src/core/rules/focus';
-import { daySearchSource, grouped, matches, queryOf, searchAll } from '../src/core/search';
-import { journalSearchSource } from '../src/modules/journal/search';
+import { grouped, matches, queryOf, searchAll } from '../src/core/search';
+import { daySearchSource, journalSearchSource } from '../src/modules/journal/search';
 import { memoryStorage } from '../src/platform/storage.memory';
 
 const TODAY = '2026-11-17';

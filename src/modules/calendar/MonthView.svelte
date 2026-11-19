@@ -1,37 +1,37 @@
 <script lang="ts">
-  // Calendar · Month (Figma 113): date diamonds on the left (dot = written
-  // that day), the picked day on the right in time order. Click a date to see
-  // its day, click it again to open it in the Journal.
+  // Calendar · Month panel (Figma 119): the month table, and the picked day
+  // in a strip below. Click a day to see it here, click it again to open it
+  // in the Journal (or the full page when the Journal is off).
   import type { PageProps } from '../../core/modules';
-  import { dateOf, isoDate, nextMonth, shortDate } from '../../core/rules/time';
-  import DateDiamonds from '../../journal/DateDiamonds.svelte';
+  import { dateOf, isoDate, longDate, nextMonth } from '../../core/rules/time';
   import CalendarFrame from './CalendarFrame.svelte';
+  import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';
-  import { itemsBetween, type CalendarItem } from './items';
+  import MonthTable from './MonthTable.svelte';
+  import { daysBetween, monthCells, type DayInfo } from './items';
 
   let { ctx, date: shown }: PageProps = $props();
 
   const date = $derived(shown ?? ctx.today);
   const month = $derived(date.slice(0, 7));
   const first = $derived(`${month}-01`);
-  const last = $derived(isoDate(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0, 12)));
   let picked = $state<string | undefined>();
-  const day = $derived(picked ?? (month === ctx.today.slice(0, 7) ? ctx.today : first));
+  const day = $derived(picked ?? (shown && shown !== ctx.today ? shown : month === ctx.today.slice(0, 7) ? ctx.today : first));
 
-  let dots = $state<Record<string, number>>({});
-  let items = $state<CalendarItem[]>([]);
+  let days = $state<Record<string, DayInfo>>({});
   $effect(() => {
     void ctx.version;
-    void ctx.loggedDays(first, last).then((found) => (dots = found));
+    const cells = monthCells(month);
+    void daysBetween(ctx, cells[0], cells[41]).then((found) => (days = found));
   });
-  $effect(() => {
-    void ctx.version;
-    void itemsBetween(ctx, day, day).then((found) => (items = found));
-  });
+  const items = $derived(days[day]?.items ?? []);
 
   function pick(d: string) {
-    if (picked === d) ctx.open('journal', 'day', d);
-    else picked = d;
+    if (d.slice(0, 7) !== month) return ctx.open('calendar', 'month', d);
+    if (picked === d || (!picked && d === day)) {
+      if (ctx.has('journal', 'day')) ctx.open('journal', 'day', d);
+      else ctx.openFull('month', d, undefined, 'calendar');
+    } else picked = d;
   }
   const go = (m: string) => ctx.open('calendar', 'month', `${m}-01`);
   const prev = $derived.by(() => {
@@ -44,34 +44,30 @@
 
 <CalendarFrame {ctx} view="month" {title} {date}
   nav={{ back: () => go(prev), today: () => ctx.open('calendar', 'month'), next: () => go(nextMonth(first)), atToday: month === ctx.today.slice(0, 7) }}>
-  <div class="split">
-    <div class="left">
-      <DateDiamonds {month} today={ctx.today} {dots} selected={picked} size={28} wide onpick={pick} />
-      <p class="hint">Click a date to see its day · click again to open it</p>
-    </div>
-    <div class="right">
-      <p class="day">{shortDate(day)}{day === ctx.today ? ' · today' : ''} · {items.length} planned</p>
-      <div class="list">
-        {#each items.slice(0, 5) as item (item.date + item.title + (item.time ?? ''))}
-          <ItemLine {item} onopen={() => ctx.open('journal', 'day', item.date)} />
-        {:else}
-          <p class="nothing">Nothing planned. A free day.</p>
-        {/each}
+  <div class="wrap">
+    <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={92} onpick={pick} />
+    <div class="strip">
+      <DateMark num={Number(day.slice(8))} picked size={34} closed={days[day]?.closed} />
+      <div class="what">
+        <p class="head"><b>{longDate(day).replace(/ \d{4}$/, '')}</b><span>· {items.length ? `${items.length} planned` : 'nothing planned'}{day === ctx.today ? ' · today' : ''}</span>
+          <button class="link" onclick={() => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {ctx.has('journal', 'day') ? 'in the Journal' : 'full page'} ›</button>
+        </p>
+        <div class="items">
+          {#each items.slice(0, 4) as item (item.title + (item.time ?? ''))}
+            <ItemLine {item} size={14} onopen={() => pick(day)} />
+          {/each}
+        </div>
       </div>
-      {#if items.length > 5}<button class="link" onclick={() => ctx.open('journal', 'day', day)}>+{items.length - 5} more · Open {shortDate(day).replace(/ \w+$/, '')} ›</button>{/if}
-      <button class="link bottom" onclick={() => ctx.open('journal', 'month', first)}>Open Month page ›</button>
     </div>
   </div>
 </CalendarFrame>
 
 <style>
-  .split { display: grid; grid-template-columns: 300px 1fr; gap: 20px; height: 100%; padding-top: 8px; }
-  .left { border-right: 1px solid var(--journal-divider); padding-right: 16px; }
-  .hint { margin: 2px 0 0; font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .right { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .day { margin: 4px 6px 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
-  .list { display: grid; gap: 2px; }
-  .nothing { margin: 4px 6px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
-  .link { align-self: flex-start; padding: 0 6px; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
-  .link.bottom { position: absolute; right: 0; bottom: 12px; }
+  .wrap { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 14px 0 16px; }
+  .strip { display: flex; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .what { flex: 1; min-width: 0; }
+  .head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
+  .head b { font: 500 18px var(--font-title); color: var(--ink-primary); }
+  .link { margin-left: auto; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
 </style>

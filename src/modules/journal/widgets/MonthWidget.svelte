@@ -4,7 +4,7 @@
   import type { DateItem, PageProps } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
   import { monthName, shortDate } from '../../../core/rules/time';
-  import WidgetCard from '../../../journal/WidgetCard.svelte';
+  import WidgetCard from '../parts/WidgetCard.svelte';
   import Tag from '../../../ui/Tag.svelte';
 
   let { ctx }: PageProps = $props();

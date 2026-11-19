@@ -3,13 +3,13 @@
   // with its rhythm, and the line to add one. Right: this week's count and
   // the last 14 days as a grid, one row per routine, today's column highlighted.
   import type { PageProps } from '../../../core/modules';
-  import { isOnTrack, parseRhythm, strip } from '../../../core/rules/routines';
+  import { isOnTrack, parseRhythm, strip } from '../rules/routines';
   import { addDays, dateOf, shortDate } from '../../../core/rules/time';
-  import BookHead from '../../../journal/BookHead.svelte';
-  import EmptyCard from '../../../journal/EmptyCard.svelte';
-  import OpenLine from '../../../journal/OpenLine.svelte';
-  import RhythmPicker from '../../../journal/RhythmPicker.svelte';
-  import Section from '../../../journal/Section.svelte';
+  import BookHead from '../parts/BookHead.svelte';
+  import EmptyCard from '../parts/EmptyCard.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
+  import RhythmPicker from '../parts/RhythmPicker.svelte';
+  import Section from '../parts/Section.svelte';
   import RoutineRow from '../RoutineRow.svelte';
   import { routines, tickedIn } from '../lists';
 

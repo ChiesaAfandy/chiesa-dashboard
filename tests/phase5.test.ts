@@ -2,31 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { createRegistry } from '../src/core/commands/registry';
 import { tagCommands } from '../src/core/commands/tags';
 import { dayPath, newDayText } from '../src/core/format/day';
-import { parseEntry } from '../src/core/format/entry';
 import { dueNow, inWords, startOf } from '../src/core/rules/reminders';
 import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import type { DateItem } from '../src/core/modules';
 import { memoryStorage } from '../src/platform/storage.memory';
 
 const TODAY = '2026-11-17';
 const at = (h: number, m: number, day = 17) => new Date(2026, 10, day, h, m).getTime();
-const lines = (...raw: string[]) => raw.map((r) => parseEntry(r)!);
 
 describe('reminders', () => {
-  const events = lines('- (o) 19.00 Kelas bahasa Jepang #me ^e19abc', '- (o) 23.30 Call home #me remind:5m ^c4ll00', '- (o) 01.30 Late stream #me ^l4te00', '- (x) 10.00 Went already #me ^w3nt00', '- [ ] 19.00 not an event ^t4sk00');
+  // Today's dated items, as the modules give them (the Journal leaves out events already gone).
+  const item = (time: string, title: string, id: string, extra: Partial<DateItem> = {}): DateItem => ({ date: TODAY, time, title, id, kind: 'event', module: 'journal', ...extra });
+  const events = [item('19.00', 'Kelas bahasa Jepang', 'e19abc'), item('23.30', 'Call home', 'c4ll00', { remind: 5 }), item('01.30', 'Late stream', 'l4te00'), item('19.00', 'not an event', 't4sk00', { kind: 'task' })];
 
   it('fires the default minutes before, once, and not after the start', () => {
     expect(dueNow(TODAY, events, at(18, 44), 15, DEFAULT_CLOCK, new Set())).toEqual([]);
     const due = dueNow(TODAY, events, at(18, 45), 15, DEFAULT_CLOCK, new Set());
-    expect(due.map((d) => d.entry.text)).toEqual(['Kelas bahasa Jepang']);
+    expect(due.map((d) => d.item.title)).toEqual(['Kelas bahasa Jepang']);
     expect(dueNow(TODAY, events, at(18, 50), 15, DEFAULT_CLOCK, new Set([due[0].key]))).toEqual([]);
     expect(dueNow(TODAY, events, at(19, 0), 15, DEFAULT_CLOCK, new Set())).toEqual([]);
   });
 
   it("uses a line's own remind, skips Off, and puts after-midnight on the next day", () => {
-    expect(dueNow(TODAY, events, at(23, 20), 15, DEFAULT_CLOCK, new Set()).map((d) => d.entry.text)).toEqual([]);
-    expect(dueNow(TODAY, events, at(23, 25), 15, DEFAULT_CLOCK, new Set()).map((d) => d.entry.text)).toEqual(['Call home']);
+    expect(dueNow(TODAY, events, at(23, 20), 15, DEFAULT_CLOCK, new Set()).map((d) => d.item.title)).toEqual([]);
+    expect(dueNow(TODAY, events, at(23, 25), 15, DEFAULT_CLOCK, new Set()).map((d) => d.item.title)).toEqual(['Call home']);
     expect(startOf(TODAY, '01.30', DEFAULT_CLOCK)).toBe(at(1, 30, 18));
-    expect(dueNow(TODAY, events, at(1, 20, 18), 15, DEFAULT_CLOCK, new Set()).map((d) => d.entry.text)).toEqual(['Late stream']);
+    expect(dueNow(TODAY, events, at(1, 20, 18), 15, DEFAULT_CLOCK, new Set()).map((d) => d.item.title)).toEqual(['Late stream']);
     expect(dueNow(TODAY, events, at(18, 50), 0, DEFAULT_CLOCK, new Set())).toEqual([]);
     expect(inWords(15 * 60_000)).toBe('in 15 min');
     expect(inWords(65 * 60_000)).toBe('in 1 h 5 min');

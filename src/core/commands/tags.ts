@@ -42,7 +42,7 @@ const remove: Command<{ key: string; into?: string }> = {
         if (after !== text) await files.write(path, after);
       }
     });
-    return { undo, toast: moved ? `✓ ${moved} ${moved === 1 ? 'line' : 'lines'} moved to ${into === 'me' ? 'Me' : into}` : undefined };
+    return { undo, log: { kind: 'settings', item: `Moved the #${key} lines to #${into}`, matters: false }, toast: moved ? `✓ ${moved} ${moved === 1 ? 'line' : 'lines'} moved to ${into === 'me' ? 'Me' : into}` : undefined };
   },
 };
 

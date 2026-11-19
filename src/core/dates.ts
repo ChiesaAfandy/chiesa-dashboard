@@ -36,7 +36,8 @@ export async function dayDoc(files: Storage, date: string): Promise<Doc | null> 
   return doc;
 }
 
-function lines(doc: Doc) {
+/** The top-level lines of a day (Top 3 and the log). */
+export function lines(doc: Doc) {
   return [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map(({ entry }) => entry).filter((e) => e.indent === 0);
 }
 

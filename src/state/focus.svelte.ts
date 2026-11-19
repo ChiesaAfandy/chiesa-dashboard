@@ -20,9 +20,14 @@ function load(): rules.FocusState {
 
 const focus = $state<{ state: rules.FocusState; now: number }>({ state: load(), now: Date.now() });
 
-/** What the app hands in: writing to the log, and what to do when time is up. */
+/**
+ * What the app hands in: where the "◷ 25 min focus" line goes (the Journal's
+ * noteUnder, through the connections board; without the Journal only the
+ * action log), and what to do when time is up.
+ */
 interface Hooks {
-  run(name: string, params: unknown): Promise<void>;
+  note: { under(item: { date: string; id?: string }, text: string, id: string): Promise<void>; edit(item: { date: string; id: string }, text: string): Promise<void> } | undefined;
+  log(action: string, note: import('../core/activity').LogNote): void;
   today(): string;
   /** Time is up (done card or end of break): show Focus. */
   onFinished(): void;
@@ -68,8 +73,11 @@ async function writeLog(s: rules.FocusState, minutes: number, end: number): Prom
   if (!hooks || minutes < 1) return undefined;
   const date = s.task?.date ?? hooks.today();
   const id = `f${Math.random().toString(36).slice(2, 7)}`;
-  await hooks.run('focus.log', { date, under: s.task?.id, text: rules.logText(minutes, s.since, end), id });
-  return { minutes, date, id };
+  const text = rules.logText(minutes, s.since, end);
+  const note = hooks.note;
+  if (note) await note.under({ date, id: s.task?.id }, text, id);
+  else hooks.log('focus', { kind: 'focus', item: s.task?.text, detail: `${minutes} min`, where: date, tag: s.task?.tag, matters: true });
+  return { minutes, date, id, text };
 }
 
 async function finishSession(end: number) {
@@ -95,6 +103,9 @@ export const focusApi: FocusApi = {
   },
   get shown() {
     return rules.shownMs(focus.state, focus.now);
+  },
+  pick(task) {
+    if (focus.state.phase === 'idle') set({ ...focus.state, task });
   },
   start({ mode, minutes, task }) {
     set(rules.start(focus.state, mode, minutes, task, Date.now()));
@@ -132,7 +143,22 @@ export const focusApi: FocusApi = {
     const logged = focus.state.logged;
     if (!logged || !hooks || minutes < 1) return;
     const s = focus.state;
-    void hooks.run('focus.edit', { date: logged.date, id: logged.id, text: rules.logText(minutes, s.since, s.since + minutes * 60_000) });
-    set({ ...s, logged: { ...logged, minutes } });
+    const text = rules.logText(minutes, s.since, s.since + minutes * 60_000);
+    writeLine(logged, text, logged.note);
+    set({ ...s, logged: { ...logged, minutes, text } });
+  },
+  noteLogged(note) {
+    const logged = focus.state.logged;
+    if (!logged || !hooks) return;
+    const clean = note.trim() || undefined;
+    writeLine(logged, logged.text ?? `${logged.minutes} min focus`, clean);
+    set({ ...focus.state, logged: { ...logged, note: clean } });
   },
 };
+
+/** Rewrites the session's line: "25 min focus 18.20–18.45 · outline done". */
+function writeLine(logged: NonNullable<rules.FocusState['logged']>, text: string, note?: string) {
+  const line = note ? `${text} · ${note}` : text;
+  if (hooks?.note) void hooks.note.edit({ date: logged.date, id: logged.id }, line);
+  else hooks?.log('focus.edit', { kind: 'edited', item: line, where: logged.date, matters: false });
+}

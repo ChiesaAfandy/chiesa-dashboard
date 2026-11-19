@@ -3,13 +3,15 @@
   import { intention } from '../../core/format/day';
   import { dateOf, greeting } from '../../core/rules/time';
   import { clock } from '../../state/clock.svelte';
-  import { journal } from '../../state/journal.svelte';
-  import { settings } from '../../state/settings.svelte';
+  import { vault } from '../../state/vault.svelte';
+  import { intentionFor, settings } from '../../state/settings.svelte';
 
-  const day = $derived(dateOf(journal.today));
+  const day = $derived(dateOf(vault.today));
   const weekday = $derived(day.toLocaleDateString('en-GB', { weekday: 'short' }));
   const month = $derived(day.toLocaleDateString('en-GB', { month: 'long' }));
-  const doc = $derived(journal.days[journal.today]);
+  const doc = $derived(vault.days[vault.today]);
+  // The day file's intention, or (no day file, the Journal off) the one from Settings.
+  const line = $derived((doc && intention(doc)) || intentionFor(vault.today));
 </script>
 
 <header class="card" data-hit>
@@ -20,8 +22,8 @@
       <span class="hello">{greeting(clock.now)}, {settings.name}</span>
     </span>
   </div>
-  {#if doc && intention(doc)}
-    <p class="intention">{intention(doc)}</p>
+  {#if line}
+    <p class="intention">{line}</p>
   {/if}
 </header>
 
