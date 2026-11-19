@@ -1,6 +1,10 @@
 // What is open on screen right now, and the Undo toast.
 // Esc always closes the topmost thing (see `back`).
 //
+// What can be open and how each closes is the surface model (core/rules/surfaces.ts,
+// docs/00-compass.md): every open/close/Esc/press-outside goes through
+// `closeSurface` and `dismissPress` below.
+//
 // Home has two lanes, left and right (the sides widgets sit on). Each lane
 // holds one thing at a time: a peek or a panel. Opening something on a lane
 // replaces what was there; the other lane stays. So the Journal (left) and
@@ -9,6 +13,7 @@
 // write the lane last used (setting one finds its lane by itself).
 
 import type { Result } from '../core/commands/registry';
+import { escModule, openSurfaces, pressCloses, type Kind, type SurfaceId } from '../core/rules/surfaces';
 import { logError } from '../platform/native';
 import { device, setDevice } from './settings.svelte';
 
@@ -48,9 +53,11 @@ const state = $state({
   adding: false,
   /** Overlay mode: transparent window, clicks pass through empty space. */
   overlay: device.overlay,
-  toast: null as null | { text: string; undo?: () => Promise<void> },
+  toast: null as null | { text: string; undo?: () => Promise<void>; action?: { label: string; run: () => void } },
   /** A module says something is overdue (the Journal: the day is late): the Home diamond turns red. */
   alert: false,
+  /** Overlay mode: faded away while you use the app behind (state/fade). */
+  faded: false,
   /** First launch: the welcome card (Figma "Home · first launch"). */
   welcome: false,
 });
@@ -74,13 +81,61 @@ export function clearLanes(): Lanes | undefined {
   return was;
 }
 
+/** A centre tool's kind (boot knows the pages): Search, Capture, Shortcuts are light. */
+let toolKind: (tool: PanelRef) => Kind = () => 'light';
+export const setToolKind = (fn: typeof toolKind) => void (toolKind = fn);
+
+/** Everything open, top first, with its kind (core/rules/surfaces.ts). */
+export const surfaces = () => openSurfaces(state, toolKind);
+
 /** Which module Esc closes next (its Close button shows the Esc key), or null. */
-export function escTarget(): string | null {
-  if (state.welcome || state.adding || state.ritual) return null;
-  const side = filled(state.recent) ? state.recent : filled(other(state.recent)) ? other(state.recent) : null;
-  if (!side) return null;
-  const lane = state.lanes[side];
-  return lane.panel?.module ?? lane.quick?.split(':')[0] ?? null;
+export const escTarget = (): string | null => escModule(surfaces());
+
+/** Closes one surface. Esc, a press outside and the overlay's click-through all come here. */
+export function closeSurface(id: SurfaceId): void {
+  if (id === 'welcome') state.welcome = false;
+  else if (id === 'adding') state.adding = false;
+  else if (id === 'ritual') state.ritual = null;
+  else if (id === 'tool') state.tool = null;
+  else if (id.startsWith('peek:') || id.startsWith('panel:')) {
+    const side = id.split(':')[1] as Side;
+    state.lanes[side][id.startsWith('peek:') ? 'quick' : 'panel'] = null;
+    if (!filled(side) && filled(other(side))) state.recent = other(side);
+  } else if (id === 'book') {
+    // A full page opened from a peek or panel goes back to them.
+    if (state.book?.back) {
+      Object.assign(state.lanes, state.book.back.lanes);
+      state.recent = state.book.back.recent;
+    }
+    state.book = null;
+  } else if (id === 'shelf') state.shelf = null;
+  else if (id === 'menu') {
+    state.menuOpen = false;
+    state.shelf = null;
+  }
+}
+
+/** Surfaces with something being written in them: a text field with text, or [data-draft]. Kept on a press outside. */
+function busySurfaces(): Set<SurfaceId> {
+  const busy = new Set<SurfaceId>();
+  if (typeof document === 'undefined') return busy;
+  for (const root of document.querySelectorAll('[data-surface]')) {
+    // text you wrote (not numbers, checkboxes, or throwaway fields like Search and filters)
+    const typing = [...root.querySelectorAll('input:not([type]):not([data-throwaway]), input[type=text]:not([data-throwaway]), textarea:not([data-throwaway])')]
+      .some((field) => (field as HTMLInputElement).value.trim() !== '') || !!root.querySelector('[data-draft]');
+    if (typing) root.getAttribute('data-surface')!.split(' ').forEach((id) => busy.add(id));
+  }
+  return busy;
+}
+
+/**
+ * A press anywhere (App.svelte) or a click through to the app behind (overlay):
+ * closes the light surfaces it landed outside of. `inside`: the surfaces under the
+ * press ([data-surface]); `modules`: the cards under it ([data-module], they opened them);
+ * `sides`: the Home column it landed in ([data-side]).
+ */
+export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set()): void {
+  for (const id of pressCloses(surfaces(), inside, modules, sides, busySurfaces())) closeSurface(id);
 }
 
 /** Both sides open: the linked day can apply. */
@@ -127,27 +182,11 @@ export const ui = new Proxy(state, {
   },
 }) as typeof state & { quick: string | null; panel: PanelRef | null; readonly esc: string | null };
 
-/** Esc: close the topmost thing. Returns false when nothing was open. */
+/** Esc: closes the topmost thing (core/rules/surfaces.ts gives the order). Returns false when nothing was open. */
 export function back(): boolean {
-  if (ui.welcome) ui.welcome = false;
-  else if (ui.adding) ui.adding = false;
-  else if (ui.ritual) ui.ritual = null;
-  else if (state.tool) state.tool = null;
-  else if (filled(state.recent) || filled(other(state.recent))) {
-    const side = filled(state.recent) ? state.recent : other(state.recent);
-    state.lanes[side] = { quick: null, panel: null };
-    if (filled(other(side))) state.recent = other(side);
-  }
-  else if (ui.book?.back) {
-    // A full page opened from a peek or panel: Esc goes back to them.
-    Object.assign(state.lanes, ui.book.back.lanes);
-    state.recent = ui.book.back.recent;
-    ui.book = null;
-  }
-  else if (ui.book) ui.book = null;
-  else if (ui.shelf) ui.shelf = null;
-  else if (ui.menuOpen) ui.menuOpen = false;
-  else return false;
+  const top = surfaces()[0];
+  if (!top) return false;
+  closeSurface(top.id);
   return true;
 }
 
@@ -156,11 +195,19 @@ export function back(): boolean {
 const undoStack: Array<() => Promise<void>> = [];
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function showToast(text: string, undo?: () => Promise<void>): void {
-  ui.toast = { text, undo };
+export function showToast(text: string, undo?: () => Promise<void>, action?: { label: string; run: () => void }): void {
+  ui.toast = { text, undo, action };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (ui.toast = null), 10_000); // Undo stays for 10 seconds
 }
+
+/** A toast whose Undo isn't a command (a saved report): it goes on the same undo stack. */
+export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }): void {
+  undoStack.push(undo);
+  if (undoStack.length > 20) undoStack.shift();
+  showToast(text, undo, action);
+}
+
 
 /** Called after every command: remembers how to undo it and shows its toast. */
 export function noteResult(result: Result): void {

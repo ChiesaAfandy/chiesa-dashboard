@@ -85,7 +85,11 @@ pub fn run() {
             files::append_text,
             files::modified,
             files::list_dir,
+            capture::capture_open,
             report::report_here,
+            report::report_place,
+            report::report_undo,
+            report::report_open,
             report::report_save,
             report::report_recent_recording,
             report::report_discard

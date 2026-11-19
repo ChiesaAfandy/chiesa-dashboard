@@ -1,9 +1,31 @@
 <script lang="ts">
-  // Right-click anywhere in the dashboard → "Report this…" (a screenshot with a
-  // ring where you clicked, and the name of what you clicked, then the Report box;
-  // src-tauri/src/report.rs). Text fields keep the normal copy/paste menu.
+  // Right-click anywhere in the dashboard: the quick menu. "Report this…" (a
+  // screenshot with a ring where you clicked, and the name of what you clicked,
+  // then the Report box; src-tauri/src/report.rs), then everything that has a
+  // shortcut, with the shortcut shown so it's learnt by using it.
+  // Text fields keep the normal copy/paste menu. ↑ ↓ Enter work too.
   import { invoke, isTauri } from '@tauri-apps/api/core';
+  import { tick } from 'svelte';
+  import { pageCtx } from '../../boot.svelte';
+  import { setOverlayMode, ui } from '../../state/ui.svelte';
   import Icon from '../../ui/Icon.svelte';
+
+  type Item = { icon: string; label: string; keys?: string; on?: boolean; run: () => void } | 'line';
+  const items = $derived.by((): Item[] => {
+    const focus = pageCtx.ask('focusCard');
+    return [
+      { icon: 'pencil', label: 'Report this…', keys: 'Ctrl+Alt+/', run: () => void reportThis() },
+      'line',
+      { icon: 'plus', label: 'Capture', keys: 'Ctrl+Alt+.', run: () => pageCtx.open('tools', 'capture') },
+      { icon: 'search', label: 'Search', keys: 'Ctrl+K', run: () => pageCtx.open('tools', 'search') },
+      ...(focus ? [{ icon: 'clock', label: focus.open ? 'Hide Focus' : 'Focus', run: () => focus.toggle() }] : []),
+      'line',
+      { icon: 'layers', label: 'Overlay mode', on: ui.overlay, run: () => setOverlayMode(!ui.overlay) },
+      { icon: 'gear', label: 'Settings', run: () => pageCtx.open('tools', 'settings') },
+      { icon: 'keyboard', label: 'Shortcuts', keys: '?', run: () => pageCtx.open('tools', 'keys') },
+    ];
+  });
+  let list = $state<HTMLElement>();
 
   let menu = $state<null | { x: number; y: number; at: [number, number]; target: string }>(null);
 
@@ -12,13 +34,15 @@
   function describe(element: Element): string {
     const names: string[] = [];
     const places: string[] = [];
+    if (element.matches('main, body, html')) return 'empty space';
     for (let node: Element | null = element; node && node !== document.body; node = node.parentElement) {
       const label = node.getAttribute('aria-label') ?? (/^(BUTTON|H1|H2|H3)$/.test(node.tagName) ? node.textContent?.trim().slice(0, 40) : null);
       if (label && !names.includes(label) && names.length < 3) names.push(label);
       const place = [...node.classList].find((c) => !c.startsWith('svelte-'));
       if (place && !places.includes(place) && places.length < 4) places.push(place);
     }
-    const text = element.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60);
+    // Its own text only when it is a small thing (a button, a row), not a whole card or the background.
+    const text = element.children.length <= 3 ? element.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
     return [names.reverse().join(' › '), places.length ? `(${places.reverse().join(' › ')})` : '', text ? `"${text}"` : '']
       .filter(Boolean)
       .join(' ');
@@ -29,11 +53,26 @@
     if (element.closest('input, textarea, [contenteditable="true"]')) return; // keep copy / paste
     event.preventDefault();
     menu = {
-      x: Math.min(event.clientX, window.innerWidth - 190),
-      y: Math.min(event.clientY, window.innerHeight - 50),
+      x: Math.min(event.clientX, window.innerWidth - 250),
+      y: Math.min(event.clientY, window.innerHeight - 330),
       at: [event.clientX, event.clientY], // the ring goes where you clicked
       target: describe(element),
     };
+    void tick().then(() => list?.querySelector('button')?.focus());
+  }
+
+  function pick(item: Exclude<Item, 'line'>) {
+    if (item.label !== 'Report this…') menu = null;
+    item.run();
+  }
+
+  // ↑ ↓ move between items (Enter clicks the focused one).
+  function onmenukey(event: KeyboardEvent) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const buttons = [...(list?.querySelectorAll('button') ?? [])];
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    buttons[(at + (event.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length]?.focus();
   }
 
   async function reportThis() {
@@ -51,11 +90,18 @@
 
 {#if menu}
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-  <div class="catch" data-hit onclick={close} oncontextmenu={(e) => (e.preventDefault(), close())}></div>
-  <div class="menu" role="menu" data-hit style="left: {menu.x}px; top: {menu.y}px">
-    <button role="menuitem" onclick={() => void reportThis()}>
-      <Icon name="pencil" size={16} /> Report this…
-    </button>
+  <div class="catch" data-hit data-neutral onclick={close} oncontextmenu={(e) => (e.preventDefault(), close())}></div>
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <div class="menu" role="menu" data-hit data-neutral style="left: {menu.x}px; top: {menu.y}px" bind:this={list} onkeydown={onmenukey}>
+    {#each items as item}
+      {#if item === 'line'}<hr />{:else}
+        <button role="menuitem" onclick={() => pick(item)}>
+          <Icon name={item.icon} size={16} /><span class="label">{item.label}</span>
+          {#if item.on !== undefined}<span class="state" class:on={item.on}>{item.on ? 'on' : 'off'}</span>{/if}
+          {#if item.keys}<kbd>{item.keys}</kbd>{/if}
+        </button>
+      {/if}
+    {/each}
   </div>
 {/if}
 
@@ -71,5 +117,10 @@
     border: none; border-radius: var(--radius-button); background: none; cursor: pointer;
     font: 400 14px var(--font-text); color: var(--ink-primary); white-space: nowrap;
   }
-  button:hover, button:focus-visible { background: var(--bg-canvas); color: var(--accent-sky); outline: none; }
+  button:hover, button:focus-visible, button:focus { background: var(--bg-canvas); color: var(--accent-sky); outline: none; }
+  .menu { min-width: 230px; }
+  .label { flex: 1; text-align: left; }
+  kbd, .state { font: 600 11px var(--font-text); color: var(--ink-placeholder); }
+  .state.on { color: var(--accent-sky); }
+  hr { margin: 3px 6px; border: none; border-top: 1px solid var(--line-soft); }
 </style>

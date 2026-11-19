@@ -9,6 +9,7 @@
   import type { PageProps } from '../../core/modules';
   import Icon from '../../ui/Icon.svelte';
   import TagManager from './TagManager.svelte';
+  import { appVersion, chooseReportFolder, openCaptureBox, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
   import { loaded } from '../../boot.svelte';
 
   let { ctx }: PageProps = $props();
@@ -29,6 +30,15 @@
   // Start with Windows lives in Windows itself (a Run entry), so it is read from there.
   let autostart = $state(false);
   onMount(() => void ctx.prefs.getAutostart().then((on) => (autostart = on)));
+
+  // The reports folder and count, and the version (bottom of the panel).
+  let place = $state<ReportPlace | null>(null);
+  let version = $state('');
+  const refreshPlace = () => void reportPlace().then((p) => (place = p));
+  onMount(() => {
+    refreshPlace();
+    void appVersion().then((v) => (version = v));
+  });
   async function toggleAutostart() {
     await ctx.prefs.setAutostart(!autostart);
     autostart = await ctx.prefs.getAutostart();
@@ -95,6 +105,12 @@
       <span class="name">Overlay mode<small>Floats on top of other apps; empty areas let clicks through, and it never takes the keyboard from the game</small></span>
       <button class="switch" class:on={device.overlay} role="switch" aria-checked={device.overlay} aria-label="Overlay mode"
         onclick={() => prefs.setDevice({ overlay: !device.overlay })}></button>
+    </div>
+    <div class="row">
+      <span class="name">Step back while you use the app behind<small>Only the clock and what's next stay, smaller. Rest the mouse on the clock to bring it back</small></span>
+      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Step back while you use the app behind">
+        <option value={0}>Never</option><option value={5}>for 5 s</option><option value={10}>for 10 s</option><option value={30}>for 30 s</option><option value={600}>until I come back</option>
+      </select>
     </div>
     <div class="row">
       <span class="name">Always on top</span>
@@ -167,12 +183,9 @@
     {#each sections as Section}<Section {ctx} />{/each}
 
     <p class="group">Shortcuts</p>
-    <div class="row"><span class="name">Capture from anywhere</span><span class="value plain">Ctrl + Alt + .</span></div>
-    <div class="row"><span class="name">Report a bug or idea</span><span class="value plain">Ctrl + Alt + /</span></div>
-    <div class="row"><span class="name">Search</span><span class="value plain">Ctrl + K</span></div>
-    <div class="row"><span class="name">Back / close</span><span class="value plain">Esc</span></div>
-    <div class="row"><span class="name">On a line</span><span class="value plain">Space done · E edit · T Top 3 · M move · # tag</span></div>
-    <div class="row"><span class="name">Full page</span><span class="value plain">← → ↑ ↓ the other pages</span></div>
+    <div class="row"><span class="name">Capture from anywhere</span><button class="value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
+    <div class="row"><span class="name">Report a bug or idea<small>also: right-click → Report this…</small></span><button class="value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
+    <div class="row"><span class="name">All shortcuts<small>or press ? anywhere on the dashboard</small></span><button class="value" onclick={() => ctx.open('tools', 'keys')}>Show ›</button></div>
 
     <p class="group">Files and safety</p>
     <div class="row">
@@ -185,6 +198,14 @@
         <span class="value plain" class:bad={prefs.backup.error}>{prefs.backup.error ? 'failed' : backupDate ? `last ${backupDate}` : 'none yet'}</span>
         <button class="pill" disabled={!prefs.vault || prefs.backup.busy} onclick={() => void prefs.backupNow()}>{prefs.backup.busy ? 'Backing up…' : 'Back up now'}</button>
         <button class="pill" disabled={!prefs.vault} onclick={() => prefs.openFolder('backups')}>Open</button>
+      </span>
+    </div>
+    <div class="row">
+      <span class="name">Reports<small>{place?.folder ?? 'in the browser: not saved'}</small></span>
+      <span class="pills">
+        <button class="pill" disabled={!place} onclick={() => place && void openReports(place.list)}>{place?.open ?? 0} open · View</button>
+        <button class="pill" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
+        <button class="pill" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
       </span>
     </div>
     <div class="row">
@@ -208,6 +229,7 @@
       <span class="name">{restart ? 'Restart to apply' : 'Restart the dashboard'}<small>{restart ? 'Module changes take effect after a restart.' : 'Reloads everything.'} Nothing you wrote is lost.</small></span>
       <button class="pill" class:on={restart} onclick={() => location.reload()}>Restart now</button>
     </div>
+    <p class="version label-s">Chiesa Dashboard {version}{#if place} · <button class="value" onclick={() => place && void openReports(place.list)}>{place.open} open reports ›</button>{/if}</p>
   </div>
 </section>
 
@@ -245,6 +267,8 @@
   .body :global(.value:hover:not(:disabled)) { text-decoration: underline; }
   .body :global(.value.plain) { cursor: default; }
   .body :global(.value.bad) { color: var(--signal-red); }
+  .version { margin: var(--space-5) 0 var(--space-2); text-align: center; color: var(--ink-placeholder); }
+  .version .value { font-size: 12px; }
   .body :global(select.value) { appearance: none; text-decoration: none; }
   .body :global(.time) { width: 64px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
   .body :global(.time:hover), .body :global(.time:focus) { border-color: var(--line-default); background: var(--bg-surface); }

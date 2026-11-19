@@ -26,7 +26,9 @@ import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
 import { backupFolder, backupToday, guarded, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
-import { bothOpen, clearLanes, closeModule, noteResult, report, setLaneOf, setOverlayMode, showToast, ui } from './state/ui.svelte';
+import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
+import { openReports, undoReport } from './platform/reports';
+import { fadeAway } from './state/fade.svelte';
 import { tick } from 'svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
@@ -235,6 +237,12 @@ export const pageCtx: PageContext = {
   get view() {
     return ui;
   },
+  addLine(open) {
+    ui.adding = open;
+  },
+  alert(on) {
+    if (ui.alert !== on) ui.alert = on;
+  },
   peek(module, page) {
     const m = loaded.modules.find((x) => x.def.id === module);
     const first = m?.peeks[0];
@@ -343,13 +351,24 @@ async function bootSteps(): Promise<void> {
   if (isTauri()) {
     const folder = savedVault();
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
+    // Overlay: a click went to the app behind. Peeks close, and the dashboard fades away for a few seconds.
+    void listen('clicked-through', () => {
+      dismissPress();
+      fadeAway();
+    });
     // The small Capture window (Ctrl+Alt+.) only draws the box. It asks here
     // where a line would go (the modules decide), and sends it here to be
     // written (with Undo in the toast).
     void listen('capture-hello', () => void emitTo('capture', 'capture-context', { today: vault.today || journalDate(new Date(), settings.clock), tags: settings.tags }));
     // The Report box (Ctrl+Alt+/) asks what is on screen, so each report says where it happened.
-    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen(), vault: savedVault() ?? '' }));
-    void listen<{ open: number }>('report-saved', ({ payload }) => showToast(`Report saved · ${payload.open} open`));
+    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen(), vault: savedVault() ?? '', folder: device.reportsFolder }));
+    void listen<{ open: number; list: string; head: string }>('report-saved', ({ payload }) =>
+      showUndoable(
+        `Report saved · ${payload.open} open`,
+        async () => void (await undoReport(payload.list, payload.head)),
+        { label: 'Open', run: () => void openReports(payload.list) },
+      ),
+    );
     void listen<{ text: string; mark: string; ask: number }>('capture-route', ({ payload }) => {
       const route = ui.stage === 'ready' ? pageCtx.routeCapture(payload.text, { mark: payload.mark as never }) : null;
       void emitTo('capture', 'capture-routed', { ask: payload.ask, route });

@@ -37,7 +37,7 @@
 <svelte:window {onkeydown} />
 
 {#if key !== null && current && !ui.adding && !ui.ritual}
-  <section class="quick" style:flex-basis="{current.page.height ?? 330}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
+  <section class="quick" data-surface="peek:{side}" style:flex-basis="{current.page.height ?? 330}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
     <header>
       <LevelBar ctx={pageCtx} level={1} module={openModule} />
       {#if pageCtx.linked.applies}

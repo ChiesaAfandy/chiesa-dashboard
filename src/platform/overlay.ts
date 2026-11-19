@@ -16,7 +16,8 @@ export async function setOverlay(enabled: boolean): Promise<void> {
 export async function reportHitRects(root: ParentNode = document): Promise<void> {
   if (!isTauri()) return;
   const scale = window.devicePixelRatio; // Rust works in physical pixels
-  const rects = [...root.querySelectorAll<HTMLElement>('[data-hit]')].map((element) => {
+  // Ambient (paused): only what stays visible ([data-ambient], the clock and the pill) can be clicked.
+  const rects = [...root.querySelectorAll<HTMLElement>(paused ? '[data-ambient]' : '[data-hit]')].map((element) => {
     const box = element.getBoundingClientRect();
     return {
       x: box.x * scale,
@@ -27,6 +28,13 @@ export async function reportHitRects(root: ParentNode = document): Promise<void>
     };
   });
   await invoke('set_hit_rects', { rects });
+}
+
+let paused = false;
+/** Ambient mode (state/fade): only the clock and the pill stay clickable; every other click goes behind. */
+export function pauseHits(on: boolean): void {
+  paused = on;
+  void reportHitRects();
 }
 
 /** Keeps the rectangles up to date while the page lives. Returns a stop function. */

@@ -14,7 +14,7 @@
   const left = $derived(entries.filter((_, i) => sideOf(i) === 'left'));
   const right = $derived(entries.filter((_, i) => sideOf(i) === 'right'));
   /** A shelf: the entry's pages, then the pages of modules that join it. */
-  const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages);
+  const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages.filter((p) => !p.offShelf));
   // The reminder diamond left of Home comes from a module (the Journal's evening rituals).
   const reminders = $derived(loaded.modules.flatMap((m) => m.dockReminders));
 
@@ -48,7 +48,7 @@
   </div>
 {/snippet}
 
-<nav class="dock" aria-label="Dock">
+<nav class="dock" aria-label="Dock" data-surface="menu shelf">
   {#each reminders as Reminder}
     <div class="slot" style:--lift="-6px"><Reminder ctx={pageCtx} /></div>
   {/each}
@@ -71,7 +71,6 @@
     </Diamond>
   </div>
 </nav>
-<p class="hint label-s">Home opens the menu · + adds a line · Esc closes</p>
 
 <style>
   .dock {
@@ -97,16 +96,6 @@
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-panel);
     animation: pop var(--motion-base) ease-out;
-  }
-  .hint {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 24px;
-    margin: 0;
-    text-align: center;
-    color: var(--ink-secondary);
-    pointer-events: none;
   }
   @keyframes pop { from { opacity: 0; scale: 0.9; } }
 </style>

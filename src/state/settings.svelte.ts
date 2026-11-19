@@ -74,7 +74,7 @@ export function intentionFor(date: string): string {
 const DEVICE_KEY = 'device';
 
 function loadDevice(): DevicePrefs {
-  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {} };
+  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {}, reportsFolder: '', fadeBehind: 30 };
   try {
     // "overlay" was saved on its own before Phase 5.
     const old = localStorage.getItem('overlay') === 'on';

@@ -35,6 +35,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Settings → Shortcuts: clicking "Capture from anywhere" opens the box, as the key does.
+#[tauri::command]
+pub fn capture_open(app: AppHandle) {
+    show(&app);
+}
+
 /// Shows the box near the top of the monitor under the mouse, and gives it the keyboard.
 pub fn show(app: &AppHandle) {
     let Some(window) = app.get_webview_window(LABEL) else {

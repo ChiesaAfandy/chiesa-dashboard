@@ -15,9 +15,11 @@
 </script>
 
 {#if open && module && page?.panel && page.frame === 'own'}
-  {#key `${module.def.id}:${page.id}`}<page.panel ctx={pageCtx} date={open.date} />{/key}
+  <div data-surface="panel:{side}" style="display: contents">
+    {#key `${module.def.id}:${page.id}`}<page.panel ctx={pageCtx} date={open.date} />{/key}
+  </div>
 {:else if open && module && page}
-  <section class="panel" data-hit aria-label="{module.def.name} · {page.name}" style:view-transition-name="level-{module.def.id}">
+  <section class="panel" data-hit data-surface="panel:{side}" aria-label="{module.def.name} · {page.name}" style:view-transition-name="level-{module.def.id}">
     <div class="tabs">
       {#each module.pages as tab}
         <button class="tab" class:active={tab.id === page.id}

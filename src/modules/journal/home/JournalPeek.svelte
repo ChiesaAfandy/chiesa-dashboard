@@ -28,7 +28,7 @@
   $effect(() => void ctx.ensureDay(day));
   // A day picked while another page is up: switch to Day, which shows it.
   $effect(() => {
-    if (ctx.linked.day && id !== 'day' && id !== 'timeline') ctx.view.quick = 'journal:day';
+    if (ctx.linked.day && id !== 'day' && id !== 'timeline') ctx.peek('journal', 'day');
   });
   const backToToday = () => ctx.linked.pick(today);
 

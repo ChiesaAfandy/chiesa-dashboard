@@ -29,7 +29,7 @@
   let target = $state<string | null>(null); // what was right-clicked in the dashboard
   let kind = $state<Kind>('Bug');
   let text = $state('');
-  let context = $state({ screen: '', vault: '' });
+  let context = $state({ screen: '', vault: '', folder: '' });
   let saving = $state(false);
   let problem = $state('');
   let box = $state<HTMLTextAreaElement>();
@@ -78,7 +78,7 @@
         setTimeout(() => box?.focus(), 30);
       }),
       // The dashboard answers with what is on screen and where the journal is.
-      listen<{ screen: string; vault: string }>('report-context', ({ payload }) => (context = payload)),
+      listen<{ screen: string; vault: string; folder: string }>('report-context', ({ payload }) => (context = payload)),
     ];
     // Files dropped on the box.
     if (isTauri())
@@ -136,7 +136,7 @@
     ].join('\n');
     try {
       const saved = await invoke<{ folder: string; open: number }>('report_save', {
-        report: { entry, fileName: `${day}_${time.replace('.', '')}-${two(now.getSeconds())}`, files: items.map(({ path, data, ext }) => ({ path: path ?? null, data: data ?? null, ext: ext ?? null })), vault: context.vault || null },
+        report: { entry, fileName: `${day}_${time.replace('.', '')}-${two(now.getSeconds())}`, files: items.map(({ path, data, ext }) => ({ path: path ?? null, data: data ?? null, ext: ext ?? null })), vault: context.vault || null, folder: context.folder || null },
       });
       void emitTo('main', 'report-saved', saved);
       shot = null;

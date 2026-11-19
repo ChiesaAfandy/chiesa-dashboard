@@ -175,7 +175,12 @@ fn millis() -> u128 {
         .unwrap_or_default()
 }
 
-fn folder(vault: Option<String>) -> PathBuf {
+/// Where reports go: the folder chosen in Settings (this PC), else the project's
+/// `feedback` folder when it exists, else "Dashboard reports" next to the journal folder.
+fn folder(chosen: Option<String>, vault: Option<String>) -> PathBuf {
+    if let Some(chosen) = chosen.filter(|c| !c.trim().is_empty()) {
+        return PathBuf::from(chosen);
+    }
     let project = Path::new(PROJECT_FOLDER);
     if project.is_dir() {
         return project.join("feedback");
@@ -195,6 +200,8 @@ pub struct Report {
     file_name: String,
     files: Vec<Attachment>,
     vault: Option<String>,
+    /// The folder chosen in Settings (empty = the default).
+    folder: Option<String>,
 }
 
 /// A picture or video: a file on disk (the screenshot, a dropped or picked file,
@@ -210,6 +217,10 @@ pub struct Attachment {
 #[derive(serde::Serialize)]
 pub struct Saved {
     folder: String,
+    /// REPORTS.md, for "Open".
+    list: String,
+    /// The report's first line ("## 2026-11-19 20.56 · Bug"), for "Undo".
+    head: String,
     open: usize,
 }
 
@@ -225,7 +236,7 @@ fn is_temp(path: &Path) -> bool {
 /// and adds the report to REPORTS.md; returns how many reports are still open.
 #[tauri::command]
 pub fn report_save(report: Report) -> Result<Saved, String> {
-    let folder = folder(report.vault);
+    let folder = folder(report.folder, report.vault);
     let shots = folder.join("shots");
     fs::create_dir_all(&shots).map_err(|e| e.to_string())?;
 
@@ -287,11 +298,65 @@ pub fn report_save(report: Report) -> Result<Saved, String> {
     file.write_all(format!("\n{entry}\n").as_bytes())
         .map_err(|e| e.to_string())?;
 
-    let text = fs::read_to_string(&list).unwrap_or_default();
     Ok(Saved {
         folder: folder.to_string_lossy().into_owned(),
-        open: text.lines().filter(|l| l.starts_with("- [ ]")).count(),
+        list: list.to_string_lossy().into_owned(),
+        head: entry.lines().next().unwrap_or_default().to_string(),
+        open: open_count(&list),
     })
+}
+
+fn open_count(list: &Path) -> usize {
+    let text = fs::read_to_string(list).unwrap_or_default();
+    text.lines().filter(|l| l.starts_with("- [ ]")).count()
+}
+
+/// The reports folder, REPORTS.md in it, and how many reports are open (for Settings).
+#[derive(serde::Serialize)]
+pub struct Place {
+    folder: String,
+    list: String,
+    open: usize,
+}
+
+#[tauri::command]
+pub fn report_place(folder: Option<String>, vault: Option<String>) -> Place {
+    let folder = self::folder(folder, vault);
+    let list = folder.join("REPORTS.md");
+    Place {
+        open: open_count(&list),
+        folder: folder.to_string_lossy().into_owned(),
+        list: list.to_string_lossy().into_owned(),
+    }
+}
+
+/// Undo on the "Report saved" toast: takes that report out of REPORTS.md and
+/// deletes the copies of its pictures and videos (your own files are untouched).
+#[tauri::command]
+pub fn report_undo(list: String, head: String) -> Result<usize, String> {
+    let list = PathBuf::from(list);
+    let text = fs::read_to_string(&list).map_err(|e| e.to_string())?;
+    let Some(start) = text.rfind(&format!("\n{head}\n")) else {
+        return Err("That report isn't in the list any more.".into());
+    };
+    let rest = &text[start + 1..];
+    let end = rest.find("\n## ").map_or(text.len(), |i| start + 1 + i);
+    let block = &text[start..end];
+    let shots = list.parent().unwrap_or(Path::new(".")).join("shots");
+    for part in block.split("(shots/").skip(1) {
+        if let Some(name) = part.split(')').next().filter(|n| !n.contains(['/', '\\'])) {
+            let _ = fs::remove_file(shots.join(name));
+        }
+    }
+    let kept = format!("{}{}", &text[..start], &text[end..]);
+    fs::write(&list, kept).map_err(|e| e.to_string())?;
+    Ok(open_count(&list))
+}
+
+/// Settings → Shortcuts: clicking "Report a bug or idea" opens the box, as the key does.
+#[tauri::command]
+pub fn report_open(app: AppHandle) {
+    open(&app);
 }
 
 /// A screen recording made in the last 15 minutes (Snipping Tool Win+Shift+R,

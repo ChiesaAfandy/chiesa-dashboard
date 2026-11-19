@@ -15,7 +15,7 @@
   const open = $derived(doc ? counts(doc).open : 0);
   const evening = $derived(currentEvening(ctx));
   $effect(() => {
-    ctx.view.alert = isLate(evening);
+    ctx.alert(isLate(evening));
   });
 
   const reminder = $derived.by(() => {
@@ -31,13 +31,10 @@
   });
 
   function remind() {
-    const view = ctx.view;
-    if (evening.kind === 'quiet') view.ritual = { id: 'catchUp', dates: evening.dates };
-    else if (evening.kind === 'month') view.ritual = { id: 'monthStart', date: `${evening.month}-01` };
-    else if (evening.kind === 'day' || evening.kind === 'closed') return void (view.quick = 'journal:day');
-    else view.ritual = { id: 'closeDay', date: evening.date };
-    view.panel = null;
-    view.menuOpen = false;
+    if (evening.kind === 'quiet') ctx.ritual('catchUp', { dates: evening.dates });
+    else if (evening.kind === 'month') ctx.ritual('monthStart', { date: `${evening.month}-01` });
+    else if (evening.kind === 'day' || evening.kind === 'closed') ctx.peek('journal', 'day');
+    else ctx.ritual('closeDay', { date: evening.date });
   }
 </script>
 

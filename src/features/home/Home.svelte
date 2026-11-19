@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { restOnAmbient } from '../../state/fade.svelte';
   // Home: what is always on screen. Two columns of widgets: left (the date
   // first, then the Journal's Today card) and right (the Calendar's week).
   // Each widget has a side (Settings → Home layout); a module's peek opens
@@ -48,31 +49,31 @@
   const hasFocus = $derived(!!focusCard);
 </script>
 
-<div class="column" class:covered={covered('left')} style:max-height="{columnRoom}px">
+<div class="column" data-side="left" class:covered={covered('left')} style:max-height="{columnRoom}px">
   <Header />
-  {#each left as w (w.id)}<div><w.component ctx={pageCtx} /></div>{/each}
+  {#each left as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
   {#if !peekDocked}<Peek side="left" />{/if}
 </div>
 {#if docked.length}
-  <div class="by-clock" class:covered={covered('left')} bind:clientHeight={dockHeight}>
+  <div class="by-clock" data-side="left" class:covered={covered('left')} bind:clientHeight={dockHeight}>
     {#if peekDocked}<Peek side="left" />{/if}
-    {#each docked as w (w.id)}<div><w.component ctx={pageCtx} /></div>{/each}
+    {#each docked as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
   </div>
 {/if}
 {#if right.length || ui.lanes.right.quick}
-  <div class="column right" class:covered={covered('right')}>
-    {#each right as w (w.id)}<div><w.component ctx={pageCtx} /></div>{/each}
+  <div class="column right" data-side="right" class:covered={covered('right')}>
+    {#each right as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
     <Peek side="right" />
   </div>
 {/if}
 
-<div class="clock"><Clock /></div>
+<div class="clock" data-ambient role="presentation" onpointerenter={() => restOnAmbient(true)} onpointerleave={() => restOnAmbient(false)}><Clock /></div>
 {#if hasFocus}
   <div class="focus">
     <Diamond size={76} label="Focus" title="Focus" tone={focusCard?.open ? "soft" : "glass"} onclick={() => focusCard?.toggle()}><Icon name="clock" size={18} /></Diamond>
   </div>
 {/if}
-<div class="next"><NextChip /></div>
+<div class="next" data-ambient role="presentation" onpointerenter={() => restOnAmbient(true)} onpointerleave={() => restOnAmbient(false)}><NextChip /></div>
 
 <Dock />
 <Welcome />

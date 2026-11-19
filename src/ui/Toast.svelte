@@ -4,8 +4,11 @@
 </script>
 
 {#if ui.toast}
-  <div class="toast label-m" data-hit role="status">
+  <div class="toast label-m" data-hit data-neutral role="status">
     <span>{ui.toast.text}</span>
+    {#if ui.toast.action}
+      <button class="label-m" onclick={() => { ui.toast?.action?.run(); ui.toast = null; }}>{ui.toast.action.label}</button>
+    {/if}
     {#if ui.toast.undo}
       <button class="label-m" onclick={undoLast}>Undo</button>
     {/if}

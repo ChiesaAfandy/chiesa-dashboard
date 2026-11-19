@@ -19,7 +19,7 @@ import { currentEvening } from '../evening.svelte';
 
 // One place per suggestion: the rest of today is the Timeline peek (the next
 // event is marked there "in 21 min"). The Calendar's peek opens beside it by hand.
-const timeline = (ctx: PageContext) => () => void (ctx.view.quick = 'journal:timeline');
+const timeline = (ctx: PageContext) => () => ctx.peek('journal', 'timeline');
 
 export function journalNext(ctx: PageContext): NextUp | null {
   if (!ctx.today) return null;
@@ -59,8 +59,7 @@ function closeDay(ctx: PageContext): NextUp | null {
       text: 'Close the day',
       side: evening.kind === 'late' ? "it's late" : 'ready when you are',
       open: () => {
-        ctx.view.ritual = { id: 'closeDay', date: evening.date };
-        ctx.view.panel = null;
+        ctx.ritual('closeDay', { date: evening.date });
       },
     };
   }
@@ -80,7 +79,7 @@ function topTask(ctx: PageContext): NextUp | null {
       text: `Next: ${task.text}`,
       side: focus ? 'start Focus' : 'Top 3',
       open: () => {
-        if (!focus) return void (ctx.view.quick = 'journal:day');
+        if (!focus) return ctx.peek('journal', 'day');
         ctx.focus.pick({ date: today, id: task.id, text: task.text, tag: task.tag });
         ctx.ask('focusCard')?.show();
       },

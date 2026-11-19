@@ -75,6 +75,10 @@ export interface PageContext {
   readonly view: ViewState;
   /** Opens a module's peek on the page it showed last (its card's "Peek ›"); `page` picks one. */
   peek(module: string, page?: string): void;
+  /** Opens or closes the add line under the Today card (a light surface: a press outside closes it). */
+  addLine(open: boolean): void;
+  /** Something is overdue (or not any more): the Home diamond turns red. */
+  alert(on: boolean): void;
   /** The day the two Home sides share (Calendar picks Thu 19, the Journal follows). */
   readonly linked: LinkedDay;
   /** Asks another module for something it offers; undefined when that module is off. */
@@ -91,22 +95,23 @@ export interface PageContext {
   actions(month: string): Promise<Action[]>;
 }
 
-/** The parts of the view state a module may use. */
+/** What is open on screen, for modules to READ. Changing it goes through the verbs
+ *  (peek, open, openFull, ritual, close, addLine, alert): docs/00-compass.md §4. */
 export interface ViewState {
   /** The add line under the Home widget is open. */
-  adding: boolean;
+  readonly adding: boolean;
   /** The peek (quick view) page that is open, "module:page", or null. */
-  quick: string | null;
-  panel: null | { module: string; page: string; date?: string };
+  readonly quick: string | null;
+  readonly panel: null | { module: string; page: string; date?: string };
   /** Each Home side holds one peek or one panel; the two sides are independent (state/ui.svelte.ts).
    *  `quick`/`panel` above read the most recent side, and setting them fills the module's side. */
   readonly lanes: Record<'left' | 'right', { quick: string | null; panel: null | { module: string; page: string; date?: string } }>;
-  ritual: null | { id: string; date?: string; dates?: string[] };
-  book: null | { page: string; date?: string; ritual?: string; highlight?: string; module?: string };
-  menuOpen: boolean;
-  shelf: string | null;
+  readonly ritual: null | { id: string; date?: string; dates?: string[] };
+  readonly book: null | { page: string; date?: string; ritual?: string; highlight?: string; module?: string };
+  readonly menuOpen: boolean;
+  readonly shelf: string | null;
   /** Something is overdue: the Home diamond turns red. */
-  alert: boolean;
+  readonly alert: boolean;
   /** The module Esc closes next: only its Close button shows the Esc key. */
   readonly esc: string | null;
 }
@@ -248,6 +253,8 @@ export interface Page {
   fullFrame?: 'book' | 'own';
   /** A page without its own full page opens this one instead (the Journal's Timeline → Day). */
   fullPage?: string;
+  /** Not on the menu shelf; opened another way (Shortcuts: ?, the right-click menu). */
+  offShelf?: boolean;
   /** The widget in the Book's right column while this page is open. */
   widget?: Component<PageProps>;
   /** The big outlined letters behind the Book's left page ("17" on Day). */

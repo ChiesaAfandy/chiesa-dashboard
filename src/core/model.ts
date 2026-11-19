@@ -93,4 +93,8 @@ export interface DevicePrefs {
   backupFolder: string;
   /** Home layout: widget id → side, when moved from where its module puts it. */
   widgetSides: Record<string, 'left' | 'right'>;
+  /** Where reports go (Ctrl+Alt+/). Empty = the project's feedback folder, or next to the vault. */
+  reportsFolder: string;
+  /** Overlay mode: seconds the dashboard stays hidden after a click on the app behind (0 = never hides). */
+  fadeBehind: number;
 }

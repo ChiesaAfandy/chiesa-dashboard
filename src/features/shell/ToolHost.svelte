@@ -9,5 +9,7 @@
 </script>
 
 {#if found?.page.panel}
-  {#key `${found.module.def.id}:${found.page.id}`}<found.page.panel ctx={pageCtx} />{/key}
+  <div data-surface="tool" style="display: contents">
+    {#key `${found.module.def.id}:${found.page.id}`}<found.page.panel ctx={pageCtx} />{/key}
+  </div>
 {/if}

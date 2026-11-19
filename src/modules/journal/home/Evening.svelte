@@ -29,11 +29,9 @@
   });
 
   function start() {
-    if (evening.kind === 'quiet') ctx.view.ritual = { id: 'catchUp', dates: evening.dates };
-    else if (evening.kind === 'month') ctx.view.ritual = { id: 'monthStart', date: `${evening.month}-01` };
-    else if (evening.kind !== 'closed') ctx.view.ritual = { id: 'closeDay', date: evening.date };
-    ctx.view.panel = null;
-    ctx.view.quick = null;
+    if (evening.kind === 'quiet') ctx.ritual('catchUp', { dates: evening.dates });
+    else if (evening.kind === 'month') ctx.ritual('monthStart', { date: `${evening.month}-01` });
+    else if (evening.kind !== 'closed') ctx.ritual('closeDay', { date: evening.date });
   }
 </script>
 

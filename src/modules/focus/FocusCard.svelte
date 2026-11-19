@@ -107,7 +107,7 @@
                 <button class="option" class:on={task?.id === e.id} onclick={() => pickTask(e)}><i class="dia" class:on={task?.id === e.id}></i><b>{i + 1}</b><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>
               {/each}
               {#if tasks}
-                <input class="filter" bind:value={filter} placeholder="any open task: type to find…" aria-label="Find a task" use:focusSoon />
+                <input class="filter" data-throwaway bind:value={filter} placeholder="any open task: type to find…" aria-label="Find a task" use:focusSoon />
                 {#if filter.trim()}
                   {#each filtered.slice(0, 6) as e, i (e.id ?? i)}
                     <button class="option" onclick={() => pickTask(e)}><i class="dia"></i><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>

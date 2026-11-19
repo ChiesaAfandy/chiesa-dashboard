@@ -97,7 +97,7 @@
 <ToolPanel icon="search" title="Search" note={resultsNote} place="left: var(--zone-centre-left); bottom: calc(100% - var(--zone-centre-bottom)); width: var(--zone-centre-width); height: 416px" onclose={() => ctx.close()}>
   <div class="field">
     <span aria-hidden="true">⌕</span>
-    <input bind:this={input} bind:value={text} {onkeydown} placeholder="Search, or type something to log it…" aria-label="Search" spellcheck="false" />
+    <input data-throwaway bind:this={input} bind:value={text} {onkeydown} placeholder="Search, or type something to log it…" aria-label="Search" spellcheck="false" />
     <label class="archived label-s"><input type="checkbox" bind:checked={archived} /> show archived</label>
   </div>
 

@@ -23,8 +23,8 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <section class="card" data-hit onclick={(event) => { if (!(event.target as HTMLElement).closest('button')) ctx.peek('journal'); }}>
   <div class="ribbon" aria-hidden="true"></div>
-  <button class="add" class:open={ctx.view.adding} data-hit="diamond" title="Add to today" aria-label="Add to today"
-    onclick={() => (ctx.view.adding = !ctx.view.adding)}><span>+</span></button>
+  <button class="add" class:open={ctx.view.adding} data-hit="diamond" data-surface="adding" title="Add to today" aria-label="Add to today"
+    onclick={() => ctx.addLine(!ctx.view.adding)}><span>+</span></button>
 
   <div class="head">
     <button class="tag" title="Open panel" onclick={() => ctx.open('journal', 'day')}><span class="tag-diamond"></span>Today</button>
@@ -47,12 +47,12 @@
 </section>
 
 {#if ctx.view.adding}
-  <div class="drawer" data-hit>
+  <div class="drawer" data-hit data-surface="adding">
     <OpenLine
       today={ctx.today}
       autofocus
       onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: ctx.today, mark, text, ignoreDate, day })}
-      oncancel={() => (ctx.view.adding = false)}
+      oncancel={() => ctx.addLine(false)}
     />
     <p class="hint label-s">Tab changes the mark · #wo sets the tag · “fri” plans it · Enter saves · Esc closes</p>
   </div>

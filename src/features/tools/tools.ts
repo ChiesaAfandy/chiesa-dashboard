@@ -7,6 +7,7 @@ import type { LoadedModule } from '../../core/modules';
 import CapturePanel from './CapturePanel.svelte';
 import SearchPanel from './SearchPanel.svelte';
 import SettingsPanel from './SettingsPanel.svelte';
+import ShortcutsPanel from './ShortcutsPanel.svelte';
 
 export function coreTools(): LoadedModule {
   return {
@@ -15,6 +16,7 @@ export function coreTools(): LoadedModule {
       { id: 'capture', name: 'Capture', icon: 'plus', panel: CapturePanel, frame: 'own', place: 'centre' },
       { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own', place: 'centre' },
       { id: 'settings', name: 'Settings', icon: 'gear', panel: SettingsPanel, frame: 'own' },
+      { id: 'keys', name: 'Shortcuts', icon: 'keyboard', panel: ShortcutsPanel, frame: 'own', place: 'centre', offShelf: true },
     ],
     dateSources: [], rituals: [], searchSources: [], widgets: [], nextSources: [], peeks: [], dockReminders: [],
     settingsSections: [], captureRouters: [], background: [],

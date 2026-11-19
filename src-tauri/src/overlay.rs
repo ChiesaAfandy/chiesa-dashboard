@@ -5,11 +5,13 @@
 //! (`set_hit_rects`). A small loop reads the mouse position ~30 times a
 //! second. Mouse over a rectangle → the window takes clicks. Mouse over
 //! empty space → the window ignores the mouse and the app behind gets it.
+//! A click that goes through to the app behind is also told to the page
+//! ("clicked-through"), so open peeks close, as a click on empty space does.
 
 use std::{sync::Mutex, thread, time::Duration};
 
 use serde::Deserialize;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 /// A clickable area, in physical pixels, relative to the window's top-left.
 #[derive(Clone, Copy, Deserialize)]
@@ -87,10 +89,30 @@ pub fn set_always_on_top(app: AppHandle, on: bool) {
     }
 }
 
+#[cfg(windows)]
+#[link(name = "user32")]
+unsafe extern "system" {
+    fn GetAsyncKeyState(key: i32) -> i16;
+}
+
+/// Whether the left mouse button is down right now (Windows only).
+fn left_button_down() -> bool {
+    #[cfg(windows)]
+    {
+        // SAFETY: a plain Win32 call with no pointers; 0x01 = VK_LBUTTON.
+        unsafe { GetAsyncKeyState(0x01) < 0 }
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// Starts the mouse loop. Runs for the life of the app.
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
         let mut ignoring = false;
+        let mut was_down = false;
         loop {
             thread::sleep(Duration::from_millis(33));
 
@@ -110,6 +132,17 @@ pub fn start(app: AppHandle) {
             let x = cursor.x - origin.x as f64;
             let y = cursor.y - origin.y as f64;
             let over_ui = state.rects.lock().unwrap().iter().any(|r| r.contains(x, y));
+
+            // A click on empty space, inside this window, went to the app behind.
+            let down = left_button_down();
+            if down && !was_down && !over_ui {
+                if let Ok(size) = window.inner_size() {
+                    if x >= 0.0 && y >= 0.0 && x < size.width as f64 && y < size.height as f64 {
+                        let _ = window.emit("clicked-through", ());
+                    }
+                }
+            }
+            was_down = down;
 
             // Only talk to the window when the answer changes.
             if over_ui == ignoring {

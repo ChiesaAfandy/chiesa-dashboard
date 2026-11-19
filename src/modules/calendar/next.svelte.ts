@@ -36,6 +36,6 @@ export function calendarNext(ctx: PageContext): NextUp | null {
     kind: 'upcoming',
     text: `${shortDate(item.date).replace(/ \w+$/, '')} · ${item.time ? `${item.time} ` : ''}${item.title}`,
     side: days === 1 ? 'tomorrow' : `in ${days} days`,
-    open: () => (ctx.view.quick = 'calendar:coming'),
+    open: () => ctx.peek('calendar', 'coming'),
   };
 }

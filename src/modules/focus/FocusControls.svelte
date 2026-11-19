@@ -164,7 +164,7 @@
             <button class="link label-s" onclick={() => (picking = !picking)}>or pick any task from the log</button>
             {#if picking}
               <Popover title="Work on" width={380} onclose={() => (picking = false)}>
-                <input class="filter" bind:value={filter} placeholder="type to filter…" aria-label="Filter tasks" />
+                <input class="filter" data-throwaway bind:value={filter} placeholder="type to filter…" aria-label="Filter tasks" />
                 {#each filtered as e, i (e.id ?? i)}
                   <button class="option" onclick={() => { task = e; picking = false; filter = ''; }}><span class="dia"></span><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>
                 {:else}

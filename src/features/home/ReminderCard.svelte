@@ -21,7 +21,7 @@
 </script>
 
 {#if due}
-  <section class="reminder" data-hit role="alert" aria-label="Reminder">
+  <section class="reminder" data-hit data-neutral role="alert" aria-label="Reminder">
     <button class="x" onclick={dismissReminder} aria-label="Dismiss">✕</button>
     <h2>{due.item.title} · {soon}</h2>
     <p class="label-s">{due.item.time}{due.item.tag ? ` · ${tagOf(due.item.tag)?.short ?? due.item.tag}` : ''}. Starts at {starts}.</p>
