@@ -476,3 +476,6 @@ Same day: right-click is now a quick menu (Report this… · Capture · Search �
 
 ## R1.1 · 20 Nov
 Panels are light too (`surfaces.ts`): a blank click closes them; any surface with written text (text inputs/textarea with a value, or `[data-draft]`; Search and filters are `data-throwaway`) is kept (`busySurfaces` in ui). `PanelHost` marks `data-surface="panel:<side>"`. Ambient mode replaces the fade: `main.faded` hides everything but `[data-ambient]` (clock, pill) which shrink to 0.82; hit areas while faded = the ambient ones only (`platform/overlay.ts`); rest on them 350 ms or click (first click swallowed) to come back; default 30 s, options never/5/10/30/until I come back. Tests 110.
+
+## R1.2 · 20 Nov
+E5: undo stack keeps `{undo, what}`; Ctrl+Z (App, not while typing, dashboard focused) → `undoLast`, toast "Undone · <what>" ("Nothing to undo" when empty). E4: Search shows "Log … to today" and "Keep … as an idea in Someday" as rows; Enter acts on the highlighted row only. E7: little reminders only on Focus breaks, for a minute after a change (`ui.lastChange`, gap ≥ Settings value), and while nothing waits; never during a running session or over ranks ≤ 35. E14: `core/rules/ranks.ts` + `tests/ranks.test.ts` (no raw ranks in modules). Tests 113.

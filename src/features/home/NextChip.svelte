@@ -4,20 +4,23 @@
   // (api.home.next; the Journal: next event, Close the day, a Top 3 task);
   // the core shows the lowest rank, and a click opens what it came from.
   //
-  // Little reminders (Settings → Notifications: "Drink some water"…) roll in
-  // when nothing is waiting, and once in a while over the rest for a minute,
-  // never over an event within the hour, and on every Focus break (Settings →
-  // Focus). A click on one puts the reminders away for a while (at least 30
-  // min) and shows what is next.
+  // Little reminders (Settings → Notifications: "Drink some water"…) come only at
+  // natural breaks (docs/09 C5/E7: interruptions cost least between tasks):
+  // on a Focus break, for a minute right after you finish or change something,
+  // and in turn while nothing is waiting. Never while a Focus session runs, and
+  // never over events or Close the day (ranks.ts). A click on one puts the
+  // reminders away for a while (at least 30 min) and shows what is next.
   import { fly } from 'svelte/transition';
   import type { NextUp } from '../../core/modules';
   import { loaded, pageCtx } from '../../boot.svelte';
   import { clock } from '../../state/clock.svelte';
   import { device, settings } from '../../state/settings.svelte';
+  import { NUDGE_ABOVE, RANK } from '../../core/rules/ranks';
+  import { ui } from '../../state/ui.svelte';
 
   // With no module suggesting anything (the Journal off), the chip still says
   // something, so putting a reminder away never leaves it empty.
-  const ALL_CLEAR: NextUp = { rank: 99, kind: 'quiet', text: 'All clear', side: 'nothing waiting', open: () => {} };
+  const ALL_CLEAR: NextUp = { rank: RANK.allClear, kind: 'quiet', text: 'All clear', side: 'nothing waiting', open: () => {} };
   const best = $derived(
     loaded.modules
       .flatMap((m) => m.nextSources)
@@ -29,16 +32,23 @@
   const nudges = $derived(settings.reminders.nudges.map((n) => n.trim()).filter(Boolean));
   const minute = $derived(Math.floor(clock.now.getTime() / 60_000));
   let putAway = $state(-1); // the minute a little reminder was clicked away until
+  // After a break reminder, the next one waits at least the Settings gap ("how often").
+  let nextBreakNudge = $state(-1);
+  $effect(() => {
+    if (nudge?.gap) nextBreakNudge = nudge.until + Math.max(10, settings.reminders.nudgeEvery);
+  });
 
   const nudge = $derived.by(() => {
     if (!nudges.length || minute < putAway) return null;
     const focus = pageCtx.focus.state;
-    if (focus.phase === 'break' && settings.focus.breakNudges) return { text: nudges[focus.session % nudges.length], until: minute + Math.ceil(pageCtx.focus.shown / 60_000) }; // put away: for the rest of the break
-    const every = settings.reminders.nudgeEvery;
+    if (focus.phase === 'break' && settings.focus.breakNudges) return { text: nudges[focus.session % nudges.length], until: minute + Math.ceil(pageCtx.focus.shown / 60_000), gap: false }; // put away: for the rest of the break
+    if (focus.phase === 'running') return null; // never in the middle of a session
     // Nothing waiting: a reminder in turn, a new one every 10 minutes.
-    if (!best || best.rank >= 90) return { text: nudges[Math.floor(minute / 10) % nudges.length], until: (Math.floor(minute / 10) + 1) * 10 };
-    // Once in a while over the rest, for one minute.
-    if (every > 0 && best.rank > 10 && minute % every === 0) return { text: nudges[Math.floor(minute / every) % nudges.length], until: minute + 1 };
+    if (!best || best.rank >= RANK.quiet) return { text: nudges[Math.floor(minute / 10) % nudges.length], until: (Math.floor(minute / 10) + 1) * 10, gap: false };
+    // A natural break: you just finished or changed something (a minute after it).
+    const sinceChange = minute - Math.floor(ui.lastChange / 60_000);
+    if (settings.reminders.nudgeEvery > 0 && best.rank > NUDGE_ABOVE && ui.lastChange && sinceChange <= 1 && minute >= nextBreakNudge)
+      return { text: nudges[Math.floor(ui.lastChange / 60_000) % nudges.length], until: Math.floor(ui.lastChange / 60_000) + 2, gap: true };
     return null;
   });
 

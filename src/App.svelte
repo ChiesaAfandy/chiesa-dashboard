@@ -18,7 +18,7 @@
   import NotSaved from './features/shell/NotSaved.svelte';
   import { device } from './state/settings.svelte';
   import { clock } from './state/clock.svelte';
-  import { back, dismissPress, report, ui } from './state/ui.svelte';
+  import { back, dismissPress, report, ui, undoLast } from './state/ui.svelte';
   import Problem from './ui/Problem.svelte';
   import Toast from './ui/Toast.svelte';
   import ContextMenu from './features/shell/ContextMenu.svelte';
@@ -80,6 +80,12 @@
     if (event.key === '?' && !typing && ui.stage === 'ready' && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       pageCtx.open('tools', 'keys');
+    }
+    // Ctrl+Z: undo the last change (only when the dashboard has the keyboard, and not
+    // while typing, where Ctrl+Z undoes the text). The toast says what was undone.
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z' && !typing && ui.stage === 'ready') {
+      event.preventDefault();
+      void undoLast();
     }
     // Ctrl+K: Search on Home (the Full page has its own bar for it).
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && ui.stage === 'ready' && !ui.book) {

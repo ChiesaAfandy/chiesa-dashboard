@@ -11,6 +11,7 @@
 // day, then an event within 3 hours, then a Top 3 task, then a later event.
 // "Nothing else" ranks last, so the core's little reminders take its place.
 
+import { RANK } from '../../../core/rules/ranks';
 import { lines } from '../../../core/dates';
 import { top3Slots } from '../../../core/format/day';
 import type { NextUp, PageContext } from '../../../core/modules';
@@ -24,7 +25,7 @@ const timeline = (ctx: PageContext) => () => ctx.peek('journal', 'timeline');
 export function journalNext(ctx: PageContext): NextUp | null {
   if (!ctx.today) return null;
   const all = [nextEvent(ctx), closeDay(ctx), topTask(ctx)].filter((s) => s !== null);
-  return all.sort((a, b) => a.rank - b.rank)[0] ?? { rank: 90, kind: 'quiet', text: 'Nothing else today', side: 'rest well', open: timeline(ctx) };
+  return all.sort((a, b) => a.rank - b.rank)[0] ?? { rank: RANK.quiet, kind: 'quiet', text: 'Nothing else today', side: 'rest well', open: timeline(ctx) };
 }
 
 function nextEvent(ctx: PageContext): NextUp | null {
@@ -45,7 +46,7 @@ function nextEvent(ctx: PageContext): NextUp | null {
     const side = back
       ? `snoozed · back ${new Date(back).toTimeString().slice(0, 5)}`
       : wait === 0 ? 'now' : wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} h${wait % 60 ? ` ${wait % 60} min` : ''}`;
-    return { rank: wait <= 60 ? 10 : wait <= 180 ? 25 : 35, kind: 'event', time: event.time, text: event.text, side, muted: !!back, open: timeline(ctx) };
+    return { rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater, kind: 'event', time: event.time, text: event.text, side, muted: !!back, open: timeline(ctx) };
   }
   return null;
 }
@@ -54,7 +55,7 @@ function closeDay(ctx: PageContext): NextUp | null {
   const evening = currentEvening(ctx);
   if (evening.kind === 'close' || evening.kind === 'late') {
     return {
-      rank: 20,
+      rank: RANK.closeDay,
       kind: 'ritual',
       text: 'Close the day',
       side: evening.kind === 'late' ? "it's late" : 'ready when you are',
@@ -74,7 +75,7 @@ function topTask(ctx: PageContext): NextUp | null {
   if (task) {
     const focus = ctx.has('focus', 'focus');
     return {
-      rank: 30,
+      rank: RANK.nextTask,
       kind: 'task',
       text: `Next: ${task.text}`,
       side: focus ? 'start Focus' : 'Top 3',

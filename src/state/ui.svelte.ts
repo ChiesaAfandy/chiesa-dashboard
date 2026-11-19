@@ -56,6 +56,8 @@ const state = $state({
   toast: null as null | { text: string; undo?: () => Promise<void>; action?: { label: string; run: () => void } },
   /** A module says something is overdue (the Journal: the day is late): the Home diamond turns red. */
   alert: false,
+  /** When the last change was made (ms): a natural break for a little reminder (NextChip). */
+  lastChange: 0,
   /** Overlay mode: faded away while you use the app behind (state/fade). */
   faded: false,
   /** First launch: the welcome card (Figma "Home · first launch"). */
@@ -192,7 +194,13 @@ export function back(): boolean {
 
 // ── Undo ────────────────────────────────────────────────────────────────────
 
-const undoStack: Array<() => Promise<void>> = [];
+// The last 20 changes, newest last. Undo (the toast's button, or Ctrl+Z on the dashboard)
+// takes back one per press and says what it took back.
+const undoStack: Array<{ undo: () => Promise<void>; what: string }> = [];
+function remember(undo: () => Promise<void>, what: string): void {
+  undoStack.push({ undo, what });
+  if (undoStack.length > 20) undoStack.shift();
+}
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function showToast(text: string, undo?: () => Promise<void>, action?: { label: string; run: () => void }): void {
@@ -203,28 +211,27 @@ export function showToast(text: string, undo?: () => Promise<void>, action?: { l
 
 /** A toast whose Undo isn't a command (a saved report): it goes on the same undo stack. */
 export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }): void {
-  undoStack.push(undo);
-  if (undoStack.length > 20) undoStack.shift();
+  remember(undo, text);
   showToast(text, undo, action);
 }
 
 
 /** Called after every command: remembers how to undo it and shows its toast. */
 export function noteResult(result: Result): void {
+  state.lastChange = Date.now();
   if (result.undo) {
-    undoStack.push(result.undo);
-    if (undoStack.length > 20) undoStack.shift();
+    remember(result.undo, result.toast ?? 'the last change');
   }
   if (result.toast) showToast(result.toast, result.undo);
 }
 
 export async function undoLast(): Promise<void> {
-  const undo = undoStack.pop();
+  const last = undoStack.pop();
   ui.toast = null;
-  if (!undo) return;
+  if (!last) return showToast('Nothing to undo');
   try {
-    await undo();
-    showToast('Undone');
+    await last.undo();
+    showToast(`Undone · ${last.what.replace(/^[✓✕›◆◇]\s*/, '')}`);
   } catch (error) {
     showToast(error instanceof Error ? error.message : String(error));
   }

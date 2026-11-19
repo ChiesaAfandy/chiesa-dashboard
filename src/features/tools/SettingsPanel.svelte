@@ -165,9 +165,9 @@
     </div>
 
     <div class="row">
-      <span class="name">Little reminders<small>Roll out in the chip beside the clock when nothing is waiting, and once in a while</small></span>
+      <span class="name">Little reminders<small>Only at natural breaks: Focus breaks, right after you finish something, and when nothing is waiting</small></span>
       <select class="value" value={shared.reminders.nudgeEvery} onchange={(e) => void prefs.update((s) => void (s.reminders.nudgeEvery = Number(e.currentTarget.value)))} aria-label="How often little reminders roll out">
-        {#each EVERY as m}<option value={m}>{m ? `also every ${m < 60 ? `${m} min` : `${m / 60} h`}` : 'only when nothing is waiting'}</option>{/each}
+        {#each EVERY as m}<option value={m}>{m ? `after you finish something, at most every ${m < 60 ? `${m} min` : `${m / 60} h`}` : 'only when nothing is waiting'}</option>{/each}
       </select>
     </div>
     <div class="row">

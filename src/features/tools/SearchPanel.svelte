@@ -1,9 +1,9 @@
 <script lang="ts">
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
   // Recent (what you opened from here lately) and Quick actions. While typing:
-  // hits grouped by page, ↑ ↓ to pick, Enter opens it in the Full page with
+  // hits grouped by page, ↑ ↓ to pick, Enter acts on the highlighted row: opens a hit in the Full page with
   // the line highlighted. The last row logs the typed text to today. With no
-  // hits, Enter keeps it in Someday as an idea.
+  // hits, the rows "Log to today" and "Keep as an idea in Someday" are there to pick (Enter never saves anything you can't see).
   import type { PageProps } from '../../core/modules';
   import { grouped, type SearchHit } from '../../core/search';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -40,7 +40,9 @@
   const routeTo = (to: 'today' | 'someday') => ctx.routeCapture(text.trim(), { page: to === 'today' ? 'day' : 'someday' });
   const canLog = $derived(!!text.trim() && !!routeTo('today'));
   const canKeep = $derived(!!text.trim() && !!routeTo('someday'));
-  const count = $derived(hits.length + (canLog ? 1 : 0));
+  // The typed-text rows after the hits: what Enter does is always the highlighted row (no hidden saves).
+  const typedRows = $derived([...(canLog ? (['today'] as const) : []), ...(canKeep ? (['someday'] as const) : [])]);
+  const count = $derived(hits.length + typedRows.length);
 
   // Recent: kept in this browser only (a convenience, not journal data).
   type Recent = { label: string; page: string; hit: SearchHit };
@@ -78,9 +80,8 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!text.trim()) return;
-      if (searched === text.trim() && !hits.length) { if (canKeep) logIt('someday'); }
-      else if (picked < hits.length) open(hits[picked]);
-      else logIt('today');
+      if (picked < hits.length) open(hits[picked]);
+      else if (typedRows[picked - hits.length]) logIt(typedRows[picked - hits.length]);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -122,12 +123,8 @@
         </div>
       </div>
       <p class="foot label-s">Type to find anything in the journal. Enter on plain text logs it to today. Places (Month, Future…) live in the Book.</p>
-    {:else if searched === text.trim() && !hits.length}
-      <div class="none">
-        <p class="title">Nothing matches "{text.trim()}"</p>
-        <p class="label-s">{canKeep ? 'Check the spelling, or press Enter to add it to Someday as an idea.' : 'Check the spelling.'}</p>
-      </div>
     {:else}
+      {#if searched === text.trim() && !hits.length}<p class="title none-title">Nothing matches “{text.trim()}”</p>{/if}
       <div class="results" role="listbox" aria-label="Results">
         {#each groups as group}
           <p class="head label-s">{group.group}</p>
@@ -145,11 +142,15 @@
             </button>
           {/each}
         {/each}
-        {#if canLog}
+        {#if typedRows.length}
         <p class="head label-s">Typed text</p>
-        <button class="row" class:on={picked === hits.length} onmouseenter={() => (picked = hits.length)} onclick={() => logIt('today')}>
-          <span class="plus">+</span><span class="text">Log “{text.trim()}” to today</span><span class="go label-s">Enter on this line</span>
-        </button>
+        {#each typedRows as to, i}
+          <button class="row" class:on={picked === hits.length + i} onmouseenter={() => (picked = hits.length + i)} onclick={() => logIt(to)}>
+            <span class="plus">{to === 'today' ? '+' : '◇'}</span>
+            <span class="text">{to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`}</span>
+            {#if picked === hits.length + i}<span class="go label-s">Enter</span>{/if}
+          </button>
+        {/each}
         {/if}
       </div>
     {/if}
@@ -183,8 +184,6 @@
   .dash { width: 12px; color: var(--ink-secondary); }
   .empty { margin: 6px 12px; color: var(--ink-placeholder); }
   .foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--journal-divider); color: var(--ink-secondary); }
-  .none { display: grid; justify-items: center; gap: 6px; padding-top: 48px; color: var(--ink-secondary); }
-  .none p { margin: 0; }
-  .none .title { font: 700 15px var(--font-text); color: var(--ink-primary); }
+  .none-title { margin: var(--space-3) 0 var(--space-1); font: 700 15px var(--font-text); color: var(--ink-primary); }
   .keys { flex: none; margin: 6px 0 -8px; text-align: right; color: var(--ink-secondary); }
 </style>

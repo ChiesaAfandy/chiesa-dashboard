@@ -7,6 +7,7 @@
 // before the Journal's "Nothing else today" (90). The chip treats it as
 // something waiting, so little reminders only roll over it once in a while.
 
+import { RANK } from '../../core/rules/ranks';
 import type { DateItem, NextUp, PageContext } from '../../core/modules';
 import { addDays, shortDate } from '../../core/rules/time';
 
@@ -32,7 +33,7 @@ export function calendarNext(ctx: PageContext): NextUp | null {
   if (!item || item.date <= today) return null;
   const days = Math.round((new Date(`${item.date}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86_400_000);
   return {
-    rank: 80,
+    rank: RANK.comingWeek,
     kind: 'upcoming',
     text: `${shortDate(item.date).replace(/ \w+$/, '')} · ${item.time ? `${item.time} ` : ''}${item.title}`,
     side: days === 1 ? 'tomorrow' : `in ${days} days`,
