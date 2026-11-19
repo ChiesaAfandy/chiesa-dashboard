@@ -151,6 +151,7 @@ Free text, kept exactly.
 - **Overlay:** a mouse loop switches click-through on and off depending on whether the cursor is over something clickable (`[data-hit]`; diamonds count only their shape). It never takes the keyboard unless a text field is clicked.
 - **Tray:** Show/Hide, Overlay on/off, Quit. Only one copy can run.
 - **Capture window:** Ctrl+Alt+. (global), a small box on the active monitor.
+- **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` (from the right-click menu, `features/shell/ContextMenu.svelte`) / `report_save` (many files) / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `boot.svelte.ts`).
 - **Also:** Windows notifications, the autostart Run entry, zip backups, and the "Not saved" retry.
 
 ## 9. Tests and checks

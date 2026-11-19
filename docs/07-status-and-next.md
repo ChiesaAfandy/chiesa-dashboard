@@ -1,6 +1,8 @@
 # 07 · Status and next steps (18 Nov 2026)
 
 ## Where it stands
+**Checkpoint saved 18 Nov 2026:** `tools/snapshots/2026-11-18-checkpoint-v1.tgz` (everything except build folders). To go back: unpack it over the project folder.
+
 | Area | State |
 |---|---|
 | v1 (Phases 0–5) | built 16–17 Nov |
@@ -27,10 +29,10 @@
    - Settings → Daily backup shows today's date.
    - Settings → Modules: the modules you want are on.
 4. **Phase 6: live with it (2–3 weeks):**
-   - Keep `friction.md` (or a phone note): one line per annoyance, skipped thing or never-opened screen.
+   - Press **Ctrl+Alt+/** for every annoyance, bug or idea: it saves a line + screenshot to `feedback/REPORTS.md`. (A phone note for things away from the PC.)
    - Fix bugs only. No new features, no redesigns.
    - Batch feedback into one session instead of many small ones.
-5. **Review session:** go through the friction list; decide what to cut, what to polish, and which module comes next.
+5. **Review session:** say "go through the reports": Claude reads `feedback/REPORTS.md` and the shots, fixes, and ticks each `- [ ]`; decide what to cut, what to polish, and which module comes next.
 
 ## Open items (known, not urgent)
 - **Design:** unify the Journal panel's top bar with Calendar/Focus (level control left, Close right). Draw it in Figma first.

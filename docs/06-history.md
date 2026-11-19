@@ -121,6 +121,10 @@ _Day by day, from the restart to now. Full original logs: `archive/2026-11-18-ol
 ## 18 Nov · Documentation rebuilt
 - All docs rewritten from the code and the logs into seven current files (`docs/01–07`) plus a new README.
 - The old docs were moved untouched to `archive/2026-11-18-old-docs/`. The Claude project docs were replaced the same way (old ones under `archive/`).
+- **Checkpoint `2026-11-18-checkpoint-v1`:** the whole project (README, docs, archive, app code without build folders, design) saved to `tools/snapshots/2026-11-18-checkpoint-v1.tgz`. Next: install v1.0 and live with it.
+
+## 19 Nov · Report from anywhere
+- **Ctrl+Alt+/** takes a screenshot under the mouse and saves a Bug/Idea line to `feedback/REPORTS.md`, replacing a hand-written friction list for Phase 6. Right-click → "Report this…" does the same inside the dashboard, naming what was clicked. Reports take several pictures and videos (paste, drop, Add files…, the latest screen recording).
 
 ## Tried and reverted (kept, not lost)
 | What | When | Where it's kept | Why |

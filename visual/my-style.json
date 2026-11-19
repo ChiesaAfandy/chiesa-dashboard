@@ -1,0 +1,9 @@
+{
+ "mode": "light", "editing": "l", "r": 30, "blur": 20, "shadow": 50, "edge": "neon", "scale": 100,
+ "ui": "M PLUS Rounded 1c", "hand": "Kalam", "hsize": 25, "pat": "dots", "dotgap": 30, "tape": "off",
+ "anim": "on", "xdraw": "on", "stamp": "off", "spark": "off", "stampword": "DONE", "bgmode": "img",
+ "l": {"acc": "#24c4bc", "acc2": "#ff86b3", "ink": "#24305e", "ink2": "#5b6690", "glass": "#ffffff", "ga": 70,
+       "paper": "#fbfaf4", "pen": "#2b3f8f", "mood": "#8a3f7f", "sky1": "#8fd0ff", "sky2": "#ffe9d6", "bld": "#7b8cc4"},
+ "d": {"acc": "#5fe3f0", "acc2": "#ff8fcb", "ink": "#eef1ff", "ink2": "#a9b2dd", "glass": "#16183a", "ga": 50,
+       "paper": "#ecebe4", "pen": "#2b3f8f", "mood": "#8a3f7f", "sky1": "#1b2350", "sky2": "#d77c8f", "bld": "#2a2450"}
+}

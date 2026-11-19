@@ -1,0 +1,168 @@
+diff --git a/server/src/tools.ts b/server/src/tools.ts
+index 65c9c2f..1b40558 100644
+--- a/server/src/tools.ts
++++ b/server/src/tools.ts
+@@ -56,10 +56,30 @@ const IMAGE_FETCH_TIMEOUT_MS = 15_000;
+ const MAX_IMAGE_REDIRECTS = 5;
+ 
+ type ToolResult = {
+-  content: Array<{ type: "text"; text: string }>;
++  content: Array<
++    { type: "text"; text: string } | { type: "image"; data: string; mimeType: string }
++  >;
+   isError?: boolean;
+ };
+ 
++/**
++ * Root folder for reading local files (images, SVG, layer JSON) and writing screenshots.
++ * Defaults to the process working directory; set FIGMA_BRIDGE_WORKSPACE to use a project folder
++ * (MCP clients often start servers in a system folder such as C:\\Windows).
++ */
++export function workspaceRoot(): string {
++  const configured = process.env.FIGMA_BRIDGE_WORKSPACE;
++  return configured && configured.trim() !== "" ? configured.trim() : process.cwd();
++}
++
++/** How long get_screenshot waits for Figma before giving up (ms). */
++const SCREENSHOT_TIMEOUT_MS = Number(process.env.FIGMA_BRIDGE_SCREENSHOT_TIMEOUT_MS || 45_000);
++
++const SCREENSHOT_STALL_HINT =
++  "Figma did not finish rendering the screenshot in time. Figma pauses rendering while its window is " +
++  "minimized or covered by another window, so exports wait until it is visible again. Bring the Figma " +
++  "window to the front and try again. Editing tools keep working meanwhile.";
++
+ export type ExportFormat = "PNG" | "SVG" | "JPG" | "PDF";
+ 
+ /** `run_script` executes arbitrary code in the user's file, so it stays off unless explicitly enabled. */
+@@ -246,14 +266,20 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+ 
+   server.tool(
+     "get_screenshot",
+-    "Export a screenshot of the selected nodes or specific nodes by ID. Returns base64-encoded image data. Works in both Figma and FigJam. When multiple files are connected, specify fileKey.",
++    "Export a screenshot of the selected nodes or specific nodes by ID. PNG and JPG come back as images you can look at directly (SVG and PDF as base64 text). Gives up with a clear message if Figma stalls (it pauses rendering while its window is in the background). Works in both Figma and FigJam. When multiple files are connected, specify fileKey.",
+     toolInputSchemas.get_screenshot.shape,
+     async ({ nodeIds, format, scale, clip, fileKey }): Promise<ToolResult> => {
+       const params: Record<string, unknown> = {};
+       if (format) params.format = format;
+       if (scale !== undefined && scale > 0) params.scale = scale;
+       if (clip !== undefined) params.clip = clip;
+-      return renderResponse(() => node.sendWithParams("get_screenshot", nodeIds, params, fileKey));
++      return renderScreenshotResponse(() =>
++        withTimeout(
++          node.sendWithParams("get_screenshot", nodeIds, params, fileKey),
++          SCREENSHOT_TIMEOUT_MS,
++          SCREENSHOT_STALL_HINT
++        )
++      );
+     }
+   );
+ 
+@@ -486,7 +512,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+     createImageInput.shape,
+     async ({ source, fileKey, ...params }): Promise<ToolResult> => {
+       try {
+-        const imageBase64 = await loadImageSourceAsBase64(source, process.cwd());
++        const imageBase64 = await loadImageSourceAsBase64(source, workspaceRoot());
+         return await renderResponse(() =>
+           node.sendWithParams("create_image", undefined, { ...params, imageBase64 }, fileKey)
+         );
+@@ -510,7 +536,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+     createSvgInput.shape,
+     async ({ source, fileKey, ...params }): Promise<ToolResult> => {
+       try {
+-        const svgText = await loadSvgSource(source, process.cwd());
++        const svgText = await loadSvgSource(source, workspaceRoot());
+         return await renderResponse(() =>
+           node.sendWithParams("create_svg", undefined, { ...params, svgText }, fileKey)
+         );
+@@ -534,7 +560,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+     importHtmlLayersInput.shape,
+     async ({ source, fileKey, ...params }): Promise<ToolResult> => {
+       try {
+-        const layers = await loadLayersJson(source, process.cwd());
++        const layers = await loadLayersJson(source, workspaceRoot());
+         return await renderResponse(() =>
+           node.sendWithParams("import_html_layers", undefined, { ...params, layers }, fileKey)
+         );
+@@ -890,7 +916,7 @@ export async function executeSaveScreenshots(
+       sender,
+       item,
+       index,
+-      process.cwd(),
++      workspaceRoot(),
+       format,
+       scale,
+       clip
+@@ -915,6 +941,63 @@ export async function executeSaveScreenshots(
+  * @param fn - Bridge call to execute.
+  * @returns Tool result with the bridge response or an error message.
+  */
++
++/**
++ * Rejects with `message` if `promise` does not settle within `ms`.
++ */
++function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
++  return new Promise<T>((resolve, reject) => {
++    const timer = setTimeout(() => reject(new Error(message)), ms);
++    promise.then(
++      (v) => {
++        clearTimeout(timer);
++        resolve(v);
++      },
++      (e) => {
++        clearTimeout(timer);
++        reject(e);
++      }
++    );
++  });
++}
++
++/**
++ * Renders a get_screenshot response: raster exports become MCP image blocks (plus a short text
++ * summary), vector/PDF exports stay base64 text.
++ */
++async function renderScreenshotResponse(fn: () => Promise<BridgeResponse>): Promise<ToolResult> {
++  try {
++    const resp = await fn();
++    if (resp.error) {
++      return { content: [{ type: "text", text: resp.error }], isError: true };
++    }
++    const exports = (resp.data as { exports?: unknown })?.exports;
++    if (!Array.isArray(exports)) {
++      return { content: [{ type: "text", text: JSON.stringify(resp.data) }] };
++    }
++    const content: ToolResult["content"] = [];
++    const summary: unknown[] = [];
++    for (const raw of exports as Array<Record<string, unknown>>) {
++      const fmt = String(raw.format ?? "PNG").toUpperCase();
++      const b64 = typeof raw.base64 === "string" ? raw.base64 : undefined;
++      if (b64 && (fmt === "PNG" || fmt === "JPG" || fmt === "JPEG")) {
++        content.push({ type: "image", data: b64, mimeType: fmt === "PNG" ? "image/png" : "image/jpeg" });
++        const { base64: _omit, ...meta } = raw;
++        summary.push(meta);
++      } else {
++        summary.push(raw);
++      }
++    }
++    content.unshift({ type: "text", text: JSON.stringify({ exports: summary }) });
++    return { content };
++  } catch (err) {
++    return {
++      content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }],
++      isError: true,
++    };
++  }
++}
++
+ async function renderResponse(fn: () => Promise<BridgeResponse>): Promise<ToolResult> {
+   try {
+     const resp = await fn();
+@@ -1186,7 +1269,7 @@ async function loadImageSourceAsBase64(source: string, workspaceRoot: string): P
+   const escapesRoot = relativePath.startsWith("..") || path.isAbsolute(relativePath);
+   if (escapesRoot) {
+     throw new Error(
+-      `image source must be inside the MCP server working directory: ${resolvedRoot}`
++      `image source must be inside the bridge workspace folder (${resolvedRoot}). Set FIGMA_BRIDGE_WORKSPACE to change it.`
+     );
+   }
+   const bytes = await readFile(resolvedPath);

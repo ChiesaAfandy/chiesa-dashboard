@@ -155,6 +155,13 @@ Each module suggests, and the lowest rank wins:
   - **From any app:** Ctrl+Alt+. opens a small box on the monitor the mouse is on. Enter writes the line and the box goes away, so you're straight back in your app. The dashboard says "Added · Undo".
   - **On Home:** the same box from the menu, in the centre.
   - **Where lines go:** Tab changes the mark; `/f /s /r` and day words decide where it lands, and a chip says so before Enter.
+- **Report** (Ctrl+Alt+/ from any app, or right-click → **Report this…** anywhere in the dashboard; added 19 Nov):
+  - Takes a screenshot of the monitor under the mouse (a red ring marks the mouse), then opens a small box over it.
+  - Pick "Something is wrong" or "An idea" (Tab switches), write a line, Enter saves; Esc throws it away.
+  - **Pictures and videos, as many as you like:** the screenshot (× removes it), Ctrl+V pastes pictures (Win+Shift+S first) and copied videos (Snipping Tool's Copy button, or Ctrl+C on a file in a folder; up to 100 MB each, bigger ones by drop or Add files…), drop files on the box, or **Add files…**. A screen recording made in the last 15 minutes (Snipping Tool Win+Shift+R, or Game Bar Win+Alt+R; found in `Videos\Screen Recordings`, `Videos\Captures`, `Videos`) is offered as "▶ Add your screen recording". Your own files are copied, never moved.
+  - Each report goes to `feedback/REPORTS.md` in the project folder (pictures and videos in `feedback/shots/`), with what the dashboard was showing (Home or full page, both sides, tool, ritual, Focus, overlay). Without the project folder: `Dashboard reports` next to the journal folder.
+  - **Right-click → Report this…** puts the ring where you right-clicked and adds what you clicked (its labels, the card it sits in, its text). Text fields keep the normal copy/paste menu.
+  - The dashboard says "Report saved · N open". Claude reads the list in one session and ticks what is fixed.
 - **Search** (the Search diamond or Ctrl+K on Home, in the centre):
   - **What it searches:** every journal page; "show archived" adds the Archive. Every typed word must appear (any order, accents and capitals ignored). Results are grouped by page, days newest first.
   - **Using a result:** ↑ ↓ pick, and Enter opens the page in the Book with the line lit up.
@@ -194,6 +201,8 @@ Each module suggests, and the lowest rank wins:
 | Key | Does |
 |---|---|
 | Ctrl+Alt+. | Capture from any app |
+| Ctrl+Alt+/ | Report a bug or idea (with a screenshot) |
+| Right-click | "Report this…" (in the dashboard) |
 | Ctrl+K | Search (on Home); focuses the capture bar on the full page |
 | Esc | closes the top thing (order in §3) |
 | ← → | flip the peek's tabs (the side Esc would close; not while typing) · compass on the full page (with ↑ ↓) |
