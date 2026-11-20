@@ -67,7 +67,7 @@
     display: flex;
     flex-direction: column;
     padding: 0 24px;
-    background: rgb(255 255 255 / 0.96);
+    background: var(--surface-glass);
     border: 1px solid var(--line-default);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-panel);

@@ -109,7 +109,7 @@
   /* The two diamonds at the bottom right of the spread. */
   .done, .later { position: absolute; padding: 0; border: none; background: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-on-fill); }
   .done { right: 22px; bottom: 26px; width: 150px; height: 150px; }
-  .done::before { content: ''; position: absolute; inset: 22px; transform: rotate(45deg); background: var(--tone); border-radius: 12px; box-shadow: 0 10px 24px rgb(138 123 239 / 0.4); }
+  .done::before { content: ''; position: absolute; inset: 22px; transform: rotate(45deg); background: var(--tone); border-radius: 12px; box-shadow: 0 10px 24px color-mix(in srgb, var(--ritual-purple) 40%, transparent); }
   .done span { position: relative; width: 90px; text-align: center; font: 700 16px/1.35 var(--font-text); }
   .later { right: 150px; bottom: 6px; width: 64px; height: 64px; }
   .later::before { content: ''; position: absolute; inset: 10px; transform: rotate(45deg); background: var(--ink-primary); border-radius: 6px; }

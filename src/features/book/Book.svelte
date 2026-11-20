@@ -127,14 +127,14 @@
 
   /* The spread: 1110 × 800 at x72 y120. Left page 548, right page 562. */
   .spread-wrap { position: absolute; left: 72px; top: 120px; width: 1110px; height: 800px; }
-  .sheet { position: absolute; left: -10px; right: -6px; top: 14px; bottom: -42px; background: #f4f2ea; border: 1px solid var(--journal-border); border-radius: 14px; transform: rotate(-0.6deg); box-shadow: var(--shadow-card); }
+  .sheet { position: absolute; left: -10px; right: -6px; top: 14px; bottom: -42px; background: var(--surface-under); border: 1px solid var(--journal-border); border-radius: 14px; transform: rotate(-0.6deg); box-shadow: var(--shadow-card); }
   .spread {
     position: absolute;
     inset: 0;
     display: grid;
     grid-template-columns: 548px 562px;
     background-color: var(--journal-paper);
-    background-image: radial-gradient(circle, rgb(62 64 102 / 0.13) 1px, transparent 1.3px);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--shadow-tint) 13%, transparent) 1px, transparent 1.3px);
     background-size: 18px 18px;
     border: 1px solid var(--journal-border);
     border-radius: 14px 30px 14px 14px;
@@ -142,8 +142,8 @@
     overflow: hidden;
   }
   /* The spine: a soft shade down the middle. */
-  .spread::after { content: ''; position: absolute; left: 520px; top: 0; bottom: 0; width: 56px; background: linear-gradient(90deg, transparent, rgb(62 64 102 / 0.07) 45%, rgb(62 64 102 / 0.1) 50%, rgb(62 64 102 / 0.04) 56%, transparent); pointer-events: none; }
-  .watermark { position: absolute; left: 330px; top: 20px; font: 200 260px/1 var(--font-title); color: transparent; -webkit-text-stroke: 1.2px rgb(51 185 238 / 0.18); pointer-events: none; }
+  .spread::after { content: ''; position: absolute; left: 520px; top: 0; bottom: 0; width: 56px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--shadow-tint) 7%, transparent) 45%, color-mix(in srgb, var(--shadow-tint) 10%, transparent) 50%, color-mix(in srgb, var(--shadow-tint) 4%, transparent) 56%, transparent); pointer-events: none; }
+  .watermark { position: absolute; left: 330px; top: 20px; font: 200 260px/1 var(--font-title); color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--accent-sky) 18%, transparent); pointer-events: none; }
   .bookmark { position: absolute; left: 470px; top: -8px; width: 22px; height: 64px; background: var(--accent-sky); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); z-index: 2; }
   .ritual .bookmark { background: var(--ritual-purple); }
   .ribbons { position: absolute; left: 538px; top: -44px; display: flex; gap: 6px; z-index: 1; }

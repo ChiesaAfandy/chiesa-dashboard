@@ -243,15 +243,15 @@
 
   .card {
     padding: 16px 18px;
-    background: color-mix(in srgb, var(--ritual-purple) 10%, white);
-    border: 2px solid color-mix(in srgb, var(--ritual-purple) 60%, white);
+    background: color-mix(in srgb, var(--ritual-purple) 10%, var(--surface-card));
+    border: 2px solid color-mix(in srgb, var(--ritual-purple) 60%, var(--surface-card));
     border-radius: 12px;
   }
   .card h2 { margin: 0; font: 600 19px var(--font-text); color: var(--ritual-purple); }
   .card .on { margin: 10px 0 8px; font: 500 14px var(--font-text); color: var(--ink-primary); }
-  .written { display: inline-block; margin: 0; padding: 3px 10px; border-radius: 6px; background: white; color: var(--ritual-purple); font-weight: 600; }
+  .written { display: inline-block; margin: 0; padding: 3px 10px; border-radius: 6px; background: var(--surface-card); color: var(--ritual-purple); font-weight: 600; }
   .card button.fill { background: var(--ritual-purple); border-color: var(--ritual-purple); }
-  .card input.note { display: block; width: 100%; box-sizing: border-box; height: 34px; margin: 10px 0 12px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ritual-purple) 45%, white); background: white; font: 500 14px var(--font-text); color: var(--ink-primary); }
+  .card input.note { display: block; width: 100%; box-sizing: border-box; height: 34px; margin: 10px 0 12px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ritual-purple) 45%, var(--surface-card)); background: var(--surface-card); font: 500 14px var(--font-text); color: var(--ink-primary); }
   .card input.note:focus { outline: none; border-color: var(--ritual-purple); }
   .card input { width: 70px; height: 32px; padding: 0 8px; border: 2px solid var(--ritual-purple); border-radius: 8px; font: 600 14px var(--font-text); }
 </style>

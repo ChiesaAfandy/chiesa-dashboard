@@ -190,7 +190,7 @@
     inset: 0;
     width: 1920px;
     height: 1080px;
-    background: linear-gradient(180deg, #dff4fd 0%, #f4f8fc 42%, #fbfbfd 100%);
+    background: var(--surface-wash);
   }
   main.overlay { background: transparent; }
   main > :global(*) { transition: opacity 400ms ease-out, scale 400ms ease-out; }
@@ -214,7 +214,7 @@
     padding: 10px 18px;
     font-size: 15px;
     color: var(--ink-secondary);
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--surface-glass);
     border-radius: 16px;
   }
 </style>

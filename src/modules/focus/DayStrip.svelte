@@ -41,9 +41,9 @@
 </div>
 
 <style>
-  .strip { position: relative; height: 28px; border-radius: 8px; background: #f4f6fb; }
+  .strip { position: relative; height: 28px; border-radius: 8px; background: var(--surface-muted); }
   .block { position: absolute; top: 4px; height: 20px; min-width: 4px; border-radius: 5px; background: var(--action); }
-  .block.live { background: #9fdcf5; }
+  .block.live { background: var(--bar); }
   .now { position: absolute; top: -4px; width: 2px; height: 36px; background: var(--action-strong); border-radius: 1px; }
   .scale { display: flex; justify-content: space-between; margin: 4px 0 10px; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .rows { display: grid; gap: 6px; }

@@ -210,7 +210,7 @@
   .item img, .item video { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
   .file { display: grid; place-items: center; font-size: 30px; color: var(--accent-sky); }
   .name { padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-secondary); background: var(--bg-surface); }
-  .play { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.85); color: var(--accent-sky); }
+  .play { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-glass-soft); color: var(--accent-sky); }
   .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: var(--bg-surface); color: var(--ink-primary); cursor: pointer; line-height: 1; }
   .x:hover { color: var(--signal-red); }
   .add { place-items: center; grid-template-rows: auto auto; align-content: center; cursor: pointer; border-style: dashed; color: var(--accent-sky); font: inherit; font-size: 22px; }

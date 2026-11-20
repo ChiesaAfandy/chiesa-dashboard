@@ -145,7 +145,7 @@
     gap: 4px var(--space-2);
     min-height: 40px;
     padding: 4px 8px;
-    background: rgb(255 255 255 / 0.6);
+    background: var(--surface-faint);
     border: 1px dashed var(--line-default);
     border-radius: var(--radius-row);
   }

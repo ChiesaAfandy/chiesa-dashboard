@@ -38,17 +38,17 @@
     transform: rotate(45deg);
     border-radius: calc(var(--s) * 0.16);
     background: var(--accent-sky-soft);
-    border: 1px solid #bfe3f3;
+    border: 1px solid var(--heat-edge);
   }
   .num { position: relative; font: 700 calc(var(--s) * 0.42) / 1 var(--font-text); color: var(--ink-primary); }
   .dim .num { color: var(--ink-placeholder); }
   .today::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .today .num { color: var(--ink-on-fill); font-weight: 800; }
   .picked::before { border: 2px solid var(--accent-sky-deep); }
-  .shade-1::before { background: #e4f7fd; }
-  .shade-2::before { background: #bfe9fa; }
-  .shade-3::before { background: #8fd8f5; }
-  .shade-4::before { background: #4fc1ef; border-color: #4fc1ef; }
+  .shade-1::before { background: var(--heat-1); }
+  .shade-2::before { background: var(--heat-2); }
+  .shade-3::before { background: var(--heat-3); }
+  .shade-4::before { background: var(--heat-4); border-color: var(--heat-4); }
   .shade-4 .num { color: var(--ink-on-fill); }
   .check {
     position: absolute;

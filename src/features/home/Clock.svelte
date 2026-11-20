@@ -116,24 +116,24 @@
 
 <style>
   .clock { position: relative; width: var(--s); height: var(--s); padding: 0; border: none; background: none; cursor: pointer; color: inherit; }
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px rgb(62 64 102 / 0.14)); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--shadow-tint) 14%, transparent)); }
   .face { fill: var(--bg-surface); stroke: var(--line-soft); stroke-linejoin: round; stroke-width: 6; }
-  .track { fill: none; stroke: #e9eaf2; stroke-width: 4; stroke-linejoin: round; }
+  .track { fill: none; stroke: var(--surface-sunken); stroke-width: 4; stroke-linejoin: round; }
   .gone { stroke-width: 4; stroke-linecap: round; }
   .block { stroke: var(--ink-primary); stroke-width: 8; stroke-linecap: round; }
   .block.past { stroke: var(--line-strong); }
   .ritual { fill: var(--ritual-purple); stroke: var(--bg-surface); stroke-width: 1.5; }
-  .now { fill: var(--special-gold); stroke: var(--bg-surface); stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgb(62 64 102 / 0.3)); }
-  .night .now { fill: #d9d3fb; }
-  .sec-track { fill: none; stroke: #eef0f6; stroke-width: 1.5; stroke-linejoin: round; }
-  .sec { fill: none; stroke: rgb(51 185 238 / 0.55); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-  .sun { fill: #f5c46e; }
-  .sun.low { fill: #ed9452; }
-  .moon { fill: #d9d3fb; }
+  .now { fill: var(--special-gold); stroke: var(--bg-surface); stroke-width: 2.5; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--shadow-tint) 30%, transparent)); }
+  .night .now { fill: var(--ritual-200); }
+  .sec-track { fill: none; stroke: var(--surface-sunken); stroke-width: 1.5; stroke-linejoin: round; }
+  .sec { fill: none; stroke: color-mix(in srgb, var(--accent-sky) 55%, transparent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .sun { fill: var(--sun-warm); }
+  .sun.low { fill: var(--sun-low); }
+  .moon { fill: var(--ritual-200); }
   .moon-cut { fill: var(--bg-surface); }
-  .star { fill: #b9b2f2; }
-  .horizon { stroke: #e4c9a0; stroke-width: 2; stroke-linecap: round; }
-  .night .horizon { stroke: #c9c1ff; }
+  .star { fill: var(--ritual-300); }
+  .horizon { stroke: var(--sand); stroke-width: 2; stroke-linecap: round; }
+  .night .horizon { stroke: var(--ritual-250); }
 
   .reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(var(--k) * 2px); padding-bottom: calc(var(--k) * 10px); }
   .time { display: flex; align-items: center; font: 200 calc(var(--k) * 46px) / 1 var(--font-title); letter-spacing: 0.5px; margin-left: calc(var(--k) * 12px); }
@@ -145,7 +145,7 @@
   .count { font-weight: 200; font-variant-numeric: tabular-nums; margin-left: 0; }
   .focusline { font: 700 calc(var(--k) * 12px) var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
   .pausing .count, .pausing .focusline { color: var(--ink-secondary); }
-  .pausing .left { stroke: color-mix(in srgb, var(--accent-sky) 45%, white); }
+  .pausing .left { stroke: color-mix(in srgb, var(--accent-sky) 45%, var(--surface-card)); }
   .resting .left { stroke: var(--ritual-purple); }
   .resting .focusline { color: var(--ritual-purple); }
 </style>

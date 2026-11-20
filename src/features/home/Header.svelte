@@ -30,7 +30,7 @@
 <style>
   .card {
     padding: 16px 24px 20px 22px;
-    background: rgb(255 255 255 / 0.86);
+    background: var(--surface-glass-soft);
     border: 1px solid var(--line-soft);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-card);

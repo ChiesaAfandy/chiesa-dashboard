@@ -43,6 +43,35 @@
   --mood-good: #5eaaef;
   --mood-great: #33b9ee;
 
+  /* more steps of the same families (dark-mode step 1: every colour in a component is a token) */
+  --sky-50: #f1f9fd; /* column heads, the today band */
+  --sky-200: #bfe9fa;
+  --sky-250: #bfe3f3; /* diamond edges */
+  --sky-300: #9fdcf5; /* bars, the live block */
+  --sky-400: #8fd8f5;
+  --sky-500: #4fc1ef;
+  --ritual-200: #d9d3fb;
+  --ritual-250: #c9c1ff;
+  --ritual-300: #b9b2f2;
+  --signal-red-deep: #c12f40;
+  --signal-red-line: #f2b8b5;
+  --signal-red-wash: #faf6f6;
+  --ink-deep: #24263f;
+  --done-green: #1fb5ad;
+  --done-green-deep: #158f88;
+  --gold-deep: #b9761c;
+  --sun-warm: #f5c46e;
+  --sun-low: #ed9452;
+  --sand: #e4c9a0;
+  --weekend-paper: #fdf8ee;
+  --weekend-head: #fbf0dc;
+  --weekend-ink: #c9772e;
+  --paper-under: #f4f2ea;
+  --gray-50: #f4f6fb;
+  --wash-top: #dff4fd;
+  --wash-mid: #f4f8fc;
+  --wash-bottom: #fbfbfd;
+
   /* spacing */
   --space-1: 4px;
   --space-2: 8px;
@@ -64,13 +93,13 @@
   --radius-toast: 18px;
 
   /* elevation */
-  --shadow-card: 0 8px 24px rgb(62 64 102 / 0.12);
-  --shadow-panel: 0 8px 24px rgb(62 64 102 / 0.16);
-  --shadow-pop: 0 8px 24px rgb(62 64 102 / 0.18);
+  --shadow-card: 0 8px 24px color-mix(in srgb, var(--shadow-tint) 12%, transparent);
+  --shadow-panel: 0 8px 24px color-mix(in srgb, var(--shadow-tint) 16%, transparent);
+  --shadow-pop: 0 8px 24px color-mix(in srgb, var(--shadow-tint) 18%, transparent);
   /* Keycap diamonds (Figma R3 · Dock B): a small lift; a selected sky key glows */
-  --shadow-key: 0 3px 8px rgb(62 64 102 / 0.1);
-  --shadow-key-sky: 0 4px 14px rgb(51 185 238 / 0.45);
-  --shadow-glow: 0 4px 12px rgb(51 185 238 / 0.35);
+  --shadow-key: 0 3px 8px color-mix(in srgb, var(--shadow-tint) 10%, transparent);
+  --shadow-key-sky: 0 4px 14px color-mix(in srgb, var(--accent-sky) 45%, transparent);
+  --shadow-glow: 0 4px 12px color-mix(in srgb, var(--accent-sky) 35%, transparent);
   --focus-ring: 0 0 0 3px var(--action, var(--accent-sky));
 
   /* motion */
@@ -95,6 +124,36 @@
   --text-on-action: var(--ink-on-fill);
   --line-subtle: var(--line-soft);
   --line-control: var(--line-default);
+  /* surfaces that float over the wash (glass), lighter and fainter versions */
+  --surface-glass: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+  --surface-glass-soft: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  --surface-faint: color-mix(in srgb, var(--bg-surface) 60%, transparent);
+  --surface-muted: var(--gray-50); /* bands, empty strips */
+  --surface-under: var(--paper-under); /* the page under the Book's page */
+  --surface-wash: linear-gradient(180deg, var(--wash-top) 0%, var(--wash-mid) 42%, var(--wash-bottom) 100%);
+  /* calendar days */
+  --day-head: var(--sky-50);
+  --day-weekend: var(--weekend-paper);
+  --day-weekend-head: var(--weekend-head);
+  --day-weekend-text: var(--weekend-ink);
+  /* how much was done on a day, light → strong (date diamonds, Focus) */
+  --heat-1: var(--accent-sky-soft);
+  --heat-2: var(--sky-200);
+  --heat-3: var(--sky-400);
+  --heat-4: var(--sky-500);
+  --heat-edge: var(--sky-250);
+  --bar: var(--sky-300);
+  /* kinds in the activity log */
+  --done: var(--done-green);
+  --done-text: var(--done-green-deep);
+  --moved-text: var(--gold-deep);
+  /* the problem card */
+  --problem-text: var(--signal-red-deep);
+  --problem-line: var(--signal-red-line);
+  --problem-wash: var(--signal-red-wash);
+  /* shadows are tinted by this colour (navy in light, black in dark) */
+  --shadow-tint: var(--ink-primary);
+  --tint-ink: color-mix(in srgb, var(--ink-primary) 10%, transparent);
   /* the module's accent: actions, selected things, focus (a skin re-points these three) */
   --action: var(--accent-sky);
   --action-strong: var(--accent-sky-deep);

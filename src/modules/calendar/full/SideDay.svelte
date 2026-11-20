@@ -59,7 +59,7 @@
 <div class="widget"><WeekWidget {ctx} /></div>
 
 <style>
-  .picked { position: absolute; left: 1336px; top: 212px; width: 512px; height: 452px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 28px 24px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
+  .picked { position: absolute; left: 1336px; top: 212px; width: 512px; height: 452px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 28px 24px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
   .big { display: flex; gap: 20px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
   .num { font: 200 104px/0.95 var(--font-title); color: var(--ink-primary); min-width: 110px; }
   .wd { margin: 0; font: 400 30px/1.1 var(--font-title); }

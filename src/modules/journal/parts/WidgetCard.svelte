@@ -17,7 +17,7 @@
 </section>
 
 <style>
-  .widget { height: 258px; padding: 20px 24px; background: rgb(255 255 255 / 0.92); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-card); }
+  .widget { height: 258px; padding: 20px 24px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-card); }
   header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--ink-primary); }
   h2 { margin: 0; font: 500 21px/1.2 var(--font-title); }
   .note { margin-left: auto; font: 500 12px var(--font-text); color: var(--ink-secondary); }

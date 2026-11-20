@@ -47,10 +47,10 @@
   .week { display: grid; grid-template-columns: repeat(7, 1fr); height: 100%; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
   .col { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--line-soft); }
   .col:first-child { border-left: none; }
-  .col.weekend { background: #fdf8ee; }
+  .col.weekend { background: var(--day-weekend); }
   .col.today { background: var(--accent-sky-soft); }
-  .band { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 8px 0 12px; border: none; border-bottom: 1px solid var(--line-soft); background: #f1f9fd; cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
-  .weekend .band { background: #fbf0dc; }
+  .band { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 8px 0 12px; border: none; border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .weekend .band { background: var(--day-weekend-head); }
   .today .band { background: var(--accent-sky); color: var(--ink-on-fill); }
   .band .sun { color: var(--signal-red); }
   /* Today's date: a white diamond on the sky band. */
@@ -59,7 +59,7 @@
   .card { position: relative; display: grid; gap: 1px; padding: 6px 8px 6px 11px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg-surface); cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .card::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--c); }
   .card:hover { border-color: var(--accent-sky); }
-  .card.ritual { background: var(--ritual-soft); border-color: #d9d3fb; }
+  .card.ritual { background: var(--ritual-soft); border-color: var(--ritual-200); }
   .t { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .t.todo { color: var(--ink-placeholder); }
   .ritual .t, .ritual .n { color: var(--ritual-deep); }

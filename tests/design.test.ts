@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import baseline from './style-baseline.json';
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
@@ -35,15 +34,16 @@ describe('words', () => {
 });
 
 describe('tokens', () => {
-  it('no new raw colours in modules and features (only the known ones shrink)', () => {
-    const counts: Record<string, number> = {};
-    for (const f of svelte(['src/features', 'src/modules'])) {
-      const style = readFileSync(f, 'utf8').match(/<style[\s\S]*?<\/style>/)?.[0] ?? '';
-      const n = (style.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? []).length;
-      if (n) counts[f] = n;
-    }
-    const grown = Object.entries(counts).filter(([f, n]) => n > ((baseline as Record<string, number>)[f] ?? 0));
-    expect(grown).toEqual([]);
+  // Dark-mode step 1 (20 Nov): every colour in a component is a token from ui/tokens.css,
+  // so a theme can re-point it. The old allowance (style-baseline.json) is down to zero.
+  it('no raw colours in any component or shared stylesheet', () => {
+    const raw = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|(?<![-\w])(white|black)(?![-\w])/g;
+    const styles = [
+      ...svelte(['src']).map((f) => [f, readFileSync(f, 'utf8').match(/<style[\s\S]*?<\/style>/)?.[0] ?? ''] as const),
+      ...['src/ui/controls.css'].map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const),
+    ];
+    const found = styles.flatMap(([f, css]) => (css.replace(/\/\*[\s\S]*?\*\//g, '').match(raw) ?? []).map((m) => `${f}: ${m}`));
+    expect(found).toEqual([]);
   });
 });
 

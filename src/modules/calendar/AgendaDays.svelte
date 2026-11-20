@@ -60,7 +60,7 @@
 <style>
   .flow { columns: 2; column-gap: 24px; }
   .day { break-inside: avoid; margin-bottom: 12px; }
-  .band { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin-bottom: 4px; padding: 0 12px 0 4px; border: none; border-radius: 8px; background: #f4f6fb; cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .band { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin-bottom: 4px; padding: 0 12px 0 4px; border: none; border-radius: 8px; background: var(--surface-muted); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
   .band.today { background: var(--accent-sky-soft); }
   .band b { font: 800 14px var(--font-text); color: var(--ink-primary); }
   .band.today b { color: var(--accent-sky-deep); }

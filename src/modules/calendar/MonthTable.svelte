@@ -54,16 +54,16 @@
 
 <style>
   .table { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: var(--row); grid-template-rows: 28px; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
-  .name { display: grid; place-items: center; background: #f1f9fd; border-bottom: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
-  .name.weekend { background: #fbf0dc; }
-  .name.sat { color: #c9772e; }
+  .name { display: grid; place-items: center; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .name.weekend { background: var(--day-weekend-head); }
+  .name.sat { color: var(--day-weekend-text); }
   .name.sun { color: var(--signal-red); }
   .cell { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 0; padding: 4px 8px; border: none; border-left: 1px solid var(--line-soft); border-top: 1px solid var(--line-soft); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; overflow: hidden; }
   .cell:nth-child(7n + 8) { border-left: none; }
-  .cell.weekend { background: #fdf8ee; }
+  .cell.weekend { background: var(--day-weekend); }
   .cell.today { background: var(--accent-sky-soft); }
   .cell.picked { box-shadow: inset 0 0 0 2px var(--accent-sky-deep); border-radius: 4px; }
-  .cell.other { background: rgb(255 255 255 / 0.6); }
+  .cell.other { background: var(--surface-faint); }
   .cell.other :global(.mark) { opacity: 0.45; }
   .cell:hover:not(.other) { background: var(--accent-sky-soft); }
   .top { display: flex; align-items: center; justify-content: space-between; margin: -2px 0 0 -4px; }

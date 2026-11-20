@@ -55,22 +55,22 @@
 
 <style>
   .hours { display: grid; grid-template-columns: 44px repeat(7, 1fr); grid-template-rows: 50px 40px calc(var(--hour) * 16); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
-  .corner { border-bottom: 1px solid var(--line-soft); background: #f1f9fd; }
-  .band { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: #f1f9fd; cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
-  .band.weekend { background: #fbf0dc; }
+  .corner { border-bottom: 1px solid var(--line-soft); background: var(--day-head); }
+  .band { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .band.weekend { background: var(--day-weekend-head); }
   .band.today { background: var(--accent-sky); color: var(--ink-on-fill); }
   .band .sun { color: var(--signal-red); }
   .label { display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-placeholder); border-bottom: 1px solid var(--line-soft); }
   .todo { padding: 7px 5px; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
-  .todo.weekend, .day.weekend { background: #fdf8ee; }
+  .todo.weekend, .day.weekend { background: var(--day-weekend); }
   .todo.today, .day.today { background: var(--accent-sky-soft); }
-  .chip { width: 100%; height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: #eef1f7; cursor: pointer; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .chip { width: 100%; height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: var(--surface-sunken); cursor: pointer; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .scale { position: relative; }
   .scale span { position: absolute; left: 4px; transform: translateY(-50%); font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .scale span:first-child { transform: none; }
   .day { position: relative; border-left: 1px solid var(--line-soft); }
-  .rule { position: absolute; left: 0; right: 0; height: 1px; background: #eef0f6; }
-  .block { position: absolute; left: 4px; right: 4px; min-height: 30px; height: var(--hour); display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, white); cursor: pointer; text-align: left; overflow: hidden; }
+  .rule { position: absolute; left: 0; right: 0; height: 1px; background: var(--surface-sunken); }
+  .block { position: absolute; left: 4px; right: 4px; min-height: 30px; height: var(--hour); display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, var(--surface-card)); cursor: pointer; text-align: left; overflow: hidden; }
   .block::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--c); }
   .block b { font: 800 12px var(--font-text); color: var(--ink-primary); }
   .block span { font: 600 12px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

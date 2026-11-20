@@ -52,7 +52,7 @@
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
   }
-  .scroller:hover { scrollbar-color: rgb(51 185 238 / 0.7) transparent; }
+  .scroller:hover { scrollbar-color: color-mix(in srgb, var(--accent-sky) 70%, transparent) transparent; }
   .fade { position: absolute; left: 0; right: 0; height: 28px; pointer-events: none; }
   .fade.top { top: 0; background: linear-gradient(var(--journal-paper), transparent); }
   .fade.bottom { bottom: 0; background: linear-gradient(transparent, var(--journal-paper)); }

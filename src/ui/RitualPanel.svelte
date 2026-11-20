@@ -67,7 +67,7 @@
     max-height: calc(var(--zone-left-bottom) - 480px);
     display: flex;
     flex-direction: column;
-    background: rgb(255 255 255 / 0.96);
+    background: var(--surface-glass);
     border: 1px solid var(--line-default);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-panel);
@@ -102,10 +102,10 @@
   footer :global(.link[aria-disabled='true']) { cursor: default; opacity: 0.7; }
   footer :global(.spacer) { flex: 1; }
   /* Close the day and the other rituals: Keycap buttons in the ritual's colour (audit R4c 9). */
-  footer { --button-main-bg: var(--tone); --button-main-edge: var(--deep); --action: var(--tone); --action-soft: color-mix(in srgb, var(--tone) 14%, white); --action-strong: var(--deep); }
+  footer { --button-main-bg: var(--tone); --button-main-edge: var(--deep); --action: var(--tone); --action-soft: color-mix(in srgb, var(--tone) 14%, var(--surface-card)); --action-strong: var(--deep); }
   footer :global(.next) { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: none; background: none; cursor: pointer; font: 700 14px var(--font-text); color: var(--deep); }
   footer :global(.next i) { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-style: normal; color: var(--ink-on-fill); }
-  footer :global(.next i::before) { content: ''; position: absolute; inset: 5px; transform: rotate(45deg); background: var(--tone); border-radius: 4px; box-shadow: 0 4px 10px rgb(138 123 239 / 0.35); }
+  footer :global(.next i::before) { content: ''; position: absolute; inset: 5px; transform: rotate(45deg); background: var(--tone); border-radius: 4px; box-shadow: 0 4px 10px color-mix(in srgb, var(--ritual-purple) 35%, transparent); }
   footer :global(.next i b) { position: relative; font-size: 14px; }
   /* Body parts the rituals use. */
   .body :global(h3) { margin: 0; font: 700 14px var(--font-text); color: var(--ink-primary); }

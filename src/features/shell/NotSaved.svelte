@@ -27,9 +27,9 @@
 
 <style>
   .chip { position: absolute; right: 40px; top: 200px; z-index: 60; max-width: 420px; }
-  .main { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px 0 12px; border: 1px solid var(--signal-red); border-radius: 17px; background: white; cursor: pointer; font: 700 13px var(--font-text); color: var(--signal-red); box-shadow: var(--shadow-card); }
+  .main { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px 0 12px; border: 1px solid var(--signal-red); border-radius: 17px; background: var(--surface-card); cursor: pointer; font: 700 13px var(--font-text); color: var(--signal-red); box-shadow: var(--shadow-card); }
   .dot { width: 9px; height: 9px; transform: rotate(45deg); border-radius: 2px; background: var(--signal-red); }
-  .more { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: white; box-shadow: var(--shadow-pop); }
+  .more { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--shadow-pop); }
   .more p { margin: 0 0 6px; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .more .why { font-weight: 500; color: var(--ink-secondary); }
   .more button { height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); }

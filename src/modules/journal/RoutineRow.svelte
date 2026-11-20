@@ -85,7 +85,7 @@
 
 <style>
   .row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 0 0 4px; border-radius: var(--radius-row); outline: none; }
-  .row:hover { background: rgb(228 247 253 / 0.6); }
+  .row:hover { background: color-mix(in srgb, var(--accent-sky-soft) 60%, transparent); }
   .row.paused { opacity: 0.7; }
   .ring { flex: none; width: 36px; height: 11px; background: radial-gradient(circle, transparent 3.2px, var(--ink-primary) 3.5px, var(--ink-primary) 5px, transparent 5.3px); }
   .text { flex: 1; min-width: 0; font: 500 19px/1.3 var(--font-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

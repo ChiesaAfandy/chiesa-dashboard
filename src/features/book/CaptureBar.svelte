@@ -81,7 +81,7 @@
 {/if}
 
 <style>
-  .capture { position: relative; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px 0 20px; background: rgb(255 255 255 / 0.94); border: 1px solid var(--line-default); border-radius: 27px; box-shadow: var(--shadow-card); }
+  .capture { position: relative; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px 0 20px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: 27px; box-shadow: var(--shadow-card); }
   .capture:focus-within { border: 2px solid var(--accent-sky); }
   .plus { font: 300 24px/1 var(--font-title); color: var(--accent-sky); }
   input { flex: 1; height: 100%; border: none; background: none; outline: none; font: 500 15px var(--font-text); user-select: text; }

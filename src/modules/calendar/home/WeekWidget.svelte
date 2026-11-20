@@ -93,7 +93,7 @@
   .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */
   .card {
     padding: 18px 24px 14px;
-    background: rgb(255 255 255 / 0.96);
+    background: var(--surface-glass);
     border: 1px solid var(--line-default);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-card);
@@ -106,10 +106,10 @@
   .col { display: grid; justify-items: center; gap: 4px; padding: 0 0 8px; border: none; border-left: 1px solid var(--line-soft); background: none; cursor: pointer; font: inherit; color: inherit; }
   .col:first-child { border-left: none; }
   .col:hover { background: var(--accent-sky-soft); }
-  .col.weekend { background: #fdf8ee; }
+  .col.weekend { background: var(--day-weekend); }
   .col.today { background: var(--accent-sky-soft); }
-  .name { justify-self: stretch; padding: 5px 0; background: #f1f9fd; border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
-  .weekend .name { background: #fbf0dc; }
+  .name { justify-self: stretch; padding: 5px 0; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
+  .weekend .name { background: var(--day-weekend-head); }
   .today .name { background: var(--accent-sky); color: var(--ink-on-fill); }
   .name.sun { color: var(--signal-red); }
   .today .name.sun { color: var(--ink-on-fill); }

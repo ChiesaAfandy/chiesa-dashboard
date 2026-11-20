@@ -112,7 +112,7 @@
   .menu {
     position: fixed; z-index: 9999; padding: var(--space-1);
     background: var(--bg-surface); border: 1px solid var(--line-soft); border-radius: var(--radius-row);
-    box-shadow: var(--shadow-panel, 0 6px 20px rgba(40, 60, 90, 0.18));
+    box-shadow: var(--shadow-panel);
   }
   button {
     display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: 6px var(--space-3);

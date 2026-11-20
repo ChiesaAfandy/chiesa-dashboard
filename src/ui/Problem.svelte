@@ -42,8 +42,8 @@
     gap: 8px;
     padding: 18px 20px;
     color: var(--ink-primary);
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid #f2b8b5;
+    background: var(--surface-glass);
+    border: 1px solid var(--problem-line);
     border-radius: 16px;
     box-shadow: var(--shadow-pop);
     z-index: 1000;
@@ -56,7 +56,7 @@
     width: 820px;
     max-height: 640px;
   }
-  .title { margin: 0; font-size: 18px; font-weight: 600; color: #b3261e; }
+  .title { margin: 0; font-size: 18px; font-weight: 600; color: var(--problem-text); }
   .hint { margin: 0; font-size: 13px; color: var(--ink-secondary); }
   details summary { cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .first { margin: 0; color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -69,7 +69,7 @@
     font: 12px/1.5 ui-monospace, Consolas, monospace;
     white-space: pre-wrap;
     word-break: break-word;
-    background: #faf6f6;
+    background: var(--problem-wash);
     border-radius: 8px;
     user-select: text;
   }

@@ -21,7 +21,7 @@
 <style>
   .bars { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 10px; height: calc(var(--h) + 36px); }
   .bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
-  i { width: 100%; max-width: 42px; border-radius: 8px; background: #9fdcf5; }
+  i { width: 100%; max-width: 42px; border-radius: 8px; background: var(--bar); }
   i.none { background: var(--line-soft); }
   .today i:not(.none) { background: var(--action); }
   .v { font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }

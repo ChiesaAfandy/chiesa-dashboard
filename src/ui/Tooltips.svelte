@@ -69,6 +69,6 @@
     animation: in 120ms ease-out;
   }
   .tip.below { transform: translate(-50%, 0); }
-  kbd { padding: 2px 6px; border-radius: 5px; background: rgb(255 255 255 / 0.16); font: 700 12px/1 var(--font-text); }
+  kbd { padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--text-on-action) 16%, transparent); font: 700 12px/1 var(--font-text); }
   @keyframes in { from { opacity: 0; } }
 </style>

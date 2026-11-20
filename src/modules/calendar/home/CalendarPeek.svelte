@@ -125,7 +125,7 @@
   .title span { font: 500 20px/1 var(--font-title); }
   .title small { font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .list { display: grid; gap: 2px; max-height: 100%; overflow: hidden; }
-  .band { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 2px 10px 2px 4px; border-radius: 8px; background: #f4f6fb; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .band { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 2px 10px 2px 4px; border-radius: 8px; background: var(--surface-muted); font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .band.today { background: var(--accent-sky-soft); }
   .band b { font: 800 13px var(--font-text); color: var(--ink-primary); }
   .band.today b { color: var(--accent-sky-deep); }
@@ -138,7 +138,7 @@
   .dname { width: 64px; font: 700 14px var(--font-text); }
   .facts { display: flex; gap: 12px; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .facts i { font-style: normal; }
-  .facts .done { color: #158f88; }
+  .facts .done { color: var(--done-text); }
   .facts .focus { color: var(--ritual-deep); }
   .facts.quiet { color: var(--ink-placeholder); }
   .glance { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; }

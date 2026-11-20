@@ -36,7 +36,7 @@
   let query = $state('');
   let show = $state<string[]>(Object.keys(LOG_GROUPS));
   const toggle = (g: string) => (show = show.includes(g) ? show.filter((x) => x !== g) : [...show, g]);
-  const CHIP: Record<string, string> = { Done: '#1fb5ad', Added: 'var(--accent-sky)', Moved: 'var(--special-gold)', Focus: 'var(--ritual-purple)', Rituals: 'var(--ritual-deep)', Mood: 'var(--journal-mood)' };
+  const CHIP: Record<string, string> = { Done: 'var(--done)', Added: 'var(--accent-sky)', Moved: 'var(--special-gold)', Focus: 'var(--ritual-purple)', Rituals: 'var(--ritual-deep)', Mood: 'var(--journal-mood)' };
 
   const dayOf = (a: Action) => actionDay(a, ctx.clock.dayStartsAt);
   const inMonth = $derived(actions.filter((a) => dayOf(a).startsWith(month)));
@@ -80,7 +80,7 @@
   <MonthGlance {month} today={ctx.today} {counts} {closed} picked={day} size={36} onpick={(d) => (picked = d)} />
   <p class="label">So far this month</p>
   <dl>
-    <div><dt><i style:background="#1fb5ad"></i>Things done</dt><dd>{total(['done', 'routine'])}</dd></div>
+    <div><dt><i style:background="var(--done)"></i>Things done</dt><dd>{total(['done', 'routine'])}</dd></div>
     <div><dt><i style:background="var(--accent-sky)"></i>Lines added</dt><dd>{total(['added'])}</dd></div>
     <div><dt><i style:background="var(--special-gold)"></i>Moved on</dt><dd>{total(['moved'])}</dd></div>
     <div><dt><i style:background="var(--ritual-purple)"></i>Focus</dt><dd>{total(['focus'])} sessions · {hours(focusMinutes)}</dd></div>
@@ -109,7 +109,7 @@
 </section>
 
 <style>
-  .side { position: absolute; left: 72px; top: 212px; width: 400px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 24px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
+  .side { position: absolute; left: 72px; top: 212px; width: 400px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 24px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
   h2 { margin: 0 0 14px; font: 500 19px var(--font-title); }
   .label { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
   dl { margin: 0; display: grid; gap: 10px; }
@@ -121,14 +121,14 @@
   .secondary { margin-top: 8px; height: 38px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 700 13px var(--font-text); color: var(--ink-primary); }
   .note { margin: 8px 0 0; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
 
-  .main { position: absolute; left: 496px; top: 212px; width: 1352px; height: 722px; /* above the system strip */ box-sizing: border-box; display: flex; flex-direction: column; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
+  .main { position: absolute; left: 496px; top: 212px; width: 1352px; height: 722px; /* above the system strip */ box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
   .tools { flex: none; display: flex; align-items: center; gap: 6px; padding: 18px 24px; }
   .switch { display: flex; padding: 3px; margin-right: 12px; border-radius: 17px; background: var(--accent-sky-soft); }
   .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .switch button.on { background: var(--ink-primary); color: var(--ink-on-fill); }
   .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-primary); }
   .chip i { width: 8px; height: 8px; border-radius: 50%; }
-  .chip.off { background: #f4f6fb; color: var(--ink-placeholder); border-color: var(--line-soft); }
+  .chip.off { background: var(--surface-muted); color: var(--ink-placeholder); border-color: var(--line-soft); }
   .chip.off i { opacity: 0.35; }
   input { margin-left: auto; width: 240px; height: 34px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 17px; font: 500 13px var(--font-text); color: var(--ink-primary); background: var(--bg-surface); }
   .scroll { flex: 1; min-height: 0; overflow: auto; }

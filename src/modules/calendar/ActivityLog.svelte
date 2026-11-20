@@ -87,7 +87,7 @@
 
 <style>
   .log { display: flex; flex-direction: column; }
-  .day { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px 0 18px; background: #f6f9fc; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+  .day { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px 0 18px; background: var(--surface-muted); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
   .compact .day { min-height: 44px; padding: 0 12px 0 8px; }
   .day b { font: 500 20px var(--font-title); }
   .compact .day b { font-size: 17px; }
@@ -99,13 +99,13 @@
   .time { width: 44px; flex: none; font: 600 14px var(--font-text); color: var(--ink-secondary); }
   .sign { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 900 14px/1 var(--font-text); }
   .compact .sign { width: 24px; height: 24px; font-size: 12px; }
-  .sign.done { background: rgb(31 181 173 / 0.14); color: #158f88; }
+  .sign.done { background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done-text); }
   .sign.add { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
-  .sign.moved { background: rgb(227 161 59 / 0.16); color: #b9761c; }
+  .sign.moved { background: color-mix(in srgb, var(--special-gold) 16%, transparent); color: var(--moved-text); }
   .sign.focus { background: var(--ritual-soft); color: var(--ritual-purple); }
   .sign.ritual { background: var(--ritual-soft); color: var(--ritual-deep); }
-  .sign.mood { background: rgb(138 63 127 / 0.12); color: var(--journal-mood); }
-  .sign.top { background: rgb(62 64 102 / 0.1); color: var(--ink-primary); }
+  .sign.mood { background: color-mix(in srgb, var(--journal-mood) 12%, transparent); color: var(--journal-mood); }
+  .sign.top { background: color-mix(in srgb, var(--shadow-tint) 10%, transparent); color: var(--ink-primary); }
   .sign.small { background: var(--line-soft); color: var(--ink-secondary); }
   .text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 16px var(--font-text); color: var(--ink-primary); }
   .compact .text { font-size: 14px; }

@@ -68,7 +68,7 @@
   }
   .number { position: relative; font: 600 calc(var(--size) * 0.36)/1 var(--font-text); color: var(--ink-primary); font-variant-numeric: tabular-nums; }
   .past .number { color: var(--ink-secondary); }
-  .past .shape { background: rgb(219 220 232 / 0.55); }
+  .past .shape { background: color-mix(in srgb, var(--line-soft) 55%, transparent); }
   .date:hover .shape { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
   .today .shape { background: var(--accent-sky); border-color: var(--accent-sky); }
   .today .number { color: var(--ink-on-fill); }

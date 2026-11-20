@@ -35,6 +35,6 @@
 <SideDay {ctx} {day} />
 
 <style>
-  .card { position: absolute; left: 72px; top: 212px; width: 1240px; height: 800px; box-sizing: border-box; padding: 24px 24px 40px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
+  .card { position: absolute; left: 72px; top: 212px; width: 1240px; height: 800px; box-sizing: border-box; padding: 24px 24px 40px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
   .hint { position: absolute; left: 72px; top: 984px; width: 1216px; margin: 0; text-align: right; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
 </style>

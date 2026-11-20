@@ -121,8 +121,8 @@
     background: var(--line-default);
   }
   .keycap.sky::after, .keycap.soft::after { background: var(--accent-sky-deep); }
-  .keycap.red::after { background: #c12f40; }
-  .keycap.ink::after { background: #24263f; }
+  .keycap.red::after { background: var(--signal-red-deep); }
+  .keycap.ink::after { background: var(--ink-deep); }
   .keycap::before { transition: transform var(--press-out) ease-out, box-shadow var(--motion-fast), background var(--motion-fast); }
   .keycap .content { transition: transform var(--press-out) ease-out; }
   .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); transition-duration: var(--press-in); }

@@ -102,8 +102,8 @@
   .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; justify-items: center; }
   .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
   .dia { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
-  .dia::before { content: ''; position: absolute; width: 17px; height: 17px; transform: rotate(45deg); border-radius: 3px; border: 1px solid #bfe3f3; background: var(--bg-surface); }
-  .dia.s1::before { background: #e4f7fd; } .dia.s2::before { background: #9fdcf5; } .dia.s3::before { background: var(--action); }
+  .dia::before { content: ''; position: absolute; width: 17px; height: 17px; transform: rotate(45deg); border-radius: 3px; border: 1px solid var(--heat-edge); background: var(--bg-surface); }
+  .dia.s1::before { background: var(--heat-1); } .dia.s2::before { background: var(--bar); } .dia.s3::before { background: var(--action); }
   .dia.today::before { border: 2px solid var(--action-strong); }
   .dia.later { opacity: 0.4; }
   .dia em { position: relative; font: 700 12px var(--font-text); font-style: normal; color: var(--ink-secondary); }
@@ -112,5 +112,5 @@
   .big { margin: 0; font: 400 22px var(--font-title); }
   .hint { position: absolute; left: 36px; bottom: 22px; margin: 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
   .clock-big { position: absolute; left: 1388px; top: 110px; }
-  .controls { position: absolute; left: 1288px; top: 500px; width: 560px; box-sizing: border-box; padding: 18px 22px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
+  .controls { position: absolute; left: 1288px; top: 500px; width: 560px; box-sizing: border-box; padding: 18px 22px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
 </style>
