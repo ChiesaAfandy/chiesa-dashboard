@@ -19,7 +19,7 @@
     height: 20px;
     padding: 0 8px;
     border-radius: var(--radius-chip);
-    color: var(--tag);
+    color: color-mix(in srgb, var(--tag), var(--text-strong) var(--tag-lift));
     border: 1px solid color-mix(in srgb, var(--tag) 45%, transparent);
     background: color-mix(in srgb, var(--tag) 10%, transparent);
     font: 500 12px/1 var(--font-text);

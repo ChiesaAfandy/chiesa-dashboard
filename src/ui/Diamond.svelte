@@ -100,7 +100,7 @@
   .sky::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .sky, .ink, .purple, .red { color: var(--ink-on-fill); }
   .soft::before { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
-  .ink::before { background: var(--ink-primary); border-color: var(--ink-primary); }
+  .ink::before { background: var(--fill-strong); border-color: var(--fill-strong); }
   .purple::before { background: var(--ritual-purple); border-color: var(--ritual-purple); }
   .red::before { background: var(--signal-red); border-color: var(--signal-red); }
   .lilac { color: var(--ritual-deep); }
@@ -120,7 +120,7 @@
     transform: translateY(var(--edge)) rotate(45deg);
     background: var(--line-default);
   }
-  .keycap.sky::after, .keycap.soft::after { background: var(--accent-sky-deep); }
+  .keycap.sky::after, .keycap.soft::after { background: var(--action-edge); }
   .keycap.red::after { background: var(--signal-red-deep); }
   .keycap.ink::after { background: var(--ink-deep); }
   .keycap::before { transition: transform var(--press-out) ease-out, box-shadow var(--motion-fast), background var(--motion-fast); }

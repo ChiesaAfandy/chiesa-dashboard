@@ -33,7 +33,7 @@
     max-width: 640px;
     min-height: 36px;
     color: var(--ink-on-fill);
-    background: var(--ink-primary);
+    background: var(--fill-strong);
     border-radius: var(--radius-toast);
     box-shadow: var(--shadow-pop);
     animation: rise var(--motion-slow) ease-out;

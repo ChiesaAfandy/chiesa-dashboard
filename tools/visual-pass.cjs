@@ -1,6 +1,6 @@
 // Visual pass: screenshots of every main screen, so a change is looked at
 // before it is delivered (compass §1 step 6). Run with the dev server up:
-//   npx vite --port 5199   then   npm run visual [-- --only home,search] [-- --theme dark]
+//   npx vite --port 5199   then   npm run visual [-- --only home,search] [-- --theme dark] [-- --css draft.css --out dir]
 // Writes visual-pass/<scene>.png and visual-pass/index.html (a contact sheet
 // to open in the browser). Look at every picture that a change touches.
 const { chromium } = require('playwright');
@@ -12,6 +12,7 @@ const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf
 const out = path.resolve(arg('--out') ?? 'visual-pass');
 const only = arg('--only')?.split(',');
 const theme = arg('--theme'); // e.g. dark: sets <html data-theme>
+const css = arg('--css') ? fs.readFileSync(arg('--css'), 'utf8') : null; // a draft stylesheet to try (theme options)
 const bgFile = path.join(__dirname, 'fixtures', 'overlay-bg.jpg');
 const bg = fs.existsSync(bgFile)
   ? `url(data:image/jpeg;base64,${fs.readFileSync(bgFile).toString('base64')}) center/cover`
@@ -74,6 +75,7 @@ const SCENES = {
     await page.goto(URL);
     await page.waitForTimeout(1200);
     await page.getByText('Got it').click({ timeout: 400 }).catch(() => {});
+    if (css) await page.addStyleTag({ content: css });
     if (s.overlay) await page.addStyleTag({ content: `html,body{background:${bg} !important}` });
     let failed = '';
     for (const step of s.steps ?? []) {

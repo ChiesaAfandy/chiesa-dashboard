@@ -17,7 +17,7 @@
     gap: 10px;
     padding: 5px 18px 5px 16px;
     color: var(--ink-on-fill);
-    background: var(--ink-primary);
+    background: var(--fill-strong);
     border-radius: 6px 12px 6px 12px;
     box-shadow: 4px 6px 0 var(--action);
     font: 500 19px/1.35 var(--font-title);

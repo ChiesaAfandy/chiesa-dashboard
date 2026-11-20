@@ -112,7 +112,7 @@
   .done::before { content: ''; position: absolute; inset: 22px; transform: rotate(45deg); background: var(--tone); border-radius: 12px; box-shadow: 0 10px 24px color-mix(in srgb, var(--ritual-purple) 40%, transparent); }
   .done span { position: relative; width: 90px; text-align: center; font: 700 16px/1.35 var(--font-text); }
   .later { right: 150px; bottom: 6px; width: 64px; height: 64px; }
-  .later::before { content: ''; position: absolute; inset: 10px; transform: rotate(45deg); background: var(--ink-primary); border-radius: 6px; }
+  .later::before { content: ''; position: absolute; inset: 10px; transform: rotate(45deg); background: var(--fill-strong); border-radius: 6px; }
   .later span { position: relative; font: 700 12px var(--font-text); }
   .done:hover::before, .later:hover::before { filter: brightness(1.08); }
 </style>

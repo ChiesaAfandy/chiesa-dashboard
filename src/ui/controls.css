@@ -24,7 +24,7 @@
   --button-hover-bg: var(--action-soft);
   --button-main-bg: var(--action);
   --button-main-text: var(--text-on-action);
-  --button-main-edge: var(--action-strong);
+  --button-main-edge: var(--action-edge);
   --button-quiet-bg: var(--action-soft);
   --button-quiet-text: var(--action-strong);
 }

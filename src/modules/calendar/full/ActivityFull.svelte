@@ -125,7 +125,7 @@
   .tools { flex: none; display: flex; align-items: center; gap: 6px; padding: 18px 24px; }
   .switch { display: flex; padding: 3px; margin-right: 12px; border-radius: 17px; background: var(--accent-sky-soft); }
   .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .switch button.on { background: var(--ink-primary); color: var(--ink-on-fill); }
+  .switch button.on { background: var(--fill-strong); color: var(--ink-on-fill); }
   .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-primary); }
   .chip i { width: 8px; height: 8px; border-radius: 50%; }
   .chip.off { background: var(--surface-muted); color: var(--ink-placeholder); border-color: var(--line-soft); }

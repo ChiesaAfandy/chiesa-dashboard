@@ -61,7 +61,7 @@
     max-width: 320px;
     padding: 6px 10px;
     color: var(--ink-on-fill);
-    background: var(--ink-primary);
+    background: var(--fill-strong);
     border-radius: 8px;
     box-shadow: var(--shadow-pop);
     font: 600 12px/1.3 var(--font-text);

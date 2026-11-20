@@ -47,7 +47,7 @@
   .row { display: grid; grid-template-columns: 1fr 40px 30px; grid-template-rows: auto 6px; column-gap: 12px; align-items: center; min-height: 44px; }
   .name { grid-column: 1; font: 500 14px var(--font-text); }
   .bar { grid-column: 1; grid-row: 2; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--ink-primary); border-radius: 2px; }
+  .bar i { display: block; height: 100%; background: var(--fill-strong); border-radius: 2px; }
   .count { grid-column: 2; grid-row: 1 / 3; font: 500 12px var(--font-text); color: var(--ink-secondary); text-align: right; }
   .tick { grid-column: 3; grid-row: 1 / 3; position: relative; width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; }
   .tick::before { content: ''; position: absolute; inset: 6px; transform: rotate(45deg); border: 1.3px solid var(--line-default); border-radius: 3px; background: var(--bg-surface); }

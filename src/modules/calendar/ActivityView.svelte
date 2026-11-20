@@ -69,6 +69,6 @@
   .right { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
   .switch { align-self: flex-start; display: flex; padding: 3px; border-radius: 17px; background: var(--accent-sky-soft); }
   .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .switch button.on { background: var(--ink-primary); color: var(--ink-on-fill); }
+  .switch button.on { background: var(--fill-strong); color: var(--ink-on-fill); }
   .scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line-soft); border-radius: 12px; }
 </style>

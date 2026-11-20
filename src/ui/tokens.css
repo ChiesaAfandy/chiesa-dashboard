@@ -153,11 +153,16 @@
   --problem-wash: var(--signal-red-wash);
   /* shadows are tinted by this colour (navy in light, black in dark) */
   --shadow-tint: var(--ink-primary);
+  /* tag text is the tag colour; a dark theme lifts it toward the text colour so it stays readable */
+  --tag-lift: 0%;
   --tint-ink: color-mix(in srgb, var(--ink-primary) 10%, transparent);
   /* the module's accent: actions, selected things, focus (a skin re-points these three) */
   --action: var(--accent-sky);
   --action-strong: var(--accent-sky-deep);
   --action-soft: var(--accent-sky-soft);
+  --action-edge: var(--accent-sky-deep); /* the key edge under a sky key (stays deep in dark mode, when text on soft gets lighter) */
+  /* a strong navy fill under white text: title tags, toasts, tooltips (stays navy in dark mode) */
+  --fill-strong: var(--ink-primary);
   /* red only for "missed, and you can do it now" (docs/09 E2) */
   --attention: var(--signal-red);
   --attention-soft: var(--signal-red-soft);
@@ -172,6 +177,7 @@
   --action: #7366ee;
   --action-strong: #5246cc;
   --action-soft: #eeecfd;
+  --action-edge: #5246cc;
 }
 
 /* Settings → Reduce motion: nothing slides, pops or fades. */
