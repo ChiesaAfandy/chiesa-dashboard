@@ -67,6 +67,9 @@
   --shadow-card: 0 8px 24px rgb(62 64 102 / 0.12);
   --shadow-panel: 0 8px 24px rgb(62 64 102 / 0.16);
   --shadow-pop: 0 8px 24px rgb(62 64 102 / 0.18);
+  /* Keycap diamonds (Figma R3 · Dock B): a small lift; a selected sky key glows */
+  --shadow-key: 0 3px 8px rgb(62 64 102 / 0.1);
+  --shadow-key-sky: 0 4px 14px rgb(51 185 238 / 0.45);
   --shadow-glow: 0 4px 12px rgb(51 185 238 / 0.35);
   --focus-ring: 0 0 0 3px var(--action, var(--accent-sky));
 

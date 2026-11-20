@@ -102,15 +102,18 @@
   .lilac { color: var(--ritual-deep); }
   .lilac::before { background: var(--ritual-soft); border-color: var(--ritual-purple); }
 
-  /* Keycap: a darker copy of the square sits 3 px lower (the key's edge); pressing moves the face onto it. */
-  .keycap { isolation: isolate; --edge: calc(var(--size) * 0.04); }
+  /* Keycap (Figma R3 · Dock B, measured): sharp corners, a darker copy of the square 3 px lower
+     (4 px on big keys) is the key's edge; pressing moves the face onto it. */
+  .keycap { isolation: isolate; --edge: max(3px, calc(var(--size) * 0.038)); }
+  .keycap::before, .keycap::after { border-radius: 1.5px; }
+  .keycap::before { box-shadow: var(--shadow-key); }
+  .keycap.sky::before { box-shadow: var(--shadow-key-sky); }
   .keycap::after {
     content: '';
     position: absolute;
     inset: 14.65%;
     z-index: -1;
     transform: translateY(var(--edge)) rotate(45deg);
-    border-radius: calc(var(--size) * 0.09);
     background: var(--line-default);
   }
   .keycap.sky::after, .keycap.soft::after { background: var(--accent-sky-deep); }
@@ -121,7 +124,9 @@
   .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); transition-duration: var(--press-in); }
   .keycap:active:not(:disabled) .content { transform: translateY(var(--edge)); transition-duration: var(--press-in); }
   .keycap.sky:active:not(:disabled)::before { background: var(--accent-sky); }
-  .under { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); color: var(--ink-secondary); font-weight: 600; }
+  /* A label under the key: 6 px below the face's bottom corner (3 px under the edge), 12 px semibold. */
+  .under { position: absolute; left: 50%; top: calc(100% + var(--label-gap, 6px)); transform: translateX(-50%); color: var(--ink-secondary); font-weight: 600; line-height: 16px; }
+  .sky .under, .soft .under { color: var(--accent-sky-deep); font-weight: 700; }
 
   .diamond:hover:not(:disabled)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
   .diamond:active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }
