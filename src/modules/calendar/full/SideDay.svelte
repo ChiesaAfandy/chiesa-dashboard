@@ -59,7 +59,7 @@
 <div class="widget"><WeekWidget {ctx} /></div>
 
 <style>
-  .picked { position: absolute; left: 1336px; top: 212px; width: 512px; height: 520px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 28px 24px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
+  .picked { position: absolute; left: 1336px; top: 212px; width: 512px; height: 452px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 28px 24px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
   .big { display: flex; gap: 20px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
   .num { font: 200 104px/0.95 var(--font-title); color: var(--ink-primary); min-width: 110px; }
   .wd { margin: 0; font: 400 30px/1.1 var(--font-title); }
@@ -73,5 +73,6 @@
   .label { margin: 0 0 4px; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .line { margin: 0; font: 500 13px var(--font-text); color: var(--ink-primary); }
   .open { height: 44px; border: none; border-radius: 12px; background: var(--accent-sky); cursor: pointer; font: 800 14px var(--font-text); color: var(--ink-on-fill); }
-  .widget { position: absolute; left: 1336px; top: 756px; width: 512px; }
+  /* Ends above the system strip (bottom right), which stays on full pages (compass §11). */
+  .widget { position: absolute; left: 1336px; top: 688px; width: 512px; }
 </style>

@@ -71,6 +71,10 @@ const S = {
   'journal panel + calendar panel': async (p) => { await S['journal panel'](p); await S['calendar panel'](p); },
   'focus card + calendar panel': async (p) => { await S['focus card'](p); await S['calendar panel'](p); },
   'focus panel + calendar peek': async (p) => { await S['focus card'](p); await peekOf(p, '.by-clock'); await click(p, '[data-surface="peek:left"] button[title="Expand"], [data-surface="peek:left"] button[data-tip="Expand"]'); await peekOf(p, '.column.right'); },
+  // Full pages keep the system strip bottom right: nothing may run under it (compass §11).
+  'journal full page': async (p) => { await S['journal panel'](p); await p.getByText('Full page ›').first().click(); },
+  'calendar full page': async (p) => { await S['calendar panel'](p); await p.getByText('Full page ›').first().click(); },
+  'calendar full page · activity': async (p) => { await S['calendar full page'](p); await p.getByRole('tab', { name: 'Activity' }).first().click(); },
   'home menu': async (p) => click(p, 'nav.dock [data-hit="diamond"][title="Home"], nav.dock [aria-label="Home"]'),
   'search': async (p) => { await p.keyboard.press('Control+k'); },
   'search + journal peek': async (p) => { await S['journal peek'](p); await p.keyboard.press('Control+k'); },

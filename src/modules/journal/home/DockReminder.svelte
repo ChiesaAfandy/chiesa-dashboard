@@ -20,13 +20,13 @@
 
   const reminder = $derived.by(() => {
     switch (evening.kind) {
-      case 'close': return { tone: 'lilac', icon: 'moon', label: 'close', title: 'Close the day' } as const;
-      case 'late': return { tone: 'red', icon: 'moon', label: 'late', title: "It's late: close the day" } as const;
-      case 'yesterday': return { tone: 'red', icon: 'moon', label: 'late', title: 'Yesterday is still open' } as const;
+      case 'close': return { tone: 'lilac', icon: 'moon', label: 'Close day', title: 'Close the day' } as const;
+      case 'late': return { tone: 'red', icon: 'moon', label: 'Late', title: "It's late: close the day" } as const;
+      case 'yesterday': return { tone: 'red', icon: 'moon', label: 'Late', title: 'Yesterday is still open' } as const;
       case 'quiet': return { tone: 'lilac', icon: 'sparkle', label: `${evening.dates!.length} days`, title: 'Quiet days' } as const;
-      case 'month': return { tone: 'lilac', icon: 'sparkle', label: 'month', title: 'Month start' } as const;
-      case 'closed': return { tone: 'lilac', icon: 'check', label: 'closed', title: 'Day closed' } as const;
-      default: return { tone: 'soft', icon: 'sun', label: `${open} left`, title: `Today: ${open} open` } as const;
+      case 'month': return { tone: 'lilac', icon: 'sparkle', label: 'Month', title: 'Month start' } as const;
+      case 'closed': return { tone: 'lilac', icon: 'check', label: 'Closed', title: 'Day closed' } as const;
+      default: return { tone: 'soft', icon: 'sun', label: `${open} open`, title: `Today: ${open} open` } as const;
     }
   });
 

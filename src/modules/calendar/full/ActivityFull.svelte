@@ -121,7 +121,7 @@
   .secondary { margin-top: 8px; height: 38px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 700 13px var(--font-text); color: var(--ink-primary); }
   .note { margin: 8px 0 0; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
 
-  .main { position: absolute; left: 496px; top: 212px; width: 1352px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
+  .main { position: absolute; left: 496px; top: 212px; width: 1352px; height: 722px; /* above the system strip */ box-sizing: border-box; display: flex; flex-direction: column; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
   .tools { flex: none; display: flex; align-items: center; gap: 6px; padding: 18px 24px; }
   .switch { display: flex; padding: 3px; margin-right: 12px; border-radius: 17px; background: var(--accent-sky-soft); }
   .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }

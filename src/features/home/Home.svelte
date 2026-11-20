@@ -87,7 +87,7 @@
 <div class="clock" data-ambient role="presentation" onpointerenter={() => restOnAmbient(true)} onpointerleave={() => restOnAmbient(false)}><Clock /></div>
 {#if hasFocus}
   <div class="focus">
-    <Diamond size={64} keycap below label="Focus" title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={18} weight="bold" /></Diamond>
+    <Diamond size={72} keycap label="Focus" title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={18} weight="bold" /></Diamond>
   </div>
 {/if}
 <div class="next" data-ambient role="presentation" onpointerenter={() => restOnAmbient(true)} onpointerleave={() => restOnAmbient(false)}><NextChip /></div>
@@ -120,6 +120,6 @@
   /* Grows up from the clock: its bottom sits on the left side's bottom line, 20 px above the clock. */
   .by-clock { position: absolute; left: var(--zone-edge); bottom: calc(100% - var(--zone-left-bottom)); width: var(--zone-column-width); display: flex; flex-direction: column; gap: var(--space-5); }
   .by-clock.covered { visibility: hidden; }
-  .focus { position: absolute; left: 254px; top: 814px; }
+  .focus { position: absolute; left: 250px; top: 808px; }
   .next { position: absolute; left: 252px; top: 1016px; }
 </style>

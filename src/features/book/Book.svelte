@@ -156,8 +156,8 @@
   .spread :global(.left) { padding: 40px 36px 28px 40px; }
   .spread :global(.right) { padding: 52px 40px 28px 34px; }
 
-  .side { position: absolute; left: 1288px; top: 24px; width: 560px; height: 940px; }
-  .widget { position: absolute; left: 0; top: 676px; width: 560px; }
+  .side { position: absolute; left: 1288px; top: 24px; width: 560px; height: 910px; } /* ends above the system strip */
+  .widget { position: absolute; left: 0; top: 676px; bottom: 0; width: 560px; overflow: hidden; }
   .saves { position: absolute; left: 60px; top: 690px; font: 500 20px/1.5 var(--font-text); color: var(--ink-secondary); }
 
   @keyframes open { from { opacity: 0; transform: translateY(10px) scale(0.99); } }

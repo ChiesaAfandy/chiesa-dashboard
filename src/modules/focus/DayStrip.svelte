@@ -48,7 +48,7 @@
   .scale { display: flex; justify-content: space-between; margin: 4px 0 10px; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .rows { display: grid; gap: 6px; }
   .row { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 28px; font: 600 14px var(--font-text); }
-  .t { width: 92px; flex: none; font: 600 13px var(--font-text); color: var(--ink-secondary); }
+  .t { width: 150px; flex: none; white-space: nowrap; font: 600 13px var(--font-text); color: var(--ink-secondary); }
   .sign { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--ritual-soft); color: var(--ritual-purple); font: 900 12px var(--font-text); }
   .task { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-primary); }
   b { font: 700 12px var(--font-text); color: var(--ritual-deep); }
