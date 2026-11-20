@@ -1,0 +1,40 @@
+# Changelog
+
+## 1.1.0 · 21 Nov 2026
+
+The first update since 1.0: the restructure (R0–R6), dark mode and a run-through. Your journal files and settings carry over as they are.
+
+### New
+- **Dark mode.** Navy glass outside, the journal stays warm paper. Settings → Theme: **Day and night** (light from 06.00, dark from 18.00; the default), Follow Windows, Light, Dark. It fades over a second when it switches.
+- **Ctrl+K is a palette.** It finds commands and pages ("dark" → Settings, "mon" → Month) as well as lines. Enter opens the small sheet; Shift+Enter the full page.
+- **Type to capture.** Start typing on Home and Capture opens with what you typed.
+- **Help (?).** Every key, generated from one list, plus how lines work, Report a bug or idea, your open reports, the log folder and the version.
+- **Hide the dashboard.** The Hide key, the tray icon or **Ctrl+Alt+H** from any app; closing the window hides it too.
+- **Shown, stepped back, hidden.** In overlay mode a click on the app behind steps the dashboard back for a few seconds.
+- **A proper tray.** Left-click hides or shows it; the menu has Show dashboard, Capture, Overlay mode, Hidden, Settings and Quit.
+- **Fits any monitor and Windows scaling,** and refits when they change.
+
+### Changed
+- **Home:** the Today card carries the date and greeting; a staggered keycap dock; Hide · Overlay · Settings on the bottom-right edge, on every screen.
+- **Sheets** float from their card and fit their content, with one header row; one way to change level: Open › · Expand · Full page ›.
+- **One look everywhere:** Phosphor icons, one list row, keycap buttons, tooltips with keys, nothing smaller than 12 px.
+- **One time format:** the 12/24 h setting reaches every time in the app.
+- **Calmer:** one evening signal; red only means late (moods and Sunday aren't red); no instruction lines on the screens (they're on Help).
+- **Settings** holds only settings.
+
+### Fixed
+- In overlay mode every button and tab takes its own click (the Book's ribbons let clicks fall through).
+- A day on the This week card and a Search result open the small sheet instead of jumping to a bigger level.
+- A time right after a day word ("tmr 15.00") makes an event; a price ("2.50") stays text.
+- Undo can't take back the wrong change, and it names what it undid.
+- Contrast: text passes 4.5:1 in light and dark (white on sky stays, as decided).
+- Keyboard: every diamond key shows a focus ring.
+
+### Under the hood
+- Window permissions per window with a test; no browser behaviour (F5, Ctrl+P, Ctrl+F, the browser menu) in the installed app; a strict content policy; a log file.
+- Every colour is a token (a test allows no raw colours), so themes only change values.
+- `npm run visual` takes screenshots of 26 screens to look at before a change ships.
+- 137 tests.
+
+## 1.0.0 · 17 Nov 2026
+The first version: the journal (Day, Month, Future, Someday, Routines), the Book, the Calendar, Focus, Capture, Search, Close the day, Month start, the overlay.
