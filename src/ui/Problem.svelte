@@ -42,7 +42,7 @@
     gap: 8px;
     padding: 18px 20px;
     color: var(--ink-primary);
-    background: var(--surface-glass);
+    background: var(--surface-card); /* opaque: nothing behind may show through an error */
     border: 1px solid var(--problem-line);
     border-radius: 16px;
     box-shadow: var(--shadow-pop);

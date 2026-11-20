@@ -1,3 +1,4 @@
+import type { ThemeChoice } from './rules/theme';
 // The words the whole app uses for journal content.
 // One Entry = one list line in a Markdown file (see 12-architecture.md §3.2).
 
@@ -97,4 +98,6 @@ export interface DevicePrefs {
   reportsFolder: string;
   /** Overlay mode: seconds the dashboard stays hidden after a click on the app behind (0 = never hides). */
   fadeBehind: number;
+  /** Settings → Theme (core/rules/theme.ts). */
+  theme: ThemeChoice;
 }

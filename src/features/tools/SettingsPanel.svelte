@@ -10,6 +10,9 @@
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import Icon from '../../ui/Icon.svelte';
+  import { applyTheme } from '../../ui/theme.svelte';
+  import { showTime } from '../../core/rules/showtime.svelte';
+  import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
   import { appVersion, chooseReportFolder, openCaptureBox, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
   import { loaded } from '../../boot.svelte';
@@ -17,6 +20,13 @@
   let { ctx }: PageProps = $props();
 
   const prefs = $derived(ctx.prefs);
+  const pad = (h: number) => showTime(`${String(h).padStart(2, '0')}.00`);
+  const THEME_HINT: Record<ThemeChoice, string> = $derived({
+    daynight: `Light from ${pad(LIGHT_FROM)}, dark from ${pad(DARK_FROM)}`,
+    system: 'Light or dark, as Windows is set',
+    light: 'Always light',
+    dark: 'Always dark: navy, with the journal as warm paper',
+  });
   const shared = $derived(prefs.shared);
   const device = $derived(prefs.device);
   let tags = $state(false);
@@ -88,7 +98,15 @@
 
   <div class="body">
     <p class="group">Look</p>
-    <!-- Theme (Light · Dark · Auto) comes back with dark mode; no placeholders before (audit R4c 12). -->
+    <div class="row">
+      <span class="name">Theme<small>{THEME_HINT[device.theme]}</small></span>
+      <span class="pills">
+        {#each THEME_CHOICES as option (option.id)}
+          <button class="btn small" class:on={device.theme === option.id} aria-pressed={device.theme === option.id}
+            onclick={() => { prefs.setDevice({ theme: option.id }); applyTheme(); }}>{option.label}</button>
+        {/each}
+      </span>
+    </div>
     <div class="row">
       <span class="name">Reduce motion<small>Nothing slides, pops or fades</small></span>
       <button class="switch" class:on={device.reduceMotion} role="switch" aria-checked={device.reduceMotion} aria-label="Reduce motion"

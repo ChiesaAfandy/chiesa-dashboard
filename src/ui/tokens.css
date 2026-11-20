@@ -217,3 +217,87 @@ html, body {
 
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ── Dark theme (decided 20 Nov: C · navy glass, warm paper; Figma page 4 "DM · Dark mode") ──
+   Night navy outside (the clock's night sky), the journal stays warm, lamp-lit paper.
+   Only base values change here; roles and components follow. Research: no pure black,
+   raised surfaces lighter instead of more shadow, text ≥ 4.5:1 (NN/g, Apple HIG, Material).
+   Set by ui/theme.svelte.ts: Settings → Theme (Day and night · Follow Windows · Light · Dark). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* ink */
+  --ink-primary: #e9eaf7;
+  --ink-secondary: #aeb0cf;
+  --ink-placeholder: #777a9e;
+  --ink-deep: #0b0c1a;
+  --fill-strong: #3c3f72; /* navy under white text stays navy */
+  /* surfaces: navy glass, warm paper */
+  --bg-canvas: #12142a;
+  --bg-surface: #1d1f38;
+  --gray-50: #1a1c33;
+  --journal-paper: #2a2722;
+  --paper-under: #211f1b;
+  --journal-divider: #3b362d;
+  --journal-border: #433d33;
+  --line-soft: #313457;
+  --line-default: #474a72;
+  --line-strong: #6c6f97;
+  --wash-top: #142039;
+  --wash-mid: #12142a;
+  --wash-bottom: #111226;
+  /* sky: the same key colour; soft fills darker, text on them lighter, key edges deep */
+  --accent-sky-soft: #173750;
+  --accent-sky-deep: #74d3f8;
+  --action-edge: #1580ad;
+  --sky-50: #1a2a45;
+  --sky-200: #1f4a66;
+  --sky-250: #2a5672;
+  --sky-300: #2a7ea6;
+  --sky-400: #2f98c6;
+  /* purple, red, gold and friends */
+  --ritual-purple: #9a8df2;
+  --ritual-deep: #bdb3ff;
+  --ritual-soft: #2a2652;
+  --ritual-200: #4b4486;
+  --ritual-250: #6b62b8;
+  --ritual-300: #8a80d6;
+  --signal-red: #ff5d6e;
+  --signal-red-soft: #3e1e2c;
+  --signal-red-deep: #ff8a97;
+  --signal-red-line: #6e2c37;
+  --signal-red-wash: #2a1b26;
+  --special-gold: #f0b454;
+  --gold-deep: #f0b454;
+  --journal-mood: #d892cc;
+  --done-green: #2cc7be;
+  --done-green-deep: #62dbd3;
+  --mood-drained: #7b70e6;
+  --mood-low: #9a8df2;
+  --mood-okay: #8fa3f2;
+  --mood-good: #6db6f2;
+  /* weekends: navy with a little warmth (the calendar is glass; only the journal is paper) */
+  --weekend-paper: #242339;
+  --weekend-head: #2e2b40;
+  --weekend-ink: #e6a565;
+  --sand: #7d6a4c;
+  /* depth: shadows are black and a little stronger; tag text lifted to stay readable */
+  --shadow-tint: #000000;
+  --tag-lift: 45%;
+  --shadow-card: 0 8px 24px color-mix(in srgb, #000 35%, transparent);
+  --shadow-panel: 0 10px 30px color-mix(in srgb, #000 45%, transparent);
+  --shadow-pop: 0 10px 30px color-mix(in srgb, #000 50%, transparent);
+  --shadow-key: 0 3px 8px color-mix(in srgb, #000 35%, transparent);
+}
+:root[data-theme='dark'] [data-skin='focus'] {
+  --action: #8a7ff5;
+  --action-strong: #bdb5ff;
+  --action-soft: #2b2856;
+  --action-edge: #5a4fd6;
+}
+
+/* Switching themes fades the colours over a second (not with Reduce motion). */
+:root.theme-switching:not(.reduce-motion) *,
+:root.theme-switching:not(.reduce-motion) *::before,
+:root.theme-switching:not(.reduce-motion) *::after {
+  transition: background-color 1s ease, color 1s ease, border-color 1s ease, fill 1s ease, stroke 1s ease, box-shadow 1s ease !important;
+}

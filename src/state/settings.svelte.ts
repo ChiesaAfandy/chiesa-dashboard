@@ -6,6 +6,7 @@
 import { DEFAULT_TAGS, type DevicePrefs, type Settings, type Tag } from '../core/model';
 import { DEFAULT_CLOCK } from '../core/rules/time';
 import type { Storage } from '../platform/storage';
+import { isThemeChoice } from '../core/rules/theme';
 
 export type { Settings };
 
@@ -74,13 +75,14 @@ export function intentionFor(date: string): string {
 const DEVICE_KEY = 'device';
 
 function loadDevice(): DevicePrefs {
-  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {}, reportsFolder: '', fadeBehind: 5 };
+  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {}, reportsFolder: '', fadeBehind: 5, theme: 'daynight' };
   try {
     // "overlay" was saved on its own before Phase 5.
     const old = localStorage.getItem('overlay') === 'on';
     const saved: DevicePrefs = { ...fallback, overlay: old, ...JSON.parse(localStorage.getItem(DEVICE_KEY) ?? '{}') };
     // 20 Nov: "until I come back" (600 s) became the Hidden toggle; stepping back is short now.
     if (![0, 3, 5, 10, 30].includes(saved.fadeBehind)) saved.fadeBehind = 5;
+    if (!isThemeChoice(saved.theme)) saved.theme = 'daynight';
     return saved;
   } catch {
     return fallback;

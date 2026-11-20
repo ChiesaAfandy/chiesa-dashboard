@@ -11,7 +11,7 @@ const URL = process.env.URL ?? 'http://localhost:5199/';
 const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
 const out = path.resolve(arg('--out') ?? 'visual-pass');
 const only = arg('--only')?.split(',');
-const theme = arg('--theme'); // e.g. dark: sets <html data-theme>
+const theme = arg('--theme'); // Settings → Theme for every scene: light, dark, daynight (default by the scene's time)
 const css = arg('--css') ? fs.readFileSync(arg('--css'), 'utf8') : null; // a draft stylesheet to try (theme options)
 const bgFile = path.join(__dirname, 'fixtures', 'overlay-bg.jpg');
 const bg = fs.existsSync(bgFile)
@@ -69,8 +69,10 @@ const SCENES = {
     await page.clock.install({ time: new Date(s.time ?? AFTERNOON) });
     await page.addInitScript(({ overlay, theme }) => {
       localStorage.setItem('welcomed', 'yes');
-      if (overlay) localStorage.setItem('device', JSON.stringify({ overlay: true }));
-      if (theme) document.addEventListener('DOMContentLoaded', () => (document.documentElement.dataset.theme = theme));
+      const d = {};
+      if (overlay) d.overlay = true;
+      if (theme) d.theme = theme; // daynight · system · light · dark (Settings → Theme)
+      localStorage.setItem('device', JSON.stringify(d));
     }, { overlay: !!s.overlay, theme });
     await page.goto(URL);
     await page.waitForTimeout(1200);
