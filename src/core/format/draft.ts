@@ -6,8 +6,9 @@
 //   "Dentist fri 15.00"          event on Friday at 15.00 (when the mark is event)
 //   "Pay the deposit 21 nov"     task on 21 November
 //
-// A number like "2.50" in a task stays text: only a time in front, or any
-// time in an event, is read as a time.
+//   "Call the venue tmr 15.00"   a time right after a day word, or after "at", is a time too
+// A number like "2.50" in a task stays text otherwise: only a time in front, after a
+// day word or "at", or any time in an event, is read as a time.
 
 import type { Entry, Mark } from '../model';
 import { blankEntry } from './day';
@@ -50,10 +51,18 @@ export function parseDraft(
     entry.tag = options.defaultTag ?? 'me'; // every task, event and note is "Me" unless told otherwise
   }
 
+  // Flow review 20 Nov: people type the time after the day ("tmr 15.00"), as in Todoist.
+  let timeAfterDay: RegExpExecArray | null = null;
   if (!options.ignoreDate && today && mark !== 'mood') {
     const found = findDate(text, today);
     if (found) {
       date = found.date;
+      timeAfterDay = /^\s*(?:at\s+)?(\d{1,2})[.:](\d{2})(?=\s|$)/.exec(text.slice(found.end));
+      if (timeAfterDay) {
+        // Take the time out now, so it doesn't stay in the text.
+        const at = found.end + timeAfterDay.index;
+        text = cut(text, at, at + timeAfterDay[0].length);
+      }
       text = cut(text, found.start, found.end);
     } else if (options.months) {
       const word = findMonth(text, today);
@@ -66,13 +75,14 @@ export function parseDraft(
 
   text = text.replace(/\s+/g, ' ').trim();
   if (mark === 'task' || mark === 'event') {
-    const lead = /^(\d{1,2})[.:](\d{2})(?:\s|$)/.exec(text);
-    const time = lead ?? (mark === 'event' ? TIME.exec(text) : null);
-    const valid = time && validTime(time[1], time[2]);
-    if (time && valid) {
+    const afterDay = timeAfterDay && validTime(timeAfterDay[1], timeAfterDay[2]);
+    const lead = afterDay ? null : /^(\d{1,2})[.:](\d{2})(?:\s|$)/.exec(text) ?? /(?:^|\s)at\s+(\d{1,2})[.:](\d{2})(?=\s|$)/.exec(text);
+    const time = lead ?? (mark === 'event' && !afterDay ? TIME.exec(text) : null);
+    const valid = afterDay || (time && validTime(time[1], time[2]));
+    if (valid) {
       entry.mark = 'event';
       entry.time = valid;
-      text = cut(text, time.index, time.index + time[0].length);
+      if (time && !afterDay) text = cut(text, time.index, time.index + time[0].length);
     }
   }
 

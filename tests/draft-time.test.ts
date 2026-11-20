@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { parseDraft } from '../src/core/format/draft';
+
+const T = '2026-11-20'; // a Friday
+describe('a time after the day word (flow review 20 Nov)', () => {
+  it('"tmr 15.00" is an event tomorrow at 15.00', () => {
+    const d = parseDraft('task', 'Call the venue tmr 15.00', T);
+    expect([d.entry.mark, d.entry.time, d.entry.text, d.date]).toEqual(['event', '15.00', 'Call the venue', '2026-11-21']);
+  });
+  it('"at 9.30" makes an event', () => {
+    const d = parseDraft('task', 'Dentist at 9.30', T);
+    expect([d.entry.mark, d.entry.time, d.entry.text]).toEqual(['event', '09.30', 'Dentist']);
+  });
+  it('a price stays text', () => {
+    const d = parseDraft('task', 'Pay 2.50 for parking', T);
+    expect([d.entry.mark, d.entry.time, d.entry.text]).toEqual(['task', undefined, 'Pay 2.50 for parking']);
+  });
+  it('a time in front still works', () => {
+    expect(parseDraft('task', '19.00 Kelas bahasa Jepang', T).entry.time).toBe('19.00');
+  });
+});

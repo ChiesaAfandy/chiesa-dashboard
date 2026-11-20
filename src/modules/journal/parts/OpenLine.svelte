@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   import MarkIcon from '../../../ui/Mark.svelte';
   // The open line (Figma "Journal / open line"): mark diamonds, the text,
   // then the tag it will get (Me unless you type #…), the calendar diamond
@@ -109,7 +110,7 @@
     <span class="mark-name" aria-hidden="true">{NAMES[mark]}</span>
   </div>
   <input class="body-m" {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
-  {#if asEvent}<span class="chip" title="A time in front makes it an event"><MarkIcon mark="event" size={11} /> {asEvent}</span>{/if}
+  {#if asEvent}<span class="chip" title="A time makes it an event"><MarkIcon mark="event" size={11} /> {showTime(asEvent)}</span>{/if}
   {#if typed}
     <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}>×</button></span>
   {:else if pickedDay}
@@ -140,9 +141,10 @@
   .line {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    height: 40px;
-    padding: 0 8px;
+    flex-wrap: wrap;
+    gap: 4px var(--space-2);
+    min-height: 40px;
+    padding: 4px 8px;
     background: rgb(255 255 255 / 0.6);
     border: 1px dashed var(--line-default);
     border-radius: var(--radius-row);
@@ -156,7 +158,8 @@
   .mark-name { align-self: center; min-width: 38px; margin-left: 4px; font: 600 12px/1 var(--font-text); color: var(--ink-secondary); }
   .glyph { position: relative; display: grid; place-items: center; height: 100%; color: var(--ink-secondary); font: 700 12px/1 var(--font-text); }
   .active .glyph { color: var(--ink-on-fill); }
-  input { flex: 1; min-width: 0; height: 100%; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
+  /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter). */
+  input { flex: 1 1 180px; min-width: 180px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
   input:focus-visible { box-shadow: none; }
   input::placeholder { color: var(--ink-placeholder); }
   .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }

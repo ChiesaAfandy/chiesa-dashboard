@@ -21,6 +21,7 @@ const done: Command<At> = {
   name: 'entry.done',
   title: 'Mark done / not done',
   async run(ctx, { date, id }) {
+    let said = '';
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) =>
         updateEntry(doc, id, (entry) => {
@@ -28,14 +29,18 @@ const done: Command<At> = {
           if (entry.state === 'open') {
             entry.state = 'done';
             entry.loggedAt = fileTime(ctx.now());
+            said = `✓ Done · ${entry.text}`;
           } else if (entry.state === 'done') {
             entry.state = 'open';
             delete entry.loggedAt;
+            said = `Not done · ${entry.text}`;
           }
         }),
       );
     });
-    return { undo };
+    // Ticking says so, with Undo (flow review 20 Nov: it was silent, and the toast still on
+    // screen offered an Undo that would have taken back the tick instead of its own change).
+    return { undo, toast: undo && said ? said : undefined };
   },
   async log({ date, id }, { find }) {
     const e = await find(date, id);

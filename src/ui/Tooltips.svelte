@@ -41,7 +41,7 @@
   onpointerdown={hide}
   onfocusin={(e) => { const el = target(e); if (el && (e.target as HTMLElement).matches(':focus-visible')) show(el, true); }}
   onfocusout={hide}
-  onkeydown={(e) => e.key === 'Escape' && hide()}
+  onkeydown={hide}
 />
 
 {#if tip}

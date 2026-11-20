@@ -225,6 +225,8 @@ export function noteResult(result: Result): void {
     remember(result.undo, result.toast ?? 'the last change');
   }
   if (result.toast) showToast(result.toast, result.undo);
+  // A change without its own toast: an older toast's Undo would now take back this change, so it goes.
+  else if (result.undo && ui.toast?.undo) ui.toast = null;
 }
 
 export async function undoLast(): Promise<void> {
@@ -233,7 +235,7 @@ export async function undoLast(): Promise<void> {
   if (!last) return showToast('Nothing to undo');
   try {
     await last.undo();
-    showToast(`Undone · ${last.what.replace(/^[✓✕›◆◇]\s*/, '')}`);
+    showToast(`Undone: ${last.what.replace(/^[✓✕›◆◇]\s*/, '')}`); // "Undone: Done · Call the venue"
   } catch (error) {
     showToast(error instanceof Error ? error.message : String(error));
   }
