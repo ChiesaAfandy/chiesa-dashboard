@@ -10,7 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "tauri": "tauri",
     "test": "vitest run",
-    "audit:layout": "node tools/layout-audit.cjs"
+    "audit:layout": "node tools/layout-audit.cjs",
+    "visual": "node tools/visual-pass.cjs"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",

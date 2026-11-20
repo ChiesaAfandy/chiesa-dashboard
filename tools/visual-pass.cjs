@@ -1,0 +1,96 @@
+// Visual pass: screenshots of every main screen, so a change is looked at
+// before it is delivered (compass §1 step 6). Run with the dev server up:
+//   npx vite --port 5199   then   npm run visual [-- --only home,search] [-- --theme dark]
+// Writes visual-pass/<scene>.png and visual-pass/index.html (a contact sheet
+// to open in the browser). Look at every picture that a change touches.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const URL = process.env.URL ?? 'http://localhost:5199/';
+const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+const out = path.resolve(arg('--out') ?? 'visual-pass');
+const only = arg('--only')?.split(',');
+const theme = arg('--theme'); // e.g. dark: sets <html data-theme>
+const bgFile = path.join(__dirname, 'fixtures', 'overlay-bg.jpg');
+const bg = fs.existsSync(bgFile)
+  ? `url(data:image/jpeg;base64,${fs.readFileSync(bgFile).toString('base64')}) center/cover`
+  : 'linear-gradient(135deg, #2b3a55, #c75d4a 40%, #f4d35e 60%, #3d7a5a)';
+
+// Steps. Each scene starts on a fresh Home.
+const openSheet = (side) => (p) => p.locator(side === 'left' ? '.column:not(.right)' : '.column.right').getByText('Open ›').first().click();
+const expand = (side) => (p) => p.locator(`[data-surface="peek:${side}"] button[data-tip="Expand"], [data-surface="peek:${side}"] button[title="Expand"]`).first().click();
+const fullPage = (p) => p.getByText('Full page ›').first().click();
+const tab = (name) => (p) => p.getByRole('tab', { name, exact: true }).first().click();
+const focusCard = (p) => p.getByText('Focus', { exact: true }).last().click();
+const key = (k) => (p) => p.keyboard.press(k);
+const type = (t) => (p) => p.keyboard.type(t);
+
+// time: the clock for the scene (default a weekday afternoon). size: [w, h]. overlay: game behind.
+const AFTERNOON = '2026-11-20T14:20:00';
+const SCENES = {
+  'home': {},
+  'home-evening': { time: '2026-11-20T21:40:00' },
+  'home-125pct': { size: [1536, 864] },
+  'home-menu': { steps: [(p) => p.locator('nav.dock [data-hit="diamond"][title="Home"], nav.dock [aria-label="Home"]').first().click()] },
+  'journal-sheet': { steps: [openSheet('left')] },
+  'calendar-sheet': { steps: [openSheet('right')] },
+  'calendar-sheet-week': { steps: [openSheet('right'), tab('Week')] },
+  'journal-expanded': { steps: [openSheet('left'), expand('left')] },
+  'calendar-expanded': { steps: [openSheet('right'), expand('right')] },
+  'journal-full': { steps: [openSheet('left'), expand('left'), fullPage] },
+  'journal-full-month': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.getByRole('button', { name: 'Month' }).first().click()] },
+  'calendar-full': { steps: [openSheet('right'), expand('right'), fullPage] },
+  'calendar-full-activity': { steps: [openSheet('right'), expand('right'), fullPage, tab('Activity')] },
+  'add-line': { steps: [(p) => p.locator('.add button').first().click(), type('Call the venue tmr 15.00 #work')] },
+  'search': { steps: [key('Control+k'), type('w')] },
+  'settings': { steps: [(p) => p.locator('.strip button').nth(2).click()] },
+  'shortcuts': { steps: [(p) => p.mouse.click(960, 700), key('Shift+Slash')] },
+  'focus-card': { steps: [focusCard] },
+  'focus-running': { steps: [focusCard, (p) => p.locator('.by-clock').getByText('Start', { exact: true }).first().click()] },
+  'close-the-day': { time: '2026-11-20T21:40:00', steps: [(p) => p.locator('.dock .slot.reminder button').first().click()] },
+  'context-menu': { steps: [(p) => p.locator('.column .rows').first().click({ button: 'right' })] },
+  'overlay': { overlay: true },
+  'overlay-hidden': { overlay: true, steps: [(p) => p.locator('.strip button').first().click()] },
+  'error-card': { steps: [(p) => p.evaluate(() => window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: new Error('Example error for the visual pass') })))] },
+};
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  const done = [];
+  for (const [name, s] of Object.entries(SCENES)) {
+    if (only && !only.includes(name)) continue;
+    const [w, h] = s.size ?? [1920, 1080];
+    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.clock.install({ time: new Date(s.time ?? AFTERNOON) });
+    await page.addInitScript(({ overlay, theme }) => {
+      localStorage.setItem('welcomed', 'yes');
+      if (overlay) localStorage.setItem('device', JSON.stringify({ overlay: true }));
+      if (theme) document.addEventListener('DOMContentLoaded', () => (document.documentElement.dataset.theme = theme));
+    }, { overlay: !!s.overlay, theme });
+    await page.goto(URL);
+    await page.waitForTimeout(1200);
+    await page.getByText('Got it').click({ timeout: 400 }).catch(() => {});
+    if (s.overlay) await page.addStyleTag({ content: `html,body{background:${bg} !important}` });
+    let failed = '';
+    for (const step of s.steps ?? []) {
+      try { await step(page); } catch (e) { failed = String(e.message).split('\n')[0]; break; }
+      await page.waitForTimeout(450);
+    }
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, `${name}.png`) });
+    console.log(`${failed || errors.length ? '■' : '✓'} ${name}${failed ? `  (could not set up: ${failed})` : ''}${errors.map((e) => `\n   error: ${e}`).join('')}`);
+    done.push(name);
+    await page.close();
+  }
+  await browser.close();
+  const cards = done.map((n) => `<figure><a href="${n}.png"><img src="${n}.png" loading="lazy"></a><figcaption>${n}</figcaption></figure>`).join('\n');
+  fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Visual pass</title>
+<style>body{font:14px system-ui;margin:16px;background:#eee}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}
+figure{margin:0;background:#fff;padding:8px;border-radius:6px}img{width:100%;display:block}figcaption{padding-top:6px}</style>
+<h1>Visual pass · ${new Date().toLocaleString()}${theme ? ` · ${theme}` : ''}</h1><main>${cards}</main>`);
+  console.log(`\n${done.length} screens → ${path.join(out, 'index.html')}`);
+})();
