@@ -106,11 +106,11 @@
       {:else if item.kind === 'home'}
         <span class="ring" class:red={homeRed} aria-hidden="true"></span>
         <Diamond size={HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={open} onclick={toggleMenu}>
-          <Icon name={open ? 'close' : 'home'} size={22} weight={2} />
+          <Icon name={open ? 'close' : 'home'} size={22} weight="bold" />
         </Diamond>
       {:else if item.kind === 'search'}
         <Diamond size={SMALL} keycap below label="Search" title="Search (Ctrl+K)" onclick={() => pageCtx.open('tools', 'search')}>
-          <Icon name="search" size={18} weight={2} />
+          <Icon name="search" size={18} weight="bold" />
         </Diamond>
       {:else}
         {@const module = moduleOf(item.key)}
@@ -118,14 +118,14 @@
           <div class="shelf" data-hit transition:rise>
             {#each shelfOf(module.def.id) as page}
               <Diamond size={SHELF_KEY} keycap below label={page.name} onclick={() => openPage(module.def.id, page.id)}>
-                <Icon name={page.icon} size={15} weight={2} />
+                <Icon name={page.icon} size={15} weight="bold" />
               </Diamond>
             {/each}
           </div>
         {/if}
         <Diamond size={SMALL} keycap below hit={open} tabindex={open ? 0 : -1} tone={ui.shelf === module.def.id ? 'sky' : 'glass'} label={module.def.name}
           onclick={() => openModule(module.def.id)}>
-          <Icon name={module.def.icon} size={18} weight={2} />
+          <Icon name={module.def.icon} size={18} weight="bold" />
         </Diamond>
       {/if}
     </div>
@@ -203,7 +203,7 @@
     box-shadow: var(--shadow-card);
     --label-gap: 2px;
   }
-  .shelf :global(.label.under) { font-size: 11px; }
+  .shelf :global(.label.under) { font-size: 12px; }
   .shelf::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 9px; transform: translateX(-50%); background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
   @media (prefers-reduced-motion: reduce) {

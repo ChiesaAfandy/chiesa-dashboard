@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // Close the day as one Book spread (Figma "Close the day · full page"):
   // all four parts at once. Left: 1 Done today, 2 On my mind + mood. Right:
   // 3 Still open, 4 Tomorrow's top 3 and the intention. The big purple
@@ -65,7 +66,7 @@
     <input class="intention" bind:value={s.nextIntention} placeholder={d.usualIntention} aria-label="Tomorrow's intention" />
 
     <button class="later" onclick={() => ctx.close()}><span>Later</span></button>
-    <button class="done" onclick={d.finish}><span>{d.yesterday ? 'Close yesterday' : 'Close the day'} ✓</span></button>
+    <button class="done" onclick={d.finish}><span><Icon name="check" size={16} weight="bold" />{d.yesterday ? 'Close yesterday' : 'Close the day'}</span></button>
   </div>
 </div>
 

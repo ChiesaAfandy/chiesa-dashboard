@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../../ui/Icon.svelte';
   // The Journal's peek pages (level 1, Figma "Home · quick view"): Timeline ·
   // Day · Month · Future · Someday · Routines. The core draws the pager
   // around them (features/home/Peek.svelte); widgets never scroll: a few
@@ -90,7 +91,7 @@
         <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing in the log yet. Press + on the Today card.'}</p>
       {/each}
     </div>
-    {#if rest.length > MAX}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - MAX} more · Expand ⤢</button>{/if}
+    {#if rest.length > MAX}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - MAX} more · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
   {:else if id === 'month'}
     <h2>{monthName(today.slice(0, 7), today)} · coming up <span>{coming.length} planned</span></h2>
     <div class="rows">

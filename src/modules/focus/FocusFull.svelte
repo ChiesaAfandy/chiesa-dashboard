@@ -100,13 +100,13 @@
   .task b { grid-column: 2; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .none { margin: 0; font: 500 13px var(--font-text); color: var(--ink-placeholder); }
   .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; justify-items: center; }
-  .wd { font: 800 10px var(--font-text); color: var(--ink-placeholder); }
+  .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
   .dia { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
   .dia::before { content: ''; position: absolute; width: 17px; height: 17px; transform: rotate(45deg); border-radius: 3px; border: 1px solid #bfe3f3; background: var(--bg-surface); }
   .dia.s1::before { background: #e4f7fd; } .dia.s2::before { background: #9fdcf5; } .dia.s3::before { background: var(--action); }
   .dia.today::before { border: 2px solid var(--action-strong); }
   .dia.later { opacity: 0.4; }
-  .dia em { position: relative; font: 700 9px var(--font-text); font-style: normal; color: var(--ink-secondary); }
+  .dia em { position: relative; font: 700 12px var(--font-text); font-style: normal; color: var(--ink-secondary); }
   .dia.s3 em { color: var(--ink-on-fill); }
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
   .big { margin: 0; font: 400 22px var(--font-title); }

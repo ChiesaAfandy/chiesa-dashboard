@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   // The time line: times on the left, a thin line with a node per item, the
   // text on the right. "now" is sky; the next event is highlighted with how
   // soon it is; Close the day is purple.
@@ -11,7 +12,7 @@
 <ol class="timeline" class:compact>
   {#each items as item, i (i)}
     <li class="{item.kind}" class:past={item.past} class:next={!!item.soon}>
-      <span class="time">{item.time}</span>
+      <span class="time">{showTime(item.time)}</span>
       <span class="node"><i></i></span>
       {#if item.kind === 'now'}
         <span class="nowline"></span><span class="soon">now</span>
@@ -32,7 +33,7 @@
   .timeline::before { content: ''; position: absolute; left: 65px; top: 14px; bottom: 14px; width: 1.5px; background: var(--line-default); }
   li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 28px; padding-right: 8px; border-radius: var(--radius-row); font: 500 15px/1.3 var(--font-text); }
   .compact li { min-height: 30px; }
-  .time { width: 48px; flex: none; text-align: right; font: 500 12px var(--font-text); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+  .time { width: 62px; flex: none; white-space: nowrap; text-align: right; font: 500 12px var(--font-text); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
   .node { width: 12px; flex: none; display: grid; place-items: center; }
   .node i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-secondary); }
   .event .node i { width: 10px; height: 10px; background: var(--bg-surface); border: 1.5px solid var(--ink-primary); }

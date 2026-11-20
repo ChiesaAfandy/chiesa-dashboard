@@ -13,6 +13,7 @@
     below = false,
     hit = true,
     expanded,
+    pressed,
     tabindex,
     onclick,
     children,
@@ -32,6 +33,8 @@
     hit?: boolean;
     /** For a diamond that opens a menu (Home): aria-expanded. */
     expanded?: boolean;
+    /** For a toggle (Hide, Overlay): aria-pressed. */
+    pressed?: boolean;
     tabindex?: number;
     onclick?: (event: MouseEvent) => void;
     children?: Snippet;
@@ -45,6 +48,7 @@
   style:--size="{size}px"
   data-hit={hit ? 'diamond' : undefined}
   aria-expanded={expanded}
+  aria-pressed={pressed}
   aria-haspopup={expanded === undefined ? undefined : 'true'}
   tabindex={tabindex}
   aria-label={title || label}

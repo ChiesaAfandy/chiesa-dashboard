@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
+  import Icon from '../../ui/Icon.svelte';
   // The reminder card, top right (Figma "Home · reminder, class in 15
   // minutes"): what, how soon, Snooze 5 min · Open Day. A Windows
   // notification goes out at the same moment (state/reminders.svelte.ts).
@@ -22,9 +24,9 @@
 
 {#if due}
   <section class="reminder" data-hit data-neutral role="alert" aria-label="Reminder">
-    <button class="x" onclick={dismissReminder} aria-label="Dismiss">✕</button>
+    <button class="x" onclick={dismissReminder} aria-label="Dismiss"><Icon name="x" size={13} weight="bold" /></button>
     <h2>{due.item.title} · {soon}</h2>
-    <p class="label-s">{due.item.time}{due.item.tag ? ` · ${tagOf(due.item.tag)?.short ?? due.item.tag}` : ''}. Starts at {starts}.</p>
+    <p class="label-s">{showTime(due.item.time)}{due.item.tag ? ` · ${tagOf(due.item.tag)?.short ?? due.item.tag}` : ''}. Starts at {starts}.</p>
     <div class="row">
       <button onclick={snooze}>Snooze {SNOOZE_MINUTES} min</button>
       <button class="fill" onclick={openDay}>Open Day</button>

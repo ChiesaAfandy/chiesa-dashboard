@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../../ui/Icon.svelte';
   import Tabs from '../../../ui/Tabs.svelte';
   // The Calendar's full page header (Figma 120/125/126): the big title, a line
   // under it, one tab bar (every page has a full page), ‹ Today ›.
@@ -42,9 +43,9 @@
   <div class="tabs"><Tabs label="Calendar pages" size="large" items={TABS} value={active} onselect={(id) => ctx.openFull(id, date, undefined, 'calendar')} /></div>
   {#if nav}
     <div class="nav">
-      <button onclick={nav.back} aria-label="Before">‹</button>
-      <button class="wide" disabled={nav.atToday} onclick={nav.today}>Today</button>
-      <button onclick={nav.next} aria-label="After">›</button>
+      <button class="btn" onclick={nav.back} aria-label="Before"><Icon name="caret-left" size={14} weight="bold" /></button>
+      <button class="btn" disabled={nav.atToday} onclick={nav.today}>Today</button>
+      <button class="btn" onclick={nav.next} aria-label="After"><Icon name="caret-right" size={14} weight="bold" /></button>
     </div>
   {/if}
 </header>
@@ -57,7 +58,4 @@
   p { margin: 4px 2px 0; font: 500 14px var(--font-text); color: var(--ink-secondary); }
   .tabs { margin-top: 22px; }
   .nav { display: flex; gap: 4px; margin-top: 29px; }
-  .nav button { width: 30px; height: 30px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 15px var(--font-text); color: var(--ink-primary); }
-  .nav button.wide { width: 60px; font-size: 12px; }
-  .nav button:disabled { color: var(--ink-placeholder); cursor: default; }
 </style>

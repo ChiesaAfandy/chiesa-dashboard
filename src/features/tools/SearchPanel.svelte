@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
+  import Mark from '../../ui/Mark.svelte';
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
   // Recent (what you opened from here lately) and Quick actions. While typing:
   // hits grouped by page, ↑ ↓ to pick, Enter acts on the highlighted row: opens a hit in the Full page with
@@ -89,15 +91,14 @@
     }
   }
 
-  const GLYPH: Record<string, string> = { task: '◇', event: '○', note: '–', mood: '=', focus: '◷' };
-  const glyph = (hit: SearchHit) => (hit.entry.state === 'moved' || hit.entry.state === 'scheduled' ? '›' : hit.entry.state === 'done' ? '◆' : GLYPH[hit.entry.mark]);
+  const markOf = (hit: SearchHit) => (hit.entry.state === 'moved' || hit.entry.state === 'scheduled' ? 'moved' : hit.entry.state === 'done' ? 'done' : hit.entry.mark);
   const indexOf = (hit: SearchHit) => hits.indexOf(hit);
   const resultsNote = $derived(text.trim() ? `${hits.length} ${hits.length === 1 ? 'result' : 'results'}` : 'Ctrl+K');
 </script>
 
 <ToolPanel icon="search" title="Search" note={resultsNote} place="left: var(--zone-centre-left); bottom: calc(100% - var(--zone-centre-bottom)); width: var(--zone-centre-width); height: 416px" onclose={() => ctx.close()}>
   <div class="field">
-    <span aria-hidden="true">⌕</span>
+    <Icon name="magnifying-glass" size={18} />
     <input data-throwaway bind:this={input} bind:value={text} {onkeydown} placeholder="Search, or type something to log it…" aria-label="Search" spellcheck="false" />
     <label class="archived label-s"><input type="checkbox" bind:checked={archived} /> show archived</label>
   </div>
@@ -115,7 +116,7 @@
         </div>
         <div>
           <p class="head label-s">Quick</p>
-          <button class="row" onclick={() => ctx.open('tools', 'capture')}><span class="plus">+</span><span class="text">Capture a thought</span><span class="side label-s">Ctrl+Alt+.</span></button>
+          <button class="row" onclick={() => ctx.open('tools', 'capture')}><span class="plus"><Icon name="plus" size={14} weight="bold" /></span><span class="text">Capture a thought</span><span class="side label-s">Ctrl+Alt+.</span></button>
           {#if ctx.has('journal', 'day')}<button class="row" onclick={() => ctx.ritual('closeDay', { date: ctx.today })}><span class="half"></span><span class="text">Close the day</span></button>{/if}
           <button class="row" onclick={() => { ctx.close(); ctx.toggleOverlay(); }}><span class="dash">—</span><span class="text">Hide (overlay mode)</span></button>
           {#if ctx.has('focus', 'focus')}<button class="row" onclick={() => { ctx.close(); ctx.ask('focusCard')?.show(); }}><span class="ring sky"></span><span class="text">Focus</span></button>{/if}
@@ -131,7 +132,7 @@
           {#each group.hits as hit}
             <button class="row" class:on={indexOf(hit) === picked} class:faint={hit.archived} role="option" aria-selected={indexOf(hit) === picked}
               onmouseenter={() => (picked = indexOf(hit))} onclick={() => open(hit)}>
-              <span class="glyph" class:mood={hit.entry.mark === 'mood'}>{glyph(hit)}</span>
+              <span class="glyph" class:mood={hit.entry.mark === 'mood'}><Mark mark={markOf(hit)} /></span>
               <span class="text" class:done={hit.entry.state === 'done' || hit.entry.state === 'moved'}>{hit.entry.text}</span>
               {#if indexOf(hit) === picked && !hit.archived}
                 <span class="go label-s">open in {group.group.split(' · ')[0]} ›</span>
@@ -146,7 +147,7 @@
         <p class="head label-s">Typed text</p>
         {#each typedRows as to, i}
           <button class="row" class:on={picked === hits.length + i} onmouseenter={() => (picked = hits.length + i)} onclick={() => logIt(to)}>
-            <span class="plus">{to === 'today' ? '+' : '◇'}</span>
+            <span class="plus">{#if to === 'today'}<Icon name="plus" size={14} weight="bold" />{:else}<Mark mark="task" />{/if}</span>
             <span class="text">{to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`}</span>
             {#if picked === hits.length + i}<span class="go label-s">Enter</span>{/if}
           </button>
@@ -160,7 +161,7 @@
 
 <style>
   .field { flex: none; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px 0 16px; border: 2px solid var(--accent-sky); border-radius: 12px; background: var(--bg-surface); }
-  .field > span { font-size: 18px; color: var(--accent-sky-deep); }
+  .field > :global(svg) { font-size: 18px; color: var(--accent-sky-deep); }
   .field > input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; font: 500 16px var(--font-text); color: var(--ink-primary); user-select: text; }
   .field > input:focus-visible { box-shadow: none; }
   .archived { display: flex; align-items: center; gap: 4px; color: var(--ink-secondary); white-space: nowrap; cursor: pointer; }

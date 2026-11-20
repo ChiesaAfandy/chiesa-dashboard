@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Diamond from '../../../ui/Diamond.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   import TitleTag from '../../../ui/TitleTag.svelte';
   // The Today card: the day's Top 3 on paper. The + on the corner opens the add line under it.
   // Since R4a (Home option B, date style 4 "Big and clean", Figma page 4) it is also the
@@ -10,7 +12,6 @@
   import { dateOf, greeting } from '../../../core/rules/time';
   import OpenLine from '../parts/OpenLine.svelte';
   import Row from '../parts/Row.svelte';
-  import Evening from './Evening.svelte';
 
   let { ctx }: SlotProps = $props();
 
@@ -30,8 +31,12 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <section class="card" data-hit onclick={(event) => { if (!(event.target as HTMLElement).closest('button')) ctx.peek('journal'); }}>
   <div class="ribbon" aria-hidden="true"></div>
-  <button class="add" class:open={ctx.view.adding} data-hit="diamond" data-surface="adding" title="Add to today" aria-label="Add to today"
-    onclick={() => ctx.addLine(!ctx.view.adding)}><span>+</span></button>
+  <!-- The + is a Keycap diamond like every other key (audit R4c 10). -->
+  <span class="add" data-surface="adding">
+    <Diamond size={44} keycap tone="sky" title={ctx.view.adding ? 'Close the line' : 'Add to today'} expanded={ctx.view.adding} onclick={() => ctx.addLine(!ctx.view.adding)}>
+      <Icon name={ctx.view.adding ? 'x' : 'plus'} size={16} weight="bold" />
+    </Diamond>
+  </span>
 
   <div class="head">
     <TitleTag text="Today" />
@@ -51,7 +56,7 @@
       {/each}
     </div>
   {:else}
-    <p class="empty body-s">{count.logged ? 'No Top 3 yet. Hover a line and press ① to put it here.' : 'Nothing here yet. Press + or Ctrl+Alt+. and write your first line.'}</p>
+    <p class="empty body-s">{count.logged ? 'No Top 3 yet. Hover a line and press T to put it here.' : 'Nothing here yet. Press + or Ctrl+Alt+. and write your first line.'}</p>
   {/if}
 
   <div class="foot">
@@ -71,9 +76,11 @@
     <p class="hint label-s">Tab changes the mark · #wo sets the tag · “fri” plans it · Enter saves · Esc closes</p>
   </div>
 {/if}
-<Evening {ctx} />
 
 <style>
+  /* A clickable card answers the mouse (audit I8). */
+  .card { transition: box-shadow var(--motion-fast), translate var(--motion-fast); }
+  .card:hover { box-shadow: var(--shadow-panel); translate: 0 -1px; }
   .card {
     position: relative;
     cursor: pointer;
@@ -105,25 +112,7 @@
     background: var(--accent-sky);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
   }
-  .add {
-    position: absolute;
-    top: 16px;
-    right: 18px;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    background: var(--accent-sky);
-    border-radius: 5px;
-    transform: rotate(45deg);
-    cursor: pointer;
-    color: var(--ink-on-fill);
-    transition: box-shadow var(--motion-fast), background var(--motion-fast);
-  }
-  .add span { display: block; transform: rotate(-45deg); font: 600 20px/1 var(--font-text); transition: transform var(--motion-base); }
-  .add.open span { transform: rotate(0deg); }
-  .add:hover { box-shadow: var(--shadow-glow); }
-  .add:active { background: var(--accent-sky-deep); }
+  .add { position: absolute; top: 10px; right: 12px; }
 
   /* The add line slides out from under the card. */
   .drawer {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkIcon from '../ui/Mark.svelte';
   // The capture field (Figma "Capture · Panel"): the mark glyph, the line, the
   // tag it will get, the mark chips and the key hints. Tab changes the mark,
   // Enter saves, Esc closes. A chip under the field says where the line lands
@@ -19,7 +20,6 @@
   } = $props();
 
   const MARKS: Mark[] = ['task', 'note', 'mood', 'event'];
-  const GLYPH: Record<string, string> = { task: '◇', note: '–', mood: '=', event: '○' };
 
   let mark = $state<Mark>('task');
   let text = $state('');
@@ -62,7 +62,7 @@
 </script>
 
 <div class="field" class:mood={mark === 'mood'}>
-  <span class="glyph" aria-hidden="true">{GLYPH[mark]}</span>
+  <span class="glyph" aria-hidden="true"><MarkIcon {mark} size={15} /></span>
   <input bind:this={input} bind:value={text} {onkeydown} placeholder="a task, a thought, an idea…" aria-label="Capture a line" spellcheck="false" />
   {#if tag}<Tag {tag} />{/if}
 </div>
@@ -70,7 +70,7 @@
   <div class="marks" role="radiogroup" aria-label="Mark">
     {#each MARKS as m}
       <button class:on={m === mark} role="radio" aria-checked={m === mark} tabindex="-1" onclick={() => { mark = m; input?.focus(); }}>
-        <span aria-hidden="true">{GLYPH[m]}</span>{m}
+        <MarkIcon mark={m} size={12} />{m[0].toUpperCase() + m.slice(1)}
       </button>
     {/each}
   </div>
@@ -90,8 +90,7 @@
   input::placeholder { color: var(--ink-placeholder); }
   .under { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .marks { display: flex; gap: 8px; }
-  .marks button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .marks button span { color: var(--accent-sky); }
+  .marks button { display: flex; align-items: center; gap: 6px; color: var(--ink-secondary); height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .marks button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .where { margin-left: auto; padding: 3px 10px; border-radius: 8px; background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .where.none { background: none; color: var(--ink-secondary); font-weight: 600; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkIcon from '../../../ui/Mark.svelte';
   // The open line (Figma "Journal / open line"): mark diamonds, the text,
   // then the tag it will get (Me unless you type #…), the calendar diamond
   // (pick a day) and the key hint. Tab moves to the next mark; Enter saves
@@ -50,7 +51,6 @@
   } = $props();
 
   const NAMES: Record<Mark, string> = { task: 'Task', event: 'Event', note: 'Note', mood: 'Mood', focus: 'Focus' };
-  const GLYPH: Record<Mark, string> = { task: '', event: '', note: '–', mood: '=', focus: '◷' };
 
   let mark = $state<Mark>('task');
   let text = $state('');
@@ -102,12 +102,14 @@
     {#each marks as option}
       <button class="pick" class:active={mark === option} role="radio" aria-checked={mark === option}
         title={NAMES[option]} aria-label={NAMES[option]} onclick={() => (mark = option)}>
-        <span class="glyph">{#if option === 'task'}<i class="d"></i>{:else if option === 'event'}<i class="o"></i>{:else}{GLYPH[option]}{/if}</span>
+        <span class="glyph"><MarkIcon mark={option} /></span>
       </button>
     {/each}
+    <!-- The marks are named, not just drawn (audit I3): the chosen one says what it is. -->
+    <span class="mark-name" aria-hidden="true">{NAMES[mark]}</span>
   </div>
   <input class="body-m" {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
-  {#if asEvent}<span class="chip" title="A time in front makes it an event">○ {asEvent}</span>{/if}
+  {#if asEvent}<span class="chip" title="A time in front makes it an event"><MarkIcon mark="event" size={11} /> {asEvent}</span>{/if}
   {#if typed}
     <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}>×</button></span>
   {:else if pickedDay}
@@ -151,10 +153,9 @@
   .pick { position: relative; width: 28px; height: 28px; margin: -5px; padding: 0; border: none; background: none; cursor: pointer; }
   .pick::before { content: ''; position: absolute; inset: 7.6px; transform: rotate(45deg); background: var(--bg-surface); border: 1px solid var(--line-default); border-radius: 1.5px; }
   .pick.active::before { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .mark-name { align-self: center; min-width: 38px; margin-left: 4px; font: 600 12px/1 var(--font-text); color: var(--ink-secondary); }
   .glyph { position: relative; display: grid; place-items: center; height: 100%; color: var(--ink-secondary); font: 700 12px/1 var(--font-text); }
   .active .glyph { color: var(--ink-on-fill); }
-  .d { width: 5px; height: 5px; transform: rotate(45deg); border: 1.2px solid currentColor; }
-  .o { width: 6px; height: 6px; border: 1.2px solid currentColor; border-radius: 50%; }
   input { flex: 1; min-width: 0; height: 100%; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
   input:focus-visible { box-shadow: none; }
   input::placeholder { color: var(--ink-placeholder); }

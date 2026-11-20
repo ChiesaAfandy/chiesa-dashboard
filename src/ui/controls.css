@@ -7,6 +7,7 @@
      .btn.small           28 px tall (in frame heads and cards)
      .btn[aria-pressed=true], .btn.on   selected (tabs, toggles)
      .segmented > .btn    a segmented switch: the selected one lifts
+     button.switch[role=switch]   an on/off switch (Settings)
 
    States: hover lightens, pressed pushes the key down (the edge disappears, 80 ms in,
    160 ms back), focus shows the ring, disabled fades. Colours come from the role
@@ -58,10 +59,18 @@
 
 .btn.on, .btn[aria-pressed='true'] { border-color: var(--action); background: var(--action-soft); color: var(--action-strong); }
 
-.btn kbd { padding: 2px 5px; border-radius: 5px; background: var(--action-soft); font: 700 11px/1 var(--font-text); color: var(--action-strong); }
+.btn kbd { padding: 2px 5px; border-radius: 5px; background: var(--action-soft); font: 700 12px/1 var(--font-text); color: var(--action-strong); }
 
 /* Segmented switch: the track is sunken, the selected one is a lifted white key. */
 .segmented { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--button-radius); background: var(--surface-sunken); }
 .segmented > .btn { border-color: transparent; background: transparent; box-shadow: none; color: var(--text-muted); font-weight: 600; }
 .segmented > .btn:hover { background: color-mix(in srgb, var(--surface-card) 60%, transparent); }
 .segmented > .btn.on, .segmented > .btn[aria-selected='true'] { background: var(--surface-card); color: var(--action-strong); font-weight: 700; box-shadow: 0 2px 6px rgb(62 64 102 / 0.15); }
+
+/* On/off switch: <button class="switch" role="switch" aria-checked> (moved here from Settings, audit R4c 10). */
+button.switch { position: relative; flex: none; width: 48px; height: 28px; padding: 0; border: none; border-radius: 14px; background: var(--line-strong); cursor: pointer; transition: background var(--motion-fast); }
+button.switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: white; transition: transform var(--motion-fast); }
+button.switch.on { background: var(--accent-sky); }
+button.switch.on::after { transform: translateX(20px); }
+button.switch:disabled { opacity: 0.45; cursor: default; }
+button.switch:focus-visible { box-shadow: var(--focus-ring); }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   import CloseButton from '../../ui/CloseButton.svelte';
   // Focus's panel (Figma 132): the usual panel over the left column. The
   // controls with the countdown, today's sessions, this week. The main clock
@@ -29,7 +30,7 @@
     <LevelBar {ctx} level={2} module="focus" />
     <CloseButton {ctx} module="focus" onclick={() => ctx.close('focus')} />
   </div>
-  <h2><span class="clock">◷</span> Focus <small>{today.length} of {ctx.prefs.shared.focus.goal} sessions today</small></h2>
+  <h2><Icon name="timer" size={22} weight="bold" /> Focus <small>{today.length} of {ctx.prefs.shared.focus.goal} sessions today</small></h2>
   <div class="now"><FocusControls {ctx} onclose={() => ctx.close('focus')} /></div>
   <div class="split">
     <div>
@@ -48,7 +49,6 @@
   .panel { position: absolute; left: var(--zone-edge); top: var(--zone-top); width: 760px; height: var(--zone-panel-height); box-sizing: border-box; display: flex; flex-direction: column; padding: 0 24px 16px; background: var(--journal-paper); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); animation: rise var(--motion-base) ease-out; }
   .top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 58px; border-bottom: 1px solid var(--journal-divider); }
   h2 { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 12px; font: 500 24px var(--font-title); }
-  .clock { font: 700 18px var(--font-text); }
   h2 small { font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .now { padding: 14px 18px; background: var(--bg-surface); border: 1px solid var(--line-soft); border-radius: 14px; }
   .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); overflow: hidden; }

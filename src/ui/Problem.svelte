@@ -1,7 +1,9 @@
 <script lang="ts">
-  // Something went wrong: the message on screen instead of a blank window.
-  // `fatal` fills the window (the app could not start); otherwise it is a card
-  // in the corner and the app keeps running.
+  // Something went wrong (compass §11 rule 7): plain words first (what happened, what to
+  // do), the technical text folded under Details, and the log folder one click away.
+  // `fatal` fills the window (the app could not start); otherwise it is a card in the
+  // corner and the app keeps running.
+  import { openFolder } from '../platform/native';
   let { text, fatal = false, onclose }: { text: string; fatal?: boolean; onclose?: () => void } = $props();
 
   let copied = $state(false);
@@ -9,16 +11,22 @@
     await navigator.clipboard.writeText(text);
     copied = true;
   }
+  const first = $derived(text.split('\n')[0].slice(0, 160));
 </script>
 
 <div class="problem" class:fatal data-hit role="alert">
-  <p class="title">{fatal ? 'The dashboard could not open' : 'Something went wrong'}</p>
-  <p class="hint">Send this text to Claude. Ctrl+Shift+I shows the full console.</p>
-  <pre>{text}</pre>
+  <p class="title">{fatal ? 'The dashboard could not open' : 'That didn’t work'}</p>
+  <p class="hint">{fatal ? 'Reload to try again. If it keeps happening, copy the details and send them to Claude.' : 'Nothing was lost. You can carry on; if it happens again, copy the details and send them to Claude.'}</p>
+  <details>
+    <summary>Details</summary>
+    <pre>{text}</pre>
+  </details>
+  <p class="first label-s">{first}</p>
   <div class="actions">
-    <button onclick={copy}>{copied ? 'Copied' : 'Copy text'}</button>
-    <button onclick={() => location.reload()}>Reload</button>
-    {#if onclose}<button onclick={onclose}>Hide</button>{/if}
+    <button class="btn small" onclick={copy}>{copied ? 'Copied' : 'Copy details'}</button>
+    <button class="btn small" onclick={() => void openFolder('logs')}>Open log folder</button>
+    <button class="btn small" onclick={() => location.reload()}>Reload</button>
+    {#if onclose}<button class="btn small quiet" onclick={onclose}>Dismiss</button>{/if}
   </div>
 </div>
 
@@ -50,6 +58,8 @@
   }
   .title { margin: 0; font-size: 18px; font-weight: 600; color: #b3261e; }
   .hint { margin: 0; font-size: 13px; color: var(--ink-secondary); }
+  details summary { cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .first { margin: 0; color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   pre {
     flex: 1;
     min-height: 0;
@@ -64,13 +74,4 @@
     user-select: text;
   }
   .actions { display: flex; gap: 8px; }
-  button {
-    padding: 5px 14px;
-    font-size: 13px;
-    color: var(--ink-primary);
-    background: white;
-    border: 1px solid var(--line-soft, #d9e1ea);
-    border-radius: 12px;
-    cursor: pointer;
-  }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   const MODES = [{ id: 'pomodoro', name: 'Pomodoro' }, { id: 'timer', name: 'Timer' }, { id: 'stopwatch', name: 'Stopwatch' }];
   // Focus's controls, shared by the card (widget), the panel and the full page
@@ -84,10 +85,10 @@
 {#if phase === 'done' || phase === 'stopped'}
   <!-- Session done / stopwatch stopped (purple). -->
   <section class="card" aria-label="Focus done">
-    <h2>◷ {phase === 'done' ? `Focus done · ${s.minutes} min` : `Stopwatch stopped · ${clockText((s.logged?.minutes ?? 0) * 60_000)}`}</h2>
+    <h2><Icon name="timer" size={18} weight="bold" /> {phase === 'done' ? `Focus done · ${s.minutes} min` : `Stopwatch stopped · ${clockText((s.logged?.minutes ?? 0) * 60_000)}`}</h2>
     <p class="on">{s.task ? `on ${s.task.text}` : 'no task picked'}{phase === 'done' && s.mode === 'pomodoro' ? ` · session ${s.session} of ${SESSIONS}` : ''}</p>
     {#if s.logged}
-      <p class="written label-s">✓ written in {s.logged.date === ctx.today ? "today's" : 'the'} log{s.logged.note ? ' · with your note' : ''}</p>
+      <p class="written label-s"><Icon name="check" size={12} weight="bold" /> written in {s.logged.date === ctx.today ? "today's" : 'the'} log{s.logged.note ? ' · with your note' : ''}</p>
       <input class="note" value={s.logged.note ?? ''} placeholder="What got done? (optional, Enter)" aria-label="What got done"
         onchange={(e) => ctx.focus.noteLogged(e.currentTarget.value)} onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
     {/if}

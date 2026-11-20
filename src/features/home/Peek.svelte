@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CloseButton from '../../ui/CloseButton.svelte';
+  import Icon from '../../ui/Icon.svelte';
   // The small sheet (level 1; R3 decision A): floats from its card over what is
   // below it, as tall as its page (or the room there is). Its pages come from the modules (the Journal's Timeline,
   // Day, Month, Future, Someday, Routines…) as tabs; ← → flip through them
@@ -9,7 +9,6 @@
   // One per lane: `ui.lanes[side].quick` holds its open page as "module:page".
   import { loaded, pageCtx } from '../../boot.svelte';
   import { ui, type Side } from '../../state/ui.svelte';
-  import LevelBar from '../../ui/LevelBar.svelte';
   import Tabs from '../../ui/Tabs.svelte';
 
   /** `room`: how tall it may be (it floats; Home measures the space under or above its card). */
@@ -39,22 +38,24 @@
 <svelte:window {onkeydown} />
 
 {#if key !== null && current && !ui.adding && !ui.ritual}
-  <section class="quick" data-surface="peek:{side}" data-skin={key?.split(':')[0]} style:height="{Math.max(200, Math.min(current.page.height ?? 330, room))}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
+  <section class="quick" data-surface="peek:{side}" data-skin={key?.split(':')[0]} style:max-height="{Math.max(200, Math.min(current.page.height ?? 330, room))}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
+    <!-- One header row (audit R4c 2): the tabs, then Expand and Close as keys with tooltips. -->
     <header>
-      <LevelBar ctx={pageCtx} level={1} module={openModule} />
-      {#if pageCtx.linked.applies}
-        <button class="link" class:off={!pageCtx.linked.on} onclick={() => pageCtx.linked.toggle()}
-          title={pageCtx.linked.on ? 'Both sides follow the day you pick · click to unlink' : 'Click to link: both sides follow the day you pick'}>⇄ {pageCtx.linked.on ? 'linked' : 'unlinked'}</button>
-      {/if}
-      <CloseButton ctx={pageCtx} module={openModule} onclick={() => (ui.lanes[side].quick = null)} />
-    </header>
-
-    {#if pages.length > 1}
-      <nav class="pages">
+      {#if pages.length > 1}
         <Tabs label="Pages" items={pages.map((p) => ({ id: p.key, name: p.page.name }))} value={current.key} onselect={go} />
-        {#if ui.esc === openModule}<span class="keys" aria-hidden="true" title="← → flip the pages">← →</span>{/if}
-      </nav>
-    {/if}
+      {:else}
+        <h2 class="name">{current.page.name}</h2>
+      {/if}
+      <span class="grow"></span>
+      {#if pageCtx.linked.applies}
+        <button class="btn small icon" aria-pressed={pageCtx.linked.on} onclick={() => pageCtx.linked.toggle()}
+          title={pageCtx.linked.on ? 'Linked: both sides follow the day you pick' : 'Link: both sides follow the day you pick'}><Icon name="arrows-left-right" size={14} weight="bold" /></button>
+      {/if}
+      {#if pageCtx.level.can(2, openModule)}
+        <button class="btn small icon" title="Expand" onclick={() => pageCtx.level.go(2, openModule)}><Icon name="arrows-out-simple" size={14} weight="bold" /></button>
+      {/if}
+      <button class="btn small icon" title={ui.esc === openModule ? 'Close (Esc)' : 'Close'} onclick={() => (ui.lanes[side].quick = null)}><Icon name="x" size={14} weight="bold" /></button>
+    </header>
     <div class="body">
       {#key current.key}<current.page.component ctx={pageCtx} id={current.page.id} />{/key}
     </div>
@@ -74,11 +75,12 @@
     box-shadow: var(--shadow-card);
     animation: rise var(--motion-base) ease-out;
   }
-  header { display: flex; align-items: center; gap: 10px; }
-  .pages { display: flex; gap: 4px; margin-top: 10px; }
-  .keys { margin-left: auto; align-self: center; font: 600 11px var(--font-text); color: var(--ink-placeholder); }
-  .body { flex: 1; min-height: 0; overflow: hidden; padding-top: 12px; }
-  .link { height: 24px; padding: 0 10px; border: 1px solid rgb(51 185 238 / 0.5); border-radius: 12px; background: var(--accent-sky-soft); cursor: pointer; font: 700 11px var(--font-text); color: var(--accent-sky-deep); }
-  .link.off { border-color: var(--line-default); background: var(--bg-surface); color: var(--ink-secondary); }
+  /* As tall as its content, up to its page's height or the room there is (audit R4c 3; Apple HIG popovers). */
+  .quick { interpolate-size: allow-keywords; transition: height var(--motion-base) ease-out; }
+  header { display: flex; align-items: center; gap: 6px; }
+  .grow { flex: 1; }
+  .name { margin: 0; font: 600 14px var(--font-title); color: var(--text-strong); }
+  .icon { width: 30px; padding: 0; }
+  .body { flex: 1 1 auto; min-height: 0; overflow: auto; padding-top: 12px; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 </style>

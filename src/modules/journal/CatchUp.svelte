@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // Quiet days (Figma "Catch up blank days" / "Welcome back"): days with
   // nothing written. One optional line each, or skip. Nothing resets, and it
   // stays calm purple (decided 16 Nov), never red.
@@ -17,7 +18,7 @@
   const names = $derived(dates.map((d) => shortDate(d).replace(/ \w+$/, '')));
 </script>
 
-<RitualPanel icon={welcome ? '✦' : '·'} title={welcome ? `Welcome back, ${ctx.prefs.shared.name}` : `${dates.length} quiet ${dates.length === 1 ? 'day' : 'days'}`}
+<RitualPanel icon={welcome ? 'sparkle' : 'note-pencil'} title={welcome ? `Welcome back, ${ctx.prefs.shared.name}` : `${dates.length} quiet ${dates.length === 1 ? 'day' : 'days'}`}
   meta={welcome ? `you were away ${dates.length} days` : dates.length <= 2 ? names.join(' and ') : `${names[0]} – ${names.at(-1)}`} onclose={() => ctx.close()}>
   <p class="note">{welcome ? 'One line per day if you like. All optional, nothing resets.' : `Nothing was logged on ${dates.length === 1 ? 'this day' : 'these days'}. One line each if you like, or skip. Nothing resets.`}</p>
   {#each dates as date, i}
@@ -28,9 +29,9 @@
   {/each}
 
   {#snippet footer()}
-    <button class="quiet" onclick={() => finish(false)}>Skip all</button>
+    <button class="btn small" onclick={() => finish(false)}>Skip all</button>
     <span class="spacer"></span>
-    <button class="next" onclick={() => finish(true)}>Done <i><b>✓</b></i></button>
+    <button class="btn main" onclick={() => finish(true)}><Icon name="check" size={14} weight="bold" />Done</button>
   {/snippet}
 </RitualPanel>
 

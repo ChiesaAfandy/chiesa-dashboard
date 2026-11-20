@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // A month as a table (Figma 119/120): a band with the day names (from the
   // attendance boards), then 6 weeks of cells. Each cell: the diamond date,
   // the first lines of that day, "+n more"; ✓ when the day was closed; today
@@ -42,7 +43,7 @@
       {#if !other}
         {#each items.slice(0, lines) as item (item.title + (item.time ?? ''))}
           <span class="line" class:ritual={item.ritual}>
-            {#if item.time}<b>{item.time}</b>{:else}<i class="task"></i>{/if}<span>{item.time ? item.title : shortLine(item)}</span>
+            {#if item.time}<b>{showTime(item.time)}</b>{:else}<i class="task"></i>{/if}<span>{item.time ? item.title : shortLine(item)}</span>
           </span>
         {/each}
         {#if items.length > lines}<span class="more">+{items.length - lines} more</span>{/if}
@@ -66,11 +67,11 @@
   .cell.other :global(.mark) { opacity: 0.45; }
   .cell:hover:not(.other) { background: var(--accent-sky-soft); }
   .top { display: flex; align-items: center; justify-content: space-between; margin: -2px 0 0 -4px; }
-  .chip { padding: 1px 6px; border-radius: 4px; background: var(--accent-sky); font: 900 9px/1.5 var(--font-text); color: var(--ink-on-fill); letter-spacing: 0.4px; }
+  .chip { padding: 1px 6px; border-radius: 4px; background: var(--accent-sky); font: 900 12px/1.5 var(--font-text); color: var(--ink-on-fill); letter-spacing: 0.4px; }
   .line { display: flex; align-items: center; gap: 5px; min-width: 0; font: 600 12px/1.45 var(--font-text); color: var(--ink-primary); }
   .line span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .line b { flex: none; font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .line.ritual, .line.ritual b { color: var(--ritual-deep); }
   .task { flex: none; width: 6px; height: 6px; margin: 0 2px; transform: rotate(45deg); border: 1.3px solid var(--ink-secondary); border-radius: 1px; }
-  .more { font: 700 11px var(--font-text); color: var(--ink-placeholder); }
+  .more { font: 700 12px var(--font-text); color: var(--ink-placeholder); }
 </style>

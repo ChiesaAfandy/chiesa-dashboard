@@ -66,8 +66,8 @@
     <span class="ring" aria-hidden="true"></span>
     <span class="text">{routine.text}</span>
     <span class="actions">
-      <ActionDiamond label="II" title={paused ? 'Resume' : 'Pause'} onclick={() => ctx.run('routine.pause', { id: routine.id })} />
-      <ActionDiamond label="✎" title="Edit" onclick={() => onedit(true)} />
+      <ActionDiamond icon={paused ? 'play' : 'pause'} title={paused ? 'Resume' : 'Pause'} onclick={() => ctx.run('routine.pause', { id: routine.id })} />
+      <ActionDiamond icon="pencil-simple" title="Edit" onclick={() => onedit(true)} />
     </span>
     {#if !bare}<div class="strip" aria-label="Last 14 days">
       {#each days as day (day.date)}

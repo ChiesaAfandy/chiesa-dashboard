@@ -7,4 +7,5 @@ Key rules in one breath:
 - Surfaces have four kinds (light, pinned, modal, page): `src/core/rules/surfaces.ts`. A new surface picks a kind and gets a test.
 - Modules change the screen only through verbs; `ctx.view` is read-only. Data changes only through commands (with Undo).
 - No permanent hint text; tokens only; every clickable thing is a shared component (from R2).
+- **Professional app rules (compass §11):** permissions per window with a test, no browser behaviour, CSP on, close hides, tray per Windows, scaled to any monitor, Shown / Stepped back / Hidden, Phosphor icons only, type ≥ 12 px (white on sky stays, Chiesa 20 Nov), one word one action, Tooltip part, keyboard for everything.
 - Checks before delivery: `npx svelte-check --tsconfig ./tsconfig.app.json --threshold warning`, `npx vitest run`, `npm run audit:layout`, `cargo check` in `src-tauri`.

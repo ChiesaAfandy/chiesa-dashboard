@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   import TitleTag from '../../ui/TitleTag.svelte';
   // Focus's widget: a thin strip under the Today card (Figma page 4, "Focus
   // card · round 2", option A), opened by the Focus diamond by the clock (or
@@ -99,7 +100,7 @@
     {#if phase === 'idle'}
       <span class="anchor grow">
         <button class="pick task" class:none={!task} onclick={() => (menu = menu === 'task' ? null : 'task')} title={task?.text ?? 'No task'}>
-          <i class="dia" class:on={!!task}></i>{#if rank}<b>{rank}</b>{/if}<span class="text">{task?.text ?? 'No task'}</span><span class="caret">▾</span>
+          <i class="dia" class:on={!!task}></i>{#if rank}<b>{rank}</b>{/if}<span class="text">{task?.text ?? 'No task'}</span><span class="caret"><Icon name="caret-down" size={12} weight="bold" /></span>
         </button>
         {#if menu === 'task'}
           <Popover title="Work on" width={340} onclose={() => (menu = null)}>
@@ -123,7 +124,7 @@
         {/if}
       </span>
       <span class="anchor">
-        <button class="pick" onclick={() => (menu = menu === 'length' ? null : 'length')}>{lengthName}<span class="caret">▾</span></button>
+        <button class="pick" onclick={() => (menu = menu === 'length' ? null : 'length')}>{lengthName}<span class="caret"><Icon name="caret-down" size={12} weight="bold" /></span></button>
         {#if menu === 'length'}
           <Popover title="Length" width={200} onclose={() => (menu = null)}>
             <div class="menu">
@@ -140,15 +141,15 @@
           </Popover>
         {/if}
       </span>
-      <button class="fill" onclick={start}>Start</button>
+      <button class="btn small main" onclick={start}>Start</button>
     {:else if phase === 'running' || phase === 'paused'}
       <span class="current grow" title={s.task?.text}><i class="dia on"></i><span class="text">{s.task?.text ?? (s.mode === 'stopwatch' ? 'Stopwatch' : 'Focus')}</span></span>
-      {#if phase === 'paused'}<button class="fill" onclick={() => ctx.focus.resume()}>Resume</button>{:else}<button class="fill" onclick={() => ctx.focus.pause()}>Pause</button>{/if}
-      <button onclick={() => ctx.focus.stop()}>{s.mode === 'stopwatch' ? 'Stop & log' : 'Stop'}</button>
-      {#if s.mode !== 'stopwatch'}<button onclick={() => ctx.focus.addMinutes(5)} title="5 more minutes">+5</button>{/if}
+      {#if phase === 'paused'}<button class="btn small main" onclick={() => ctx.focus.resume()}>Resume</button>{:else}<button class="btn small main" onclick={() => ctx.focus.pause()}>Pause</button>{/if}
+      <button class="btn small" onclick={() => ctx.focus.stop()}>{s.mode === 'stopwatch' ? 'Stop & log' : 'Stop'}</button>
+      {#if s.mode !== 'stopwatch'}<button class="btn small" onclick={() => ctx.focus.addMinutes(5)} title="5 more minutes">+5</button>{/if}
     {:else if phase === 'break'}
       <span class="current grow purple"><span class="text">break · {clockText(focus.shown)} left</span></span>
-      <button onclick={() => ctx.focus.dismiss()}>Skip break</button>
+      <button class="btn small" onclick={() => ctx.focus.dismiss()}>Skip break</button>
     {:else}
       <span class="grow"></span>
     {/if}
@@ -170,25 +171,27 @@
       <span class="meta label-s">{runLine}</span>
     {/if}
     <button class="btn small quiet open" onclick={() => ctx.peek('focus')}>Open ›</button>
-    <button class="x" onclick={close} aria-label="Close Focus" title="Close (the timer keeps running in the clock)">✕</button>
+    <button class="btn small quiet x" onclick={close} aria-label="Close Focus" title="Close (the timer keeps running in the clock)"><Icon name="x" size={13} weight="bold" /></button>
   </div>
 </section>
 
 <style>
+  /* A clickable card answers the mouse (audit I8). */
+  .card { transition: box-shadow var(--motion-fast), translate var(--motion-fast); }
+  .card:hover { box-shadow: var(--shadow-panel); translate: 0 -1px; }
   .head-tag { flex: none; display: inline-flex; margin-right: 8px; }
   .card { cursor: pointer; padding: 16px 20px 10px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-card); animation: rise var(--motion-base) ease-out; }
   .row { display: flex; align-items: center; gap: 8px; }
   .grow { flex: 1; min-width: 0; }
   .anchor { position: relative; display: flex; }
 
-  button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
-  button:hover { border-color: var(--action); }
-  button.fill { color: var(--ink-on-fill); background: var(--action); border-color: var(--action); font-weight: 700; }
+  .pick, .option { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
+  .pick:hover { border-color: var(--action); }
   .pick { display: inline-flex; align-items: center; gap: 6px; }
   .pick.task { flex: 1; min-width: 0; border: 1.5px solid var(--action); background: var(--action-soft); }
   .pick.task.none { border-color: var(--line-default); background: var(--bg-surface); color: var(--ink-secondary); }
   .pick b { font: 700 12px var(--font-text); color: var(--action-strong); }
-  .caret { font-size: 11px; color: var(--action-strong); }
+  .caret { font-size: 12px; color: var(--action-strong); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
   .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--action); border-radius: 2px; }
   .dia.on { background: var(--action); }
@@ -204,7 +207,7 @@
   .dias i.full { background: var(--action); border-color: var(--action); }
   .dias.reached i.full { background: var(--special-gold); border-color: var(--special-gold); }
   .open { margin-left: auto; }
-  .x { width: 24px; height: 24px; padding: 0; border-radius: 12px; font: 700 10px var(--font-text); color: var(--ink-secondary); }
+  .x { width: 28px; padding: 0; }
   .done { margin-top: 12px; }
 
   .menu { display: grid; gap: 2px; }

@@ -5,10 +5,10 @@
   //              the bookmark, the page's own left and right page
   //   right      the capture bar, the compass (clock + the other pages as
   //              diamonds, arrow keys too) and the page's widget
-  //   bottom     Settings · Ctrl+K search · Hide
+  //   bottom right  the system strip (Hide · Overlay · Settings), the same as on Home (App.svelte)
   // The page content comes from the Journal module (`full` and `widget`).
   // A page with `fullFrame: 'own'` (the Calendar) keeps only the top bar,
-  // the capture bar and the footer, and draws the rest itself.
+  // the capture bar and the system strip, and draws the rest itself.
   import { loaded, pageCtx } from '../../boot.svelte';
   import { intention } from '../../core/format/day';
   import { greeting } from '../../core/rules/time';
@@ -19,6 +19,8 @@
   import CaptureBar from './CaptureBar.svelte';
   import LevelBar from '../../ui/LevelBar.svelte';
   import Compass from './Compass.svelte';
+  import Diamond from '../../ui/Diamond.svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   // The Book belongs to one module at a time: the one whose full page is open
   // (`ui.book.module`, or the first module that has this page). Its ribbons
@@ -69,7 +71,8 @@
 {#if ui.book && page}
   <div class="book-screen" class:ritual={!!ritual} style:view-transition-name="level-{module?.def.id ?? 'journal'}">
     <div class="topbar" data-hit>
-      <button class="home" onclick={() => (ui.book = null)}><span class="house"></span>Home{ui.book.back ? '' : ' · Esc'}</button>
+      <!-- The same Home key as the dock (audit I2), not a plain button. -->
+      <Diamond size={64} keycap tone="sky" label="Home" title={ui.book.back ? 'Home' : 'Home · Esc'} onclick={() => (ui.book = null)}><Icon name="house" size={18} weight="bold" /></Diamond>
       <LevelBar ctx={pageCtx} level={3} module={module?.def.id} />
       <div class="hello">
         <p class="greet">{greeting(clock.now)[0].toUpperCase() + greeting(clock.now).slice(1)}, {settings.name}</p>
@@ -111,11 +114,6 @@
       </div>
     {/if}
 
-    <footer class="foot" data-hit>
-      <button onclick={() => pageCtx.open('tools', 'settings')}><span class="gear"></span>Settings</button>
-      <button onclick={() => capture?.focus()}>⌕ Ctrl+K search</button>
-      <button onclick={() => (ui.book = null)}>— Hide</button>
-    </footer>
   </div>
 {/if}
 
@@ -123,10 +121,6 @@
   .own-capture { position: absolute; left: 1288px; top: 24px; width: 560px; }
   .book-screen { position: absolute; inset: 0; animation: open var(--motion-slow) ease-out; }
   .topbar { position: absolute; left: 72px; top: 24px; display: flex; align-items: center; gap: 16px; }
-  .home { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
-  .home:hover { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
-  .house { width: 14px; height: 12px; border: 1.4px solid var(--ink-primary); border-top: none; position: relative; margin-top: 4px; }
-  .house::before { content: ''; position: absolute; left: -2px; top: -6px; width: 14px; height: 14px; transform: scaleY(0.6) rotate(45deg); border-left: 1.4px solid var(--ink-primary); border-top: 1.4px solid var(--ink-primary); }
   .hello p { margin: 0; }
   .greet { font: 500 21px/1.2 var(--font-title); }
   .intent { font: 500 13px var(--font-text); color: var(--ink-secondary); }
@@ -166,9 +160,5 @@
   .widget { position: absolute; left: 0; top: 676px; width: 560px; }
   .saves { position: absolute; left: 60px; top: 690px; font: 500 20px/1.5 var(--font-text); color: var(--ink-secondary); }
 
-  .foot { position: absolute; left: 72px; bottom: 20px; display: flex; gap: 36px; }
-  .foot button { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0; border: none; background: none; cursor: pointer; font: 500 13px var(--font-text); color: var(--ink-secondary); }
-  .foot button:hover { color: var(--ink-primary); }
-  .gear { width: 12px; height: 12px; border: 1.4px solid currentColor; border-radius: 50%; outline: 2px dotted currentColor; outline-offset: 0; }
   @keyframes open { from { opacity: 0; transform: translateY(10px) scale(0.99); } }
 </style>

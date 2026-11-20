@@ -1,10 +1,11 @@
 <script lang="ts">
-  // A small diamond button for row actions: ① › ✕ # ✎.
-  let { label, title, active = false, onclick }: { label: string; title: string; active?: boolean; onclick: () => void } = $props();
+  // A small diamond button for row actions (Top 3, move, cancel, tag, edit), with a Phosphor icon.
+  import Icon from '../../../ui/Icon.svelte';
+  let { icon, title, active = false, onclick }: { icon: string; title: string; active?: boolean; onclick: () => void } = $props();
 </script>
 
 <button class="act" class:active {title} aria-label={title} tabindex="-1" onclick={(event) => { event.stopPropagation(); onclick(); }}>
-  <span>{label}</span>
+  <span><Icon name={icon} size={13} weight="bold" /></span>
 </button>
 
 <style>
@@ -19,7 +20,7 @@
     border-radius: 3px;
     transition: background var(--motion-fast), border-color var(--motion-fast);
   }
-  .act span { position: relative; font: 700 12px/1 var(--font-text); }
+  .act span { position: relative; display: grid; place-items: center; }
   .act:hover::before, .active::before { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
   .act:hover, .active { color: var(--accent-sky-deep); }
 </style>

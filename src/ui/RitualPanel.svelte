@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
   // The frame every ritual uses (Figma "Close the day · 1–4", "Month start",
   // "Catch up"): a glass panel under the Today card, so the header and Today
   // stay visible. Header: the ritual's diamond, title and meta, the steps as
@@ -6,7 +7,7 @@
   import type { Snippet } from 'svelte';
 
   let {
-    icon = '☾',
+    icon = 'moon-stars',
     title,
     meta = '',
     step = 0,
@@ -33,7 +34,7 @@
 
 <section class="ritual" class:late data-hit aria-label={title}>
   <header>
-    <span class="icon" aria-hidden="true"><span>{icon}</span></span>
+    <span class="icon" aria-hidden="true"><span><Icon name={icon} size={14} weight="bold" /></span></span>
     <h2>{title}</h2>
     {#if meta}<span class="meta">{meta}</span>{/if}
     <span class="grow"></span>
@@ -48,7 +49,7 @@
         <span>{step} of {steps.length} · {steps[step - 1]}</span>
       </div>
     {/if}
-    <button class="btn small close" onclick={onclose}>✕ Close <kbd>Esc</kbd></button>
+    <button class="btn small close" onclick={onclose}><Icon name="x" size={13} weight="bold" />Close <kbd>Esc</kbd></button>
   </header>
   <div class="body">{@render children()}</div>
   <footer>{@render footer()}</footer>
@@ -78,7 +79,7 @@
   .late header { margin: 0; padding: 18px 24px 14px; background: var(--soft); }
   .icon { position: relative; width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
   .icon::before { content: ''; position: absolute; inset: 4.4px; transform: rotate(45deg); background: var(--tone); border-radius: 4px; }
-  .icon span { position: relative; color: var(--ink-on-fill); font: 700 12px/1 var(--font-text); }
+  .icon span { position: relative; display: grid; color: var(--ink-on-fill); }
   h2 { margin: 0; font: 400 21px/1.2 var(--font-title); color: var(--ink-primary); }
   .meta { font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .late .meta { color: var(--signal-red); }
@@ -100,6 +101,8 @@
   footer :global(.link) { padding: 0; border: none; background: none; cursor: pointer; font: 600 13px var(--font-text); color: var(--deep); }
   footer :global(.link[aria-disabled='true']) { cursor: default; opacity: 0.7; }
   footer :global(.spacer) { flex: 1; }
+  /* Close the day and the other rituals: Keycap buttons in the ritual's colour (audit R4c 9). */
+  footer { --button-main-bg: var(--tone); --button-main-edge: var(--deep); --action: var(--tone); --action-soft: color-mix(in srgb, var(--tone) 14%, white); --action-strong: var(--deep); }
   footer :global(.next) { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: none; background: none; cursor: pointer; font: 700 14px var(--font-text); color: var(--deep); }
   footer :global(.next i) { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-style: normal; color: var(--ink-on-fill); }
   footer :global(.next i::before) { content: ''; position: absolute; inset: 5px; transform: rotate(45deg); background: var(--tone); border-radius: 4px; box-shadow: 0 4px 10px rgb(138 123 239 / 0.35); }

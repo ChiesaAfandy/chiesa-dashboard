@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   // The right column of every Calendar full page (Figma 120, 125, 126): the
   // picked day big (its lines, "On this day, a year ago", open in the
   // Journal), and the widget under it.
@@ -34,7 +36,7 @@
       <p class="chips">
         <span class="chip">{items.filter((i) => !i.ritual).length} planned</span>
         {#if items.some((i) => i.ritual)}<span class="chip ritual">{items.filter((i) => i.ritual).length} ritual</span>{/if}
-        {#if info?.closed}<span class="chip ritual">✓ closed</span>{/if}
+        {#if info?.closed}<span class="chip ritual"><Icon name="check" size={11} weight="bold" /> closed</span>{/if}
       </p>
     </div>
   </div>
@@ -48,7 +50,7 @@
   {#if yearAgo.length}
     <div class="ago">
       <p class="label">On this day, a year ago</p>
-      {#each yearAgo.slice(0, 2) as item}<p class="line">{item.time ? `${item.time} ` : ''}{item.title}</p>{/each}
+      {#each yearAgo.slice(0, 2) as item}<p class="line">{item.time ? `${showTime(item.time)} ` : ''}{item.title}</p>{/each}
     </div>
   {/if}
   {#if journal}<button class="open" onclick={openDay}>Open {weekday.slice(0, 3)} {Number(day.slice(8))} in the Journal ›</button>{/if}

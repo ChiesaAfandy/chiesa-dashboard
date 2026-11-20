@@ -101,7 +101,7 @@
     {#each Object.keys(LOG_GROUPS) as g}
       <button class="chip" class:off={!show.includes(g)} onclick={() => toggle(g)}><i style:background={CHIP[g]}></i>{g}</button>
     {/each}
-    <input bind:value={query} placeholder="⌕  Filter the log…" aria-label="Filter the log" />
+    <input bind:value={query} placeholder="Filter the log…" aria-label="Filter the log" />
   </div>
   <div class="scroll">
     <ActivityLog actions={inMonth} {dates} today={ctx.today} dayStartsAt={ctx.clock.dayStartsAt} {closed} {everything} {show} {query} onopen={openDay} />

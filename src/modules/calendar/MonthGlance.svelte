@@ -40,9 +40,9 @@
 
 <style>
   .glance { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 6px; }
-  .wd { font: 800 11px var(--font-text); color: var(--ink-placeholder); }
+  .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
   .wd.sun { color: var(--signal-red); }
   .cell { border: none; background: none; padding: 0; cursor: pointer; }
   .cell:disabled { cursor: default; }
-  .legend { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; font: 600 11px var(--font-text); color: var(--ink-placeholder); }
+  .legend { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
 </style>

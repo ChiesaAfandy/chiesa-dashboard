@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   import CloseButton from '../../ui/CloseButton.svelte';
   // The Calendar's panel (level 2, Figma 119/122): glass, 840 × 834, over the
@@ -45,9 +46,9 @@
     <h2>{title}</h2>
     {#if nav}
       <span class="navs">
-        <button class="round" onclick={nav.back} aria-label="Before">‹</button>
-        <button class="round wide" disabled={nav.atToday} onclick={nav.today}>Today</button>
-        <button class="round" onclick={nav.next} aria-label="After">›</button>
+        <button class="btn small" onclick={nav.back} aria-label="Before"><Icon name="caret-left" size={13} weight="bold" /></button>
+        <button class="btn small" disabled={nav.atToday} onclick={nav.today}>Today</button>
+        <button class="btn small" onclick={nav.next} aria-label="After"><Icon name="caret-right" size={13} weight="bold" /></button>
       </span>
     {/if}
     <span class="grow"></span>
@@ -79,10 +80,6 @@
   .icon { width: 14px; height: 14px; margin: 0 8px 0 4px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 2px; }
   h2 { margin: 0; font: 500 21px/1 var(--font-title); white-space: nowrap; }
   .grow { flex: 1; }
-  .round { width: 30px; height: 30px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 15px var(--font-text); color: var(--ink-primary); }
-  .round.wide { width: 60px; font-size: 12px; }
-  .round:disabled { color: var(--ink-placeholder); cursor: default; }
-  .round:hover:not(:disabled) { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
   .body { flex: 1; min-height: 0; position: relative; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 </style>

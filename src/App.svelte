@@ -16,12 +16,15 @@
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';
   import NotSaved from './features/shell/NotSaved.svelte';
-  import { device } from './state/settings.svelte';
+  import { device, settings } from './state/settings.svelte';
+  import { timeFormat } from './core/rules/showtime.svelte';
   import { clock } from './state/clock.svelte';
   import { back, dismissPress, report, ui, undoLast } from './state/ui.svelte';
   import Problem from './ui/Problem.svelte';
   import Toast from './ui/Toast.svelte';
   import ContextMenu from './features/shell/ContextMenu.svelte';
+  import SystemStrip from './features/home/SystemStrip.svelte';
+  import Tooltips from './ui/Tooltips.svelte';
 
   onMount(() => {
     // Errors outside rendering (timers, clicks, file reads) land on screen too.
@@ -130,13 +133,22 @@
     dismissPress(inside, modules, sides);
   }
 
+  // One time format everywhere (audit R4c 7): the 12/24-hour setting reaches every list.
+  $effect(() => { timeFormat.hour24 = !!settings.clock.hour24; });
+
   // Home's zones as CSS variables (core/rules/layout.ts, docs/HOME-LAYOUT.md).
   applyLayoutVars();
+
+  // It fits any monitor (compass §11 rule 6): the screen is designed at 1920 × 1080 CSS px;
+  // with Windows scaling (125 %…) or another resolution the whole stage is zoomed to fit,
+  // so nothing is cut off. Rust re-places the window when monitors change.
+  let viewport = $state({ w: window.innerWidth, h: window.innerHeight });
+  const fit = $derived(Math.min(viewport.w / 1920, viewport.h / 1080));
 </script>
 
-<svelte:window {onkeydown} onpointerdowncapture={onpress} onclickcapture={onclickcapture} />
+<svelte:window {onkeydown} onpointerdowncapture={onpress} onclickcapture={onclickcapture} onresize={() => (viewport = { w: window.innerWidth, h: window.innerHeight })} />
 
-<main class:overlay={ui.overlay} class:faded={ui.faded}>
+<main class:overlay={ui.overlay} class:faded={ui.faded} class:hidden={ui.overlay && ui.hidden} style:zoom={fit}>
   {#if ui.stage === null && slow}
     <p class="starting" data-hit>Still starting… waiting on {ui.starting}.</p>
   {/if}
@@ -153,11 +165,13 @@
         <PanelHost side="right" />
         <ToolHost />
       {/if}
+      <SystemStrip />
       <RitualHost />
       <ReminderCard />
       <NotSaved />
       <Toast />
       <ContextMenu />
+      <Tooltips />
       {#snippet failed(_error, reset)}
         <Problem text={ui.problem ?? 'Unknown error'} fatal onclose={() => { ui.problem = null; ui.book = null; reset(); }} />
       {/snippet}
@@ -179,11 +193,17 @@
     background: linear-gradient(180deg, #dff4fd 0%, #f4f8fc 42%, #fbfbfd 100%);
   }
   main.overlay { background: transparent; }
-  main > :global(*) { transition: opacity 400ms ease-out; }
-  /* Ambient mode (state/fade): everything steps back except the clock and the pill, which shrink into their corner. */
-  main.faded > :global(*:not([data-ambient])) { opacity: 0; transition-duration: 200ms; pointer-events: none; }
+  main > :global(*) { transition: opacity 400ms ease-out, scale 400ms ease-out; }
+  /* Stepped back (state/fade; Figma "R4c+ · App audit" Q2 B): after a click on the app behind
+     everything dims and shrinks a little, clicks go behind; the clock and the pill shrink
+     into their corner. Back after a few seconds or when you rest on the clock. */
+  main.faded > :global(*:not([data-ambient])) { opacity: 0.28; scale: 0.97; transition-duration: 200ms; pointer-events: none; }
   main > :global([data-ambient]) { transition: opacity 400ms ease-out, transform 400ms ease-out; transform-origin: left bottom; }
-  main.faded > :global([data-ambient]) { opacity: 0.85; transform: scale(0.82); }
+  main.faded > :global([data-ambient]) { opacity: 0.9; transform: scale(0.82); }
+  /* Hidden (Q2 A): only the Show key stays (the Hide key of the system strip). */
+  main.hidden > :global(*) { opacity: 0; pointer-events: none; transition-duration: 160ms; }
+  main.hidden > :global(.strip) { opacity: 0.75; pointer-events: auto; }
+  main.hidden :global(.strip .key:not([data-show-key])) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { main > :global(*) { transition: none !important; } }
   .starting {
     position: absolute;

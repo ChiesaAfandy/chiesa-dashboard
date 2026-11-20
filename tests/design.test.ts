@@ -57,3 +57,20 @@ describe('parts (R4b)', () => {
     expect(own).toEqual([]);
   });
 });
+
+describe('look (compass §11 rules 9 and 10)', () => {
+  const sources = () => svelte(['src/features', 'src/modules', 'src/ui', 'src/kit']).map((f) => [f, readFileSync(f, 'utf8')] as const);
+  it('no text characters used as icons (Phosphor via Icon, journal marks via Mark)', () => {
+    const ICON_CHARS = /[◷⤢✕⇄☾✎✦⌕▾↻⌂①▶▣]/;
+    const bad = sources()
+      .map(([f, s]) => [f, s.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '')] as const)
+      .filter(([, m]) => ICON_CHARS.test(m))
+      .map(([f, m]) => `${f}: ${m.match(ICON_CHARS)?.[0]}`);
+    expect(bad).toEqual([]);
+  });
+  it('no text smaller than 12 px', () => {
+    const small = [...sources(), ...['src/ui/tokens.css', 'src/ui/controls.css'].map((f) => [f, readFileSync(f, 'utf8')] as const)]
+      .flatMap(([f, s]) => [...s.matchAll(/(?:font-size:\s*|font:\s*(?:italic\s+)?\d{3}\s+)(\d+(?:\.\d+)?)px/g)].filter((m) => Number(m[1]) < 12).map((m) => `${f}: ${m[0]}`));
+    expect(small).toEqual([]);
+  });
+});

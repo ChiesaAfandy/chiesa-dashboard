@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   // The Today widget (Book, Month and Future pages): today's Top 3 with a
   // tick each, and the next thing with a time.
   import { counts, top3Slots } from '../../../core/format/day';
@@ -26,7 +28,7 @@
   {:else}
     <p class="none">No Top 3 today yet.</p>
   {/each}
-  {#if next}<div class="row next"><span class="rank clock">◷</span><span class="text">Next · {next.time} {next.text}</span><span class="soon">{next.soon}</span></div>{/if}
+  {#if next}<div class="row next"><span class="rank clock"><Icon name="clock" size={13} weight="bold" /></span><span class="text">Next · {showTime(next.time)} {next.text}</span><span class="soon">{next.soon}</span></div>{/if}
 </WidgetCard>
 
 <style>

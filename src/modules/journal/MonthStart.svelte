@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // Month start (Figma "Month start · 1–3", "Hello, December"). Nothing is
   // written until "Start <month>", then one command does it all (one Undo).
   // "Later" keeps the reminder.
@@ -65,7 +66,7 @@
   const CARRY: Array<[CarryChoice, string]> = [['carry', 'carry over'], ['someday', 'someday'], ['drop', 'drop']];
 </script>
 
-<RitualPanel icon="✦" title="Hello, {name}" meta="Month start · about a minute" {step} steps={STEPS} onclose={() => ctx.close()}>
+<RitualPanel icon="sparkle" title="Hello, {name}" meta="Month start · about a minute" {step} steps={STEPS} onclose={() => ctx.close()}>
   {#if step === 1}
     {#if lastOpen.length}
       <h3>{lastName} left {lastOpen.length} month {lastOpen.length === 1 ? 'task' : 'tasks'} open</h3>
@@ -114,7 +115,7 @@
       {#each running as routine (routine.id)}
         {@const rhythm = rhythms[routine.id!] ?? routine.rhythm ?? 'daily'}
         <div class="choice">
-          <span class="loop" aria-hidden="true">↻</span>
+          <span class="loop" aria-hidden="true"><Icon name="arrows-clockwise" size={12} weight="bold" /></span>
           <span class="text">{routine.text} · {rhythmLabel(parseRhythm(rhythm)).toLowerCase()}</span>
           <span class="choices">
             <button class:on={!pause.includes(routine.id!) && changing !== routine.id} onclick={() => { pause = pause.filter((id) => id !== routine.id); changing = null; }}>keep</button>
@@ -130,13 +131,13 @@
   {/if}
 
   {#snippet footer()}
-    <button class="quiet" onclick={() => ctx.close()}>Later</button>
+    <button class="btn small" onclick={() => ctx.close()}>Later</button>
     <span class="spacer"></span>
-    {#if step > 1}<button class="quiet" onclick={() => (step -= 1)}>‹ Back</button>{/if}
+    {#if step > 1}<button class="btn small" onclick={() => (step -= 1)}>‹ Back</button>{/if}
     {#if step < 3}
-      <button class="next" onclick={() => (step += 1)}>Next <i><b>›</b></i></button>
+      <button class="btn main" onclick={() => (step += 1)}>Next ›</button>
     {:else}
-      <button class="next" onclick={finish}>Start {name} <i><b>✓</b></i></button>
+      <button class="btn main" onclick={finish}><Icon name="check" size={14} weight="bold" />Start {name}</button>
     {/if}
   {/snippet}
 </RitualPanel>

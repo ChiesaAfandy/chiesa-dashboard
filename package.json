@@ -13,6 +13,7 @@
     "audit:layout": "node tools/layout-audit.cjs"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tauri-apps/cli": "^2.12.4",
     "@tsconfig/svelte": "^5.0.8",

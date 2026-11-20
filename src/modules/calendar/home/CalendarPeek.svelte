@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   // The Calendar's peek pages (level 1, Figma 118), under its widget:
   // In the order of the tabs:
   //   glance    Month: the month at a glance, deeper sky = more planned
@@ -80,7 +82,7 @@
       <button class="band row" class:today={d.date === today} class:past={d.date < today} class:picked={d.date === picked} onclick={() => choose(d.date, () => ctx.open('calendar', 'week', d.date))}>
         <DateMark num={Number(d.date.slice(8))} today={d.date === today} closed={d.closed} size={22} dim={d.date < today} />
         <b>{shortDate(d.date).replace(/ \w+$/, '')}</b>
-        <span class="sum">{d.items.length ? d.items.map((i) => (i.time ? `${i.time} ${i.title}` : i.title)).join(' · ') : 'free'}</span>
+        <span class="sum">{d.items.length ? d.items.map((i) => (i.time ? `${showTime(i.time)} ${i.title}` : i.title)).join(' · ') : ''}</span>
       </button>
     {/each}
   </div>
@@ -94,9 +96,9 @@
         <span class="dname">{shortDate(d.date).replace(/ \w+$/, '')}</span>
         {#if d.all}
           <span class="facts">
-            {#if d.done}<i class="done">✓ {d.done} done</i>{/if}
+            {#if d.done}<i class="done"><Icon name="check" size={11} weight="bold" /> {d.done} done</i>{/if}
             {#if d.added}<i>+ {d.added} added</i>{/if}
-            {#if d.focus}<i class="focus">◷ {d.focus} min focus</i>{/if}
+            {#if d.focus}<i class="focus"><Icon name="timer" size={11} weight="bold" /> {d.focus} min focus</i>{/if}
           </span>
         {:else}
           <span class="facts quiet">{d.date === today ? 'nothing yet' : 'a quiet day'}</span>
@@ -142,7 +144,7 @@
   .facts .focus { color: var(--ritual-deep); }
   .facts.quiet { color: var(--ink-placeholder); }
   .glance { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; }
-  .wd { font: 800 11px var(--font-text); color: var(--ink-placeholder); }
+  .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
   .cell { border: none; background: none; padding: 0; cursor: pointer; border-radius: 8px; }
   /* The day the other side follows (⇄ linked). */
   .picked.picked { outline: 2px solid var(--accent-sky); outline-offset: 1px; }

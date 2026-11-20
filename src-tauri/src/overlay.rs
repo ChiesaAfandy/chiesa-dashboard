@@ -43,7 +43,7 @@ impl Rect {
 
 #[derive(Default)]
 pub struct Overlay {
-    enabled: Mutex<bool>,
+    pub(crate) enabled: Mutex<bool>,
     rects: Mutex<Vec<Rect>>,
 }
 
@@ -55,6 +55,11 @@ pub fn set_hit_rects(state: State<Overlay>, rects: Vec<Rect>) {
 #[tauri::command]
 pub fn set_overlay(app: AppHandle, state: State<Overlay>, enabled: bool) {
     *state.enabled.lock().unwrap() = enabled;
+    // Hidden in overlay mode is drawn by the UI; leaving overlay mode shows the dashboard again.
+    if !enabled {
+        *app.state::<crate::visibility::Visibility>().hidden.lock().unwrap() = false;
+    }
+    crate::tray::sync(&app);
     if let Some(window) = app.get_webview_window("main") {
         if !enabled {
             let _ = window.set_ignore_cursor_events(false);

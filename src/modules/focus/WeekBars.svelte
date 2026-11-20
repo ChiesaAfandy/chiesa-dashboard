@@ -24,7 +24,7 @@
   i { width: 100%; max-width: 42px; border-radius: 8px; background: #9fdcf5; }
   i.none { background: var(--line-soft); }
   .today i:not(.none) { background: var(--action); }
-  .v { font: 700 10px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
-  .d { font: 700 11px var(--font-text); color: var(--ink-placeholder); }
+  .v { font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .d { font: 700 12px var(--font-text); color: var(--ink-placeholder); }
   .today .d { color: var(--action-strong); }
 </style>

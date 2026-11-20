@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../../ui/Icon.svelte';
   // The Someday widget (Book, Routines page): four ideas, shuffled on request.
   import type { PageProps } from '../../../core/modules';
   import WidgetCard from '../parts/WidgetCard.svelte';
@@ -14,7 +15,7 @@
 </script>
 
 <WidgetCard icon="cloud" title="Someday">
-  {#snippet aside()}{ideas.length} ideas · <button class="shuffle" onclick={() => (seed += 13)}>shuffle ↻</button>{/snippet}
+  {#snippet aside()}{ideas.length} ideas · <button class="shuffle" onclick={() => (seed += 13)}>Shuffle <Icon name="shuffle" size={12} weight="bold" /></button>{/snippet}
   {#each shown as { entry } (entry.id)}
     <div class="row"><span class="text">{entry.text}</span><button class="plan" onclick={() => ctx.openFull('someday')}>plan it</button></div>
   {:else}

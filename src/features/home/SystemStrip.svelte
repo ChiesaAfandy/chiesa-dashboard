@@ -1,29 +1,24 @@
 <script lang="ts">
-  // The system strip (decided 20 Nov, Figma page 4 "R3 · Home", option B): the three
-  // things about the dashboard itself, on the bottom-right screen edge (the edge stops
-  // the mouse, so they are easy to hit).
-  //   Hide      overlay mode: step back now (ambient mode) until you rest the mouse on
-  //             the clock; window mode: minimise the window.
+  // The system strip (decided 20 Nov, Figma "R3 · Home", option B): the three things about
+  // the dashboard itself, on the bottom-right screen edge. It stays on every screen
+  // (Home and full pages), in the same place (compass §11; audit I2).
+  //   Hide      a toggle (compass §11 rule 8). Overlay mode: only this key stays, as
+  //             "Show" (an eye with a slash; red if something is late). Window mode:
+  //             the window minimises. Also from the tray and Ctrl+Alt+H.
   //   Overlay   overlay mode on/off.
   //   Settings  opens Settings.
   // A WAI-ARIA toolbar: one Tab stop, ← → move between the three.
-  import { getCurrentWindow } from '@tauri-apps/api/window';
-  import { isTauri } from '@tauri-apps/api/core';
   import { pageCtx } from '../../boot.svelte';
-  import { hideNow } from '../../state/fade.svelte';
+  import { toggleHidden } from '../../state/fade.svelte';
   import { setOverlayMode, ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
 
   let focused = $state(0);
-  function hide() {
-    if (ui.overlay) hideNow();
-    else if (isTauri()) void getCurrentWindow().minimize();
-  }
   const items = $derived([
-    { label: 'Hide', title: ui.overlay ? 'Step back until you rest the mouse on the clock' : 'Minimise the dashboard', icon: 'eye', run: hide },
-    { label: 'Overlay', title: ui.overlay ? 'Overlay mode is on: turn it off' : 'Turn overlay mode on', icon: 'layers', run: () => setOverlayMode(!ui.overlay), on: ui.overlay },
-    { label: 'Settings', title: 'Settings', icon: 'gear', run: () => pageCtx.open('tools', 'settings') },
+    { id: 'hide', label: ui.hidden ? 'Show' : 'Hide', title: ui.hidden ? 'Show the dashboard · Ctrl+Alt+H' : 'Hide the dashboard · Ctrl+Alt+H', icon: ui.hidden ? 'eye-slash' : 'eye', run: () => void toggleHidden(), pressed: ui.hidden },
+    { id: 'overlay', label: 'Overlay', title: ui.overlay ? 'Overlay mode is on: turn it off' : 'Turn overlay mode on', icon: 'stack', run: () => setOverlayMode(!ui.overlay), pressed: ui.overlay },
+    { id: 'settings', label: 'Settings', title: 'Settings', icon: 'gear-six', run: () => pageCtx.open('tools', 'settings') },
   ]);
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -34,11 +29,14 @@
 </script>
 
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div class="strip" data-hit role="toolbar" aria-label="Dashboard" tabindex={-1} {onkeydown}>
-  {#each items as item, i}
-    <Diamond size={60} keycap below tone={item.on ? 'soft' : 'glass'} label={item.label} title={item.title} tabindex={i === focused ? 0 : -1} onclick={item.run}>
-      <Icon name={item.icon} size={17} weight={2} />
-    </Diamond>
+<div class="strip" role="toolbar" aria-label="Dashboard" tabindex={-1} {onkeydown}>
+  {#each items as item, i (item.id)}
+    <span class="key" data-show-key={item.id === 'hide' ? '' : undefined}>
+      <Diamond size={60} keycap below tone={item.id === 'hide' && ui.hidden && ui.alert ? 'red' : item.pressed ? 'soft' : 'glass'} label={item.label} title={item.title}
+        pressed={item.pressed} tabindex={i === focused ? 0 : -1} onclick={item.run}>
+        <Icon name={item.icon} size={18} weight="bold" />
+      </Diamond>
+    </span>
   {/each}
 </div>
 

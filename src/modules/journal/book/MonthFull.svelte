@@ -86,7 +86,7 @@
         {#each top as { entry } (entry.id)}
           <JournalRow {entry} date={place} {ctx} rank={rankOf(entry.id)} inTop3={rankOf(entry.id) !== undefined} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
         {:else}
-          <p class="nothing">No Top 3 for the month yet. Hover a line in Also this month and press ①.</p>
+          <p class="nothing">No Top 3 for the month yet. Hover a line in Also this month and press T.</p>
         {/each}
         <Section title="Also this month" />
         {#each also as { entry } (entry.id)}

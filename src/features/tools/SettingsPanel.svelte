@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { invoke, isTauri } from '@tauri-apps/api/core';
+  import { toggleHidden } from '../../state/fade.svelte';
   // Settings (Figma "Settings · Panel", "· rituals, tags, notifications",
   // "· tags"): one tall glass sheet over a dimmed Home.
   //   Look · Overlay · Days and tags · each module's own part · Notifications · Shortcuts ·
@@ -30,6 +32,11 @@
   // Start with Windows lives in Windows itself (a Run entry), so it is read from there.
   let autostart = $state(false);
   onMount(() => void ctx.prefs.getAutostart().then((on) => (autostart = on)));
+  // Global keys another program already owns (compass §11; Rust registers them at start).
+  let taken = $state<Record<string, boolean>>({});
+  onMount(() => {
+    if (isTauri()) void invoke<[string, boolean][]>('shortcut_status').then((list) => (taken = Object.fromEntries(list.map(([name, ok]) => [name, !ok]))));
+  });
 
   // The reports folder and count, and the version (bottom of the panel).
   let place = $state<ReportPlace | null>(null);
@@ -71,29 +78,17 @@
   const sections = $derived(loaded.modules.flatMap((m) => m.settingsSections));
 </script>
 
-<div class="dim" aria-hidden="true"></div>
 <section class="settings" data-hit aria-label="Settings">
   <header>
     <Icon name="gear" size={18} />
     <h2>Settings</h2>
     <span class="grow"></span>
-    <button class="btn small close" onclick={() => ctx.close()}>✕ Close <kbd>Esc</kbd></button>
+    <button class="btn small close" onclick={() => ctx.close()}><Icon name="x" size={13} weight="bold" />Close <kbd>Esc</kbd></button>
   </header>
 
   <div class="body">
     <p class="group">Look</p>
-    <div class="row">
-      <span class="name">Theme</span>
-      <span class="pills">
-        <button class="btn small on">Light</button>
-        <button class="btn small" disabled title="Dark mode comes after v1">Dark</button>
-        <button class="btn small" disabled title="Comes with dark mode, after v1">Auto</button>
-      </span>
-    </div>
-    <div class="row">
-      <span class="name">Wallpaper<small>Your own picture behind everything (after v1)</small></span>
-      <button class="switch" role="switch" aria-checked="false" aria-label="Wallpaper" disabled></button>
-    </div>
+    <!-- Theme (Light · Dark · Auto) comes back with dark mode; no placeholders before (audit R4c 12). -->
     <div class="row">
       <span class="name">Reduce motion<small>Nothing slides, pops or fades</small></span>
       <button class="switch" class:on={device.reduceMotion} role="switch" aria-checked={device.reduceMotion} aria-label="Reduce motion"
@@ -107,9 +102,9 @@
         onclick={() => prefs.setDevice({ overlay: !device.overlay })}></button>
     </div>
     <div class="row">
-      <span class="name">Step back while you use the app behind<small>Only the clock and what's next stay, smaller. Rest the mouse on the clock to bring it back</small></span>
+      <span class="name">Step back while you use the app behind<small>Overlay mode: after a click on the app behind, the dashboard dims for a moment</small></span>
       <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Step back while you use the app behind">
-        <option value={0}>Never</option><option value={5}>for 5 s</option><option value={10}>for 10 s</option><option value={30}>for 30 s</option><option value={600}>until I come back</option>
+        <option value={0}>Never</option><option value={3}>for 3 s</option><option value={5}>for 5 s</option><option value={10}>for 10 s</option><option value={30}>for 30 s</option>
       </select>
     </div>
     <div class="row">
@@ -148,7 +143,7 @@
       <input class="time" value={shared.clock.dayStartsAt} maxlength="5" placeholder="hh:mm" onchange={(e) => setTime('dayStartsAt', e.currentTarget)} aria-label="A new day starts at" />
     </div>
     <div class="row">
-      <span class="name">Clock<small>How the clock on Home tells the time</small></span>
+      <span class="name">Time format<small>Every time on the dashboard, the clock too</small></span>
       <span class="pills">
         {#each [[false, '12 hour · 6.45 PM'], [true, '24 hour · 18.45']] as const as [h24, name]}
           <button class="btn small" class:on={!!shared.clock.hour24 === h24} onclick={() => void prefs.update((s) => void (s.clock.hour24 = h24))}>{name}</button>
@@ -183,8 +178,9 @@
     {#each sections as Section}<Section {ctx} />{/each}
 
     <p class="group">Shortcuts</p>
-    <div class="row"><span class="name">Capture from anywhere</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
-    <div class="row"><span class="name">Report a bug or idea<small>also: right-click → Report this…</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
+    <div class="row"><span class="name">Capture from anywhere{#if taken.capture}<small class="taken">Another program already uses this key</small>{/if}</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
+    <div class="row"><span class="name">Report a bug or idea<small>{taken.report ? 'Another program already uses this key' : 'also: right-click → Report this…'}</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
+    <div class="row"><span class="name">Hide or show the dashboard{#if taken.hide}<small class="taken">Another program already uses this key</small>{:else}<small>also: the tray icon</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleHidden()}>Ctrl + Alt + H ›</button></div>
     <div class="row"><span class="name">All shortcuts<small>or press ? anywhere on the dashboard</small></span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>Show ›</button></div>
 
     <p class="group">Files and safety</p>
@@ -237,7 +233,7 @@
 {#if tags}<TagManager {ctx} onclose={() => (tags = false)} />{/if}
 
 <style>
-  .dim { position: absolute; inset: 0; background: rgb(62 64 102 / 0.18); backdrop-filter: blur(3px); animation: fade var(--motion-base) ease-out; }
+  .taken { color: var(--attention); }
   .settings {
     position: absolute;
     left: var(--zone-edge);
@@ -273,11 +269,6 @@
   .body :global(.time) { width: 64px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
   .body :global(.time:hover), .body :global(.time:focus) { border-color: var(--line-default); background: var(--bg-surface); }
   .pills { display: flex; align-items: center; gap: 8px; }
-  .switch { position: relative; flex: none; width: 48px; height: 28px; padding: 0; border: none; border-radius: 14px; background: var(--line-strong); cursor: pointer; transition: background var(--motion-fast); }
-  .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: white; transition: transform var(--motion-fast); }
-  .switch.on { background: var(--accent-sky); }
-  .switch.on::after { transform: translateX(20px); }
-  .switch:disabled { opacity: 0.45; cursor: default; }
   .nudges { width: calc(100% - 8px); margin: 0 4px 8px; padding: 10px 12px; border: 1px solid var(--line-default); border-radius: 10px; background: var(--bg-surface); resize: vertical; font: 500 14px/1.6 var(--font-text); color: var(--ink-primary); }
   .restart.due { margin: 4px -12px 0; padding-left: 12px; padding-right: 12px; border-radius: 10px; background: var(--accent-sky-soft); }
 </style>

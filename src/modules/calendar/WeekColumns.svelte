@@ -35,7 +35,7 @@
             <span class="n">{item.title}</span>
           </button>
         {:else}
-          <span class="free">free</span>
+          <span class="free" aria-label="free"></span>
         {/each}
         {#if today && (cut === -1) && list.length}<p class="now">now {now}</p>{/if}
       </div>
@@ -60,10 +60,10 @@
   .card::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--c); }
   .card:hover { border-color: var(--accent-sky); }
   .card.ritual { background: var(--ritual-soft); border-color: #d9d3fb; }
-  .t { font: 800 11px var(--font-text); color: var(--accent-sky-deep); }
+  .t { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .t.todo { color: var(--ink-placeholder); }
   .ritual .t, .ritual .n { color: var(--ritual-deep); }
   .n { font: 600 13px/1.3 var(--font-text); color: var(--ink-primary); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .free { margin: 2px 6px; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
-  .now { margin: 0; padding-top: 4px; border-top: 2px solid var(--accent-sky); font: 800 11px var(--font-text); color: var(--accent-sky-deep); }
+  .now { margin: 0; padding-top: 4px; border-top: 2px solid var(--accent-sky); font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
 </style>

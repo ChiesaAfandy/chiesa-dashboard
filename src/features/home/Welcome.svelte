@@ -10,10 +10,19 @@
     ui.shelf = 'journal';
     showToast('These are your journal pages. Esc closes the menu.');
   }
+  const focusFirst = (node: HTMLElement) => void queueMicrotask(() => node.focus());
+  function trap(event: KeyboardEvent) {
+    if (event.key !== 'Tab') return;
+    const keys = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button')];
+    const at = keys.indexOf(document.activeElement as HTMLElement);
+    event.preventDefault();
+    keys[(at + (event.shiftKey ? keys.length - 1 : 1)) % keys.length]?.focus();
+  }
 </script>
 
 {#if ui.welcome}
-  <section class="welcome" data-hit aria-label="Welcome">
+  <!-- A dialog takes focus (audit I5): "Got it" is focused, Tab stays inside. -->
+  <div class="welcome" data-hit role="dialog" aria-modal="true" aria-label="Welcome" tabindex="-1" onkeydown={trap}>
     <h2>Welcome, {settings.name}</h2>
     <p class="label-m">Three things to know:</p>
     <ol>
@@ -22,10 +31,10 @@
       <li>From {settings.clock.closeFrom} the dashboard asks you to close the day. Two minutes.</li>
     </ol>
     <div class="row">
-      <button class="fill" onclick={() => (ui.welcome = false)}>Got it</button>
-      <button onclick={around}>Show me around</button>
+      <button class="btn main" use:focusFirst onclick={() => (ui.welcome = false)}>Got it</button>
+      <button class="btn" onclick={around}>Show me around</button>
     </div>
-  </section>
+  </div>
 {/if}
 
 <style>
@@ -34,6 +43,4 @@
   p { margin: 0 0 8px; color: var(--ink-secondary); }
   ol { margin: 0 0 16px; padding-left: 22px; display: grid; gap: 8px; font: 500 15px/1.4 var(--font-text); color: var(--ink-primary); }
   .row { display: flex; gap: 8px; }
-  button { height: 34px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 700 13px var(--font-text); color: var(--ink-primary); }
-  .fill { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // The chip beside the clock: the clock's caption. The ring shows today's
   // timed marks; this says the most pressing thing in words. Modules suggest
   // (api.home.next; the Journal: next event, Close the day, a Top 3 task);
@@ -70,7 +71,7 @@
           <span class="text">{nudge.text}</span>
           <span class="soon label-s nudge">a little reminder</span>
         {:else if best}
-          {#if best.time}<b>{best.time}</b>{/if}
+          {#if best.time}<b>{showTime(best.time)}</b>{/if}
           <span class="text">{best.text}</span>
           {#if best.side}<span class="soon label-s" class:muted={best.muted}>{best.side}</span>{/if}
         {/if}

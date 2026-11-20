@@ -37,10 +37,10 @@
   --journal-mood: #8a3f7f;
 
   /* mood picker */
-  --mood-drained: #ef4a5b;
-  --mood-low: #bc63a5;
-  --mood-okay: #8a7bef;
-  --mood-good: #5e9aef;
+  --mood-drained: #5a4fcf; /* no red: red only means late (audit X4) */
+  --mood-low: #8a7bef;
+  --mood-okay: #7f95ec;
+  --mood-good: #5eaaef;
   --mood-great: #33b9ee;
 
   /* spacing */

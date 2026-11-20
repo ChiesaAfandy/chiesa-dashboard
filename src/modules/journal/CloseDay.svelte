@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // Close the day in the Panel (Figma "Close day · 1–4"), four short steps.
   // The draft (closeDay.svelte.ts) is shared with the Full page spread.
   //   1 Done today  2 On your mind (+ mood)  3 Still open  4 Tomorrow's Top 3
@@ -29,7 +30,7 @@
   const day = $derived(shortDate(d.date).replace(/ \w+$/, ''));
 </script>
 
-<RitualPanel title={d.yesterday ? 'Close yesterday' : 'Close the day'} icon="☾"
+<RitualPanel title={d.yesterday ? 'Close yesterday' : 'Close the day'} icon="moon-stars"
   meta={d.yesterday ? `${day} · still open` : `${day} · ${fileTime(ctx.now)}`} {step} steps={STEPS} late={d.late} onclose={() => ctx.close()}>
   {#if step === 1}
     <h3>{d.done.length ? `You finished ${plural(d.done.length, 'thing')}${d.yesterday ? ` on ${day}` : ''}` : 'Nothing ticked off today'}</h3>
@@ -89,14 +90,14 @@
   {/if}
 
   {#snippet footer()}
-    <button class="quiet" onclick={() => ctx.close()}>Not now</button>
-    <button class="link" onclick={openBook}>Open the full page ›</button>
+    <button class="btn small" onclick={() => ctx.close()}>Not now</button>
+    <button class="btn small quiet" onclick={openBook}>Open the full page ›</button>
     <span class="spacer"></span>
-    {#if step > 1}<button class="quiet" onclick={() => (step -= 1)}>‹ Back</button>{/if}
+    {#if step > 1}<button class="btn small" onclick={() => (step -= 1)}>‹ Back</button>{/if}
     {#if step < 4}
-      <button class="next" onclick={next}>Next <i><b>›</b></i></button>
+      <button class="btn main" onclick={next}>Next ›</button>
     {:else}
-      <button class="next" onclick={d.finish}>{d.yesterday ? 'Close yesterday' : 'Close the day'} <i><b>✓</b></i></button>
+      <button class="btn main" onclick={d.finish}><Icon name="check" size={14} weight="bold" />{d.yesterday ? 'Close yesterday' : 'Close the day'}</button>
     {/if}
   {/snippet}
 </RitualPanel>

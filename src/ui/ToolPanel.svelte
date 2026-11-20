@@ -32,7 +32,7 @@
     <h2>{title}</h2>
     {#if note}<span class="note label-s">{note}</span>{/if}
     <span class="grow"></span>
-    <button class="btn small close" onclick={onclose}>✕ Close <kbd>Esc</kbd></button>
+    <button class="btn small close" onclick={onclose}><Icon name="x" size={13} weight="bold" />Close <kbd>Esc</kbd></button>
   </header>
   {@render children()}
 </section>

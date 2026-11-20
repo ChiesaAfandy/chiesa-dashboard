@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Mark from '../../../ui/Mark.svelte';
   // The Journal's part of Settings (Figma "Settings · rituals, tags,
   // notifications"): when the evening ritual starts, when a day is late, the
   // close-the-day pop-up, and the key of signs.
@@ -38,5 +39,5 @@
 </div>
 <div class="row">
   <span class="name">Key (signifiers)</span>
-  <span class="value plain">◇ task · ○ event · – note · = mood · › moved · ◷ focus</span>
+  <span class="value plain marks">{#each [['task', 'task'], ['event', 'event'], ['note', 'note'], ['mood', 'mood'], ['moved', 'moved'], ['focus', 'focus']] as [m, name]}<span><Mark mark={m} size={12} /> {name}</span>{/each}</span>
 </div>

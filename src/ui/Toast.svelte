@@ -1,11 +1,16 @@
 <script lang="ts">
   // The toast: one dark pill above the dock, with Undo when the action can be taken back.
   import { ui, undoLast } from '../state/ui.svelte';
+  import Icon from './Icon.svelte';
+  // Commands write "✓ Moved"; the check is drawn as an icon (compass §11 rule 9).
+  const done = $derived(ui.toast?.text.startsWith('✓') ?? false);
+  const words = $derived(ui.toast?.text.replace(/^✓\s*/, '') ?? '');
 </script>
 
 {#if ui.toast}
   <div class="toast label-m" data-hit data-neutral role="status">
-    <span>{ui.toast.text}</span>
+    {#if done}<Icon name="check-circle" size={16} weight="fill" />{/if}
+    <span>{words}</span>
     {#if ui.toast.action}
       <button class="label-m" onclick={() => { ui.toast?.action?.run(); ui.toast = null; }}>{ui.toast.action.label}</button>
     {/if}

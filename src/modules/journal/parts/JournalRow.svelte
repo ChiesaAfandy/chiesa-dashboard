@@ -93,12 +93,12 @@
         {#if entry.mark !== 'focus'}
           <span class="diamonds">
             {#if top3Here && (openTask || inTop3)}
-              <ActionDiamond label="①" title={inTop3 ? 'Take out of Top 3 (T)' : 'To Top 3 (T)'} active={pop === 'top3'} onclick={toTop3} />
+              <ActionDiamond icon="number-circle-one" title={inTop3 ? 'Take out of Top 3 (T)' : 'To Top 3 (T)'} active={pop === 'top3'} onclick={toTop3} />
             {/if}
-            {#if canMove}<ActionDiamond label="›" title={kindOf(date) === 'someday' ? 'Plan it (M)' : 'Move (M)'} active={pop === 'move'} onclick={() => (pop = 'move')} />{/if}
-            {#if canCancel}<ActionDiamond label="✕" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
-            {#if entry.mark !== 'mood'}<ActionDiamond label="#" title="Tag (#)" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
-            <ActionDiamond label="✎" title="Edit (E)" onclick={() => onedit(true)} />
+            {#if canMove}<ActionDiamond icon="arrow-right" title={kindOf(date) === 'someday' ? 'Plan it (M)' : 'Move (M)'} active={pop === 'move'} onclick={() => (pop = 'move')} />{/if}
+            {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
+            {#if entry.mark !== 'mood'}<ActionDiamond icon="hash" title="Tag (#)" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
+            <ActionDiamond icon="pencil-simple" title="Edit (E)" onclick={() => onedit(true)} />
           </span>
         {/if}
       {/snippet}

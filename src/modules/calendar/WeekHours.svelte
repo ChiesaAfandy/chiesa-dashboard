@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // A week with hours (Figma 123/125): 08–24 down the side, events as blocks
   // in their tag's colour, things without a time in the "to do" row on top,
   // the now line in today's column. The hour height follows the space given.
@@ -44,7 +45,7 @@
       {#each { length: (END - START) / 2 - 1 } as _, n}<i class="rule" style:top="{(n + 1) * 2 * hour}px"></i>{/each}
       {#each timed(days[date]?.items ?? []) as item (item.title + item.time)}
         <button class="block" class:ritual={item.ritual} style:top="{top(item.time!)}px" style:--c={colour(item)} onclick={() => onopen(date)}>
-          <b>{item.time}</b><span>{item.title}</span>
+          <b>{showTime(item.time)}</b><span>{item.title}</span>
         </button>
       {/each}
       {#if date === ctx.today && nowTop > 0 && nowTop < (END - START) * hour}<i class="now" style:top="{nowTop}px"><em>now</em></i>{/if}
@@ -59,22 +60,22 @@
   .band.weekend { background: #fbf0dc; }
   .band.today { background: var(--accent-sky); color: var(--ink-on-fill); }
   .band .sun { color: var(--signal-red); }
-  .label { display: grid; place-items: center; font: 700 10px var(--font-text); color: var(--ink-placeholder); border-bottom: 1px solid var(--line-soft); }
+  .label { display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-placeholder); border-bottom: 1px solid var(--line-soft); }
   .todo { padding: 7px 5px; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
   .todo.weekend, .day.weekend { background: #fdf8ee; }
   .todo.today, .day.today { background: var(--accent-sky-soft); }
-  .chip { width: 100%; height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: #eef1f7; cursor: pointer; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 11px var(--font-text); color: var(--ink-secondary); }
+  .chip { width: 100%; height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: #eef1f7; cursor: pointer; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .scale { position: relative; }
-  .scale span { position: absolute; left: 4px; transform: translateY(-50%); font: 600 10px var(--font-text); color: var(--ink-placeholder); }
+  .scale span { position: absolute; left: 4px; transform: translateY(-50%); font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .scale span:first-child { transform: none; }
   .day { position: relative; border-left: 1px solid var(--line-soft); }
   .rule { position: absolute; left: 0; right: 0; height: 1px; background: #eef0f6; }
   .block { position: absolute; left: 4px; right: 4px; min-height: 30px; height: var(--hour); display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, white); cursor: pointer; text-align: left; overflow: hidden; }
   .block::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--c); }
-  .block b { font: 800 11px var(--font-text); color: var(--ink-primary); }
-  .block span { font: 600 11px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .block b { font: 800 12px var(--font-text); color: var(--ink-primary); }
+  .block span { font: 600 12px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .block.ritual b, .block.ritual span { color: var(--ritual-deep); }
   .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent-sky); }
   .now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-sky); }
-  .now em { position: absolute; right: 4px; top: -15px; font: 800 10px var(--font-text); font-style: normal; color: var(--accent-sky-deep); }
+  .now em { position: absolute; right: 4px; top: -15px; font: 800 12px var(--font-text); font-style: normal; color: var(--accent-sky-deep); }
 </style>

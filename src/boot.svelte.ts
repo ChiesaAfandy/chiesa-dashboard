@@ -28,7 +28,7 @@ import { backupFolder, backupToday, guarded, retryUnsaved, safety } from './stat
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { openReports, undoReport } from './platform/reports';
-import { fadeAway } from './state/fade.svelte';
+import { fadeAway, setHidden } from './state/fade.svelte';
 import { tick } from 'svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
@@ -356,6 +356,9 @@ async function bootSteps(): Promise<void> {
   if (isTauri()) {
     const folder = savedVault();
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
+    // Hidden (compass §11 rule 8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
+    void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
+    void listen('open-settings', () => pageCtx.open('tools', 'settings')); // tray → Settings…
     // Overlay: a click went to the app behind. Peeks close, and the dashboard fades away for a few seconds.
     void listen('clicked-through', () => {
       dismissPress();

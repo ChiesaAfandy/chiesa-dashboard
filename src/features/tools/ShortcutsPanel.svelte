@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toggleHidden } from '../../state/fade.svelte';
   // Every shortcut in one place (opens with ?, from the right-click menu, or
   // Settings → Shortcuts). The ones that open something can be clicked to try.
   import type { PageProps } from '../../core/modules';
@@ -14,6 +15,7 @@
       keys: [
         { keys: 'Ctrl + Alt + .', does: 'Capture a line', run: () => void openCaptureBox() },
         { keys: 'Ctrl + Alt + /', does: 'Report a bug or idea', run: () => void openReportBox() },
+        { keys: 'Ctrl + Alt + H', does: 'Hide or show the dashboard', run: () => void toggleHidden() },
       ],
     },
     {

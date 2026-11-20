@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   import TitleTag from '../../../ui/TitleTag.svelte';
   // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
   // the week. Day names in a band, a diamond date, dots for what is on it
@@ -40,6 +41,13 @@
 
   const kinds = (d: DayInfo | undefined) => (d?.items ?? []).slice(0, 4).map((i) => (i.ritual ? 'ritual' : i.kind === 'task' ? 'task' : 'event'));
   const peek = () => ctx.peek('calendar');
+  let focusDay = $state(Math.max(0, (new Date().getDay() + 6) % 7));
+  function weekKeys(event: KeyboardEvent) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    focusDay = (focusDay + (event.key === 'ArrowRight' ? 1 : 6)) % 7;
+    (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button')[focusDay]?.focus();
+  }
   const openDay = (date: string, event: MouseEvent) => {
     event.stopPropagation();
     if (!ctx.linked.pick(date)) ctx.open('calendar', 'month', date);
@@ -53,15 +61,16 @@
     <span class="meta label-s">{range} · {planned} planned{closed ? ` · ${closed} ${closed === 1 ? 'day' : 'days'} closed` : ''}</span>
   </div>
 
-  <div class="week" role="grid" aria-label="This week">
+  <!-- One Tab stop, ← → move between the days (audit I6; WAI-ARIA toolbar pattern). -->
+  <div class="week" role="toolbar" aria-label="This week" tabindex="-1" onkeydown={weekKeys}>
     {#each dates as date, i (date)}
       {@const day = days[date]}
       {@const n = day?.items.length ?? 0}
-      <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} onclick={(e) => openDay(date, e)} title="Open {shortDate(date)}">
+      <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} tabindex={i === focusDay ? 0 : -1} onclick={(e) => openDay(date, e)} title="Open {shortDate(date)}">
         <span class="name" class:sun={i === 6}>{NAMES[i]}</span>
         <span class="date"><DateMark num={Number(date.slice(8))} today={date === ctx.today} closed={day?.closed} dim={date < ctx.today} size={30} /></span>
         <span class="dots">{#each kinds(day) as k}<i class={k}></i>{/each}</span>
-        <span class="count">{n ? `${n} planned` : 'free'}</span>
+        <span class="count">{n ? `${n} planned` : ''}</span>
       </button>
     {/each}
   </div>
@@ -69,7 +78,7 @@
   <div class="foot">
     {#if next}
       <span class="dot"></span><b>Next</b>
-      <span class="next">{next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} · {next.time} {next.title}</span>
+      <span class="next">{next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} · {showTime(next.time)} {next.title}</span>
     {:else}
       <span class="next quiet">Nothing timed in the next two weeks</span>
     {/if}
@@ -78,6 +87,9 @@
 </div>
 
 <style>
+  /* A clickable card answers the mouse (audit I8). */
+  .card { transition: box-shadow var(--motion-fast), translate var(--motion-fast); }
+  .card:hover { box-shadow: var(--shadow-panel); translate: 0 -1px; }
   .card {
     padding: 18px 24px 14px;
     background: rgb(255 255 255 / 0.96);
@@ -105,7 +117,7 @@
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-sky); }
   .dots i.task { width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); background: none; border: 1.3px solid var(--ink-secondary); }
   .dots i.ritual { background: var(--ritual-purple); }
-  .count { font: 600 11px var(--font-text); color: var(--ink-secondary); }
+  .count { font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .today .count { color: var(--accent-sky-deep); }
 
   .foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font: 600 13px var(--font-text); }

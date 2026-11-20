@@ -120,7 +120,7 @@
   button:hover, button:focus-visible, button:focus { background: var(--bg-canvas); color: var(--accent-sky); outline: none; }
   .menu { min-width: 230px; }
   .label { flex: 1; text-align: left; }
-  kbd, .state { font: 600 11px var(--font-text); color: var(--ink-placeholder); }
+  kbd, .state { font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .state.on { color: var(--accent-sky); }
   hr { margin: 3px 6px; border: none; border-top: 1px solid var(--line-soft); }
 </style>

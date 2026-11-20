@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // The Report window (Ctrl+Alt+/ from any app; src-tauri/src/report.rs).
   // Rust has already taken a screenshot of the monitor under the mouse (a red
   // ring marks the mouse); this box adds what's wrong or what could be better.
@@ -176,7 +177,7 @@
     <div class="items">
       {#each items as item (item)}
         <div class="item" title={item.path ?? item.name}>
-          {#if item.thumb}<img src={item.thumb} alt={item.name} />{:else if item.clip}<video src="{item.clip}#t=0.1" muted preload="metadata"></video><span class="play">▶</span>{:else}<span class="file">{item.kind === 'video' ? '▶' : '▣'}</span>{/if}
+          {#if item.thumb}<img src={item.thumb} alt={item.name} />{:else if item.clip}<video src="{item.clip}#t=0.1" muted preload="metadata"></video><span class="play"><Icon name="play" size={14} weight="fill" /></span>{:else}<span class="file"><Icon name={item.kind === 'video' ? 'video-camera' : 'copy'} size={16} /></span>{/if}
           <span class="name label-s">{item.name}</span>
           <button class="x" aria-label="Remove {item.name}" onclick={() => remove(item)}>×</button>
         </div>
@@ -184,7 +185,7 @@
       <button class="add" onclick={() => void addFiles()}><span>+</span><span class="label-s">Add files…</span></button>
     </div>
     {#if recording}
-      <button class="offer label-s" onclick={addRecording}>▶ Add your screen recording from {recording.minutes ? `${recording.minutes} min ago` : 'just now'} ({recording.name}, {recording.mb} MB)</button>
+      <button class="offer label-s" onclick={addRecording}><Icon name="video-camera" size={13} weight="bold" /> Add your screen recording from {recording.minutes ? `${recording.minutes} min ago` : 'just now'} ({recording.name}, {recording.mb} MB)</button>
     {/if}
     <p class="none label-s">Ctrl+V pastes pictures or copied videos · drop files here · Win+Shift+R records the screen (stop it, then open this box)</p>
     {#if target}<p class="target label-s">About: {target}</p>{/if}

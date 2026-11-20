@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../ui/Icon.svelte';
   // The Calendar's date: a soft sky diamond with the day number (Figma 117–121).
   // Today is filled sky, the picked day has a deeper ring, a closed day gets a
   // small purple ✓ (the Journal's Close the day).
@@ -24,7 +25,7 @@
 
 <span class="mark shade-{shade}" class:today class:picked class:dim style:--s="{size}px">
   <span class="num">{num}</span>
-  {#if closed}<span class="check" title="Day closed">✓</span>{/if}
+  {#if closed}<span class="check" title="Day closed"><Icon name="check" size={9} weight="bold" /></span>{/if}
 </span>
 
 <style>
@@ -59,7 +60,7 @@
     place-items: center;
     border-radius: 50%;
     background: var(--ritual-purple);
-    font: 900 9px/1 var(--font-text);
+    font: 900 12px/1 var(--font-text);
     color: var(--ink-on-fill);
   }
 </style>

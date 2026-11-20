@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
+  import Mark from '../../../ui/Mark.svelte';
   // One journal line: mark, time, text, where it went, tag. Used everywhere a
   // line is shown (Today card, Quick view, Day page). Clicking a task's mark
   // ticks it; clicking the text calls `onopen` when given.
@@ -61,11 +63,11 @@
     </button>
   {:else}
     <span class="mark glyph" aria-hidden="true">
-      {#if isTask && entry.state === 'cancelled'}✕{:else if isTask}›{:else if entry.mark === 'event'}<span class="ring"></span>{:else if entry.mark === 'mood'}={:else if entry.mark === 'focus'}◷{:else}–{/if}
+      <Mark mark={isTask && entry.state === 'cancelled' ? 'cancelled' : isTask ? 'moved' : entry.mark} />
     </span>
   {/if}
 
-  {#if entry.time}<span class="time label-s">{entry.endTime ? `${entry.time}–${entry.endTime}` : entry.time}</span>{/if}
+  {#if entry.time}<span class="time label-s">{entry.endTime ? `${showTime(entry.time)}–${showTime(entry.endTime)}` : showTime(entry.time)}</span>{/if}
   {#if onopen}
     <button class="text open" onclick={onopen} tabindex="-1">{entry.text}</button>
   {:else}
@@ -134,8 +136,7 @@
   .ranked.done .shape { background: var(--line-strong); border-color: var(--line-strong); }
   .number { position: absolute; color: var(--ink-on-fill); font: 500 12px/1 var(--font-text); }
 
-  .ring { display: block; width: 11px; height: 11px; border: 1.5px solid var(--ink-primary); border-radius: 50%; }
-  .time { flex: none; min-width: 44px; text-align: center; padding: 2px 6px; font-size: 12px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; }
+  .time { flex: none; min-width: 44px; white-space: nowrap; text-align: center; padding: 2px 6px; font-size: 12px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; }
   .went, .moved { flex: none; color: var(--ink-secondary); font-size: 12px; }
   .went { color: var(--accent-sky-deep); font-weight: 600; }
   .moved.often { color: var(--signal-red); }

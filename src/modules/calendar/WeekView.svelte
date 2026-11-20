@@ -31,8 +31,8 @@
       {#if hours}<WeekHours {ctx} {dates} {days} hour={33} onopen={open} />{:else}<WeekColumns {ctx} {dates} {days} onopen={open} />{/if}
     </div>
     <p class="foot">
-      <span>{hours ? 'Click a day to open it · blocks take their tag’s colour' : 'Click a day to open it · ✓ = day closed'}</span>
-      <button class="switch" onclick={() => (hours = !hours)}>{hours ? '‹ Back to the list' : 'Show hours ›'}</button>
+      <span>{hours ? 'Click a day to open it · blocks take their tag’s colour' : 'Click a day to open it · a check means the day is closed'}</span>
+      <button class="btn small quiet hours" onclick={() => (hours = !hours)}>{hours ? '‹ Back to the list' : 'Show hours ›'}</button>
     </p>
   </div>
 </CalendarFrame>
@@ -41,5 +41,4 @@
   .wrap { display: flex; flex-direction: column; height: 100%; padding: 8px 0 14px; }
   .body { flex: 1; min-height: 0; }
   .foot { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
-  .switch { height: 28px; padding: 0 14px; border: 1px solid rgb(51 185 238 / 0.6); border-radius: 14px; background: var(--accent-sky-soft); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
 </style>

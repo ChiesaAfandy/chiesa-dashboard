@@ -60,6 +60,8 @@ const state = $state({
   lastChange: 0,
   /** Overlay mode: faded away while you use the app behind (state/fade). */
   faded: false,
+  /** Hidden (a toggle; compass §11 rule 8): overlay mode keeps only the Show key. */
+  hidden: false,
   /** First launch: the welcome card (Figma "Home · first launch"). */
   welcome: false,
 });
@@ -239,6 +241,7 @@ export async function undoLast(): Promise<void> {
 
 export function setOverlayMode(on: boolean): void {
   ui.overlay = on;
+  if (!on) ui.hidden = false; // Hidden in overlay is drawn here; Rust clears its side in set_overlay
   setDevice({ overlay: on });
 }
 

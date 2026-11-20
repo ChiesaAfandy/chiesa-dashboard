@@ -7,12 +7,13 @@
   // The diamonds are filled up to where you are; each can be clicked to jump
   // there. The page stays the same (Week peek ⇄ Week panel ⇄ Week full page).
   import type { PageContext } from '../core/modules';
+  import Icon from './Icon.svelte';
 
   /** `module`: whose level this is, when two are open (Journal left, Calendar right). */
   let { ctx, level, module }: { ctx: PageContext; level: 1 | 2 | 3; module?: string } = $props();
   const NAMES = ['Small', 'Expanded', 'Full page'];
   const down = $derived(level > 1 && ctx.level.can((level - 1) as 1 | 2, module) ? 'Smaller' : '');
-  const up = $derived(level < 3 && ctx.level.can((level + 1) as 2 | 3, module) ? (level === 1 ? 'Expand ⤢' : 'Full page ›') : '');
+  const up = $derived(level < 3 && ctx.level.can((level + 1) as 2 | 3, module) ? (level === 1 ? 'Expand' : 'Full page ›') : '');
 </script>
 
 <span class="levels" role="group" aria-label="Level {level} of 3">
@@ -23,7 +24,7 @@
         onclick={() => ctx.level.go(n as 1 | 2 | 3, module)}></button>
     {/each}
   </span>
-  {#if up}<button class="btn small quiet" onclick={() => ctx.level.go((level + 1) as 2 | 3, module)}>{up}</button>{/if}
+  {#if up}<button class="btn small quiet" onclick={() => ctx.level.go((level + 1) as 2 | 3, module)}>{up}{#if level === 1}<Icon name="arrows-out-simple" size={13} weight="bold" />{/if}</button>{/if}
 </span>
 
 <style>

@@ -6,6 +6,7 @@ mod report;
 mod safety;
 mod startup;
 mod tray;
+mod visibility;
 
 use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
@@ -36,15 +37,63 @@ fn fill_side_monitor(window: &WebviewWindow) {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Which global keys this app got (false = another program owns it).
+#[derive(Default)]
+struct Shortcuts(std::sync::Mutex<Vec<(String, bool)>>);
+
+#[tauri::command]
+fn shortcut_status(state: tauri::State<Shortcuts>) -> Vec<(String, bool)> {
+    state.0.lock().unwrap().clone()
+}
+
+/// Monitors come and go (sleep, a cable, a new resolution). Every few seconds:
+/// if the window no longer covers its monitor, put it back (compass §11 rule 6).
+fn watch_monitors(app: tauri::AppHandle) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        let Some(window) = app.get_webview_window("main") else { continue };
+        if window.is_minimized().unwrap_or(false) {
+            continue;
+        }
+        let (Ok(Some(monitor)), Ok(size), Ok(position)) = (window.current_monitor(), window.outer_size(), window.outer_position())
+        else {
+            fill_side_monitor(&window);
+            continue;
+        };
+        if *monitor.size() != size || *monitor.position() != position {
+            fill_side_monitor(&window);
+        }
+    });
+}
+
 pub fn run() {
     tauri::Builder::default()
         // Starting the app a second time just shows the one that is running.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            visibility::set_hidden(app, false);
             if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
                 let _ = window.set_focus();
             }
         }))
+        // It is an app, not a web page (compass §11 rule 2): no reload, print, find bar,
+        // zoom keys or browser downloads. Text fields keep their own menu (Copy, Paste);
+        // in a debug build DevTools and reload stay.
+        .plugin({
+            use tauri_plugin_prevent_default::Flags;
+            let mut keep = Flags::CONTEXT_MENU;
+            if cfg!(debug_assertions) {
+                keep |= Flags::DEV_TOOLS | Flags::RELOAD;
+            }
+            tauri_plugin_prevent_default::Builder::new().with_flags(Flags::all().difference(keep)).build()
+        })
+        // A log file in the installed app too (the app's log folder, 1 MB, one old file kept).
+        .plugin(
+            tauri_plugin_log::Builder::default()
+                .level(log::LevelFilter::Info)
+                .max_file_size(1_000_000)
+                .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepOne)
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
@@ -63,16 +112,37 @@ pub fn run() {
                         capture::show(app);
                     } else if *shortcut == report::shortcut() {
                         report::open(app);
+                    } else if *shortcut == visibility::shortcut() {
+                        visibility::toggle(app);
                     }
                 })
                 .build(),
         )
         .manage(overlay::Overlay::default())
+        .manage(visibility::Visibility::default())
+        .manage(Shortcuts::default())
+        // Closing never loses the app (compass §11 rule 4): ✕ or Alt+F4 hides it; Quit is in the tray.
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    visibility::set_hidden(window.app_handle(), true);
+                }
+            }
+            if let tauri::WindowEvent::ScaleFactorChanged { .. } = event {
+                if let Some(main) = window.app_handle().get_webview_window("main") {
+                    fill_side_monitor(&main);
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             overlay::set_hit_rects,
             overlay::set_overlay,
             overlay::set_typing,
             overlay::set_always_on_top,
+            visibility::toggle_hidden,
+            visibility::show_dashboard,
+            shortcut_status,
             notify::notify,
             safety::backup_vault,
             safety::last_backup,
@@ -95,26 +165,27 @@ pub fn run() {
             report::report_discard
         ])
         .setup(|app| {
-            if cfg!(debug_assertions) {
-                app.handle().plugin(
-                    tauri_plugin_log::Builder::default()
-                        .level(log::LevelFilter::Info)
-                        .build(),
-                )?;
-            }
             if let Some(window) = app.get_webview_window("main") {
                 fill_side_monitor(&window);
             }
             tray::create(app)?;
             capture::create(app.handle())?;
             report::create(app.handle())?;
-            // Another program may already own a key; the app still runs without it.
-            if let Err(error) = app.global_shortcut().register(capture::shortcut()) {
-                log::warn!("Ctrl+Alt+. is taken by another program: {error}");
+            // Another program may already own a key; the app still runs without it,
+            // and Settings → Shortcuts says which one (shortcut_status).
+            let keys = [
+                ("capture", capture::shortcut()),
+                ("report", report::shortcut()),
+                ("hide", visibility::shortcut()),
+            ];
+            for (name, key) in keys {
+                let ok = app.global_shortcut().register(key).is_ok();
+                if !ok {
+                    log::warn!("the {name} key is taken by another program");
+                }
+                app.state::<Shortcuts>().0.lock().unwrap().push((name.into(), ok));
             }
-            if let Err(error) = app.global_shortcut().register(report::shortcut()) {
-                log::warn!("Ctrl+Alt+/ is taken by another program: {error}");
-            }
+            watch_monitors(app.handle().clone());
             overlay::start(app.handle().clone());
             Ok(())
         })

@@ -3,10 +3,11 @@
   // decision kept the tag from B). A label, not a button (R4b, audit E1): the card
   // itself opens its sheet, so the title is no second way in. The shadow takes the
   // module skin's accent (sky, Focus violet).
+  import Icon from './Icon.svelte';
   let { text, mark = 'diamond', size = 'card' }: { text: string; mark?: 'diamond' | 'clock'; size?: 'card' | 'page' } = $props();
 </script>
 
-<span class="title-tag {size}"><span class={mark} aria-hidden="true">{mark === 'clock' ? '◷' : ''}</span>{text}</span>
+<span class="title-tag {size}">{#if mark === 'clock'}<Icon name="timer" size={18} weight="bold" />{:else}<span class="diamond" aria-hidden="true"></span>{/if}{text}</span>
 
 <style>
   .title-tag {
@@ -24,5 +25,4 @@
   }
   .page { font-size: 20px; padding-right: 20px; }
   .diamond { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid currentColor; border-radius: 2px; }
-  .clock { font: 700 15px var(--font-text); }
 </style>
