@@ -86,7 +86,6 @@
       </ListRow>
     {/each}
   </div>
-  <p class="hint">One line per day · click a day to open it</p>
 {:else if id === 'activity'}
   <p class="title"><span>This week</span><small>what you did, day by day</small></p>
   <div class="list">
@@ -131,7 +130,6 @@
   .band.today b { color: var(--accent-sky-deep); }
   .band span:last-child { margin-left: auto; }
   .dname { min-width: 64px; font: 700 13px var(--font-text); }
-  .hint { margin: 8px 4px 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
   .empty { margin: 8px 4px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .dayrow { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border: none; border-radius: var(--radius-row); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .dayrow:hover { background: var(--accent-sky-soft); }

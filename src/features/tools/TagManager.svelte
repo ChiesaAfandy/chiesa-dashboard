@@ -49,7 +49,6 @@
 
 <section class="tags" data-hit aria-label="Tags">
   <h3>Tags</h3>
-  <p class="hint label-s">Click a name to rename it, a dot to change its colour.</p>
   {#each tags as tag (tag.key)}
     <div class="tag" style:--c={tag.color}>
       <button class="dot" aria-label="Colour of {tag.name}" onclick={() => (colouring = colouring === tag.key ? null : tag.key)}></button>
@@ -86,7 +85,6 @@
 <style>
   .tags { position: absolute; left: 1000px; top: 380px; width: 520px; padding: 22px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); animation: rise var(--motion-base) ease-out; }
   h3 { margin: 0 0 6px; font: 500 22px var(--font-title); color: var(--ink-primary); }
-  .hint { margin: 0 0 14px; color: var(--ink-secondary); }
   .tag { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 8px; background: var(--surface-card); }
   .tag:focus-within { background: var(--accent-sky-soft); }
   /* 14 px dot, 28 px to click. */

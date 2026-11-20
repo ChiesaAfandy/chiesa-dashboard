@@ -81,7 +81,6 @@
     <div><p class="label">Best focus time</p><p class="big">{best || 'after a few more sessions'}</p></div>
     <div><p class="label">This month</p><p class="big">{inMonth.length} sessions</p></div>
   </div>
-  <p class="hint">From your action log · every session is also written under its task in the Journal</p>
 </section>
 
 <div class="clock-big"><ctx.MainClock size={360} /></div>

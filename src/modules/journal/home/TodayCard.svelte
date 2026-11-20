@@ -73,7 +73,6 @@
       onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: ctx.today, mark, text, ignoreDate, day })}
       oncancel={() => ctx.addLine(false)}
     />
-    <p class="hint label-s">Tab changes the mark · #wo sets the tag · “fri” plans it · Enter saves · Esc closes</p>
   </div>
 {/if}
 
@@ -124,6 +123,5 @@
     border-radius: 0 0 var(--radius-paper) var(--radius-paper);
     animation: slide var(--motion-base) ease-out;
   }
-  .hint { margin: 6px 4px 0; color: var(--ink-secondary); }
   @keyframes slide { from { opacity: 0; transform: translateY(-8px); } }
 </style>

@@ -25,7 +25,7 @@
   nav={{ back: () => ctx.open('calendar', 'agenda', addDays(from, -7)), today: () => ctx.open('calendar', 'agenda'), next: () => ctx.open('calendar', 'agenda', addDays(from, 7)), atToday: from === ctx.today }}>
   <div class="wrap">
     <div class="scroll"><AgendaDays {ctx} days={busy} onopen={open} /></div>
-    <p class="foot"><span>{free.length ? `Days with nothing are skipped · ${free.join(', ')} free` : 'Every day has something'}</span><b>Next 14 days</b></p>
+    <p class="foot"><span>{free.length ? `Free: ${free.join(', ')}` : 'Every day has something'}</span><b>Next 14 days</b></p>
   </div>
 </CalendarFrame>
 

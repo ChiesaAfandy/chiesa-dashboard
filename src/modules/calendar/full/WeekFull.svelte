@@ -38,12 +38,10 @@
 
 <section class="card" data-hit>
   <WeekHours {ctx} {dates} {days} hour={41} onopen={pick} />
-  <p class="hint">Read-only · click a day to see it on the right, click again to open it{ctx.has('journal', 'day') ? ' in the Journal' : ''} · blocks take their tag’s colour</p>
 </section>
 
 <SideDay {ctx} {day} />
 
 <style>
   .card { position: absolute; left: 72px; top: 212px; width: 1240px; height: 800px; box-sizing: border-box; padding: 20px 20px 0; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
-  .hint { margin: 10px 2px 0; text-align: right; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
 </style>

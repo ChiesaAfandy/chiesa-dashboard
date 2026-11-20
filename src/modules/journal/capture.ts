@@ -1,3 +1,4 @@
+import { showTime } from '../../core/rules/showtime.svelte';
 // Where a captured line goes, and how to say it before Enter. Shared by every
 // capture surface: the Capture panel, the small Ctrl+Alt+. window and the
 // Full page's bar.
@@ -50,7 +51,7 @@ export function routeCapture(text: string, today: string, page: CapturePage = 'd
   const body = (prefix ? text.trimStart().slice(prefix.length) : text).trim();
   const draft = parseDraft(mark, body, today, { months: to === 'future' || to === 'month', ignoreDate: to === 'someday' || to === 'routines' });
   const tag = tagName(draft.entry.tag);
-  const kind = draft.entry.mark === 'event' ? joined('event', draft.entry.time ?? '') : draft.entry.mark === 'mood' ? 'mood' : draft.entry.mark;
+  const kind = draft.entry.mark === 'event' ? joined('event', showTime(draft.entry.time ?? '')) : draft.entry.mark === 'mood' ? 'mood' : draft.entry.mark;
 
   if (to === 'routines') {
     return { body, to, where: 'a new routine · every day', name: 'routine.add', params: { text: body, rhythm: 'daily' } };

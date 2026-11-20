@@ -16,7 +16,7 @@ export function coreTools(): LoadedModule {
       { id: 'capture', name: 'Capture', icon: 'plus', panel: CapturePanel, frame: 'own', place: 'centre' },
       { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own', place: 'centre', offShelf: true }, // on the dock
       { id: 'settings', name: 'Settings', icon: 'gear', panel: SettingsPanel, frame: 'own', offShelf: true }, // in the system strip
-      { id: 'keys', name: 'Shortcuts', icon: 'keyboard', panel: ShortcutsPanel, frame: 'own', place: 'centre', offShelf: true },
+      { id: 'keys', name: 'Help', icon: 'question', panel: ShortcutsPanel, frame: 'own', place: 'centre', offShelf: true },
     ],
     dateSources: [], rituals: [], searchSources: [], widgets: [], nextSources: [], peeks: [], dockReminders: [],
     settingsSections: [], captureRouters: [], background: [],

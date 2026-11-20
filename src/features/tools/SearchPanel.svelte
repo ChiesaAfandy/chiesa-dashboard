@@ -1,6 +1,5 @@
 <script lang="ts">
   import ListRow from '../../ui/ListRow.svelte';
-  import { toggleHidden } from '../../state/fade.svelte';
   import Icon from '../../ui/Icon.svelte';
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
   // Recent (what you opened from here lately) and Quick actions. While typing:
@@ -9,6 +8,8 @@
   // hits, the rows "Log to today" and "Keep as an idea in Someday" are there to pick (Enter never saves anything you can't see).
   import type { PageProps } from '../../core/modules';
   import { grouped, type SearchHit } from '../../core/search';
+  import { matches, type Command } from '../../core/commandList';
+  import { commands } from '../shell/commands.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
 
   let { ctx }: PageProps = $props();
@@ -44,7 +45,15 @@
   const canKeep = $derived(!!text.trim() && !!routeTo('someday'));
   // The typed-text rows after the hits: what Enter does is always the highlighted row (no hidden saves).
   const typedRows = $derived([...(canLog ? (['today'] as const) : []), ...(canKeep ? (['someday'] as const) : [])]);
-  const count = $derived(hits.length + typedRows.length);
+  // The palette (R5): commands and pages that match come first, then the lines, then the typed text.
+  const all = $derived(commands().filter((c) => c.id !== 'search'));
+  const found = $derived(text.trim() ? all.filter((c) => matches(c, text.trim())).slice(0, 5) : []);
+  const quick = $derived(['capture', 'close-day', 'focus', 'hide', 'settings'].flatMap((id) => all.filter((c) => c.id === id)));
+  const count = $derived(found.length + hits.length + typedRows.length);
+  function runCommand(command: Command, full = false) {
+    ctx.close();
+    command.run(full);
+  }
 
   // Recent: kept in this browser only (a convenience, not journal data).
   type Recent = { label: string; page: string; hit: SearchHit };
@@ -83,8 +92,10 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!text.trim()) return;
-      if (picked < hits.length) open(hits[picked], event.shiftKey);
-      else if (typedRows[picked - hits.length]) logIt(typedRows[picked - hits.length]);
+      const at = picked - found.length;
+      if (picked < found.length) runCommand(found[picked], event.shiftKey);
+      else if (at < hits.length) open(hits[at], event.shiftKey);
+      else if (typedRows[at - hits.length]) logIt(typedRows[at - hits.length]);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -93,14 +104,14 @@
   }
 
   const markOf = (hit: SearchHit) => (hit.entry.state === 'moved' || hit.entry.state === 'scheduled' ? 'moved' : hit.entry.state === 'done' ? 'done' : hit.entry.mark);
-  const indexOf = (hit: SearchHit) => hits.indexOf(hit);
+  const indexOf = (hit: SearchHit) => found.length + hits.indexOf(hit);
   const resultsNote = $derived(text.trim() ? `${hits.length} ${hits.length === 1 ? 'result' : 'results'}` : 'Ctrl+K');
 </script>
 
 <ToolPanel icon="search" title="Search" note={resultsNote} place="left: var(--zone-centre-left); bottom: calc(100% - var(--zone-centre-bottom)); width: var(--zone-centre-width); height: 416px" onclose={() => ctx.close()}>
   <div class="field">
     <Icon name="magnifying-glass" size={18} />
-    <input data-throwaway bind:this={input} bind:value={text} {onkeydown} placeholder="Search, or type something to log it…" aria-label="Search" spellcheck="false" />
+    <input data-throwaway bind:this={input} bind:value={text} {onkeydown} placeholder="Search lines, pages and commands…" aria-label="Search" spellcheck="false" />
     <label class="archived label-s"><input type="checkbox" bind:checked={archived} /> show archived</label>
   </div>
 
@@ -117,18 +128,22 @@
         </div>
         <div>
           <p class="head label-s">Quick</p>
-          <ListRow icon="plus" tone="accent" text="Capture a thought" meta="Ctrl+Alt+." onclick={() => ctx.open('tools', 'capture')} />
-          {#if ctx.has('journal', 'day')}<ListRow icon="moon-stars" tone="ritual" text="Close the day" onclick={() => ctx.ritual('closeDay', { date: ctx.today })} />{/if}
-          <!-- One word, one action (compass §11 rule 11): Hide hides; overlay mode has its own name. -->
-          <ListRow icon="eye-slash" text="Hide the dashboard" meta="Ctrl+Alt+H" onclick={() => { ctx.close(); void toggleHidden(); }} />
-          {#if ctx.has('focus', 'focus')}<ListRow icon="timer" text="Focus" onclick={() => { ctx.close(); ctx.ask('focusCard')?.show(); }} />{/if}
-          <ListRow icon="gear-six" text="Settings" onclick={() => ctx.open('tools', 'settings')} />
+          {#each quick as command (command.id)}
+            <ListRow icon={command.icon} tone={command.id === 'capture' ? 'accent' : command.id === 'close-day' ? 'ritual' : undefined} text={command.name} meta={command.keys} onclick={() => runCommand(command)} />
+          {/each}
         </div>
       </div>
-      <p class="foot label-s">Type to find anything in the journal. Enter on plain text logs it to today. Places (Month, Future…) live in the Book.</p>
     {:else}
-      {#if searched === text.trim() && !hits.length}<p class="title none-title">Nothing matches “{text.trim()}”</p>{/if}
+      {#if searched === text.trim() && !hits.length && !found.length}<p class="title none-title">Nothing matches “{text.trim()}”</p>{/if}
       <div class="results" role="listbox" aria-label="Results">
+        {#if found.length}
+          <p class="head label-s">Commands and pages</p>
+          {#each found as command, i (command.id)}
+            <ListRow role="option" selected={picked === i} icon={command.icon} text={command.name}
+              meta={command.on !== undefined ? (command.on ? 'on' : 'off') : command.keys ?? (picked === i && command.group === 'Pages' ? 'open ›' : undefined)}
+              onmouseenter={() => (picked = i)} onclick={(e?: MouseEvent) => runCommand(command, !!e?.shiftKey)} />
+          {/each}
+        {/if}
         {#each groups as group}
           <p class="head label-s">{group.group}</p>
           {#each group.hits as hit}
@@ -141,15 +156,14 @@
         {#if typedRows.length}
         <p class="head label-s">Typed text</p>
         {#each typedRows as to, i}
-          <ListRow selected={picked === hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
-            text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === hits.length + i ? 'Enter' : undefined}
-            onmouseenter={() => (picked = hits.length + i)} onclick={() => logIt(to)} />
+          <ListRow selected={picked === found.length + hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
+            text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === found.length + hits.length + i ? 'Enter' : undefined}
+            onmouseenter={() => (picked = found.length + hits.length + i)} onclick={() => logIt(to)} />
         {/each}
         {/if}
       </div>
     {/if}
   </div>
-  <p class="keys label-s">↑ ↓ pick · Enter opens · Shift+Enter full page · Esc closes</p>
 </ToolPanel>
 
 <style>
@@ -162,7 +176,5 @@
   .start { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .head { margin: 12px 12px 4px; color: var(--ink-secondary); }
   .empty { margin: 6px 12px; color: var(--ink-placeholder); }
-  .foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--journal-divider); color: var(--ink-secondary); }
   .none-title { margin: var(--space-3) 0 var(--space-1); font: 700 15px var(--font-text); color: var(--ink-primary); }
-  .keys { flex: none; margin: 6px 0 -8px; text-align: right; color: var(--ink-secondary); }
 </style>

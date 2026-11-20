@@ -58,7 +58,6 @@
     <div class="buttons">
       <button class="label-s" onclick={() => { onedit(false); void ctx.run('routine.pause', { id: routine.id }); }}>{paused ? 'Resume' : 'Pause'}</button>
       <button class="label-s" onclick={() => { onedit(false); void ctx.run('entry.archive', { date: 'routines', id: routine.id }); }}>Archive</button>
-      <span class="label-s hint">Enter saves the name · Esc closes · history is kept by its id</span>
     </div>
   </div>
 {:else}
@@ -107,5 +106,4 @@
   .buttons { display: flex; align-items: center; gap: 6px; }
   .buttons button { padding: 3px 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font-weight: 700; color: var(--ink-secondary); }
   .buttons button:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
-  .hint { color: var(--ink-secondary); }
 </style>

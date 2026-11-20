@@ -49,7 +49,6 @@
   <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={118} lines={3} onpick={pick} />
   <p class="legend">
     <span class="ev"></span>event <span class="task"></span>to do <span class="ok"><Icon name="check" size={11} weight="bold" /></span>day closed
-    <span class="hint">Read-only · click a day to see it on the right, click again to open it{journal ? ' in the Journal' : ''}</span>
   </p>
 </section>
 
@@ -61,6 +60,5 @@
   .ev { width: 8px; height: 8px; border: 1.6px solid var(--ink-primary); border-radius: 50%; }
   .task { width: 7px; height: 7px; margin-left: 10px; transform: rotate(45deg); border: 1.3px solid var(--ink-secondary); border-radius: 1px; }
   .ok { display: grid; place-items: center; width: 15px; height: 15px; margin-left: 10px; border-radius: 50%; background: var(--ritual-purple); font: 900 12px var(--font-text); color: var(--ink-on-fill); }
-  .hint { margin-left: auto; color: var(--ink-placeholder); font-weight: 500; }
 
 </style>

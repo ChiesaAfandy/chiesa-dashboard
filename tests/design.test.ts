@@ -74,3 +74,19 @@ describe('look (compass §11 rules 9 and 10)', () => {
     expect(small).toEqual([]);
   });
 });
+
+describe('words (R6)', () => {
+  // No permanent instruction text (compass §6): how-to lines live on the Help sheet.
+  // Allowed: an empty state saying what to do first, and an error saying how to fix it.
+  it('no instruction lines on the screens', () => {
+    const how = /Enter saves|Esc (closes|cancels)|Tab (changes|switches)|click (a|another|again)|↑ ↓ pick|Read-only ·|arrow keys too/i;
+    const found = svelte(['src'])
+      .filter((f) => !/ShortcutsPanel|Problem/.test(f))
+      .flatMap((f) => {
+        const markup = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
+        return markup.split('\n').filter((line) => how.test(line.replace(/title=(\{[^}]*\}|"[^"]*")/g, ''))) // tooltips may explain.map((line) => `${f}: ${line.trim().slice(0, 80)}`);
+      });
+    expect(found).toEqual([]);
+  });
+});
+

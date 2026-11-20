@@ -170,7 +170,6 @@
       {#each ['Bug', 'Idea'] as k}
         <button class:on={kind === k} role="radio" aria-checked={kind === k} onclick={() => (kind = k as Kind)}>{k === 'Bug' ? 'Something is wrong' : 'An idea'}</button>
       {/each}
-      <span class="hint label-s">Tab switches</span>
     </div>
     <textarea bind:this={box} bind:value={text} {onpaste} rows="3"
       placeholder={kind === 'Bug' ? 'What went wrong? (Shift+Enter for a new line)' : 'What could be better?'}></textarea>
@@ -191,7 +190,6 @@
     {#if target}<p class="target label-s">About: {target}</p>{/if}
     {#if problem}<p class="problem label-s">{problem}</p>{/if}
     <div class="row">
-      <span class="label-s keys">Enter saves · Esc throws it away</span>
       <button class="save" disabled={!text.trim() || saving || reading > 0} onclick={() => void save()}>{reading ? 'Adding…' : 'Save report'}</button>
     </div>
   </div>
@@ -202,7 +200,6 @@
   .kinds { display: flex; align-items: center; gap: var(--space-2); }
   .kinds button { height: 30px; padding: 0 var(--space-4); border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); cursor: pointer; font: inherit; color: var(--ink-primary); }
   .kinds button.on { background: var(--accent-sky); border-color: var(--accent-sky); color: var(--ink-on-fill); }
-  .hint { margin-left: auto; color: var(--ink-placeholder); }
   textarea { width: 100%; box-sizing: border-box; padding: var(--space-3); border: 1.5px solid var(--accent-sky); border-radius: var(--radius-row); resize: none; font: 400 16px/1.35 var(--font-text); color: var(--ink-primary); }
   textarea:focus { outline: none; box-shadow: var(--focus-ring); }
   .items { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; }
@@ -215,10 +212,10 @@
   .x:hover { color: var(--signal-red); }
   .add { place-items: center; grid-template-rows: auto auto; align-content: center; cursor: pointer; border-style: dashed; color: var(--accent-sky); font: inherit; font-size: 22px; }
   .offer { justify-self: start; padding: 6px var(--space-3); border: 1px solid var(--accent-sky); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--accent-sky); cursor: pointer; }
-  .keys, .none, .target { color: var(--ink-secondary); }
+  .none, .target { color: var(--ink-secondary); }
   .target { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .problem { color: var(--signal-red); }
-  .row { display: flex; align-items: center; justify-content: space-between; }
+  .row { display: flex; align-items: center; justify-content: flex-end; }
   .save { height: 34px; padding: 0 var(--space-5); border: none; border-radius: var(--radius-button); background: var(--accent-sky); color: var(--ink-on-fill); cursor: pointer; font: 600 13px var(--font-text); }
   .save:disabled { opacity: 0.5; cursor: default; }
 </style>

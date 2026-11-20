@@ -107,7 +107,7 @@
     </div>
 
     {#snippet footer()}
-      {#if picked}<p class="hint">{shortDate(picked)} · {pickedItems} {pickedItems === 1 ? 'thing' : 'things'} that day. Click another date to change it, or click it again to open the day.</p>{/if}
+      {#if picked}<p class="hint">{shortDate(picked)} · {pickedItems} {pickedItems === 1 ? 'thing' : 'things'} that day</p>{/if}
       <OpenLine today={ctx.today} marks={['task', 'event', 'note']} months target={picked ? shortDate(picked) : undefined}
         onclearTarget={() => (picked = undefined)} placeholder={picked ? 'write a plan for that day…' : 'write a plan…'}
         onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: place, mark, text, ignoreDate, day: day ?? picked })} />

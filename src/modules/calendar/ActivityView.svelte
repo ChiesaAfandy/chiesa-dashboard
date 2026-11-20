@@ -45,7 +45,6 @@
   <div class="split">
     <div class="left">
       <MonthGlance {month} today={ctx.today} {counts} {closed} picked={day} size={30} onpick={(d) => (picked = d)} />
-      <p class="hint">Your log: everything you did in the app. Pick a day to read it.</p>
       <button class="full" onclick={() => ctx.openFull('activity', day, undefined, 'calendar')}>Whole month, filters and export ›</button>
     </div>
     <div class="right">
@@ -64,7 +63,6 @@
 <style>
   .split { display: grid; grid-template-columns: 280px 1fr; gap: 20px; height: 100%; padding: 16px 0; }
   .left { display: flex; flex-direction: column; gap: 10px; padding-right: 16px; border-right: 1px solid var(--line-soft); }
-  .hint { margin: 4px 0 0; font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .full { align-self: flex-start; border: none; background: none; padding: 0; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .right { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
   .switch { align-self: flex-start; display: flex; padding: 3px; border-radius: 17px; background: var(--accent-sky-soft); }

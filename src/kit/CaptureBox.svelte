@@ -1,33 +1,43 @@
 <script lang="ts">
   import MarkIcon from '../ui/Mark.svelte';
   // The capture field (Figma "Capture · Panel"): the mark glyph, the line, the
-  // tag it will get, the mark chips and the key hints. Tab changes the mark,
+  // tag it will get, the mark chips. One capture input (R5): the marks, their order
+  // and names, the time chip and the tag work as on the add line. Tab changes the mark,
   // Enter saves, Esc closes. A chip under the field says where the line lands
   // ("→ Someday · an idea · Me"). Used by the Capture panel on Home and by
   // the small window that Ctrl+Alt+. opens over any app.
   import type { Mark } from '../core/model';
+  import { parseDraft } from '../core/format/draft';
+  import { showTime } from '../core/rules/showtime.svelte';
   import Tag from '../ui/Tag.svelte';
 
   let {
     where,
     onsave,
     onclose,
+    initial = '',
   }: {
     /** Where this line would land ("Someday · an idea · Me"), or '' when nothing takes it. */
     where: (text: string, mark: Mark) => string | Promise<string>;
     onsave: (text: string, mark: Mark) => void;
     onclose: () => void;
+    /** Text already typed (type to capture: the first letters typed on Home). */
+    initial?: string;
   } = $props();
 
-  const MARKS: Mark[] = ['task', 'note', 'mood', 'event'];
+  const MARKS: Mark[] = ['task', 'event', 'note', 'mood']; // the add line's order
 
   let mark = $state<Mark>('task');
-  let text = $state('');
+  // svelte-ignore state_referenced_locally
+  let text = $state(initial);
   let input = $state<HTMLInputElement>();
   export function focus() {
     input?.focus();
   }
-  $effect(() => input?.focus());
+  $effect(() => {
+    input?.focus();
+    input?.setSelectionRange(input.value.length, input.value.length); // after what was already typed
+  });
 
   let landing = $state('');
   $effect(() => {
@@ -37,6 +47,12 @@
     void Promise.resolve(where(typed, asked)).then((found) => {
       if (typed === text && asked === mark) landing = found;
     });
+  });
+  // A time makes it an event, as on the add line ("tmr 15.00", "at 9"): the chip says so.
+  const asEvent = $derived.by(() => {
+    if (!text.trim() || mark === 'event') return null;
+    const draft = parseDraft(mark, text, new Date().toISOString().slice(0, 10));
+    return draft.entry.mark === 'event' ? draft.entry.time : null;
   });
   const tag = $derived.by(() => {
     if (mark === 'mood') return undefined;
@@ -64,6 +80,7 @@
 <div class="field" class:mood={mark === 'mood'}>
   <span class="glyph" aria-hidden="true"><MarkIcon {mark} size={15} /></span>
   <input bind:this={input} bind:value={text} {onkeydown} placeholder="a task, a thought, an idea…" aria-label="Capture a line" spellcheck="false" />
+  {#if asEvent}<span class="time label-s"><MarkIcon mark="event" size={11} /> {showTime(asEvent)}</span>{/if}
   {#if tag}<Tag {tag} />{/if}
 </div>
 <div class="under">
@@ -76,8 +93,6 @@
   </div>
   {#if text.trim()}
     <span class="where label-s" class:none={!landing}>{landing ? `→ ${landing}` : 'Nothing takes captured lines (the Journal is off)'}</span>
-  {:else}
-    <span class="keys label-s">Enter saves · Tab changes the mark · /f /s /r send it elsewhere · Esc cancels</span>
   {/if}
 </div>
 
@@ -92,7 +107,7 @@
   .marks { display: flex; gap: 8px; }
   .marks button { display: flex; align-items: center; gap: 6px; color: var(--ink-secondary); height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .marks button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .time { display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px; background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; }
   .where { margin-left: auto; padding: 3px 10px; border-radius: 8px; background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .where.none { background: none; color: var(--ink-secondary); font-weight: 600; }
-  .keys { margin-left: auto; color: var(--ink-secondary); white-space: nowrap; }
 </style>

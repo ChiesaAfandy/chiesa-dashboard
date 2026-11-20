@@ -61,7 +61,7 @@
 <div class="capture" class:open={focused && text}>
   <span class="plus" aria-hidden="true">+</span>
   <input bind:this={input} bind:value={text} {onkeydown} onfocus={() => (focused = true)} onblur={() => setTimeout(() => (focused = false), 150)}
-    placeholder="Search or capture…   type to find · Enter to log it" aria-label="Search or capture" spellcheck="false" />
+    placeholder="Search or capture…" aria-label="Search or capture" spellcheck="false" />
   <kbd>K</kbd>
 </div>
 {#if focused && text.trim()}

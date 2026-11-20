@@ -6,12 +6,14 @@
   import { shortDate } from '../../core/rules/time';
   import CaptureBox from '../../kit/CaptureBox.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
+  import { takeSeed } from './captureSeed.svelte';
 
   let { ctx }: PageProps = $props();
+  const initial = takeSeed();
 </script>
 
 <ToolPanel icon="plus" title="Capture" note="logs to today · {shortDate(ctx.today)}" place="left: var(--zone-centre-left); bottom: calc(100% - var(--zone-centre-bottom)); width: var(--zone-centre-width)" onclose={() => ctx.close()}>
-  <CaptureBox onclose={() => ctx.close()}
+  <CaptureBox {initial} onclose={() => ctx.close()}
     where={(text, mark) => ctx.routeCapture(text, { mark })?.where ?? ''}
     onsave={(text, mark) => {
       const route = ctx.routeCapture(text, { mark });

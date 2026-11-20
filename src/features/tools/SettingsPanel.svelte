@@ -14,7 +14,7 @@
   import { showTime } from '../../core/rules/showtime.svelte';
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
-  import { appVersion, chooseReportFolder, openCaptureBox, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
+  import { chooseReportFolder, openCaptureBox, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
   import { loaded } from '../../boot.svelte';
 
   let { ctx }: PageProps = $props();
@@ -48,13 +48,11 @@
     if (isTauri()) void invoke<[string, boolean][]>('shortcut_status').then((list) => (taken = Object.fromEntries(list.map(([name, ok]) => [name, !ok]))));
   });
 
-  // The reports folder and count, and the version (bottom of the panel).
+  // The reports folder (the count, the version and the log folder are on the Help sheet).
   let place = $state<ReportPlace | null>(null);
-  let version = $state('');
   const refreshPlace = () => void reportPlace().then((p) => (place = p));
   onMount(() => {
     refreshPlace();
-    void appVersion().then((v) => (version = v));
   });
   async function toggleAutostart() {
     await ctx.prefs.setAutostart(!autostart);
@@ -199,7 +197,7 @@
     <div class="row"><span class="name">Capture from anywhere{#if taken.capture}<small class="taken">Another program already uses this key</small>{/if}</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
     <div class="row"><span class="name">Report a bug or idea<small>{taken.report ? 'Another program already uses this key' : 'also: right-click → Report this…'}</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
     <div class="row"><span class="name">Hide or show the dashboard{#if taken.hide}<small class="taken">Another program already uses this key</small>{:else}<small>also: the tray icon</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleHidden()}>Ctrl + Alt + H ›</button></div>
-    <div class="row"><span class="name">All shortcuts<small>or press ? anywhere on the dashboard</small></span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>Show ›</button></div>
+    <div class="row"><span class="name">Help and every shortcut</span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>? ›</button></div>
 
     <p class="group">Files and safety</p>
     <div class="row">
@@ -217,18 +215,9 @@
     <div class="row">
       <span class="name">Reports<small>{place?.folder ?? 'in the browser: not saved'}</small></span>
       <span class="pills">
-        <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.list)}>{place?.open ?? 0} open · View</button>
         <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
         <button class="btn small" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
       </span>
-    </div>
-    <div class="row">
-      <span class="name">Error log<small>What went wrong, for Claude</small></span>
-      <button class="btn small quiet value" onclick={() => prefs.openFolder('logs')}>Open folder ›</button>
-    </div>
-    <div class="row">
-      <span class="name">Home server sync</span>
-      <span class="value plain">after v1</span>
     </div>
 
     <p class="group">Modules</p>
@@ -243,7 +232,6 @@
       <span class="name">{restart ? 'Restart to apply' : 'Restart the dashboard'}<small>{restart ? 'Module changes take effect after a restart.' : 'Reloads everything.'} Nothing you wrote is lost.</small></span>
       <button class="btn small" class:on={restart} onclick={() => location.reload()}>Restart now</button>
     </div>
-    <p class="version label-s">Chiesa Dashboard {version}{#if place} · <button class="btn small quiet value" onclick={() => place && void openReports(place.list)}>{place.open} open reports ›</button>{/if}</p>
   </div>
 </section>
 
@@ -281,8 +269,6 @@
   .body :global(.value:not(.btn):hover:not(:disabled)) { text-decoration: underline; }
   .body :global(.value.plain) { cursor: default; }
   .body :global(.value.bad) { color: var(--signal-red); }
-  .version { margin: var(--space-5) 0 var(--space-2); text-align: center; color: var(--ink-placeholder); }
-  .version .value { font-size: 12px; }
   .body :global(select.value) { appearance: none; text-decoration: none; }
   .body :global(.time) { width: 64px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
   .body :global(.time:hover), .body :global(.time:focus) { border-color: var(--line-default); background: var(--bg-surface); }

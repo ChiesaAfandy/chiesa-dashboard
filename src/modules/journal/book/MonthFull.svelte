@@ -71,7 +71,6 @@
         <p class="nothing">Nothing planned on a date yet.</p>
       {/each}
       {#snippet footer()}
-        {#if picked}<p class="hint">{shortDate(picked)} · click another date to change it, or again to open the day.</p>{/if}
         <OpenLine today={ctx.today} marks={['task', 'event', 'note']} months target={picked ? shortDate(picked) : undefined}
           onclearTarget={() => (picked = undefined)} placeholder="write a plan…"
           onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: place, mark, text, ignoreDate, day: day ?? picked })} />
@@ -114,7 +113,6 @@
   .cal { flex: none; margin-bottom: 8px; }
   .rows { display: grid; gap: 4px; padding: 2px 0 4px; }
   .nothing { margin: 2px 4px; font: 500 14px var(--font-text); color: var(--ink-secondary); }
-  .hint { margin: 0 0 6px; font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .waiting { position: relative; }
   .waiting :global(.row) { color: var(--ink-placeholder); }
   .waiting button { position: absolute; right: 8px; top: 11px; padding: 0; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }

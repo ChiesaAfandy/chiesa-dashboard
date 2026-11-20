@@ -71,7 +71,6 @@
       <div class="picker"><RhythmPicker value={rhythm} onchange={(value) => (rhythm = value)} /></div>
       <OpenLine today={ctx.today} marks={['task']} noDates placeholder="name a routine…"
         onsave={(_, text) => ctx.run('routine.add', { text, rhythm })} />
-      <p class="hint">Filled = done. Today is the highlighted column.</p>
     {/snippet}
   </ScrollArea>
 </div>
@@ -90,5 +89,4 @@
   .list > :global(*:not(.today-col)) { position: relative; z-index: 1; }
   .picker { margin-bottom: 6px; }
   .toggle { padding: 0; border: none; background: none; color: var(--accent-sky-deep); cursor: pointer; font: 600 12px var(--font-text); }
-  .hint { margin: 6px 0 0; font: 500 12px var(--font-text); color: var(--ink-secondary); }
 </style>

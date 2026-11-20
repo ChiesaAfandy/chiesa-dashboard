@@ -42,7 +42,6 @@
       <WeekBars days={week} today={ctx.today} sessions={inWeek} height={90} />
     </div>
   </div>
-  <p class="hint">Esc closes this; the timer keeps running in the clock</p>
 </section>
 
 <style>
@@ -54,5 +53,4 @@
   .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); overflow: hidden; }
   .label { display: flex; justify-content: space-between; margin: 0 0 10px; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .label b { color: var(--ritual-deep); }
-  .hint { margin: 8px 0 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { captureSeed } from './features/tools/captureSeed.svelte';
   // The whole window: 1920 × 1080 on the side monitor.
   // Standalone mode draws the sky background; overlay mode is transparent and
   // lets clicks through wherever nothing is marked `data-hit`.
@@ -89,6 +90,16 @@
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z' && !typing && ui.stage === 'ready') {
       event.preventDefault();
       void undoLast();
+    }
+    // Type to capture (R5): a letter typed on Home while nothing has the keyboard opens
+    // Capture with that letter in it. Not on the full page (it has its own bar), not while
+    // something else is open in the middle, not on a focused row (its own keys: Space, E, T…).
+    const free = document.activeElement === document.body || document.activeElement === null || document.activeElement?.tagName === 'MAIN';
+    if (free && !typing && ui.stage === 'ready' && !ui.book && !ui.tool && !ui.ritual && !ui.welcome && !ui.adding
+      && event.key.length === 1 && event.key !== '?' && event.key !== ' ' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      event.preventDefault();
+      captureSeed.text = event.key;
+      pageCtx.open('tools', 'capture');
     }
     // Ctrl+K: Search on Home (the Full page has its own bar for it).
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && ui.stage === 'ready' && !ui.book) {

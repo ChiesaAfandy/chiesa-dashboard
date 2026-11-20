@@ -41,7 +41,6 @@
   <span class="day label-s">{date === today ? 'Today · ' : ''}{placeName(date, today)}</span>
   <button class="archive label-s" onclick={onarchive}>Archive</button>
 </div>
-<p class="hint label-s">Enter saves · Esc cancels · a day word (“fri”) moves it · Archive keeps it out of the way, with Undo</p>
 
 <style>
   .edit {
@@ -59,5 +58,4 @@
   .day { padding: 2px 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; white-space: nowrap; }
   .archive { padding: 3px 10px; color: var(--ink-secondary); background: var(--bg-surface); border: 1px solid var(--line-default); border-radius: var(--radius-chip); cursor: pointer; font-weight: 700; }
   .archive:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
-  .hint { margin: 2px 0 4px 12px; color: var(--ink-secondary); }
 </style>

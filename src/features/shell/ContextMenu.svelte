@@ -7,25 +7,16 @@
   // Text fields keep the normal copy/paste menu. ↑ ↓ Enter work too.
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { tick } from 'svelte';
-  import { pageCtx } from '../../boot.svelte';
-  import { setOverlayMode, ui } from '../../state/ui.svelte';
+  import { commands, menuItems } from './commands.svelte';
   import Icon from '../../ui/Icon.svelte';
 
+  // Everything after "Report this…" comes from the one command list (core/commandList.ts, R5).
   type Item = { icon: string; label: string; keys?: string; on?: boolean; run: () => void } | 'line';
-  const items = $derived.by((): Item[] => {
-    const focus = pageCtx.ask('focusCard');
-    return [
-      { icon: 'pencil', label: 'Report this…', keys: 'Ctrl+Alt+/', run: () => void reportThis() },
-      'line',
-      { icon: 'plus', label: 'Capture', keys: 'Ctrl+Alt+.', run: () => pageCtx.open('tools', 'capture') },
-      { icon: 'search', label: 'Search', keys: 'Ctrl+K', run: () => pageCtx.open('tools', 'search') },
-      ...(focus ? [{ icon: 'clock', label: focus.open ? 'Hide Focus' : 'Focus', run: () => focus.toggle() }] : []),
-      'line',
-      { icon: 'layers', label: 'Overlay mode', on: ui.overlay, run: () => setOverlayMode(!ui.overlay) },
-      { icon: 'gear', label: 'Settings', run: () => pageCtx.open('tools', 'settings') },
-      { icon: 'keyboard', label: 'Shortcuts', keys: '?', run: () => pageCtx.open('tools', 'keys') },
-    ];
-  });
+  const items = $derived.by((): Item[] => [
+    { icon: 'pencil', label: 'Report this…', keys: 'Ctrl+Alt+/', run: () => void reportThis() },
+    'line',
+    ...menuItems(commands()).map((c): Item => (c === 'line' ? 'line' : { icon: c.icon, label: c.name, keys: c.keys, on: c.on, run: () => c.run() })),
+  ]);
   let list = $state<HTMLElement>();
 
   let menu = $state<null | { x: number; y: number; at: [number, number]; target: string }>(null);
