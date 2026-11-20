@@ -1,8 +1,8 @@
 <script lang="ts">
   // The Journal's diamond left of Home in the dock: today's count by day,
   // the evening ritual at night (Close the day, purple; red when late),
-  // quiet days and Month start. Late also turns the Home diamond red
-  // (the core's `alert`).
+  // quiet days and Month start. Late also raises the core's `alert`; the dock
+  // shows it on this key only (Home stays sky while this key is there).
   import { counts } from '../../../core/format/day';
   import type { SlotProps } from '../../../core/modules';
   import Diamond from '../../../ui/Diamond.svelte';

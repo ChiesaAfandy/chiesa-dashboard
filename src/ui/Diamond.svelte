@@ -127,6 +127,8 @@
   /* A label under the key: 6 px below the face's bottom corner (3 px under the edge), 12 px semibold. */
   .under { position: absolute; left: 50%; top: calc(100% + var(--label-gap, 6px)); transform: translateX(-50%); color: var(--ink-secondary); font-weight: 600; line-height: 16px; }
   .sky .under, .soft .under { color: var(--accent-sky-deep); font-weight: 700; }
+  .red .under { color: var(--attention); font-weight: 700; }
+  .keycap.red::before { box-shadow: 0 4px 14px color-mix(in srgb, var(--attention) 40%, transparent); }
 
   .diamond:hover:not(:disabled)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
   .diamond:active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }

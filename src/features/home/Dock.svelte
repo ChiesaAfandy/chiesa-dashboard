@@ -27,6 +27,9 @@
   const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages.filter((p) => !p.offShelf));
   const reminders = $derived(loaded.modules.flatMap((m) => m.dockReminders));
   const open = $derived(ui.menuOpen);
+  // One alert, one place: the key that knows what's late turns red (the Journal's reminder).
+  // Home turns red only when nothing on the dock shows the alert itself.
+  const homeRed = $derived(ui.alert && !open && reminders.length === 0);
 
   // ── Layout (measured from Figma "R3 · Dock and menu", option B, at 1:1).
   // Every item has a centre (x, cy) relative to Home's centre, open and closed.
@@ -41,6 +44,7 @@
   const HIGH = -46;
   const FROM_HOME = 170; // |dx| + |dy| from Home to its neighbours
   const BETWEEN = 136; // |dx| + |dy| between two small keys
+  const CLOSED_GAP = 30; // closed: from Home's side corner to a neighbour's corner
   const openRow = $derived<Item[]>([
     ...reminders.map((_, i) => ({ key: `r${i}`, kind: 'reminder' as const, index: i })),
     ...left.map((m) => ({ key: m.def.id, kind: 'module' as const })),
@@ -63,7 +67,10 @@
   const closedRow = $derived(openRow.filter((i) => i.kind !== 'module'));
   const where = (item: Item) => {
     const o = place(openRow, openRow.indexOf(item));
-    const c = item.kind === 'module' ? { x: 0, cy: 0 } : { x: place(closedRow, closedRow.indexOf(item)).x, cy: item.kind === 'home' ? 0 : -10 };
+    // Closed: the keys left beside Home sit on Home's centre line, one key-gap from its corners.
+    const k = closedRow.indexOf(item) - closedRow.findIndex((i) => i.key === 'home');
+    const c = item.kind === 'module' ? { x: 0, cy: 0 }
+      : { x: Math.sign(k) * (HOME / 2 + CLOSED_GAP + SMALL / 2 + (Math.abs(k) - 1) * (SMALL + CLOSED_GAP)), cy: 0 };
     const at = open ? o : c;
     return { ...at, lift: o.cy - HIGH, order: Math.abs(openRow.indexOf(item) - homeAt) };
   };
@@ -97,8 +104,8 @@
         {@const Reminder = reminders[item.index ?? 0]}
         <Reminder ctx={pageCtx} />
       {:else if item.kind === 'home'}
-        <span class="ring" aria-hidden="true"></span>
-        <Diamond size={HOME} keycap tone={ui.alert && !open ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={open} onclick={toggleMenu}>
+        <span class="ring" class:red={homeRed} aria-hidden="true"></span>
+        <Diamond size={HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={open} onclick={toggleMenu}>
           <Icon name={open ? 'close' : 'home'} size={22} weight={2} />
         </Diamond>
       {:else if item.kind === 'search'}
@@ -178,6 +185,7 @@
     pointer-events: none;
     transition: transform 160ms var(--ease), opacity 160ms var(--ease);
   }
+  .ring.red { border-color: color-mix(in srgb, var(--attention) 55%, transparent); }
   .open .ring { opacity: 0; transform: translateY(2px) rotate(45deg) scale(0.6); }
   .slot.home:hover .ring { transform: translateY(2px) rotate(45deg) scale(0.96); }
 
