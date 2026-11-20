@@ -44,18 +44,16 @@
         </Diamond>
       </div>
     {/each}
-    <p class="hint">{Object.entries(slots).filter(([, p]) => p).map(([slot, p]) => `${{ left: '←', right: '→', up: '↑', down: '↓' }[slot]} ${NAMES[p!]}`).join('  ·  ')}   (arrow keys too)</p>
   {/if}
 </div>
 
 <style>
-  .compass { position: absolute; left: 0; top: 96px; width: 560px; height: 560px; border-left: 1px solid var(--line-soft); border-top: 1px solid var(--line-soft); }
-  .compass.plain { border: none; }
+  /* No frame line and no hint line (Chiesa 21 Nov): each diamond's tooltip names its arrow key, and ? lists them. */
+  .compass { position: absolute; left: 0; top: 96px; width: 560px; height: 560px; }
   .clock { position: absolute; left: 160px; top: 135px; }
   .sat { position: absolute; }
   .sat.left { left: 41px; top: 201px; }
   .sat.right { left: 411px; top: 201px; }
   .sat.up { left: 226px; top: 21px; }
   .sat.down { left: 226px; top: 381px; }
-  .hint { position: absolute; left: 0; right: 0; top: 520px; margin: 0; text-align: center; white-space: pre; font: 500 12px var(--font-text); color: var(--ink-secondary); }
 </style>
