@@ -62,6 +62,9 @@ const state = $state({
   faded: false,
   /** Hidden (a toggle; compass §11 rule 8): overlay mode keeps only the Show key. */
   hidden: false,
+  /** The day each module's small sheet shows, when not today (flow review S1/S2). */
+  sheetDay: {} as Record<string, string | undefined>,
+  sheetHighlight: null as string | null,
   /** First launch: the welcome card (Figma "Home · first launch"). */
   welcome: false,
 });

@@ -12,6 +12,7 @@
   let {
     entry,
     rank,
+    highlight = false,
     today = '',
     ontoggle,
     onopen,
@@ -20,6 +21,8 @@
     focused = '',
   }: {
     entry: Entry;
+    /** Opened from Search: the line is marked for a moment. */
+    highlight?: boolean;
     /** 1, 2 or 3 for a Top 3 row: the numbered diamond and the highlight. */
     rank?: number;
     /** Needed to name months ("December") in "→ moved to" labels. */
@@ -50,6 +53,7 @@
 <div
   class="row"
   class:top={rank}
+  class:found={highlight}
   class:muted
   class:cancelled={entry.state === 'cancelled'}
   class:mood={entry.mark === 'mood'}
@@ -84,6 +88,9 @@
 </div>
 
 <style>
+  /* Opened from Search: marked, then it fades to normal (flow review S2). */
+  .found { animation: found 2.4s ease-out; }
+  @keyframes found { 0%, 40% { background: var(--accent-sky-soft); box-shadow: inset 3px 0 0 var(--accent-sky); } }
   .row {
     display: flex;
     align-items: center;

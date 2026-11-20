@@ -50,7 +50,8 @@
   }
   const openDay = (date: string, event: MouseEvent) => {
     event.stopPropagation();
-    if (!ctx.linked.pick(date)) ctx.open('calendar', 'month', date);
+    // The small sheet on that day, like every card (flow review S1); linked: the other side follows.
+    if (!ctx.linked.pick(date)) ctx.peek('calendar', 'week', date);
   };
 </script>
 

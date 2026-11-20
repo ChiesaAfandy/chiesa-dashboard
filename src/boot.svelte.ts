@@ -229,9 +229,17 @@ export const pageCtx: PageContext = {
   search(text, options = {}) {
     return searchAll(loaded.modules.flatMap((m) => m.searchSources), queryOf(text, vault.today, options.archived));
   },
-  openHit(hit) {
+  openHit(hit, full = false) {
     const kind = hit.place.startsWith('month:') ? 'month' : /^\d{4}-\d{2}-\d{2}$/.test(hit.place) ? 'day' : hit.place;
     const date = kind === 'day' ? hit.place : kind === 'month' ? `${hit.place.slice(6)}-01` : undefined;
+    // The light way first (flow review S2): a day, Future or Someday opens in the Journal's
+    // small sheet with the line marked; another month or an archived line needs the full page.
+    const sheet = !full && !hit.archived && (kind === 'day' || kind === 'future' || kind === 'someday' || (kind === 'month' && hit.place.slice(6) === vault.today.slice(0, 7)));
+    if (sheet && pageCtx.has('journal', 'day')) {
+      ui.tool = null;
+      pageCtx.peek('journal', kind, kind === 'day' ? date : undefined, hit.entry.id);
+      return;
+    }
     pageCtx.openFull(kind, date);
     if (ui.book && hit.entry.id && !hit.archived) ui.book = { ...ui.book, highlight: hit.entry.id };
   },
@@ -248,12 +256,14 @@ export const pageCtx: PageContext = {
   alert(on) {
     if (ui.alert !== on) ui.alert = on;
   },
-  peek(module, page) {
+  peek(module, page, date, highlight) {
     const m = loaded.modules.find((x) => x.def.id === module);
     const first = m?.peeks[0];
     if (!first) return;
     const last = ui.lastPeek[module];
     const key = page ? `${module}:${page}` : last && m.peeks.some((p) => `${module}:${p.id}` === last) ? last : `${module}:${first.id}`;
+    ui.sheetDay = { ...ui.sheetDay, [module]: date && date !== vault.today ? date : undefined };
+    ui.sheetHighlight = highlight ?? null;
     morph(() => (ui.quick = key));
   },
   linked: {

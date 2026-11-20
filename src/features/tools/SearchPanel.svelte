@@ -64,9 +64,10 @@
     }
   }
 
-  function open(hit: SearchHit) {
+  /** Enter or a click: the small sheet; Shift+Enter or Shift+click: the full page (flow review S2). */
+  function open(hit: SearchHit, full = false) {
     remember(hit);
-    ctx.openHit(hit);
+    ctx.openHit(hit, full);
   }
   function logIt(to: 'today' | 'someday') {
     const route = routeTo(to);
@@ -82,7 +83,7 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!text.trim()) return;
-      if (picked < hits.length) open(hits[picked]);
+      if (picked < hits.length) open(hits[picked], event.shiftKey);
       else if (typedRows[picked - hits.length]) logIt(typedRows[picked - hits.length]);
     } else if (event.key === 'Escape') {
       event.preventDefault();
@@ -133,8 +134,8 @@
           {#each group.hits as hit}
             <ListRow role="option" selected={indexOf(hit) === picked} muted={hit.archived || hit.entry.state === 'done' || hit.entry.state === 'moved'}
               mark={markOf(hit)} tone={hit.entry.mark === 'mood' ? 'mood' : undefined} text={hit.entry.text} tag={hit.entry.tag}
-              meta={indexOf(hit) === picked && !hit.archived ? `open in ${group.group.split(' · ')[0]} ›` : hit.note}
-              onmouseenter={() => (picked = indexOf(hit))} onclick={() => open(hit)} />
+              meta={indexOf(hit) === picked && !hit.archived ? 'open ›' : hit.note}
+              onmouseenter={() => (picked = indexOf(hit))} onclick={(e?: MouseEvent) => open(hit, !!e?.shiftKey)} />
           {/each}
         {/each}
         {#if typedRows.length}
@@ -148,7 +149,7 @@
       </div>
     {/if}
   </div>
-  <p class="keys label-s">↑ ↓ pick · Enter opens it in the Full page · Esc closes</p>
+  <p class="keys label-s">↑ ↓ pick · Enter opens · Shift+Enter full page · Esc closes</p>
 </ToolPanel>
 
 <style>

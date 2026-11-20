@@ -23,7 +23,7 @@
   const today = $derived(ctx.today);
   const doc = $derived(ctx.day(today));
   // The day shown by Timeline and Day: today, or the one picked on the other side.
-  const day = $derived(ctx.linked.day ?? today);
+  const day = $derived(ctx.linked.day ?? ctx.view.sheetDay.journal ?? today); // linked, or opened on a day (Search)
   const shown = $derived(ctx.day(day));
   const other = $derived(day !== today);
   $effect(() => void ctx.ensureDay(day));
@@ -32,6 +32,11 @@
     if (ctx.linked.day && id !== 'day' && id !== 'timeline') ctx.peek('journal', 'day');
   });
   const backToToday = () => ctx.linked.pick(today);
+  /** The first MAX lines, or the MAX ending at the line opened from Search, so it shows. */
+  function visible<T extends { entry: { id?: string } }>(lines: T[]): T[] {
+    const at = lines.findIndex((l) => l.entry.id === ctx.view.sheetHighlight);
+    return at >= MAX ? lines.slice(at - MAX + 1, at + 1) : lines.slice(0, MAX);
+  }
 
   $effect(() => {
     void ctx.ensurePage('future');
@@ -85,8 +90,8 @@
       <h2>Today · the rest of the log <span>{shortDate(today).replace(/ \w+$/, '')} · {doc ? counts(doc).logged : 0} logged</span></h2>
     {/if}
     <div class="rows">
-      {#each rest.slice(0, MAX) as { entry } (entry.id)}
-        <Row {entry} {today} onopen={() => ctx.open('journal', 'day', day)} ontoggle={() => run('entry.done', { date: day, id: entry.id })} />
+      {#each visible(rest) as { entry } (entry.id)}
+        <Row {entry} {today} highlight={entry.id === ctx.view.sheetHighlight} onopen={() => ctx.open('journal', 'day', day)} ontoggle={() => run('entry.done', { date: day, id: entry.id })} />
       {:else}
         <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing in the log yet. Press + on the Today card.'}</p>
       {/each}
@@ -104,12 +109,12 @@
   {:else if id === 'future'}
     <h2>Next month · {monthName(next, today)} <span>{futureLines.length} waiting</span></h2>
     <div class="rows">
-      {#each futureLines.slice(0, MAX) as { entry } (entry.id)}<Row {entry} {today} onopen={openPanel} />{:else}<p class="nothing">Nothing planned for {monthName(next, today)} yet.</p>{/each}
+      {#each visible(futureLines) as { entry } (entry.id)}<Row {entry} {today} highlight={entry.id === ctx.view.sheetHighlight} onopen={openPanel} />{:else}<p class="nothing">Nothing planned for {monthName(next, today)} yet.</p>{/each}
     </div>
   {:else if id === 'someday'}
     <h2>Someday <span>{ideas.length} ideas</span></h2>
     <div class="rows">
-      {#each ideas.slice(0, MAX) as { entry } (entry.id)}<Row {entry} {today} onopen={openPanel} />{:else}<p class="nothing">No ideas yet.</p>{/each}
+      {#each visible(ideas) as { entry } (entry.id)}<Row {entry} {today} highlight={entry.id === ctx.view.sheetHighlight} onopen={openPanel} />{:else}<p class="nothing">No ideas yet.</p>{/each}
     </div>
   {:else}
     <h2>Routines today <span>{counted ? `${onTrack} of ${counted} on track` : ''}</span></h2>

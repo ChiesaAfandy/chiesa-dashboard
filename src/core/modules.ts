@@ -64,7 +64,8 @@ export interface PageContext {
   /** Search every module's lines ("vitamin"). Empty text = no hits. */
   search(text: string, options?: { archived?: boolean }): Promise<SearchHit[]>;
   /** Opens where a hit lives as the Full page, with its line highlighted. */
-  openHit(hit: SearchHit): void;
+  /** Opens a Search result: in the small sheet (default), or the full page (`full`, Shift+Enter). */
+  openHit(hit: SearchHit, full?: boolean): void;
   /** Overlay mode on or off (transparent, clicks pass through). */
   toggleOverlay(): void;
   /** The Focus timer (state/focus.svelte.ts): read it, or act on it. */
@@ -73,8 +74,9 @@ export interface PageContext {
   readonly prefs: PrefsApi;
   /** What is open on screen (the core's view state). Pages may read it and change it. */
   readonly view: ViewState;
-  /** Opens a module's peek on the page it showed last (its card's "Peek ›"); `page` picks one. */
-  peek(module: string, page?: string): void;
+  /** Opens a module's small sheet on the page it showed last (its card's "Open ›"); `page` picks one,
+   *  `date` the day it shows (not today), `highlight` a line to mark (from Search). */
+  peek(module: string, page?: string, date?: string, highlight?: string): void;
   /** Opens or closes the add line under the Today card (a light surface: a press outside closes it). */
   addLine(open: boolean): void;
   /** Something is overdue (or not any more): the Home diamond turns red. */
@@ -114,6 +116,10 @@ export interface ViewState {
   readonly alert: boolean;
   /** The module Esc closes next: only its Close button shows the Esc key. */
   readonly esc: string | null;
+  /** The day each module's small sheet shows when it isn't today (ctx.peek with a date). */
+  readonly sheetDay: Record<string, string | undefined>;
+  /** A line to mark in the small sheet (opened from Search). */
+  readonly sheetHighlight: string | null;
 }
 
 /** The day picked on one Home side, followed by the other (the ⇄ mark on the peeks). */

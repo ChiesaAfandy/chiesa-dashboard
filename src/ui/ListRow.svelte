@@ -49,7 +49,7 @@
     muted?: boolean;
     title?: string;
     role?: string;
-    onclick?: () => void;
+    onclick?: (event?: MouseEvent) => void;
     onmouseenter?: () => void;
     /** Instead of mark/icon: anything (the Calendar's date diamond and day name). */
     lead?: Snippet;

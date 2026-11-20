@@ -40,7 +40,7 @@
     if (ctx.has('journal', 'day')) ctx.open('journal', 'day', date);
     else ctx.open('calendar', 'month', date);
   };
-  const picked = $derived(ctx.linked.day);
+  const picked = $derived(ctx.linked.day ?? ctx.view.sheetDay.calendar ?? null); // linked, or the day clicked on the card
   const choose = (date: string, otherwise: () => void) => void (ctx.linked.pick(date) || otherwise());
   const when = (date: string) => {
     const n = Math.round((new Date(`${date}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86_400_000);
