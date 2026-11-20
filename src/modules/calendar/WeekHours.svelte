@@ -59,7 +59,7 @@
   .band { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .band.weekend { background: var(--day-weekend-head); }
   .band.today { background: var(--accent-sky); color: var(--ink-on-fill); }
-  .band .sun { color: var(--signal-red); }
+  .band .sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
   .label { display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-placeholder); border-bottom: 1px solid var(--line-soft); }
   .todo { padding: 7px 5px; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
   .todo.weekend, .day.weekend { background: var(--day-weekend); }

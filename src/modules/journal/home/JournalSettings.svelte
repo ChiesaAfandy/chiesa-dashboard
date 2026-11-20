@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   import Mark from '../../../ui/Mark.svelte';
   // The Journal's part of Settings (Figma "Settings · rituals, tags,
   // notifications"): when the evening ritual starts, when a day is late, the
@@ -34,7 +35,7 @@
 <div class="row">
   <span class="name">Close-the-day pop-up<small>A Windows notification at that time, if the day is still open</small></span>
   <button class="value" onclick={() => void prefs.update((s) => void (s.reminders.closeDay = !s.reminders.closeDay))}>
-    {shared.reminders.closeDay ? `On · ${shared.clock.closeFrom}` : 'Off'}
+    {shared.reminders.closeDay ? `On · ${showTime(shared.clock.closeFrom)}` : 'Off'}
   </button>
 </div>
 <div class="row">

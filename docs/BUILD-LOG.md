@@ -519,3 +519,10 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - Ctrl+K is the palette: "Commands and pages" first, then lines, then typed text. Enter runs or opens the small sheet; Shift+Enter the full page. Quick (before typing) comes from the list.
 - One capture input: the Capture box uses the add line's mark order (task · event · note · mood) and shows the time chip; the landing chip follows the time format. Type to capture: a letter typed on Home with nothing else holding the keyboard opens Capture with it (`features/tools/captureSeed.svelte.ts`).
 - R6: every permanent instruction line removed (Timeline, Week sheet, Calendar full pages, Focus panel and full page, add line, row edit, routine edit, Month, Search, Capture, Report box, tag manager, full-page bar placeholder); the explanations are on the Help sheet (? · keys from the list, reference keys, Good to know, Reports and this app, version). Settings keeps settings only (no error-log row, no version, no "after v1" placeholder). Test: `tests/design.test.ts` "no instruction lines on the screens".
+
+## 21 Nov · Run-through before the checkpoint
+- Every time follows the 12/24 h setting: the Activity log, "Day closed at", "until 23.30", "close the day at", Focus "break at / ends at / started", the Week columns, the clock's tooltips, Welcome; `showTime` also turns "21:00" into "21.00" in 24 h. Focus lost "the time is on the clock".
+- Undo names the change, not its message ("Undone: Day closed"; `undoneName`, test).
+- Contrast (axe, light and dark): deep sky text #0B8DC2 → #0877A3 (key edges keep #0B8DC2 via `--action-edge`); the Timeline's "evening ritual" in deep purple; weekend head cream lighter; weekend text #9A5718; Sunday no longer red (red only means late): Sat and Sun match. Left as decided: white on sky; done lines faded.
+- Diamond keys show a keyboard focus ring with a gap (the keycap shadow hid it).
+- Palette: typed-text rows are options of the list (screen readers); PanelHost tab switch no longer warns.

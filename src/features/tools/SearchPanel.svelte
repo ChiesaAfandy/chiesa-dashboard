@@ -156,7 +156,7 @@
         {#if typedRows.length}
         <p class="head label-s">Typed text</p>
         {#each typedRows as to, i}
-          <ListRow selected={picked === found.length + hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
+          <ListRow role="option" selected={picked === found.length + hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
             text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === found.length + hits.length + i ? 'Enter' : undefined}
             onmouseenter={() => (picked = found.length + hits.length + i)} onclick={() => logIt(to)} />
         {/each}

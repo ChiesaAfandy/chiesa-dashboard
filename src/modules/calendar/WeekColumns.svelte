@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // A week as seven columns (Figma 122): a band with the day name and its
   // diamond date (✓ closed, today white on sky), then the day's things as
   // small cards: the time (or "to do"), the title (up to two lines), a bar in
@@ -31,7 +32,7 @@
         {#each list as item, n (item.title + (item.time ?? '') + n)}
           {#if today && n === cut}<p class="now">now {now}</p>{/if}
           <button class="card" class:ritual={item.ritual} style:--c={colour(item)} onclick={() => onopen(date)}>
-            <span class="t" class:todo={!item.time}>{item.time ?? 'to do'}</span>
+            <span class="t" class:todo={!item.time}>{item.time ? showTime(item.time) : 'to do'}</span>
             <span class="n">{item.title}</span>
           </button>
         {:else}
@@ -52,7 +53,7 @@
   .band { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 8px 0 12px; border: none; border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .weekend .band { background: var(--day-weekend-head); }
   .today .band { background: var(--accent-sky); color: var(--ink-on-fill); }
-  .band .sun { color: var(--signal-red); }
+  .band .sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
   /* Today's date: a white diamond on the sky band. */
   .todaymark { display: grid; place-items: center; width: 32px; height: 32px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--bg-surface); font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .cards { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; scrollbar-width: none; }

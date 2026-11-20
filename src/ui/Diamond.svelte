@@ -137,6 +137,10 @@
   .diamond:hover:not(:disabled)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
   .diamond:active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }
   .diamond:focus-visible { box-shadow: none; }
-  .diamond:focus-visible::before { box-shadow: var(--focus-ring); }
+  /* Keyboard focus (compass §11 rule 13): a ring with a gap, so it shows on sky keys too, and
+     specific enough that a keycap's own shadow can't hide it (run-through, 21 Nov). */
+  .diamond.diamond:focus-visible::before {
+    box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 5px var(--action, var(--accent-sky));
+  }
   .diamond:disabled { cursor: default; color: var(--ink-placeholder); }
 </style>

@@ -232,13 +232,21 @@ export function noteResult(result: Result): void {
   else if (result.undo && ui.toast?.undo) ui.toast = null;
 }
 
+/** What the undo toast names: the change's own toast without its glyph and without
+ *  whole sentences ("Day closed · tomorrow's top 3 is ready. Good night." → "Day closed"). */
+export function undoneName(what: string): string {
+  const parts = what.replace(/^[✓✕›◆◇]\s*/, '').split(' · ');
+  const kept = parts.filter((part, i) => i === 0 || !/\.(\s|$)/.test(part));
+  return kept.join(' · ');
+}
+
 export async function undoLast(): Promise<void> {
   const last = undoStack.pop();
   ui.toast = null;
   if (!last) return showToast('Nothing to undo');
   try {
     await last.undo();
-    showToast(`Undone: ${last.what.replace(/^[✓✕›◆◇]\s*/, '')}`); // "Undone: Done · Call the venue"
+    showToast(`Undone: ${undoneName(last.what)}`); // "Undone: Done · Call the venue"
   } catch (error) {
     showToast(error instanceof Error ? error.message : String(error));
   }

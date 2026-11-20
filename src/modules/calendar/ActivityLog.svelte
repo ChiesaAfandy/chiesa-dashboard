@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   import Icon from '../../ui/Icon.svelte';
   // The action log as you read it (Figma 121): a header per day (✓ when it
   // was closed), then one sentence per action, newest first: the time, a
@@ -65,12 +66,12 @@
         <DateMark num={Number(day.date.slice(8))} today={day.date === today} closed={closed.includes(day.date)} size={compact ? 26 : 30} />
         <b>{longDate(day.date).replace(/ \d{4}$/, '')}</b>
         <span class="meta">{day.date === today ? 'today · ' : ''}{day.matters} that matter, {day.total} in all</span>
-        {#if day.closedAt}<span class="closed"><Icon name="check" size={12} weight="bold" /> Day closed at {actionTime(day.closedAt)}</span>{/if}
+        {#if day.closedAt}<span class="closed"><Icon name="check" size={12} weight="bold" /> Day closed at {showTime(actionTime(day.closedAt))}</span>{/if}
       </div>
       {#each day.rows as a, i (a.at + i)}
         {@const sign = SIGN[a.kind] ?? ['pencil-simple', 'small']}
         <button class="row" class:small={!a.matters} onclick={() => onopen?.(a, day.date)}>
-          <span class="time">{actionTime(a)}</span>
+          <span class="time">{showTime(actionTime(a))}</span>
           <span class="sign {sign[1]}"><Icon name={sign[0]} size={13} weight="bold" /></span>
           <span class="text">{#each sentence(a) as [part, bold]}{#if bold}<strong>{part}</strong>{:else}{part}{/if}{/each}</span>
           {#if !compact && a.where}<span class="where">{whereName(a.where, today)}</span>{/if}

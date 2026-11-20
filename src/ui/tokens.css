@@ -25,7 +25,7 @@
   /* sky = the day and actions */
   --accent-sky: #33b9ee;
   --accent-sky-soft: #e4f7fd;
-  --accent-sky-deep: #0b8dc2;
+  --accent-sky-deep: #0877a3; /* text on white and on sky-soft ≥ 4.5:1 (axe, 21 Nov; was #0b8dc2) */
 
   /* purple = rituals, red = late */
   --ritual-purple: #8a7bef;
@@ -64,8 +64,8 @@
   --sun-low: #ed9452;
   --sand: #e4c9a0;
   --weekend-paper: #fdf8ee;
-  --weekend-head: #fbf0dc;
-  --weekend-ink: #c9772e;
+  --weekend-head: #fcf3e3;
+  --weekend-ink: #9a5718; /* ≥ 4.5:1 on the weekend cream (was #c9772e) */
   --paper-under: #f4f2ea;
   --gray-50: #f4f6fb;
   --wash-top: #dff4fd;
@@ -160,7 +160,7 @@
   --action: var(--accent-sky);
   --action-strong: var(--accent-sky-deep);
   --action-soft: var(--accent-sky-soft);
-  --action-edge: var(--accent-sky-deep); /* the key edge under a sky key (stays deep in dark mode, when text on soft gets lighter) */
+  --action-edge: #0b8dc2; /* the key edge under a sky key (stays deep in dark mode, when text on soft gets lighter) */
   /* a strong navy fill under white text: title tags, toasts, tooltips (stays navy in dark mode) */
   --fill-strong: var(--ink-primary);
   /* red only for "missed, and you can do it now" (docs/09 E2) */

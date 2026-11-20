@@ -7,7 +7,8 @@ export const timeFormat = $state({ hour24: false });
 export function showTime(time: string | undefined | null): string {
   if (!time) return '';
   const m = /^(\d{1,2})[.:](\d{2})$/.exec(time.trim());
-  if (!m || timeFormat.hour24) return time;
+  if (!m) return time;
+  if (timeFormat.hour24) return `${m[1].padStart(2, '0')}.${m[2]}`;
   const h = Number(m[1]);
   return `${h % 12 || 12}.${m[2]} ${h < 12 || h === 24 ? 'AM' : 'PM'}`;
 }

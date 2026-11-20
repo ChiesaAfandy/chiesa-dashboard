@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   // Day · Full page (Figma "Day · Full page"). Left: Top 3 and the Log with
   // the open line. Right: this week as date diamonds, the day's schedule on a
   // time line, "On my mind" (free text saved in the day file) and the mood.
@@ -43,7 +44,7 @@
     const parts = date < ctx.today ? ['Past day', `${count('done')} done`, `${count('moved') + count('scheduled')} moved on`] : [`${count('open')} open`, ...(count('moved') ? [`${count('moved')} moved`] : [])];
     if (date !== ctx.today) parts.push(`adding a line writes to ${shortDate(date).replace(/ \w+$/, '')}`);
     else if (closed && /T/.test(closed)) parts.push(`closed at ${closed.split('T')[1].replace('.', ':')}`);
-    else parts.push(`close the day at ${ctx.clock.closeFrom}`);
+    else parts.push(`close the day at ${showTime(ctx.clock.closeFrom)}`);
     return parts.join(' · ');
   });
 

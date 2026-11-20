@@ -111,7 +111,7 @@
   .name { justify-self: stretch; padding: 5px 0; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
   .weekend .name { background: var(--day-weekend-head); }
   .today .name { background: var(--accent-sky); color: var(--ink-on-fill); }
-  .name.sun { color: var(--signal-red); }
+  .name.sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
   .today .name.sun { color: var(--ink-on-fill); }
   .date { margin-top: 4px; }
   .dots { display: flex; gap: 5px; height: 8px; align-items: center; }

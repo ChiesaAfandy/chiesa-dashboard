@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // The Day page in the Panel (Figma "Day · Panel · default" and "another
   // date"): Top 3 and the Log, the routines asked for that day, and the open
   // line pinned under the list. Past and planned days work the same way; the
@@ -41,7 +42,7 @@
         ? ['Past day', `${count('done')} done`, `${count('moved') + count('scheduled')} moved on`]
         : [`${count('open')} open`, ...(count('moved') ? [`${count('moved')} moved`] : [])];
     if (closed && /T/.test(closed)) parts.push(`closed at ${closed.split('T')[1].replace('.', ':')}`);
-    else if (date === ctx.today) parts.push(`close the day at ${ctx.clock.closeFrom}`);
+    else if (date === ctx.today) parts.push(`close the day at ${showTime(ctx.clock.closeFrom)}`);
     return parts.join(' · ');
   });
 

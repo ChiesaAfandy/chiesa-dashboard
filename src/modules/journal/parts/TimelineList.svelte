@@ -51,6 +51,6 @@
   .now .time { color: var(--accent-sky-deep); font-weight: 700; }
   .nowline { flex: 1; height: 1.5px; background: var(--accent-sky); }
   .soon { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .aside { font: 500 12px var(--font-text); color: var(--ritual-purple); }
+  .aside { font: 500 12px var(--font-text); color: var(--ritual-deep); }
   .next { background: var(--accent-sky-soft); }
 </style>

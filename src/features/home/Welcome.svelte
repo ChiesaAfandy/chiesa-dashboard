@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // First launch (Figma "Home · first launch"): three things to know.
   // "Show me around" opens the menu on the Journal pages.
   import { settings } from '../../state/settings.svelte';
@@ -28,7 +29,7 @@
     <ol>
       <li>Write anything on the Today card with + (or Ctrl+Alt+. from anywhere).</li>
       <li>The Home diamond opens your journal: Day, Month, Future, Someday, Routines.</li>
-      <li>From {settings.clock.closeFrom} the dashboard asks you to close the day. Two minutes.</li>
+      <li>From {showTime(settings.clock.closeFrom)} the dashboard asks you to close the day. Two minutes.</li>
     </ol>
     <div class="row">
       <button class="btn main" use:focusFirst onclick={() => (ui.welcome = false)}>Got it</button>

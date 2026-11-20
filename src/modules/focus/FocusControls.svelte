@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
@@ -53,7 +54,7 @@
     if (phase === 'idle' && !task && top[0]) task = top[0];
   });
 
-  const at = (ms: number) => new Date(ms).toTimeString().slice(0, 5);
+  const at = (ms: number) => showTime(new Date(ms).toTimeString().slice(0, 5));
   const length = $derived(mode === 'stopwatch' ? 0 : minutes);
   const startLabel = $derived(mode === 'stopwatch' ? 'Start stopwatch' : `Start ${minutes} min`);
   const subline = $derived.by(() => {

@@ -22,7 +22,7 @@
 {:else if open && module && page}
   <section class="panel" data-hit data-surface="panel:{side}" aria-label="{module.def.name} · {page.name}" style:view-transition-name="level-{module.def.id}">
     <div class="tabs">
-      <Tabs label="{module.def.name} pages" items={module.pages.map((t) => ({ id: t.id, name: t.name }))} value={page.id} onselect={(id) => (ui.panel = { module: module.def.id, page: id })} />
+      <Tabs label="{module.def.name} pages" items={module.pages.map((t) => ({ id: t.id, name: t.name }))} value={page.id} onselect={(id) => { ui.panel = { module: module.def.id, page: id }; }} />
       <span class="grow"></span>
       <CloseButton ctx={pageCtx} module={module.def.id} onclick={() => (ui.lanes[side].panel = null)} />
     </div>

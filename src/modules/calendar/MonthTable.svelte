@@ -57,7 +57,7 @@
   .name { display: grid; place-items: center; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .name.weekend { background: var(--day-weekend-head); }
   .name.sat { color: var(--day-weekend-text); }
-  .name.sun { color: var(--signal-red); }
+  .name.sun { color: var(--day-weekend-text); } /* like Saturday: red only means late (R4c 8) */
   .cell { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 0; padding: 4px 8px; border: none; border-left: 1px solid var(--line-soft); border-top: 1px solid var(--line-soft); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; overflow: hidden; }
   .cell:nth-child(7n + 8) { border-left: none; }
   .cell.weekend { background: var(--day-weekend); }

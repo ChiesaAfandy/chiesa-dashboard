@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import TitleTag from '../../ui/TitleTag.svelte';
@@ -9,7 +10,7 @@
   //   idle     [◷ Focus] [◆ 1 Complete Glow Up… ▾] [25 min ▾] [Start]
   //            today 50 min · 2 of 4 ◆◆◇◇                    Open › ✕
   //   running  [◷ Focus] ◆ Complete Glow Up…    [Pause] [Stop] [+5]
-  //            round 2 of 4 · break at 21.40 · the time is on the clock
+  //            round 2 of 4 · break at 21.40
   //   break    [◷ Focus] break · 4.12 left               [Skip break]
   //            a little reminder (Settings → Focus)
   //   done / stopped: the purple card from FocusControls under the strip.
@@ -80,12 +81,12 @@
   const start = () => ctx.focus.start({ mode, minutes: mode === 'stopwatch' ? 0 : minutes, task });
 
   // Running.
-  const at = (ms: number) => new Date(ms).toTimeString().slice(0, 5);
+  const at = (ms: number) => showTime(new Date(ms).toTimeString().slice(0, 5));
   const runLine = $derived.by(() => {
     if (phase === 'paused') return `paused · ${clockText(focus.shown)} ${s.mode === 'stopwatch' ? 'so far' : 'left'}`;
-    if (s.mode === 'pomodoro') return `round ${s.session} of ${SESSIONS} · break at ${at(Date.now() + focus.shown)} · the time is on the clock`;
-    if (s.mode === 'timer') return `ends at ${at(Date.now() + focus.shown)} · the time is on the clock`;
-    return `started ${at(s.since)} · the time is on the clock`;
+    if (s.mode === 'pomodoro') return `round ${s.session} of ${SESSIONS} · break at ${at(Date.now() + focus.shown)}`;
+    if (s.mode === 'timer') return `ends at ${at(Date.now() + focus.shown)}`;
+    return `started ${at(s.since)}`;
   });
   const nudges = $derived(ctx.prefs.shared.reminders.nudges.filter((n) => n.trim()));
   const breakLine = $derived(ctx.prefs.shared.focus.breakNudges && nudges.length ? nudges[s.session % nudges.length] : `then round ${(s.session % SESSIONS) + 1} of ${SESSIONS}`);

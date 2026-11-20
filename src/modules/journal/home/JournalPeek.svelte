@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../../core/rules/showtime.svelte';
   import Icon from '../../../ui/Icon.svelte';
   // The Journal's peek pages (level 1, Figma "Home · quick view"): Timeline ·
   // Day · Month · Future · Someday · Routines. The core draws the pager
@@ -80,7 +81,7 @@
     {#if other}
       <h2>{shortDate(day)} <span><button class="today" onclick={backToToday}>‹ Back to today</button></span></h2>
     {:else}
-      <h2 class="label">Rest of today <span>until {ctx.clock.lightsOut.replace(':', '.')}</span></h2>
+      <h2 class="label">Rest of today <span>until {showTime(ctx.clock.lightsOut)}</span></h2>
     {/if}
     <TimelineList items={timeline.slice(0, MAX)} compact />
   {:else if id === 'day'}

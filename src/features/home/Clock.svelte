@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../../core/rules/showtime.svelte';
   // The main clock (Figma 134). The ring is a 24-hour day: top 00 · right 06
   // · bottom 12 · left 18. The part of the day already gone is coloured like
   // the sky at that hour (night navy → dawn pink → day sky → sunset orange),
@@ -37,10 +38,10 @@
       .flatMap((i) => {
         const from = minutesOf(i.time!);
         const to = i.end ? minutesOf(i.end) : from + 60;
-        return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, past: to <= minutes, title: `${i.time} ${i.title}` }));
+        return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, past: to <= minutes, title: `${showTime(i.time)} ${i.title}` }));
       }),
   );
-  const rituals = $derived(vault.items.filter((i) => i.time && i.ritual).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${i.time} ${i.title}` })));
+  const rituals = $derived(vault.items.filter((i) => i.time && i.ritual).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
   const sun = $derived(pointAt(minutes));
 
   // Seconds: the inner ring (a smaller diamond) drawn as a dash of the right length.
