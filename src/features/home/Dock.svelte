@@ -60,7 +60,8 @@
   };
   // The connecting line, through the open places (drawn only while open).
   const span = $derived(Math.max(...openRow.map((_, i) => Math.abs(place(openRow, i).x))) + SMALL);
-  const points = $derived(openRow.map((_, i) => { const p = place(openRow, i); return `${p.x + span},${p.y + 80}`; }).join(' '));
+  // Through each diamond's centre: its place plus half its size (Home is bigger), the svg starts 20 px higher.
+  const points = $derived(openRow.map((item, i) => { const p = place(openRow, i); return `${p.x + span},${p.y + (item.kind === 'home' ? HOME : SMALL) / 2 + 20}`; }).join(' '));
   const moduleOf = (id: string) => entries.find((m) => m.def.id === id)!;
 
   async function toggleMenu(event: MouseEvent) {

@@ -38,6 +38,6 @@
   }
 </script>
 
-<Diamond size={72} tone={reminder.tone} label={reminder.label} title={reminder.title} onclick={remind}>
-  <Icon name={reminder.icon} size={18} />
+<Diamond size={76} keycap below tone={reminder.tone} label={reminder.label} title={reminder.title} onclick={remind}>
+  <Icon name={reminder.icon} size={20} weight={2} />
 </Diamond>
