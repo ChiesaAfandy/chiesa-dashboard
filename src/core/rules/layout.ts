@@ -13,7 +13,8 @@
 // 796 ├┄┄┄┄┄┄┄┄┄┄┤   │                  │   │           │
 //     │ CLOCK    │   └──────────────────┘   │           │
 //     │ CORNER   │      ┌── DOCK ──┐        │           │
-//1056 └──────────┘      └──────────┘        └───────────┘
+//     │          │      │          │   930 ├┄┄┄┄┄┄┄┄┄┄┄┤
+//1056 └──────────┘      └──────────┘        │ ◇ ◇ ◇strip│
 //
 // The clock corner and the dock are danger areas: only their own things go
 // there (the clock, the Focus diamond, the chip, the dock and its menu).
@@ -35,6 +36,10 @@ export const LEFT_BOTTOM = CLOCK.y - 20;
 
 /** The dock, bottom centre. Nothing else may reach into it. */
 export const DOCK = { width: 368, top: 860 } as const;
+
+/** The system strip (Hide · Overlay · Settings), bottom-right. The right column stops 20 px above it. */
+export const STRIP = { right: 40, bottom: 30, height: 96 } as const;
+export const RIGHT_BOTTOM = SCREEN.height - STRIP.bottom - STRIP.height - 20;
 
 /** Panels (level 2): one per side, from the top, never into the clock corner.
  *  Up to PANEL.maxWidth wide, so a left and a right panel always keep 96 px apart. */
@@ -59,6 +64,9 @@ export function layoutVars(): Record<string, string> {
     '--zone-gap': px(GAP),
     '--zone-column-width': px(COLUMN.width),
     '--zone-left-bottom': px(LEFT_BOTTOM),
+    '--zone-right-bottom': px(RIGHT_BOTTOM),
+    '--zone-strip-right': px(STRIP.right),
+    '--zone-strip-bottom': px(STRIP.bottom),
     '--zone-clock-x': px(CLOCK.x),
     '--zone-clock-y': px(CLOCK.y),
     '--zone-panel-max-width': px(PANEL.maxWidth),

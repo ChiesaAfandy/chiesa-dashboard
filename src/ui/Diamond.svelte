@@ -9,6 +9,11 @@
     label = '',
     title = '',
     disabled = false,
+    keycap = false,
+    below = false,
+    hit = true,
+    expanded,
+    tabindex,
     onclick,
     children,
   }: {
@@ -19,15 +24,29 @@
     label?: string;
     title?: string;
     disabled?: boolean;
-    onclick?: () => void;
+    /** The Keycap edge under the diamond (R2/R3): pressing pushes the key down. */
+    keycap?: boolean;
+    /** The label sits under the diamond instead of inside (the dock and shelves, R3). */
+    below?: boolean;
+    /** Clickable through the overlay (false while hidden). */
+    hit?: boolean;
+    /** For a diamond that opens a menu (Home): aria-expanded. */
+    expanded?: boolean;
+    tabindex?: number;
+    onclick?: (event: MouseEvent) => void;
     children?: Snippet;
   } = $props();
 </script>
 
 <button
   class="diamond {tone}"
+  class:keycap
+  class:below
   style:--size="{size}px"
-  data-hit="diamond"
+  data-hit={hit ? 'diamond' : undefined}
+  aria-expanded={expanded}
+  aria-haspopup={expanded === undefined ? undefined : 'true'}
+  tabindex={tabindex}
   aria-label={title || label}
   {title}
   {disabled}
@@ -35,8 +54,9 @@
 >
   <span class="content">
     {@render children?.()}
-    {#if label}<span class="label-s label">{label}</span>{/if}
+    {#if label && !below}<span class="label-s label">{label}</span>{/if}
   </span>
+  {#if label && below}<span class="label-s label under">{label}</span>{/if}
 </button>
 
 <style>
@@ -81,6 +101,27 @@
   .red::before { background: var(--signal-red); border-color: var(--signal-red); }
   .lilac { color: var(--ritual-deep); }
   .lilac::before { background: var(--ritual-soft); border-color: var(--ritual-purple); }
+
+  /* Keycap: a darker copy of the square sits 3 px lower (the key's edge); pressing moves the face onto it. */
+  .keycap { isolation: isolate; --edge: calc(var(--size) * 0.04); }
+  .keycap::after {
+    content: '';
+    position: absolute;
+    inset: 14.65%;
+    z-index: -1;
+    transform: translateY(var(--edge)) rotate(45deg);
+    border-radius: calc(var(--size) * 0.09);
+    background: var(--line-default);
+  }
+  .keycap.sky::after, .keycap.soft::after { background: var(--accent-sky-deep); }
+  .keycap.red::after { background: #c12f40; }
+  .keycap.ink::after { background: #24263f; }
+  .keycap::before { transition: transform var(--press-out) ease-out, box-shadow var(--motion-fast), background var(--motion-fast); }
+  .keycap .content { transition: transform var(--press-out) ease-out; }
+  .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); transition-duration: var(--press-in); }
+  .keycap:active:not(:disabled) .content { transform: translateY(var(--edge)); transition-duration: var(--press-in); }
+  .keycap.sky:active:not(:disabled)::before { background: var(--accent-sky); }
+  .under { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); color: var(--ink-secondary); font-weight: 600; }
 
   .diamond:hover:not(:disabled)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
   .diamond:active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }

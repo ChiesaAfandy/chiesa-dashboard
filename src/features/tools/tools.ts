@@ -11,11 +11,11 @@ import ShortcutsPanel from './ShortcutsPanel.svelte';
 
 export function coreTools(): LoadedModule {
   return {
-    def: { id: 'tools', name: 'Tools', icon: 'gear', folder: '', side: 'right', setup: () => {} },
+    def: { id: 'tools', name: 'Tools', icon: 'tools', folder: '', side: 'right', setup: () => {} },
     pages: [
       { id: 'capture', name: 'Capture', icon: 'plus', panel: CapturePanel, frame: 'own', place: 'centre' },
-      { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own', place: 'centre' },
-      { id: 'settings', name: 'Settings', icon: 'gear', panel: SettingsPanel, frame: 'own' },
+      { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own', place: 'centre', offShelf: true }, // on the dock
+      { id: 'settings', name: 'Settings', icon: 'gear', panel: SettingsPanel, frame: 'own', offShelf: true }, // in the system strip
       { id: 'keys', name: 'Shortcuts', icon: 'keyboard', panel: ShortcutsPanel, frame: 'own', place: 'centre', offShelf: true },
     ],
     dateSources: [], rituals: [], searchSources: [], widgets: [], nextSources: [], peeks: [], dockReminders: [],

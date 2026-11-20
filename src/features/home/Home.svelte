@@ -13,6 +13,7 @@
   import Clock from './Clock.svelte';
   import Dock from './Dock.svelte';
   import Header from './Header.svelte';
+  import SystemStrip from './SystemStrip.svelte';
   import NextChip from './NextChip.svelte';
   import Peek from './Peek.svelte';
   import Welcome from './Welcome.svelte';
@@ -50,7 +51,7 @@
 </script>
 
 <div class="column" data-side="left" class:covered={covered('left')} style:max-height="{columnRoom}px">
-  <Header />
+  {#if !widgets.some((w) => w.id === 'journal.today')}<Header />{/if}<!-- the Today card carries the date now; Header is the fallback with the Journal off -->
   {#each left as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
   {#if !peekDocked}<Peek side="left" />{/if}
 </div>
@@ -76,6 +77,7 @@
 <div class="next" data-ambient role="presentation" onpointerenter={() => restOnAmbient(true)} onpointerleave={() => restOnAmbient(false)}><NextChip /></div>
 
 <Dock />
+<SystemStrip />
 <Welcome />
 
 <style>
@@ -89,7 +91,7 @@
     flex-direction: column;
     gap: var(--space-5);
   }
-  .column.right { left: auto; right: var(--zone-edge); }
+  .column.right { left: auto; right: var(--zone-edge); max-height: calc(var(--zone-right-bottom) - var(--zone-top)); }
   .column > :global(*:not(.quick)) { flex: none; }
   .column.covered { visibility: hidden; }
   .clock { position: absolute; left: var(--zone-clock-x); top: var(--zone-clock-y); }

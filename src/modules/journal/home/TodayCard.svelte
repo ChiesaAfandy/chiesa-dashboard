@@ -1,9 +1,12 @@
 <script lang="ts">
   // The Today card: the day's Top 3 on paper. The + on the corner opens the add line under it.
+  // Since R4a (Home option B, date style 4 "Big and clean", Figma page 4) it is also the
+  // day's header: a thin big date, "Friday, November" and the greeting beside it, and the
+  // intention as the first line in handwriting, right above the Top 3.
   import { focusedLabel, focusedUnder } from '../parts/focused';
   import type { SlotProps } from '../../../core/modules';
-  import { counts, top3, top3Slots } from '../../../core/format/day';
-  import { dateOf } from '../../../core/rules/time';
+  import { counts, intention, top3, top3Slots } from '../../../core/format/day';
+  import { dateOf, greeting } from '../../../core/rules/time';
   import OpenLine from '../parts/OpenLine.svelte';
   import Row from '../parts/Row.svelte';
   import Evening from './Evening.svelte';
@@ -16,7 +19,10 @@
   const openDay = () => ctx.open('journal', 'day');
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
   const day = $derived(dateOf(ctx.today));
-  const short = $derived(`${day.toLocaleDateString('en-GB', { weekday: 'short' })} ${day.getDate()}`);
+  const dayName = $derived(`${day.toLocaleDateString('en-GB', { weekday: 'long' })}, ${day.toLocaleDateString('en-GB', { month: 'long' })}`);
+  const hello = $derived(`${greeting(ctx.now)}, ${ctx.prefs.shared.name}`);
+  // The day file's intention, or the rotating one from Settings.
+  const line = $derived((doc && intention(doc)) || ctx.intentionFor(ctx.today));
 </script>
 
 <!-- Like every Home card: the card or "Peek ›" opens the peek (the page you saw last), the title opens the panel. -->
@@ -28,8 +34,12 @@
 
   <div class="head">
     <button class="tag" title="Expand" onclick={() => ctx.open('journal', 'day')}><span class="tag-diamond"></span>Today</button>
-    <span class="meta label-s">{short} · {count.open || count.logged ? `${count.open} open · ${count.logged} logged` : 'nothing logged yet'}</span>
+    <span class="date">
+      <span class="num">{day.getDate()}</span>
+      <span class="lines"><span class="day-name">{dayName}</span><span class="hello label-s">{hello}</span></span>
+    </span>
   </div>
+  {#if line}<p class="intention">{line}</p>{/if}
 
   {#if rows.length}
     <div class="rows">
@@ -43,7 +53,10 @@
     <p class="empty body-s">{count.logged ? 'No Top 3 yet. Hover a line and press ① to put it here.' : 'Nothing here yet. Press + or Ctrl+Alt+. and write your first line.'}</p>
   {/if}
 
-  <button class="btn small quiet more" onclick={() => ctx.peek('journal')}>Open ›</button>
+  <div class="foot">
+    <span class="meta label-s">{count.open || count.logged ? `${count.open} open · ${count.logged} logged` : 'nothing logged yet'}</span>
+    <button class="btn small quiet" onclick={() => ctx.peek('journal')}>Open ›</button>
+  </div>
 </section>
 
 {#if ctx.view.adding}
@@ -69,7 +82,14 @@
     border-radius: var(--radius-paper);
     box-shadow: var(--shadow-card);
   }
-  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .head { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; padding-right: 110px; }
+  .date { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .num { font: 200 46px/1 var(--font-title); letter-spacing: -1px; color: var(--ink-primary); }
+  .lines { display: grid; gap: 2px; min-width: 0; }
+  .day-name { font: 400 17px/1.2 var(--font-title); color: var(--ink-primary); white-space: nowrap; }
+  .hello { color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .intention { margin: 0 2px 12px; font: 400 18px/1.35 var(--font-hand); color: var(--ink-secondary); }
+  .foot { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 -4px; }
   .tag {
     display: inline-flex;
     align-items: center;
@@ -88,7 +108,6 @@
 
   .rows { display: grid; gap: var(--space-2); }
   .empty { margin: 8px 4px 12px; color: var(--ink-secondary); }
-  .more { display: flex; width: fit-content; margin: 6px 0 -4px auto; }
 
   .ribbon {
     position: absolute;

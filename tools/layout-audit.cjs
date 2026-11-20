@@ -55,7 +55,7 @@ function problems(list) {
 }
 
 const click = (p, sel, text) => (text ? p.locator(sel).getByText(text, { exact: true }).first() : p.locator(sel).first()).click();
-const peekOf = (p, sel) => p.locator(sel).getByText('Peek ›').first().click();
+const peekOf = (p, sel) => p.locator(sel).getByText('Open ›').first().click();
 const S = {
   'home': async () => {},
   'focus card': async (p) => p.getByText('Focus', { exact: true }).last().click(),

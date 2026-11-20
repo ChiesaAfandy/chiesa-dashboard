@@ -21,6 +21,14 @@ export function fadeAway(): void {
   timer = setTimeout(comeBack, device.fadeBehind * 1000);
 }
 
+/** The strip's Hide: step back now, whatever the setting, and stay back until you rest the mouse on the clock or the pill. */
+export function hideNow(): void {
+  if (!ui.overlay) return;
+  if (!ui.faded) pauseHits(true);
+  ui.faded = true;
+  clearTimeout(timer);
+}
+
 export function comeBack(): void {
   clearTimeout(timer);
   clearTimeout(resting);
