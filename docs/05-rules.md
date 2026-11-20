@@ -40,6 +40,7 @@ _Merged 18 Nov 2026 from the Home layout rules (17 Nov) and the Rulebook (17 Nov
 - **Every panel's top bar:** level control on the left, Close on the right. (The Journal panel still differs; see §6.)
 
 ## 3. Sides, Esc, stacking
+_Since 19 Nov the surface kinds in `00-compass.md` §3 decide closing and Esc; this section describes placement._
 - **Each side holds one peek or one panel.** Something new on the same side replaces what was there. The two sides are independent. Centre tools take no side.
 - **A panel covers its own column.** A peek whose card isn't first on its side takes the column over (the other cards on that side step aside).
 - **Esc:** Welcome → the add line → a ritual → a centre tool → the side opened last → the other side → a full page (it restores what was open) → the Home menu. Only the Close button Esc will close shows `Esc`.
@@ -85,7 +86,7 @@ _Merged 18 Nov 2026 from the Home layout rules (17 Nov) and the Rulebook (17 Nov
 ## 6. Where the code breaks these rules today (known, accepted for now)
 | # | Today | What the rule wants | Status |
 |---|---|---|---|
-| A1 | Modules write `ctx.view` directly in ~19 places (Journal rituals, panel, quick, adding, alert; Calendar quick) | verbs only | **do next** (small; it stops sides fighting) |
+| A1 | Modules wrote `ctx.view` directly | verbs only | **done 19 Nov (R1):** `ctx.view` is read-only; new verbs `addLine`, `alert` |
 | A5 | Pill ranks are numbers scattered in modules | one rank table in the core | **do next** |
 | A2 | The Focus engine lives in the core (`state/focus`, `ctx.focus`, `settings.focus`); the Journal reads it | the module owns its engine | parked until another module needs a timer or Focus changes a lot |
 | A3 | Focus and reminder settings sit in the core settings type | module settings in the module | parked (with A2) |

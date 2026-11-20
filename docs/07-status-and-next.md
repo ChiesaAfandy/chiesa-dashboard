@@ -1,7 +1,7 @@
 # 07 · Status and next steps (18 Nov 2026)
 
 ## Where it stands
-**Checkpoint saved 18 Nov 2026:** `tools/snapshots/2026-11-18-checkpoint-v1.tgz` (everything except build folders). To go back: unpack it over the project folder.
+**Latest checkpoint, 19 Nov 2026:** `tools/snapshots/2026-11-19-checkpoint-v2.tgz` (everything except build folders, `references/` and `experiments/`), plus git commit `331fd69` tagged `checkpoint-2026-11-19`. The 18 Nov one (`…-checkpoint-v1.tgz`) is still there. To go back: unpack it over the project folder, or `git checkout checkpoint-2026-11-19`.
 
 | Area | State |
 |---|---|
@@ -14,6 +14,8 @@
 | Figma | decided screens 001–134 on page 1; Focus card round 2 on page 4 (option A built) |
 
 ## Next, in order
+**19 Nov: superseded by the restructure plan in `08-review.md` §5 (R0–R6), after Chiesa's decisions D1–D4.** The list below is kept for reference.
+
 1. **Small guards (about half a day, optional but recommended):**
    - **Checks:** add the three checks (style, view-write, words) with today's cases listed as known.
    - **Verbs:** modules use the verbs instead of writing `ctx.view` (05 §6 A1).

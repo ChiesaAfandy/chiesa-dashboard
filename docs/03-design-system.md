@@ -111,10 +111,23 @@ PANEL (level 2, the module's material)
 - **Known difference:** the Journal panel puts Close in its tab row and the level control next to the ribbon. Calendar and Focus use the top bar above. Unifying them is a design task (see 07).
 
 ## 7. Components
+**Since 20 Nov (R2): tokens in three layers and the Keycap controls.**
+- **Tokens:** base values (`--ink-primary`…), then roles (`--surface-card`, `--text-strong`, `--action`, `--action-strong`, `--action-soft`, `--attention`…), then component tokens (`--button-*` in `ui/controls.css`). A skin (`[data-skin="focus"]`) or a theme only re-points roles.
+- **Controls:**
+  - `.btn` (secondary key);
+  - `.btn.main`;
+  - `.btn.quiet` (soft fill, no edge);
+  - `.btn.small`;
+  - `.btn.on` (selected);
+  - `.segmented > .btn` (switch).
+- **States:** hover lightens; pressed pushes the key down (the 3 px edge disappears; 80 ms in, 160 ms out); focus ring; disabled at 45 %.
+- **Skins:** Focus is violet (`#7366ee`) on its card, sheets and full page; Journal and Calendar are sky.
+- **Checks:** `tests/design.test.ts` checks the words, and checks that no raw colours are added in modules or features (the old ones are in `tests/style-baseline.json`, which may only shrink).
+
 | Thing | Where | Notes |
 |---|---|---|
-| Close button | `ui/CloseButton` | "✕ Close" + `Esc` only on the one Esc closes next |
-| Level control | `ui/LevelBar` | ◆◇◇ · ‹ Peek ◆◆◇ Full page › · ‹ Panel ◆◆◆ |
+| Close button | `ui/CloseButton` (also in `ToolPanel`, `RitualPanel`, Settings) | a Keycap `.btn.small`: "✕ Close" + `Esc` only on the one Esc closes next |
+| Level control | `ui/LevelBar` | ◆◇◇ Expand ⤢ · ‹ Smaller ◆◆◇ Full page › · ‹ Smaller ◆◆◆ |
 | Tag chip | `ui/Tag` | tag colour tint |
 | Diamond | `ui/Diamond` | dock, satellites; hit area = the diamond shape |
 | Tool panel / ritual panel | `ui/ToolPanel`, `ui/RitualPanel` | centre tools; rituals under the Today card |
@@ -136,16 +149,16 @@ PANEL (level 2, the module's material)
 ## 8. Words (always the same)
 | Where | Words |
 |---|---|
-| card → peek | **Peek ›** |
-| peek → panel | **Open panel ›** |
-| panel → full page | **Full page ›** |
-| back down | **‹ Peek** · **‹ Panel** |
+| card → small sheet | **Open ›** |
+| small → expanded sheet | **Expand ⤢** |
+| → full page | **Full page ›** |
+| back down | **‹ Smaller** |
 | close | **✕ Close** + `Esc` |
 | more rows | **+3 more** |
 | goal vs cycle | "2 of 4 for today" (daily goal) · "round 2 of 4" (break cycle) |
 | durations | "25 min", "1 h 15" |
 
-Still off-list in the code: "Open full page ›" (Journal panel head). See 05 §6.
+Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally until R4.
 
 ## 9. Icons
 Phosphor Light (MIT): 20 px in panels, 18 px in satellites. Marks are text glyphs: ◇ ◆ ○ – = › ‹ ◷.

@@ -19,7 +19,10 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 | 4 | `docs/04-architecture.md` | How it's built: folders, the module contract, data files, commands, safety, tests |
 | 5 | `docs/05-rules.md` | The rules that keep new modules from fighting: layout zones, verbs, checks, known exceptions |
 | 6 | `docs/06-history.md` | How we got here, day by day: every important decision and every reverted experiment |
+| 0 | `docs/00-compass.md` | **Read first:** the fixed rules, intake steps, limits and where we are in the plan |
 | 7 | `docs/07-status-and-next.md` | What's done, what's open, the parking lot, the next steps |
+| 8 | `docs/08-review.md` | Review after first use: best practice, root causes, the restructure plan (R0–R6) and decisions D1–D4 |
+| 9 | `docs/09-decision-audit.md` | Every decision checked against research: keep / adjust / rethink, and where it lands in the plan |
 
 `app/docs/BUILD-LOG.md` stays as the detailed build diary (what each phase built and how it was tested).
 
