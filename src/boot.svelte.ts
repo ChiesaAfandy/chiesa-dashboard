@@ -122,12 +122,17 @@ function levelTarget(level: 1 | 2 | 3, of?: string): { level: 1 | 2 | 3; module:
  * name `level-<module>`). Off with Reduce motion, or where the browser has none.
  */
 export function morph(change: () => void): void {
-  const doc = document as Document & { startViewTransition?: (update: () => Promise<void>) => unknown };
+  type Transition = { ready: Promise<void>; finished: Promise<void> };
+  const doc = document as Document & { startViewTransition?: (update: () => Promise<void>) => Transition };
   if (device.reduceMotion || !doc.startViewTransition) return change();
-  doc.startViewTransition(async () => {
+  const t = doc.startViewTransition(async () => {
     change();
     await tick();
   });
+  // A skipped animation (another one running, two frames briefly sharing a name) is not an
+  // error: the change itself has happened, only the morph is left out.
+  t.ready.catch(() => {});
+  t.finished.catch(() => {});
 }
 
 /** What pages and rituals get (see PageContext in core/modules.ts). */

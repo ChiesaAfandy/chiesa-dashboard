@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TitleTag from '../../ui/TitleTag.svelte';
   // Focus's full page (Figma 133): the details on the left (today's strip and
   // sessions, this week, time per task, the month, streak, best focus time);
   // the main clock on the right, big, with the controls under it.
@@ -44,7 +45,7 @@
 </script>
 
 <section class="details" data-hit data-skin="focus">
-  <span class="tag"><span class="clock">◷</span>Focus</span>
+  <TitleTag text="Focus" mark="clock" size="page" />
   <h1>{longDate(ctx.today).replace(/ \d{4}$/, '')}</h1>
   <p class="sub">{duration(total(today))} focused · {today.length} {today.length === 1 ? 'session' : 'sessions'} today</p>
 
@@ -88,8 +89,6 @@
 
 <style>
   .details { position: absolute; left: 72px; top: 104px; width: 1110px; height: 900px; box-sizing: border-box; padding: 34px 36px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-panel); overflow: hidden; }
-  .tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px 5px 14px; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--action); font: 500 20px/1.35 var(--font-title); }
-  .clock { font: 700 15px var(--font-text); }
   h1 { margin: 18px 0 2px; font: 400 30px var(--font-title); }
   .sub { margin: 0 0 18px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .label { display: flex; justify-content: space-between; margin: 0 0 10px; font: 800 12px var(--font-text); color: var(--ink-secondary); }

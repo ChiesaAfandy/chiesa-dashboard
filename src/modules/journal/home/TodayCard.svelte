@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TitleTag from '../../../ui/TitleTag.svelte';
   // The Today card: the day's Top 3 on paper. The + on the corner opens the add line under it.
   // Since R4a (Home option B, date style 4 "Big and clean", Figma page 4) it is also the
   // day's header: a thin big date, "Friday, November" and the greeting beside it, and the
@@ -25,7 +26,7 @@
   const line = $derived((doc && intention(doc)) || ctx.intentionFor(ctx.today));
 </script>
 
-<!-- Like every Home card: the card or "Peek ›" opens the peek (the page you saw last), the title opens the panel. -->
+<!-- Like every Home card (R4b, audit E1): the card or Open › opens its sheet (the page you saw last); the title is a label. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <section class="card" data-hit onclick={(event) => { if (!(event.target as HTMLElement).closest('button')) ctx.peek('journal'); }}>
   <div class="ribbon" aria-hidden="true"></div>
@@ -33,7 +34,7 @@
     onclick={() => ctx.addLine(!ctx.view.adding)}><span>+</span></button>
 
   <div class="head">
-    <button class="tag" title="Expand" onclick={() => ctx.open('journal', 'day')}><span class="tag-diamond"></span>Today</button>
+    <TitleTag text="Today" />
     <span class="date">
       <span class="num">{day.getDate()}</span>
       <span class="lines"><span class="day-name">{dayName}</span><span class="hello label-s">{hello}</span></span>
@@ -90,20 +91,6 @@
   .hello { color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .intention { margin: 0 2px 12px; font: 400 18px/1.35 var(--font-hand); color: var(--ink-secondary); }
   .foot { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 -4px; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 18px 5px 16px;
-    color: var(--ink-on-fill);
-    background: var(--ink-primary);
-    border-radius: 6px 12px 6px 12px;
-    box-shadow: 4px 6px 0 var(--accent-sky);
-    font: 500 19px/1.35 var(--font-title);
-  }
-  .tag { border: none; cursor: pointer; }
-  .tag:hover { box-shadow: 4px 6px 0 var(--accent-sky-deep); }
-  .tag-diamond { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid currentColor; border-radius: 2px; }
   .meta { color: var(--ink-secondary); }
 
   .rows { display: grid; gap: var(--space-2); }

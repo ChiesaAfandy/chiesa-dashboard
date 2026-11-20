@@ -1,7 +1,7 @@
 <script lang="ts">
   import CloseButton from '../../ui/CloseButton.svelte';
-  // The peek (level 1, Figma "Home · quick view"): a glass pager under the
-  // Home widgets. Its pages come from the modules (the Journal's Timeline,
+  // The small sheet (level 1; R3 decision A): floats from its card over what is
+  // below it, as tall as its page (or the room there is). Its pages come from the modules (the Journal's Timeline,
   // Day, Month, Future, Someday, Routines…) as tabs; ← → flip through them
   // on the side Esc would close. "Open panel ›" goes up a level to the
   // matching Panel page. With both sides open, "⇄ linked" says they follow
@@ -10,8 +10,10 @@
   import { loaded, pageCtx } from '../../boot.svelte';
   import { ui, type Side } from '../../state/ui.svelte';
   import LevelBar from '../../ui/LevelBar.svelte';
+  import Tabs from '../../ui/Tabs.svelte';
 
-  let { side }: { side: Side } = $props();
+  /** `room`: how tall it may be (it floats; Home measures the space under or above its card). */
+  let { side, room }: { side: Side; room: number } = $props();
   const key = $derived(ui.lanes[side].quick);
 
   // Only the open module's pages: the Journal's peek flips through the Journal, the Calendar's through the Calendar.
@@ -37,7 +39,7 @@
 <svelte:window {onkeydown} />
 
 {#if key !== null && current && !ui.adding && !ui.ritual}
-  <section class="quick" data-surface="peek:{side}" data-skin={key?.split(':')[0]} style:flex-basis="{current.page.height ?? 330}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
+  <section class="quick" data-surface="peek:{side}" data-skin={key?.split(':')[0]} style:height="{Math.max(200, Math.min(current.page.height ?? 330, room))}px" style:view-transition-name="level-{openModule}" data-hit aria-label="Quick view · {current.page.name}">
     <header>
       <LevelBar ctx={pageCtx} level={1} module={openModule} />
       {#if pageCtx.linked.applies}
@@ -48,8 +50,8 @@
     </header>
 
     {#if pages.length > 1}
-      <nav class="pages" aria-label="Pages">
-        {#each pages as p (p.key)}<button class:on={p.key === current.key} onclick={() => go(p.key)}>{p.page.name}</button>{/each}
+      <nav class="pages">
+        <Tabs label="Pages" items={pages.map((p) => ({ id: p.key, name: p.page.name }))} value={current.key} onselect={go} />
         {#if ui.esc === openModule}<span class="keys" aria-hidden="true" title="← → flip the pages">← →</span>{/if}
       </nav>
     {/if}
@@ -63,13 +65,10 @@
 <style>
   .quick {
     position: relative;
-    /* Its page's height, but it gives way (down to 200) when the column has less room (the Focus card by the clock). */
-    flex: 0 1 330px;
-    min-height: var(--zone-peek-min);
     display: flex;
     flex-direction: column;
     padding: 12px 18px 12px 20px;
-    background: rgb(255 255 255 / 0.94);
+    background: var(--surface-card);
     border: 1px solid var(--line-soft);
     border-radius: var(--radius-glass);
     box-shadow: var(--shadow-card);
@@ -77,9 +76,7 @@
   }
   header { display: flex; align-items: center; gap: 10px; }
   .pages { display: flex; gap: 4px; margin-top: 10px; }
-  .pages button { height: 24px; padding: 0 10px; border: none; border-radius: 12px; background: #f4f6fb; cursor: pointer; font: 700 11px var(--font-text); color: var(--ink-secondary); }
   .keys { margin-left: auto; align-self: center; font: 600 11px var(--font-text); color: var(--ink-placeholder); }
-  .pages button.on { background: var(--ink-primary); color: var(--ink-on-fill); }
   .body { flex: 1; min-height: 0; overflow: hidden; padding-top: 12px; }
   .link { height: 24px; padding: 0 10px; border: 1px solid rgb(51 185 238 / 0.5); border-radius: 12px; background: var(--accent-sky-soft); cursor: pointer; font: 700 11px var(--font-text); color: var(--accent-sky-deep); }
   .link.off { border-color: var(--line-default); background: var(--bg-surface); color: var(--ink-secondary); }

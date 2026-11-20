@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tabs from '../../../ui/Tabs.svelte';
   // The Routines widget (Book, Day page): Daily · Weekly · Habits, each row
   // with this week's progress and today's tick.
   import type { PageProps } from '../../../core/modules';
@@ -26,11 +27,7 @@
 
 <WidgetCard icon="repeat" title="Routines">
   {#snippet aside()}
-    <span class="tabs">
-      {#each [['daily', 'Daily'], ['weekly', 'Weekly'], ['habits', 'Habits']] as [key, name]}
-        <button class:on={tab === key} onclick={() => (tab = key as typeof tab)}>{name}</button>
-      {/each}
-    </span>
+    <Tabs label="Routines" items={[{ id: 'daily', name: 'Daily' }, { id: 'weekly', name: 'Weekly' }, { id: 'habits', name: 'Habits' }]} value={tab} onselect={(id) => (tab = id as typeof tab)} />
   {/snippet}
   {#each shown.slice(0, 4) as routine (routine.id)}
     {@const count = weekCount(parseRhythm(routine.rhythm), ctx.today, ticked(routine.id!))}
@@ -47,9 +44,6 @@
 </WidgetCard>
 
 <style>
-  .tabs { display: flex; gap: 2px; }
-  .tabs button { height: 28px; padding: 0 14px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
-  .tabs button.on { color: var(--ink-on-fill); background: var(--accent-sky); }
   .row { display: grid; grid-template-columns: 1fr 40px 30px; grid-template-rows: auto 6px; column-gap: 12px; align-items: center; min-height: 44px; }
   .name { grid-column: 1; font: 500 14px var(--font-text); }
   .bar { grid-column: 1; grid-row: 2; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }

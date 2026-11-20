@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Tabs from '../../../ui/Tabs.svelte';
   // The Calendar's full page header (Figma 120/125/126): the big title, a line
   // under it, one tab bar (every page has a full page), ‹ Today ›.
   import type { PageContext } from '../../../core/modules';
@@ -38,9 +39,7 @@
     <h1>{title} {#if faint}<span>{faint}</span>{/if}</h1>
     <p>{sub}</p>
   </div>
-  <nav class="tabs" aria-label="Calendar pages">
-    {#each TABS as t}<button class:on={t.id === active} onclick={() => ctx.openFull(t.id, date, undefined, 'calendar')}>{t.name}</button>{/each}
-  </nav>
+  <div class="tabs"><Tabs label="Calendar pages" size="large" items={TABS} value={active} onselect={(id) => ctx.openFull(id, date, undefined, 'calendar')} /></div>
   {#if nav}
     <div class="nav">
       <button onclick={nav.back} aria-label="Before">‹</button>
@@ -56,10 +55,7 @@
   h1 { margin: 0; font: 300 60px/1.1 var(--font-title); color: var(--ink-primary); white-space: nowrap; }
   h1 span { color: var(--ink-placeholder); }
   p { margin: 4px 2px 0; font: 500 14px var(--font-text); color: var(--ink-secondary); }
-  .tabs { display: flex; gap: 2px; margin-top: 22px; padding: 4px; background: rgb(255 255 255 / 0.96); border: 1px solid var(--line-default); border-radius: 22px; box-shadow: var(--shadow-card); }
-  .tabs button { height: 36px; padding: 0 26px; border: none; border-radius: 18px; background: none; cursor: pointer; font: 500 16px var(--font-title); color: var(--ink-primary); }
-  .tabs button:hover { background: var(--accent-sky-soft); }
-  .tabs button.on { background: var(--accent-sky); color: var(--ink-on-fill); }
+  .tabs { margin-top: 22px; }
   .nav { display: flex; gap: 4px; margin-top: 29px; }
   .nav button { width: 30px; height: 30px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 15px var(--font-text); color: var(--ink-primary); }
   .nav button.wide { width: 60px; font-size: 12px; }

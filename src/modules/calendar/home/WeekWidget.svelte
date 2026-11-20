@@ -1,10 +1,11 @@
 <script lang="ts">
+  import TitleTag from '../../../ui/TitleTag.svelte';
   // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
   // the week. Day names in a band, a diamond date, dots for what is on it
   // (sky = event, hollow = task, purple = ritual), "n planned". Today's column
   // is sky; a closed day has a purple ✓. Click a day: the panel on that day.
-  // Like every Home card: the card or "Peek ›" opens the peek (the page you
-  // saw last), the title opens the panel. A day: the other side follows it
+  // Like every Home card (R4b, E1): the card or "Open ›" opens its sheet (the page you
+  // saw last); the title is a label. A day: the other side follows it
   // when both are open and linked, otherwise its day in the panel.
   import type { SlotProps } from '../../../core/modules';
   import { addDays, shortDate } from '../../../core/rules/time';
@@ -48,7 +49,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="card" data-hit onclick={peek}>
   <div class="head">
-    <button class="tag" title="Expand" onclick={(e) => { e.stopPropagation(); ctx.open('calendar', 'week'); }}><span class="tag-diamond"></span>This week</button>
+    <TitleTag text="This week" />
     <span class="meta label-s">{range} · {planned} planned{closed ? ` · ${closed} ${closed === 1 ? 'day' : 'days'} closed` : ''}</span>
   </div>
 
@@ -86,20 +87,6 @@
     cursor: pointer;
   }
   .head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 18px 5px 16px;
-    color: var(--ink-on-fill);
-    background: var(--ink-primary);
-    border-radius: 6px 12px 6px 12px;
-    box-shadow: 4px 6px 0 var(--accent-sky);
-    font: 500 19px/1.35 var(--font-title);
-  }
-  .tag { border: none; cursor: pointer; }
-  .tag:hover { box-shadow: 4px 6px 0 var(--accent-sky-deep); }
-  .tag-diamond { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid currentColor; border-radius: 2px; }
   .meta { color: var(--ink-secondary); }
 
   .week { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }

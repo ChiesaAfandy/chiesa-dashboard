@@ -6,7 +6,7 @@
   // under its widget. The clock corner, and the dock. Modules fill the slots;
   // with a module off its parts are simply not here.
   import { loaded, pageCtx, panelSide } from '../../boot.svelte';
-  import { LEFT_BOTTOM, TOP } from '../../core/rules/layout';
+  import { GAP, LEFT_BOTTOM, RIGHT_BOTTOM, TOP } from '../../core/rules/layout';
   import { ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
@@ -21,27 +21,36 @@
   const widgets = $derived(
     loaded.modules.flatMap((m) => m.widgets.filter((w) => !w.shown || w.shown()).map((w) => ({ ...w, module: m.def.id, side: device.widgetSides[w.id] ?? w.side }))),
   );
-  // The open peek sits on its module's side, under its widget; the other widgets on that side step aside
-  // (the Focus peek takes the Today card's place).
-  // Each side is a lane (state/ui.svelte.ts) with its own peek or panel.
+  // Sheets float (R3 Sheet decision A, audit E6): a module's small sheet drops from its
+  // own card and floats over what is below it; no card ever moves or steps aside.
+  // It ends above the clock corner (left) or the system strip (right). The Focus card
+  // lives in its fixed spot by the clock, so its sheet rises from the card instead.
+  // Each side is a lane (state/ui.svelte.ts) with its own sheet or panel.
   const peekOf = (side: 'left' | 'right') => ui.lanes[side].quick?.split(':')[0];
-  const onSide = (side: 'left' | 'right') => {
-    const peek = peekOf(side);
-    return widgets.filter((w) => w.side === side && !(peek && w.module !== peek && widgets.some((x) => x.module === peek && x.side === side)));
-  };
-  // Widgets docked by the clock (the Focus card) leave the column; the peek of their module opens above them.
   const docked = $derived(widgets.filter((w) => w.dock === 'clock' && w.side === 'left'));
-  const peekDocked = $derived(docked.some((w) => w.module === peekOf('left')));
-  const left = $derived(onSide('left').filter((w) => w.dock !== 'clock'));
-  // The column ends 20 px above the docked card, so a peek in it gets shorter instead of running under the card.
+  const left = $derived(widgets.filter((w) => w.side === 'left' && w.dock !== 'clock'));
+  const right = $derived(widgets.filter((w) => w.side === 'right'));
+  /** Where a side's sheet hangs: under its module's card in the column, above it by the clock, or (no card) from the top. */
+  const anchor = (side: 'left' | 'right') => {
+    const module = peekOf(side);
+    if (!module) return null;
+    if (side === 'left' && docked.some((w) => w.module === module)) return 'clock';
+    return (side === 'left' ? left : right).find((w) => w.module === module)?.id ?? 'top';
+  };
+  // Measured cards (their wrappers), so a sheet knows how much room is under or above it.
+  const cards: Record<string, HTMLElement> = $state({});
   let dockHeight = $state(0);
-  // Rule: the left column ends above the clock corner (LEFT_BOTTOM), and above a card docked by the clock.
-  const columnRoom = $derived(LEFT_BOTTOM - TOP - (docked.length && !peekDocked ? dockHeight + 20 : 0));
+  // A left sheet also stops above the Focus card's spot: the card keeps its place and stays usable.
+  const bottomOf = (side: 'left' | 'right') => (side === 'left' ? LEFT_BOTTOM - (docked.length ? dockHeight + GAP : 0) : RIGHT_BOTTOM);
+  function roomUnder(side: 'left' | 'right', id: string) {
+    const el = cards[id];
+    return el ? bottomOf(side) - (TOP + el.offsetTop + el.offsetHeight + GAP) : 0;
+  }
+  const roomAboveClock = $derived(LEFT_BOTTOM - dockHeight - GAP - TOP);
   // The picked day only lasts while both sides are open.
   $effect(() => {
     if (!(ui.lanes.left.quick || ui.lanes.left.panel) || !(ui.lanes.right.quick || ui.lanes.right.panel)) ui.day = null;
   });
-  const right = $derived(onSide('right'));
   const focusCard = $derived(pageCtx.ask('focusCard'));
   // An open Panel covers a column (or none): see panelSide in boot.
   // A panel covers its side's widgets (a Focus panel over Top 3 too); panelSide is null when it covers nothing.
@@ -50,21 +59,29 @@
   const hasFocus = $derived(!!focusCard);
 </script>
 
-<div class="column" data-side="left" class:covered={covered('left')} style:max-height="{columnRoom}px">
+{#snippet column(side: 'left' | 'right', list: typeof widgets)}
+  {#each list as w (w.id)}
+    <div class="card-slot" data-module={w.id.split('.')[0]} bind:this={cards[w.id]}>
+      <w.component ctx={pageCtx} />
+      {#if anchor(side) === w.id}<div class="sheet under"><Peek {side} room={roomUnder(side, w.id)} /></div>{/if}
+    </div>
+  {/each}
+  {#if anchor(side) === 'top'}<div class="sheet top"><Peek {side} room={bottomOf(side) - TOP} /></div>{/if}
+{/snippet}
+
+<div class="column" data-side="left" class:covered={covered('left')} class:raised={!!peekOf('left') && anchor('left') !== 'clock'} style:max-height="{LEFT_BOTTOM - TOP}px">
   {#if !widgets.some((w) => w.id === 'journal.today')}<Header />{/if}<!-- the Today card carries the date now; Header is the fallback with the Journal off -->
-  {#each left as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
-  {#if !peekDocked}<Peek side="left" />{/if}
+  {@render column('left', left)}
 </div>
 {#if docked.length}
-  <div class="by-clock" data-side="left" class:covered={covered('left')} bind:clientHeight={dockHeight}>
-    {#if peekDocked}<Peek side="left" />{/if}
-    {#each docked as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
+  <div class="by-clock" data-side="left" class:covered={covered('left')} class:raised={anchor('left') === 'clock'} bind:clientHeight={dockHeight}>
+    {#each docked as w (w.id)}<div class="card-slot" data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
+    {#if anchor('left') === 'clock'}<div class="sheet above"><Peek side="left" room={roomAboveClock} /></div>{/if}
   </div>
 {/if}
 {#if right.length || ui.lanes.right.quick}
-  <div class="column right" data-side="right" class:covered={covered('right')}>
-    {#each right as w (w.id)}<div data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
-    <Peek side="right" />
+  <div class="column right" data-side="right" class:covered={covered('right')} class:raised={!!peekOf('right')}>
+    {@render column('right', right)}
   </div>
 {/if}
 
@@ -92,7 +109,14 @@
     gap: var(--space-5);
   }
   .column.right { left: auto; right: var(--zone-edge); max-height: calc(var(--zone-right-bottom) - var(--zone-top)); }
-  .column > :global(*:not(.quick)) { flex: none; }
+  .column > :global(*) { flex: none; }
+  /* A floating sheet: as wide as its column, over the cards below (or above, by the clock), with its own shadow. */
+  .card-slot { position: relative; }
+  .raised { z-index: 3; }
+  .sheet { position: absolute; left: 0; right: 0; }
+  .sheet.under { top: calc(100% + var(--zone-gap)); }
+  .sheet.above { bottom: calc(100% + var(--zone-gap)); }
+  .sheet.top { top: 0; }
   .column.covered { visibility: hidden; }
   .clock { position: absolute; left: var(--zone-clock-x); top: var(--zone-clock-y); }
   /* Grows up from the clock: its bottom sits on the left side's bottom line, 20 px above the clock. */

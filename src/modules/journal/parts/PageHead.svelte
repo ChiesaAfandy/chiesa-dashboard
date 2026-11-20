@@ -17,7 +17,7 @@
     note = '',
     onfull,
   }: {
-    /** For the level control (‹ Peek ◆◆◇ Full page ›). */
+    /** For the level control (‹ Smaller ◆◆◇ Full page ›). */
     ctx?: PageContext;
     tag: string;
     title: string;

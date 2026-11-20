@@ -46,3 +46,14 @@ describe('tokens', () => {
     expect(grown).toEqual([]);
   });
 });
+
+describe('parts (R4b)', () => {
+  const sources = () => svelte(['src/features', 'src/modules']).map((f) => [f, readFileSync(f, 'utf8')] as const);
+  it('a title tag is a label, never a second button (audit E1)', () => {
+    expect(sources().filter(([, s]) => /<button[^>]*class="tag"/.test(s)).map(([f]) => f)).toEqual([]);
+  });
+  it('tabs are the shared Tabs part (no hand-made tablists)', () => {
+    const own = sources().filter(([f, s]) => /role="tablist"/.test(s)).map(([f]) => f);
+    expect(own).toEqual([]);
+  });
+});

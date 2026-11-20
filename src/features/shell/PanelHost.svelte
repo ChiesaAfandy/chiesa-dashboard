@@ -6,6 +6,7 @@
   import { findPage, pageCtx } from '../../boot.svelte';
   import { ui, type Side } from '../../state/ui.svelte';
   import CloseButton from '../../ui/CloseButton.svelte';
+  import Tabs from '../../ui/Tabs.svelte';
 
   let { side }: { side: Side } = $props();
   const open = $derived(ui.lanes[side].panel);
@@ -21,10 +22,8 @@
 {:else if open && module && page}
   <section class="panel" data-hit data-surface="panel:{side}" aria-label="{module.def.name} · {page.name}" style:view-transition-name="level-{module.def.id}">
     <div class="tabs">
-      {#each module.pages as tab}
-        <button class="tab" class:active={tab.id === page.id}
-          onclick={() => (ui.panel = { module: module.def.id, page: tab.id })}>{tab.name}</button>
-      {/each}
+      <Tabs label="{module.def.name} pages" items={module.pages.map((t) => ({ id: t.id, name: t.name }))} value={page.id} onselect={(id) => (ui.panel = { module: module.def.id, page: id })} />
+      <span class="grow"></span>
       <CloseButton ctx={pageCtx} module={module.def.id} onclick={() => (ui.lanes[side].panel = null)} />
     </div>
     <hr />
@@ -58,21 +57,8 @@
     box-shadow: var(--shadow-panel);
     animation: rise var(--motion-base) ease-out;
   }
-  /* Figma: tabs 76 × 30, radius 8; Close is a 101 × 30 pill. */
+  .grow { flex: 1; }
   .tabs { display: flex; gap: 4px; align-items: center; }
-  .tab {
-    height: 30px;
-    padding: 0 12px;
-    background: rgb(255 255 255 / 0.92);
-    border: 1px solid var(--line-default);
-    border-radius: var(--radius-row);
-    cursor: pointer;
-    font: 600 12px/1 var(--font-text);
-    color: var(--ink-secondary);
-  }
-  .tab { min-width: 76px; }
-  .tab:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
-  .tab.active { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); font-weight: 700; }
   hr { width: 100%; margin: 0; border: none; border-top: 1px solid var(--journal-divider); }
   h1 { margin: 0; }
   .empty {

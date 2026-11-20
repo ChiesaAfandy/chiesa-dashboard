@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Tabs from '../../ui/Tabs.svelte';
+  const MODES = [{ id: 'pomodoro', name: 'Pomodoro' }, { id: 'timer', name: 'Timer' }, { id: 'stopwatch', name: 'Stopwatch' }];
   // Focus's controls, shared by the card (widget), the panel and the full page
   // (Figma 129–133): Pomodoro · Timer · Stopwatch on one task.
   //   idle     pick the mode, the length and the task (Top 3, #1 picked; or any open task)
@@ -125,11 +127,9 @@
       {#if breakNudge}<p class="nudge"><span class="ring"></span>{breakNudge}</p>{/if}
       <div class="row"><button onclick={() => ctx.focus.dismiss()}>Skip break</button></div>
     {:else}
-      <div class="modes" role="tablist">
-        {#each [['pomodoro', 'Pomodoro'], ['timer', 'Timer'], ['stopwatch', 'Stopwatch']] as [id, name]}
-          <button role="tab" class:on={(phase === 'idle' ? mode : s.mode) === id} aria-selected={(phase === 'idle' ? mode : s.mode) === id}
-            disabled={phase !== 'idle'} onclick={() => { mode = id as FocusMode; if (id === 'timer' && minutes === 25) minutes = 40; if (id === 'pomodoro') minutes = 25; }}>{name}</button>
-        {/each}
+      <div class="modes">
+        <Tabs label="Focus mode" items={MODES} value={phase === 'idle' ? mode : s.mode} disabled={phase !== 'idle'}
+          onselect={(id) => { mode = id as FocusMode; if (id === 'timer' && minutes === 25) minutes = 40; if (id === 'pomodoro') minutes = 25; }} />
         {#if phase === 'idle' && mode !== 'stopwatch'}
           <span class="grow"></span>
           {#each [25, 50] as m}

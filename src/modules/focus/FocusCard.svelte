@@ -1,10 +1,11 @@
 <script lang="ts">
+  import TitleTag from '../../ui/TitleTag.svelte';
   // Focus's widget: a thin strip under the Today card (Figma page 4, "Focus
   // card · round 2", option A), opened by the Focus diamond by the clock (or
   // the clock while a timer runs, or the next-up chip).
   //
   //   idle     [◷ Focus] [◆ 1 Complete Glow Up… ▾] [25 min ▾] [Start]
-  //            today 50 min · 2 of 4 ◆◆◇◇                    Peek › ✕
+  //            today 50 min · 2 of 4 ◆◆◇◇                    Open › ✕
   //   running  [◷ Focus] ◆ Complete Glow Up…    [Pause] [Stop] [+5]
   //            round 2 of 4 · break at 21.40 · the time is on the clock
   //   break    [◷ Focus] break · 4.12 left               [Skip break]
@@ -88,12 +89,12 @@
   const breakLine = $derived(ctx.prefs.shared.focus.breakNudges && nudges.length ? nudges[s.session % nudges.length] : `then round ${(s.session % SESSIONS) + 1} of ${SESSIONS}`);
 </script>
 
-<!-- Like every Home card: clicking the card (not a control) opens the peek, the title the panel. -->
+<!-- Like every Home card (R4b, audit E1): clicking the card (not a control) or Open › opens its sheet; the title is a label. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <section class="card" data-hit data-skin="focus" aria-label="Focus"
   onclick={(event) => { if (!(event.target as HTMLElement).closest('button, input, select, textarea, label, .menu')) ctx.peek('focus'); }}>
   <div class="row">
-    <button class="tag" title="Expand" onclick={() => ctx.open('focus', 'focus')}><span class="clock">◷</span>Focus</button>
+    <span class="head-tag"><TitleTag text="Focus" mark="clock" /></span>
 
     {#if phase === 'idle'}
       <span class="anchor grow">
@@ -174,11 +175,9 @@
 </section>
 
 <style>
+  .head-tag { flex: none; display: inline-flex; margin-right: 8px; }
   .card { cursor: pointer; padding: 16px 20px 10px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-card); animation: rise var(--motion-base) ease-out; }
   .row { display: flex; align-items: center; gap: 8px; }
-  .tag { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; padding: 5px 16px 5px 14px; border: none; cursor: pointer; color: var(--ink-on-fill); background: var(--ink-primary); border-radius: 6px 12px 6px 12px; box-shadow: 4px 6px 0 var(--action); font: 500 19px/1.35 var(--font-title); }
-  .tag:hover { box-shadow: 4px 6px 0 var(--action-strong); }
-  .clock { font: 700 15px var(--font-text); }
   .grow { flex: 1; min-width: 0; }
   .anchor { position: relative; display: flex; }
 
