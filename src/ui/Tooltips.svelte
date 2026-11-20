@@ -4,6 +4,7 @@
   // becomes this tooltip: the native one is slow, looks like Windows and never shows on
   // focus. The title moves to `data-tip` (and to aria-label when it was the only name).
   // "Search (Ctrl+K)" and "Hide · Ctrl+Alt+H" show the key as a key.
+  import { stageZoom } from './stage';
   let tip = $state<{ text: string; key: string; x: number; y: number; below: boolean } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -22,7 +23,7 @@
     if (!text) return;
     timer = setTimeout(() => {
       const r = el.getBoundingClientRect();
-      const zoom = parseFloat(getComputedStyle(document.querySelector('main') ?? document.body).zoom || '1') || 1;
+      const zoom = stageZoom();
       const m = text.match(/^(.*?)\s*(?:\(([^)]*(?:Ctrl|Alt|Esc|Shift|Tab|Enter)[^)]*)\)|·\s*((?:Ctrl|Alt|Shift)\+\S+))$/);
       const below = r.top / zoom < 80;
       tip = { text: m ? m[1] : text, key: m ? (m[2] ?? m[3] ?? '') : '', x: (r.left + r.width / 2) / zoom, y: (below ? r.bottom + 8 : r.top - 8) / zoom, below };

@@ -79,8 +79,8 @@
 
 <style>
   /* A clickable card answers the mouse (audit I8). */
-  .card { transition: box-shadow var(--motion-fast), translate var(--motion-fast); }
-  .card:hover { box-shadow: var(--shadow-panel); translate: 0 -1px; }
+  .card { transition: box-shadow var(--motion-fast); }
+  .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */
   .card {
     position: relative;
     cursor: pointer;

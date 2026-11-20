@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   const MODES = [{ id: 'pomodoro', name: 'Pomodoro' }, { id: 'timer', name: 'Timer' }, { id: 'stopwatch', name: 'Stopwatch' }];
@@ -145,29 +146,27 @@
       </div>
 
       {#if phase === 'idle' && !tasks}
-        <div class="row"><button class="fill" onclick={start}>{startLabel}</button></div>
+        <div class="row"><button class="btn main" onclick={start}>{startLabel}</button></div>
       {:else if phase === 'idle'}
         <p class="head label-s">Work on</p>
         <div class="tasks">
           {#each top as e, i (e.id ?? i)}
-            <button class="task" class:on={task?.id === e.id} onclick={() => (task = e)}>
-              <span class="dia"></span><b>{i + 1}</b><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}
-            </button>
+            <ListRow selected={task?.id === e.id} mark={task?.id === e.id ? 'done' : 'task'} text="{i + 1}  {e.text}" tag={e.tag} onclick={() => (task = e)} />
           {/each}
           {#if task && !top.some((e) => e.id === task!.id)}
-            <button class="task on"><span class="dia"></span><span class="text">{task.text}</span>{#if task.tag}<Tag tag={task.tag} faint />{/if}</button>
+            <ListRow selected mark="done" text={task.text} tag={task.tag} />
           {/if}
           {#if !top.length && !task}<p class="empty label-s">No open Top 3 today. Pick any task, or start without one.</p>{/if}
         </div>
         <div class="row">
-          <button class="fill" onclick={start}>{startLabel}</button>
+          <button class="btn main" onclick={start}>{startLabel}</button>
           <span class="pick-wrap">
-            <button class="link label-s" onclick={() => (picking = !picking)}>or pick any task from the log</button>
+            <button class="btn small quiet" onclick={() => (picking = !picking)}>Pick another task</button>
             {#if picking}
               <Popover title="Work on" width={380} onclose={() => (picking = false)}>
                 <input class="filter" data-throwaway bind:value={filter} placeholder="type to filter…" aria-label="Filter tasks" />
                 {#each filtered as e, i (e.id ?? i)}
-                  <button class="option" onclick={() => { task = e; picking = false; filter = ''; }}><span class="dia"></span><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>
+                  <ListRow density="compact" mark="task" text={e.text} tag={e.tag} onclick={() => { task = e; picking = false; filter = ''; }} />
                 {:else}
                   <p class="empty label-s">No open task matches.</p>
                 {/each}
@@ -221,19 +220,11 @@
   .len.on { color: var(--ink-on-fill); background: var(--action); border-color: var(--action); }
   .head { margin: 16px 0 6px; color: var(--ink-secondary); }
   .tasks { display: grid; gap: 8px; }
-  .task, .option { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 12px; text-align: left; font: 500 14px var(--font-text); }
-  .task b { font: 600 12px var(--font-text); color: var(--action-strong); }
-  .task.on { border: 2px solid var(--action); background: var(--action-soft); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dia { flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--action); border-radius: 2px; }
-  .task.on .dia { background: var(--action); }
   .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
   .pick-wrap { position: relative; }
-  .link { height: auto; min-height: 28px; padding: 0; border: none; background: none; color: var(--action-strong); font-weight: 600; }
-  .link:hover { text-decoration: underline; }
   .filter { width: 340px; height: 34px; margin-bottom: 6px; padding: 0 10px; border: 2px solid var(--action); border-radius: 8px; font: 500 14px var(--font-text); }
-  .option { border: none; }
-  .option:hover { background: var(--action-soft); }
   .empty { margin: 4px 2px; color: var(--ink-secondary); }
 
   .small { margin: 2px 0 0; color: var(--ink-secondary); }

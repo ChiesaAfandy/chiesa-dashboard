@@ -1,6 +1,7 @@
 <script lang="ts">
+  import ListRow from '../../ui/ListRow.svelte';
+  import { toggleHidden } from '../../state/fade.svelte';
   import Icon from '../../ui/Icon.svelte';
-  import Mark from '../../ui/Mark.svelte';
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
   // Recent (what you opened from here lately) and Quick actions. While typing:
   // hits grouped by page, ↑ ↓ to pick, Enter acts on the highlighted row: opens a hit in the Full page with
@@ -9,7 +10,6 @@
   import type { PageProps } from '../../core/modules';
   import { grouped, type SearchHit } from '../../core/search';
   import ToolPanel from '../../ui/ToolPanel.svelte';
-  import Tag from '../../ui/Tag.svelte';
 
   let { ctx }: PageProps = $props();
 
@@ -109,18 +109,19 @@
         <div>
           <p class="head label-s">Recent</p>
           {#each recent() as r}
-            <button class="row" onclick={() => open(r.hit)}><span class="ring"></span><span class="text">{r.label}</span><span class="side label-s">{r.page}</span></button>
+            <ListRow icon="arrow-counter-clockwise" text={r.label} meta={r.page} onclick={() => open(r.hit)} />
           {:else}
             <p class="empty label-s">What you open from Search shows up here.</p>
           {/each}
         </div>
         <div>
           <p class="head label-s">Quick</p>
-          <button class="row" onclick={() => ctx.open('tools', 'capture')}><span class="plus"><Icon name="plus" size={14} weight="bold" /></span><span class="text">Capture a thought</span><span class="side label-s">Ctrl+Alt+.</span></button>
-          {#if ctx.has('journal', 'day')}<button class="row" onclick={() => ctx.ritual('closeDay', { date: ctx.today })}><span class="half"></span><span class="text">Close the day</span></button>{/if}
-          <button class="row" onclick={() => { ctx.close(); ctx.toggleOverlay(); }}><span class="dash">—</span><span class="text">Hide (overlay mode)</span></button>
-          {#if ctx.has('focus', 'focus')}<button class="row" onclick={() => { ctx.close(); ctx.ask('focusCard')?.show(); }}><span class="ring sky"></span><span class="text">Focus</span></button>{/if}
-          <button class="row" onclick={() => ctx.open('tools', 'settings')}><span class="dia"></span><span class="text">Settings</span></button>
+          <ListRow icon="plus" tone="accent" text="Capture a thought" meta="Ctrl+Alt+." onclick={() => ctx.open('tools', 'capture')} />
+          {#if ctx.has('journal', 'day')}<ListRow icon="moon-stars" tone="ritual" text="Close the day" onclick={() => ctx.ritual('closeDay', { date: ctx.today })} />{/if}
+          <!-- One word, one action (compass §11 rule 11): Hide hides; overlay mode has its own name. -->
+          <ListRow icon="eye-slash" text="Hide the dashboard" meta="Ctrl+Alt+H" onclick={() => { ctx.close(); void toggleHidden(); }} />
+          {#if ctx.has('focus', 'focus')}<ListRow icon="timer" text="Focus" onclick={() => { ctx.close(); ctx.ask('focusCard')?.show(); }} />{/if}
+          <ListRow icon="gear-six" text="Settings" onclick={() => ctx.open('tools', 'settings')} />
         </div>
       </div>
       <p class="foot label-s">Type to find anything in the journal. Enter on plain text logs it to today. Places (Month, Future…) live in the Book.</p>
@@ -130,27 +131,18 @@
         {#each groups as group}
           <p class="head label-s">{group.group}</p>
           {#each group.hits as hit}
-            <button class="row" class:on={indexOf(hit) === picked} class:faint={hit.archived} role="option" aria-selected={indexOf(hit) === picked}
-              onmouseenter={() => (picked = indexOf(hit))} onclick={() => open(hit)}>
-              <span class="glyph" class:mood={hit.entry.mark === 'mood'}><Mark mark={markOf(hit)} /></span>
-              <span class="text" class:done={hit.entry.state === 'done' || hit.entry.state === 'moved'}>{hit.entry.text}</span>
-              {#if indexOf(hit) === picked && !hit.archived}
-                <span class="go label-s">open in {group.group.split(' · ')[0]} ›</span>
-              {:else if hit.note}
-                <span class="side label-s">{hit.note}</span>
-              {/if}
-              {#if hit.entry.tag}<Tag tag={hit.entry.tag} faint />{/if}
-            </button>
+            <ListRow role="option" selected={indexOf(hit) === picked} muted={hit.archived || hit.entry.state === 'done' || hit.entry.state === 'moved'}
+              mark={markOf(hit)} tone={hit.entry.mark === 'mood' ? 'mood' : undefined} text={hit.entry.text} tag={hit.entry.tag}
+              meta={indexOf(hit) === picked && !hit.archived ? `open in ${group.group.split(' · ')[0]} ›` : hit.note}
+              onmouseenter={() => (picked = indexOf(hit))} onclick={() => open(hit)} />
           {/each}
         {/each}
         {#if typedRows.length}
         <p class="head label-s">Typed text</p>
         {#each typedRows as to, i}
-          <button class="row" class:on={picked === hits.length + i} onmouseenter={() => (picked = hits.length + i)} onclick={() => logIt(to)}>
-            <span class="plus">{#if to === 'today'}<Icon name="plus" size={14} weight="bold" />{:else}<Mark mark="task" />{/if}</span>
-            <span class="text">{to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`}</span>
-            {#if picked === hits.length + i}<span class="go label-s">Enter</span>{/if}
-          </button>
+          <ListRow selected={picked === hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
+            text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === hits.length + i ? 'Enter' : undefined}
+            onmouseenter={() => (picked = hits.length + i)} onclick={() => logIt(to)} />
         {/each}
         {/if}
       </div>
@@ -168,21 +160,6 @@
   .body { flex: 1; min-height: 0; overflow: auto; margin: 10px -8px 0; padding: 0 8px; }
   .start { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .head { margin: 12px 12px 4px; color: var(--ink-secondary); }
-  .row { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 12px; border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left; font: 500 15px var(--font-text); color: var(--ink-primary); }
-  .row:hover, .row.on { background: var(--accent-sky-soft); }
-  .row.faint { opacity: 0.6; }
-  .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .text.done { color: var(--ink-secondary); }
-  .glyph { width: 14px; text-align: center; color: var(--ink-secondary); font: 500 15px var(--font-title); }
-  .glyph.mood { color: var(--journal-mood); }
-  .side { color: var(--ink-secondary); white-space: nowrap; }
-  .go { color: var(--accent-sky-deep); font-weight: 600; white-space: nowrap; }
-  .ring { width: 12px; height: 12px; border: 1.5px solid var(--ink-secondary); border-radius: 50%; }
-  .ring.sky { border-color: var(--accent-sky); }
-  .half { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(90deg, var(--signal-red) 50%, transparent 50%); border: 1.5px solid var(--signal-red); }
-  .dia { width: 10px; height: 10px; margin: 0 1px; transform: rotate(45deg); border: 1.5px solid var(--ink-secondary); border-radius: 2px; }
-  .plus { width: 12px; color: var(--accent-sky); font: 500 18px/1 var(--font-title); }
-  .dash { width: 12px; color: var(--ink-secondary); }
   .empty { margin: 6px 12px; color: var(--ink-placeholder); }
   .foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--journal-divider); color: var(--ink-secondary); }
   .none-title { margin: var(--space-3) 0 var(--space-1); font: 700 15px var(--font-text); color: var(--ink-primary); }

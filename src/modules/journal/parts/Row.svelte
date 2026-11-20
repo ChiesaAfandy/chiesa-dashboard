@@ -57,7 +57,7 @@
 >
   {#if canToggle}
     <button class="mark" class:done={entry.state === 'done'} class:ranked={rank} onclick={ontoggle}
-      aria-label={entry.state === 'done' ? 'Mark not done' : 'Mark done'} tabindex="-1">
+      aria-label="{entry.state === 'done' ? 'Mark not done' : 'Mark done'}: {entry.text}" tabindex={rank ? 0 : -1}>
       <span class="shape"></span>
       {#if rank}<span class="number">{rank}</span>{/if}
     </button>

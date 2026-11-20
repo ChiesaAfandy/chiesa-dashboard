@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stageZoom } from '../../ui/stage';
   // Right-click anywhere in the dashboard: the quick menu. "Report this…" (a
   // screenshot with a ring where you clicked, and the name of what you clicked,
   // then the Report box; src-tauri/src/report.rs), then everything that has a
@@ -52,10 +53,11 @@
     const element = event.target as Element;
     if (element.closest('input, textarea, [contenteditable="true"]')) return; // keep copy / paste
     event.preventDefault();
+    const z = stageZoom(); // screen pixels → stage pixels
     menu = {
-      x: Math.min(event.clientX, window.innerWidth - 250),
-      y: Math.min(event.clientY, window.innerHeight - 330),
-      at: [event.clientX, event.clientY], // the ring goes where you clicked
+      x: Math.min(event.clientX / z, window.innerWidth / z - 250),
+      y: Math.min(event.clientY / z, window.innerHeight / z - 330),
+      at: [event.clientX, event.clientY], // the ring goes where you clicked (screen pixels, for Rust)
       target: describe(element),
     };
     void tick().then(() => list?.querySelector('button')?.focus());

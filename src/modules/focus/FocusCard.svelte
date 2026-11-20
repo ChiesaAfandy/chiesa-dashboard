@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import TitleTag from '../../ui/TitleTag.svelte';
   // Focus's widget: a thin strip under the Today card (Figma page 4, "Focus
@@ -106,19 +107,19 @@
           <Popover title="Work on" width={340} onclose={() => (menu = null)}>
             <div class="menu">
               {#each top as e, i (e.id ?? i)}
-                <button class="option" class:on={task?.id === e.id} onclick={() => pickTask(e)}><i class="dia" class:on={task?.id === e.id}></i><b>{i + 1}</b><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>
+                <ListRow density="compact" selected={task?.id === e.id} mark={task?.id === e.id ? 'done' : 'task'} text="{i + 1}  {e.text}" tag={e.tag} onclick={() => pickTask(e)} />
               {/each}
               {#if tasks}
                 <input class="filter" data-throwaway bind:value={filter} placeholder="any open task: type to find…" aria-label="Find a task" use:focusSoon />
                 {#if filter.trim()}
                   {#each filtered.slice(0, 6) as e, i (e.id ?? i)}
-                    <button class="option" onclick={() => pickTask(e)}><i class="dia"></i><span class="text">{e.text}</span>{#if e.tag}<Tag tag={e.tag} faint />{/if}</button>
+                    <ListRow density="compact" mark="task" text={e.text} tag={e.tag} onclick={() => pickTask(e)} />
                   {:else}
                     <p class="empty label-s">No open task matches.</p>
                   {/each}
                 {/if}
               {/if}
-              <button class="option quiet" onclick={() => pickTask(undefined)}>No task</button>
+              <ListRow density="compact" muted text="No task" onclick={() => pickTask(undefined)} />
             </div>
           </Popover>
         {/if}
@@ -177,8 +178,8 @@
 
 <style>
   /* A clickable card answers the mouse (audit I8). */
-  .card { transition: box-shadow var(--motion-fast), translate var(--motion-fast); }
-  .card:hover { box-shadow: var(--shadow-panel); translate: 0 -1px; }
+  .card { transition: box-shadow var(--motion-fast); }
+  .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */
   .head-tag { flex: none; display: inline-flex; margin-right: 8px; }
   .card { cursor: pointer; padding: 16px 20px 10px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-card); animation: rise var(--motion-base) ease-out; }
   .row { display: flex; align-items: center; gap: 8px; }
@@ -213,8 +214,6 @@
   .menu { display: grid; gap: 2px; }
   .option { display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; border: none; text-align: left; font: 600 13px var(--font-text); }
   .option:hover, .option.on { background: var(--action-soft); }
-  .option b { font: 700 12px var(--font-text); color: var(--action-strong); }
-  .option.quiet { color: var(--ink-secondary); font-weight: 500; }
   .filter { height: 32px; margin: 6px 0 2px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 8px; font: 500 13px var(--font-text); }
   .filter:focus { outline: none; border-color: var(--action); }
   hr { width: 100%; margin: 4px 0; border: none; border-top: 1px solid var(--line-soft); }

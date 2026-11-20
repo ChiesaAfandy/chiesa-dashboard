@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ListRow from '../../../ui/ListRow.svelte';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import Icon from '../../../ui/Icon.svelte';
   // The Calendar's peek pages (level 1, Figma 118), under its widget:
@@ -79,11 +80,10 @@
   <p class="title"><span>This week</span><small>{shortDate(mondayOf(today)).replace(/^\w+ /, '')} – {shortDate(addDays(mondayOf(today), 6)).replace(/^\w+ /, '')} · {Object.values(days).reduce((n, d) => n + d.items.length, 0)} planned</small></p>
   <div class="list">
     {#each Object.values(days).sort((a, b) => a.date.localeCompare(b.date)) as d (d.date)}
-      <button class="band row" class:today={d.date === today} class:past={d.date < today} class:picked={d.date === picked} onclick={() => choose(d.date, () => ctx.open('calendar', 'week', d.date))}>
-        <DateMark num={Number(d.date.slice(8))} today={d.date === today} closed={d.closed} size={22} dim={d.date < today} />
-        <b>{shortDate(d.date).replace(/ \w+$/, '')}</b>
-        <span class="sum">{d.items.length ? d.items.map((i) => (i.time ? `${showTime(i.time)} ${i.title}` : i.title)).join(' · ') : ''}</span>
-      </button>
+      <ListRow selected={d.date === picked || d.date === today} muted={d.date < today} text={d.items.map((i) => (i.time ? `${showTime(i.time)} ${i.title}` : i.title)).join(' · ')}
+        onclick={() => choose(d.date, () => ctx.open('calendar', 'week', d.date))}>
+        {#snippet lead()}<DateMark num={Number(d.date.slice(8))} today={d.date === today} closed={d.closed} size={22} dim={d.date < today} /><b class="dname">{shortDate(d.date).replace(/ \w+$/, '')}</b>{/snippet}
+      </ListRow>
     {/each}
   </div>
   <p class="hint">One line per day · click a day to open it</p>
@@ -130,9 +130,7 @@
   .band b { font: 800 13px var(--font-text); color: var(--ink-primary); }
   .band.today b { color: var(--accent-sky-deep); }
   .band span:last-child { margin-left: auto; }
-  .band.row { width: 100%; min-height: 30px; border: none; cursor: pointer; text-align: left; }
-  .band.row.past b { color: var(--ink-placeholder); }
-  .band.row .sum.sum { margin-left: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .dname { min-width: 64px; font: 700 13px var(--font-text); }
   .hint { margin: 8px 4px 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
   .empty { margin: 8px 4px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .dayrow { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border: none; border-radius: var(--radius-row); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stageZoom } from '../ui/stage';
   // A small card that opens next to a row (move, tag, Top 3 is full).
   // Clicking outside or Esc closes it.
   import type { Snippet } from 'svelte';
@@ -15,12 +16,14 @@
     node.focus({ preventScroll: true });
     // Fixed to the screen, so a scrolling list can't cut it off. It opens
     // under its row, or above it when there is no room below.
+    // Screen pixels → stage pixels (the stage is zoomed to fit the monitor).
+    const z = stageZoom();
     const anchor = node.parentElement!.getBoundingClientRect();
     node.style.position = 'fixed';
-    node.style.right = `${window.innerWidth - anchor.right + 8}px`;
+    node.style.right = `${(window.innerWidth - anchor.right) / z + 8}px`;
     const height = node.offsetHeight;
-    const below = anchor.bottom + 4;
-    node.style.top = `${below + height > window.innerHeight - 16 ? Math.max(16, anchor.top - height - 4) : below}px`;
+    const below = anchor.bottom / z + 4;
+    node.style.top = `${below + height > window.innerHeight / z - 16 ? Math.max(16, anchor.top / z - height - 4) : below}px`;
     return {
       destroy: () => {
         clearTimeout(timer);
