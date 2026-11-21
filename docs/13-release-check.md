@@ -1,0 +1,35 @@
+# 13 · Release check on Windows (for Chiesa)
+
+_Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it after R4 (now) and before each later release. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+
+## Build and install
+1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
+2. Quit the dev version (tray → Quit). Install `src-tauri\target\release\bundle\nsis\*-setup.exe` (or run `src-tauri\target\release\*.exe` directly).
+3. Start it. ☐ It fills the right monitor, with no white flash and no error card.
+
+## The window
+4. ☐ Right-click on empty space shows **our** quick menu, not the browser menu (Back / Reload / Inspect).
+5. ☐ **F5**, **Ctrl+R**, **Ctrl+P**, **Ctrl+F**, **Ctrl+Plus/Minus** do nothing.
+6. ☐ **Alt+F4** hides the dashboard; it doesn't quit (the tray icon stays).
+7. ☐ Start the app again from the Start menu: the dashboard comes back, and there's still only one tray icon.
+
+## Hide and the tray
+8. ☐ **Ctrl+Alt+H** from another app (a browser, a game) hides it; again shows it.
+9. ☐ The strip's **Hide** key does the same; while hidden in overlay mode only the red Hide key stays.
+10. ☐ **Left-click** the tray icon: hides / shows. Hovering it says the state.
+11. ☐ **Right-click** the tray: Show dashboard, Capture, Overlay mode ✓, Hidden ✓, Settings…, Quit. Each one works, and the ticks match.
+12. ☐ Settings → Shortcuts: Capture, Report and Hide don't say "taken".
+
+## Overlay
+13. ☐ Overlay mode on, a game or video behind: clicking the game works, and the dashboard steps back for about 5 s, then comes back.
+14. ☐ Typing in the game never ends up in the dashboard unless you click a text field.
+
+## Tools
+15. ☐ **Ctrl+Alt+.** from another app: the capture box opens on that monitor; Enter adds the line, the box goes, and Home says "Added · Undo".
+16. ☐ **Ctrl+Alt+/**: the report box opens with a screenshot; Enter saves it to `feedback\REPORTS.md`.
+17. ☐ Settings → Error log → **Open folder ›** opens a folder with a `.log` file in it.
+
+## Scaling
+18. ☐ Windows Settings → Display → Scale 125 %, then back to 100 %: the dashboard refits each time without a restart; popovers and the right-click menu appear where you clicked.
+
+If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into a fix batch before dark mode lands.

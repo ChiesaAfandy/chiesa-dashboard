@@ -1,0 +1,32 @@
+:root {
+  color-scheme: dark;
+  --ink-on-fill: #ffffff;
+  --accent-sky: #33b9ee;
+  --accent-sky-deep: #74d3f8;   /* text on sky-soft and links: lighter on dark */
+  --action-edge: #1580ad;       /* key edges stay deep */
+  --ritual-purple: #9a8df2; --ritual-deep: #bdb3ff;
+  --signal-red: #ff5d6e; --signal-red-deep: #ff8a97; --signal-red-line: #6e2c37;
+  --special-gold: #f0b454; --gold-deep: #f0b454; --journal-mood: #d892cc;
+  --done-green: #2cc7be; --done-green-deep: #62dbd3;
+  --sky-500: #33b9ee;
+  --mood-drained: #7b70e6; --mood-low: #9a8df2; --mood-okay: #8fa3f2; --mood-good: #6db6f2; --mood-great: #33b9ee;
+  --shadow-tint: #000000;
+  --tag-lift: 45%;
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-panel: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.5);
+  --shadow-key: 0 3px 8px rgb(0 0 0 / 0.35);
+}
+[data-skin='focus'] { --action: #8a7ff5; --action-strong: #bdb5ff; --action-soft: #2b2856; --action-edge: #5a4fd6; }
+/* B · Charcoal: neutral greys like Windows 11 dark; the sky is the only colour */
+:root {
+  --bg-canvas: #161618; --bg-surface: #232326; --journal-paper: #26262a; --paper-under: #1c1c1f;
+  --journal-divider: #333338; --journal-border: #38383e; --line-soft: #38383e; --line-default: #505058; --line-strong: #77777f;
+  --ink-primary: #ececf1; --ink-secondary: #b0b0ba; --ink-placeholder: #7b7b85; --ink-deep: #0e0e10;
+  --fill-strong: #3a3a44;
+  --accent-sky-soft: #15323f; --sky-50: #1d2a31; --sky-200: #1d4a5e; --sky-250: #285669; --sky-300: #2a7ea6; --sky-400: #2f98c6;
+  --ritual-soft: #29263f; --ritual-200: #4a4475; --ritual-250: #6b62b8; --ritual-300: #8a80d6;
+  --signal-red-soft: #3c1f24; --signal-red-wash: #2a1c1f;
+  --weekend-paper: #28262a; --weekend-head: #322e30; --weekend-ink: #e6a565; --gray-50: #1d1d20; --sand: #7d6a4c;
+  --wash-top: #1a1e22; --wash-mid: #161618; --wash-bottom: #151517;
+}

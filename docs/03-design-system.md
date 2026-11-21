@@ -1,4 +1,4 @@
-# 03 · Design system (as built, 18 Nov 2026)
+# 03 · Design system (as built, 20 Nov 2026, after R4)
 
 _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree. Figma's "2 · Design System" page holds the drawn version._
 
@@ -9,7 +9,7 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
   - **Journal:** a book (paper, ribbons, spread).
   - **Calendar:** glass with Blue Archive / Stella Sora check-in flair.
   - **Focus:** paper card, sky timer.
-- **The diamond is the mark:** markers, stand-alone buttons, satellites, calendar days and steps are diamonds. Pills and chips are the only round shapes.
+- **The diamond is the mark:** stand-alone keys (dock, Focus, the system strip, the Today +), satellites, calendar days and steps are diamonds, drawn as a **keycap** (sharp corners, a pressed edge, the label under it). Pills and chips are the only round shapes.
 - **Each colour has one job:**
   - **Sky:** the day and actions.
   - **Purple:** rituals (and Focus done / breaks).
@@ -35,16 +35,20 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
 | `--line-strong` | #9A9CB8 | strong outlines, empty diamonds |
 | `--accent-sky` | #33B9EE | main action, active tab, focus ring, countdown |
 | `--accent-sky-soft` | #E4F7FD | hover, selected row, Top 3 rows, info chips |
-| `--accent-sky-deep` | #0B8DC2 | link text, text on sky-soft (never sky text on white) |
+| `--accent-sky-deep` | #0877A3 (was #0B8DC2 until 21 Nov) | link text, text on sky-soft (never sky text on white); ≥ 4.5:1 on both. Key edges keep #0B8DC2 (`--action-edge`) |
 | `--ritual-purple` / `-deep` / `-soft` | #8A7BEF / #5F51D4 / #EFEDFD | rituals, Focus done, breaks |
 | `--signal-red` / `-soft` | #EF4A5B / #FDE4E7 | late, "moved 3×", destructive |
 | `--special-gold` | #E3A13B | the sun on the clock, a reached goal |
 | `--journal-mood` | #8A3F7F | "=" mood lines |
-| `--mood-drained … great` | #EF4A5B · #BC63A5 · #8A7BEF · #5E9AEF · #33B9EE | the 5 mood words |
+| `--mood-drained … great` | #5A4FCF · #8A7BEF · #7F95EC · #5EAAEF · #33B9EE | the 5 mood words, deep purple to sky (no red since R4c: red only means late) |
 | Tags (in settings) | FX #2F80C9 · Wo #C9772E · Tm #2E9E6B · Fnb #B8456E · Me #6A6C8C | tag chips: 10 % fill (Me 14 %), 45 % border, text in the tag colour |
 | Clock sky | 60 steps, 24 min each (`core/rules/clockface.ts`) | night navy → dawn pink → day sky → sunset orange |
 
-**Contrast:** body and meta text use ink/primary or ink/secondary only (≥ 4.5:1 on paper and white).
+**Contrast:** body and meta text use ink/primary or ink/secondary only (≥ 4.5:1 on paper and white); checked with axe in light and dark on 21 Nov. Exceptions, decided: white on sky stays (Chiesa, 20 Nov, as in Blue Archive), and done lines are faded on purpose. Weekend day names are warm #9A5718 in the month table and match on Saturday and Sunday (Sunday isn't red: red only means late). Diamond keys show keyboard focus as a sky ring with a white gap.
+
+**No raw colours (since 20 Nov):** every colour in a component is a token; `tests/design.test.ts` fails on any hex, rgb(), white or black in a component's style or in `controls.css`.
+
+**Dark theme (decided 20 Nov: C · navy glass, warm paper; Figma page 4 "DM · Dark mode"):** `:root[data-theme='dark']` in `tokens.css` changes only base values. Night navy outside (canvas #12142A, glass #1D1F38, text #E9EAF7 / #AEB0CF), the journal stays warm lamp-lit paper (#2A2722), weekends navy with a little warmth. Sky keys and white-on-sky stay; soft fills get darker and text on them lighter (`--accent-sky-deep` #74D3F8) while key edges stay deep (`--action-edge`). Navy fills under white text keep `--fill-strong`; tag text is lifted toward the text colour (`--tag-lift`). Shadows are black; raised surfaces are lighter. Which theme shows: `core/rules/theme.ts`, applied by `ui/theme.svelte.ts`.
 
 ## 3. Type
 | Class | Font | Size | Use |
@@ -56,12 +60,12 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
 | `.body-m` | Nunito Regular | 16 | rows in panels |
 | `.body-s` | Nunito Regular | 14 | secondary rows |
 | `.label-m` | Nunito SemiBold | 13 | buttons, chips, tabs |
-| `.label-s` | Nunito Medium | 12 | meta, hints, tags (the smallest text allowed) |
+| `.label-s` | Nunito Medium | 12 | meta, hints, tags (the smallest text allowed; `tests/design.test.ts` blocks anything under 12 px, compass §11) |
 | handwriting | Kalam | 20–25 | the intention, On my mind |
 
 - **Line height:** 1.35 for body text, 1.2 for titles.
 - **Case and figures:** sentence case everywhere; tabular figures for numbers and times.
-- **Times:** 19.00 in rows; 12 h or 24 h on the clock (Settings).
+- **Times:** one format everywhere (`core/rules/showtime.svelte.ts` `showTime()`): Settings → Time format picks 12 h ("3.00 PM") or 24 h ("15.00") for the clock, rows, chips and sheets. Time columns don't wrap.
 - The main clock's time is Jost 46 (scaled) beside ":ss".
 
 ## 4. Size, space, depth, motion
@@ -72,6 +76,8 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
   - `--shadow-panel`: peeks, panels, tools.
   - `--shadow-pop`: menus, toasts.
   - `--shadow-glow`: diamond hover.
+  - `--shadow-key` / `--shadow-key-sky`: keycap diamonds (white / sky).
+  - Cards show a shadow on hover; they never move (a transform would carry popovers inside them away).
 - **Borders:** hairline 1 px; controls 1 px line/default; selected 1.5 px sky; the keyboard focus ring is 3 px sky on everything.
 - **Targets:** at least 28 × 28 px. Rows are 40 px tall.
 - **Motion:**
@@ -79,36 +85,38 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
   - **Easing:** ease-out when something appears, ease-in when it leaves.
   - **Between levels:** a view transition (the frame grows into the next level).
   - **Reduce motion:** turns all of it off.
-  - **Small details:** the Undo toast stays 10 s; diamonds lift 2 px and glow on hover.
+  - **Small details:** the Undo toast stays 10 s; diamonds glow on hover and press down; a small sheet grows or shrinks to its content (`interpolate-size`); a found line in a sheet flashes once.
+  - **Stepped back** (overlay): cards fade to 28 % and 97 % size, the clock and pill to 82 %.
 
 ## 5. Layout (1920 × 1080)
-The full layout rules are in `05-rules.md` §1. In short:
+The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom`); popovers, menus and tooltips convert screen pixels with `ui/stage.ts` `stageZoom()`. The full layout rules are in `05-rules.md` §1. In short:
 - **Columns:** left column x 72–592 (ends at 796, above the clock) · right column x 1328–1848.
 - **Centre:** 616–1304, for tools.
 - **Clock corner:** x 72, y 816–1056, with the Focus diamond on its upper-right edge and the pill on the bottom line.
-- **Dock:** centred at the bottom.
+- **Dock:** centred at the bottom; Home 104 px, the other keys 60 px in a zigzag (`features/home/Dock.svelte` keeps the measured numbers).
+- **System strip:** bottom right, on every screen; full-page content ends above it.
 - **Panels:** ≤ 840 × 772 from the top of their side.
-- **Peeks:** default 330 tall (they shrink to fit, never below 200).
+- **Small sheets:** as tall as their content, up to 330 or the room above / below the card; a left sheet stops above the Focus card.
 - **The Book:** spread 1110 × 800, right column 560.
 
 ## 6. Anatomy (shared by every module)
 ```
-CARD (level 0)                          PEEK (level 1, glass)
+CARD (level 0)                          SMALL SHEET (level 1, glass)
 ┌───────────────────────────────┐       ┌──────────────────────────────────┐
-│ [▣ Title tag] meta · ◇◇◇◇   ✕ │       │ ◆◇◇ [Open panel ›] [⇄]  ✕ Close Esc│
-│ content                        │       │ (Tab)(Tab)(Tab)              ← →  │
-│                        Peek ›  │       │ page content                      │
-└───────────────────────────────┘       └──────────────────────────────────┘
-PANEL (level 2, the module's material)
+│ [◇ Title tag] meta            │       │ (Tab)(Tab)(Tab)   ⇄   ⤢   ✕       │  one header row
+│ content                        │       │ page content (as tall as needed)  │
+│                        Open ›  │       └──────────────────────────────────┘
+└───────────────────────────────┘
+EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 ┌────────────────────────────────────────────┐
-│ ‹ Peek ◆◆◇ [Full page ›]          ✕ Close Esc│   top bar
-│ ▣ Title   ‹ Today ›   (Tab)(Tab)(Tab)       │   header
+│ ‹ Smaller ◆◆◇ [Full page ›]       Close Esc │   top bar
+│ Title   ‹ Today ›   (Tab)(Tab)(Tab)         │   header
 │ content                                     │
 └────────────────────────────────────────────┘
 ```
-- **Title tag:** navy (`--ink-primary`), white Jost Medium 21, with a sky copy offset behind it. Clicking it opens the panel.
-- **The card body** opens the peek; "Peek ›" sits bottom right.
-- **Known difference:** the Journal panel puts Close in its tab row and the level control next to the ribbon. Calendar and Focus use the top bar above. Unifying them is a design task (see 07).
+- **Title tag** (`ui/TitleTag`): navy (`--ink-primary`), white Jost Medium 21, with a sky copy offset behind it. It is a **label, not a button** (a test keeps it that way); the card body and "Open ›" open the sheet.
+- **Small sheet header:** tabs left; ⇄ linked, Expand and Close as icon keys right, each with a tooltip naming it and its key.
+- **Full pages** have no footer of their own: the system strip (Hide · Overlay · Settings) stays bottom right.
 
 ## 7. Components
 **Since 20 Nov (R2): tokens in three layers and the Keycap controls.**
@@ -126,17 +134,24 @@ PANEL (level 2, the module's material)
 
 | Thing | Where | Notes |
 |---|---|---|
-| Close button | `ui/CloseButton` (also in `ToolPanel`, `RitualPanel`, Settings) | a Keycap `.btn.small`: "✕ Close" + `Esc` only on the one Esc closes next |
-| Level control | `ui/LevelBar` | ◆◇◇ Expand ⤢ · ‹ Smaller ◆◆◇ Full page › · ‹ Smaller ◆◆◆ |
+| Icon | `ui/Icon` | Phosphor (regular / bold / fill) from `ui/icons.ts`, generated by `tools/icons.cjs`; the only icons allowed |
+| Journal marks | `ui/Mark` | task, done, event, note, mood, moved, cancelled, focus, drawn |
+| Diamond / keycap | `ui/Diamond` | dock, Focus, strip, Today +; hit area = the diamond shape; `keycap`, `pressed` |
+| Tabs | `ui/Tabs` | segmented, WAI-ARIA (arrows move, one tab stop); no hand-made tab lists (test) |
+| Title tag | `ui/TitleTag` | a label |
+| List row | `ui/ListRow` | one row for every list: lead (mark / icon / snippet) · time · text · meta · tag · trailing; densities book / sheet / compact |
+| Tooltip | `ui/Tooltips` | adopts every `title`: 500 ms, on keyboard focus, keys shown as keys, hides on any key or press |
+| Close button | `ui/CloseButton` (also in `ToolPanel`, `RitualPanel`, Settings) | Keycap; `Esc` only on the one Esc closes next |
+| Level control | `ui/LevelBar` | ‹ Smaller · Full page › on expanded sheets and full pages |
+| Switch | `ui/controls.css` `button.switch` | on/off settings |
 | Tag chip | `ui/Tag` | tag colour tint |
-| Diamond | `ui/Diamond` | dock, satellites; hit area = the diamond shape |
-| Tool panel / ritual panel | `ui/ToolPanel`, `ui/RitualPanel` | centre tools; rituals under the Today card |
-| Popover / menu | `kit/Popover` | fixed to the screen |
+| Tool panel / ritual panel | `ui/ToolPanel`, `ui/RitualPanel` | centre tools; rituals with "Step 1 of 4" and Keycap Next › |
+| Popover / menu | `kit/Popover`, `features/shell/ContextMenu` | fixed to the screen, zoom-aware |
 | Capture box, date diamonds | `kit/CaptureBox`, `kit/DateDiamonds` | shared by modules |
-| Toast, problem card | `ui/Toast`, `ui/Problem` | |
-| Rows (journal) | `modules/journal/parts/Row` | all marks, hover diamonds, edit in place |
+| Toast, problem card | `ui/Toast`, `ui/Problem` | the problem card: Details, Copy details, Open log folder, Reload, Dismiss |
+| Rows (journal) | `modules/journal/parts/Row` | all marks, hover actions, edit in place, `highlight` |
 | Main clock | `features/home/Clock` | given to modules as `ctx.MainClock` |
-| *To build when touched:* `TitleTag`, `CardShell`, `PanelFrame`, `Button` | — | today copied locally (see 05 §6) |
+| System strip | `features/home/SystemStrip` | Hide · Overlay · Settings, a toolbar |
 
 **States:** every clickable thing has default · hover (sky-soft fill or sky border) · pressed (sky fill) · keyboard focus (3 px ring) · disabled (placeholder colour). Rows: hover shows the diamonds; selected = sky-soft + 1.5 px sky border.
 
@@ -150,29 +165,30 @@ PANEL (level 2, the module's material)
 | Where | Words |
 |---|---|
 | card → small sheet | **Open ›** |
-| small → expanded sheet | **Expand ⤢** |
+| small → expanded sheet | **Expand** (icon key) |
 | → full page | **Full page ›** |
 | back down | **‹ Smaller** |
-| close | **✕ Close** + `Esc` |
+| close | **Close** (icon key with a tooltip on small sheets) + `Esc` |
 | more rows | **+3 more** |
 | goal vs cycle | "2 of 4 for today" (daily goal) · "round 2 of 4" (break cycle) |
 | durations | "25 min", "1 h 15" |
 
-Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally until R4.
+Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally. One word means one action everywhere (compass §11).
 
 ## 9. Icons
-Phosphor Light (MIT): 20 px in panels, 18 px in satellites. Marks are text glyphs: ◇ ◆ ○ – = › ‹ ◷.
+Phosphor only (MIT), through `ui/Icon`: regular by default, bold for small keys, fill for an "on" state. Journal marks are drawn by `ui/Mark`. Text glyphs as icons (◷ ⤢ ✕ ⇄ ☾ ✎ ▾ …) are not allowed in markup; `tests/design.test.ts` checks it. Arrows inside words (Open ›, ‹ Smaller) stay text.
 
-## 10. Figma map ("Chiesa Dashboard Design")
+## 10. Figma map ("Chiesa Dashboard Design", tidied 20 Nov)
 | Page | Holds |
 |---|---|
-| 0 · Read me | how the file is organised |
-| 1 · Screens · v1 flow | **every decided screen**: v1 flow 001–112 · Calendar v1 113–116 · Calendar v2 117–121 · Calendar Week/Agenda/level control 122–128 · Focus v2 129–133 · Main clock 134 |
-| 2 · Design System | foundations, components and patterns, layout rules |
-| 3 · Components | shared parts |
-| 4 · Work in progress | options boards: Calendar options, Calendar check-in board (not used), Focus first draft (replaced), Main clock rebuild, **Focus card · round 2 (A strip = built; B, C not used)** |
-| 5 · References | moodboard, game references, sketches |
-| 9 · Archive | explored and superseded ideas, each with why/when to revisit |
+| 0 · Cover | where things are |
+| 1 · Foundations | colours, type, spacing, layout rules |
+| 2 · Components | shared parts |
+| 3 · Screens · decided | every picked board, each with a status chip |
+| 4 · Decide | open option boards (R4c review, R4c+ app audit) |
+| 5 · Flows | flows between screens |
+| 6 · References | moodboard, game references, sketches |
+| 9 · Archive | replaced drafts, each with the reason |
 
 PNG copies of page 1 are in `design/screens/` (index: `design/INDEX.md`).
 

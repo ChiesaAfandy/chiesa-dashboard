@@ -12,7 +12,7 @@ _The fixed rules of the project, as of 19 Nov 2026. Every request, feature, desi
 4. **Ask before building** when the list of affected screens is surprising, when the request contradicts a rule here, or when there are two reasonable readings. Give options with a clear pick, as always.
 5. **Design changes go to Figma first** (real screens, options, a pick). Simple behaviour changes don't need a drawing.
 6. **Build it for every place the rule applies,** add or extend a test, and run all the checks (§8).
-   - **Look at it before delivering (Chiesa, 20 Nov):** screenshot every screen the change touches (Home, sheets, panels, full pages, overlay over a game, the evening, Windows scaling) and check each one by eye for overlaps, cut-off text, wrapping and clutter. Automated checks miss these.
+   - **Look at it before delivering (Chiesa, 20 Nov):** screenshot every screen the change touches (Home, sheets, panels, full pages, overlay over a game, the evening, Windows scaling) and check each one by eye for overlaps, cut-off text, wrapping and clutter. Automated checks miss these. `npm run visual` takes them all.
 7. **Update the docs:** this page if a rule changed, `02` for behaviour, `06` for history. Then tell Chiesa **where we are in the plan (§10).**
 
 ## 2. Product principles (from `01-product.md`; they win over everything below)
@@ -92,11 +92,11 @@ Every thing that opens on screen is one of four kinds. **The kind alone decides 
   - A skin changes how things look, never how they behave or where they sit.
 
 ## 5. Commands and the ways in (decision D2, 19 Nov)
-- **One list of commands.** Every action someone might want (Capture, Search, Focus, Overlay, Settings, Report, open any page, module actions) is registered once, with its name, icon, key and when it applies. Today it's hand-written in `ContextMenu.svelte` and `ShortcutsPanel.svelte`; in R5 it becomes generated from that one list (what VS Code does).
+- **One list of commands (built in R5, 21 Nov).** Every action someone might want (Capture, Search, Focus, Overlay, Settings, Report, Hide, Undo, Help, Close the day, every module page) is registered once in `features/shell/commands.svelte.ts` (type: `core/commandList.ts`), with its name, icon, key, menu place and search words. The quick menu, the palette and the Help sheet are generated from it (what VS Code does); `tests/command-list.test.ts` checks clashes and that no door has a hand-written list.
 - **Three doors to the same list, each kept for its strength:**
   - **Right-click (the quick menu):** short and about what's under the mouse. "Report this…" first, then the common commands, each with its key.
-  - **Ctrl+K (Search, growing into the palette):** type to find lines and pages; commands and "+ capture" come in R5.
-  - **? (the Shortcuts sheet):** the reference, generated from the same list so it can't go out of date.
+  - **Ctrl+K (the palette):** commands and pages first, then lines, then the typed text (log it or keep it). Enter runs or opens the small sheet; Shift+Enter the full page.
+  - **? (Help):** the keys, generated from the same list so they can't go out of date, plus how lines work, reports and the version.
 - **Global keys** (Ctrl+Alt+. Capture, Ctrl+Alt+/ Report) work from any app.
 - A new command appears in all three doors automatically. A new key must not clash with an existing one; the list is the place to check.
 
@@ -177,7 +177,7 @@ _From Chiesa's own requests (real screens, concrete examples, a clear pick, neve
 | **Unit tests** (file format, commands, surfaces, modules) | `npx vitest run` |
 | **Home layout:** ~50 combinations, no overlaps | `npm run audit:layout` (dev server on :5199) |
 | **Rust** | `cargo check` in `src-tauri` |
-| **Visual pass** (every change): screenshots of every touched screen, looked at one by one | Playwright on the dev server; full pages and overlay included |
+| **Visual pass** (every change): screenshots of every touched screen, looked at one by one | `npm run visual` (`tools/visual-pass.cjs`): 24 screens plus a contact sheet in `app/visual-pass/index.html`; `--only a,b` for some, `--theme dark` for the dark look |
 | **Delivery:** checksum of `src` and `tests` matches on the PC | — |
 | **Coming in R2:** style check (no raw values) and words check | — |
 
@@ -203,9 +203,11 @@ _From Chiesa's own requests (real screens, concrete examples, a clear pick, neve
 | R4b | Sheets float over their column; one way to change level (E1); the Focus card's fixed spot (E6); tabs and title tags onto shared parts | **done 20 Nov** (try it on Windows). List rows: to the review below |
 | R4c | Before dark mode: Figma tidied, review (`10`), full app audit (`11`, rules §11), built in one swoop | **done 20 Nov** (try it on Windows). Left for later: the shared Row part and Top 3 by keyboard (next), one capture input (R5), hint lines (R6) |
 | R4d | The shared list row (`ui/ListRow`), Top 3 by keyboard; the interaction-flow review (`12-flow-review.md`) | **done 20 Nov** (try it on Windows). S1 and S2 built |
-| R5 | One command list; palette on Ctrl+K; quick menu and Shortcuts generated; type to capture | after R4 |
-| R6 | Words pass: remove instruction lines, Help sheet, Settings split into Settings and Help | after R5 |
-| — | Parked: Focus engine into its module (A2/A3), one "open a day" offer (A4), night mode, new slate, moving the data folder | later |
+| R4e | Before dark mode: checkpoint `checkpoint-2026-11-20` (+ snapshot v3), `npm run visual` (screenshot pass in the repo), docs 02 and 03 brought up to R4, the Windows release check (`13-release-check.md`) | **done 20 Nov**; Chiesa runs the release check |
+| DM | Dark mode: 1 · raw colours onto role tokens (baseline to zero) · 2 · Figma dark board, pick · 3 · dark theme + "Evening" auto | **done 20 Nov**: Chiesa picked **C** (navy glass, warm paper; A was the runner-up) and **Day and night** as the default (light 06.00, dark 18.00). Try it on Windows |
+| R5 | One command list (`core/commandList.ts`, `features/shell/commands.svelte.ts`); the quick menu, Ctrl+K (palette: commands and pages, then lines, then typed text) and Help read it; one capture input (the add line's marks and time chip); type to capture on Home | **done 21 Nov** (try it on Windows) |
+| R6 | Words pass: every instruction line removed (a test keeps them out); the **?** sheet is **Help** (keys from the list, how lines work, reports, version); Settings holds only settings | **done 21 Nov** (try it on Windows) |
+| — | Parked: Focus engine into its module (A2/A3), one "open a day" offer (A4), new slate, moving the data folder | later |
 
 ## 11. Professional app rules (from the app audit, `11-app-audit.md`, 20 Nov)
 _The dashboard is a Windows app, not a web page. These hold for every window and every change._

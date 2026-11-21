@@ -1,23 +1,21 @@
-# 02 · How it works (the app as it is on 18 Nov 2026)
+# 02 · How it works (the app as it is on 20 Nov 2026, after R4)
 
 _This describes what the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05._
 
 ## 1. Home
 ```
- ┌ Date + intention ┐                                  ┌ This week ──────┐
- │ Tue 17  November │                                  │ Mon … Sun       │
- │ "Be actionable…" │                                  │ Next · Wed 18 … │
- ├ Today ───────────┤                                  └─────────────────┘
- │ ① ② ③ Top 3      │
- │            Peek ›│
- ├ (Close the day   │  ← evening drawer under Today
- │  drawer)         │
- │ [Focus card]     │  ← docked just above the clock when open
- ◇ CLOCK  ◇Focus           ◇ ◆HOME◆ ◇
-   [pill: what's next]      reminder · Home · Search
+ ┌ Today · 20 Friday ───┐                              ┌ This week ──────┐
+ │ "Be actionable…"     │                              │ Mon … Sun       │
+ │ ① ② ③ Top 3          │                              │ Next · 23.30 …  │
+ │ 6 open · 10 logged   │                              └─────────────────┘
+ │              Open ›  │
+ └──────────────────────┘
+ [Focus card]  ← docked just above the clock when open
+ ◇ CLOCK  ◇Focus           ◇ ◆HOME◆ ◇                     ◇Hide ◇Overlay ◇Settings
+   [pill: what's next]      reminder · Home · Search        (the system strip)
 ```
-- **Date card** (top left): the big date, a greeting ("good evening, Chiesa") and today's intention in handwriting.
-- **Today card** (Journal): the Top 3 (tick with the diamond), the + diamond for adding, "Open ›". Shows "◷ 1 h 15 so far" on a task that has Focus time.
+- **Today card** (Journal, top left): the title tag, the big date with the greeting and today's intention in handwriting, the Top 3 (tick with the mark), the + key for adding, "6 open · 10 logged" and "Open ›". Shows the Focus time so far on a task that has some. (A separate date header only shows when the Today card is switched off.)
+- **The system strip** (bottom right, on every screen, full pages too): **Hide** (eye; red while hidden), **Overlay**, **Settings**. One tab stop, arrows move inside it.
 - **This week card** (Calendar, right): seven days with diamond dates, dots and "n planned", ✓ on closed days, and the next timed thing.
 - **Focus card** (Focus): appears when you press the Focus diamond by the clock. It sits just above the clock.
 - **The main clock** (bottom left), a diamond:
@@ -26,8 +24,9 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
   - **Click:** opens the Calendar (Month). While Focus runs, it becomes the timer and a click opens the Focus card.
 - **The pill** beside the clock ("what's next"): the most pressing thing, from any module. One click opens the one place it came from (§7).
 - **The dock** (bottom centre):
-  - **Reminder diamond:** "3 left" by day; "close" (purple) from 21:00; "late" (red); "month"; "N days" (quiet days); "closed".
-  - **Home:** opens the menu. Module diamonds unfold, and a module opens its pages on a glass shelf above. Home turns red while something is late.
+  - **Reminder key:** "6 open" by day; "Close day" (purple) from 21:00; "Late" (red); "Month"; "N days" (quiet days); "Closed".
+  - **Home:** opens the menu. Module keys unfold in a zigzag, and a module opens its pages on a glass shelf above. Home turns red while something is late and the reminder key isn't already saying so (one red key at a time).
+  - All dock and Focus keys are the same **keycap** diamond (sharp corners, a pressed edge, the label under it).
   - **Search.**
 - **Cards can move sides:** Settings → Home layout puts each card on the left column or the right side.
 
@@ -35,11 +34,12 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
 | Level | What | How you get there | How you leave |
 |---|---|---|---|
 | 0 · card | the module's card on Home | always there (Focus: on demand) | — |
-| 1 · small sheet (was "peek") | quick pages under the card (tabs; ← → flip) | click the card, or **Open ›** | Esc / ✕ Close / click outside |
+| 1 · small sheet (was "peek") | quick pages under the card (tabs; ← → flip) | click the card, or **Open ›** | Esc / Close / click outside |
 | 2 · panel | the module's pages, bigger, with tabs | the card's **title tag**, **Open panel ›**, or a link | Esc · ‹ Peek |
 | 3 · full page | the whole screen | **Full page ›** | Esc → back to what was open · ‹ Panel · Home |
 
-- The **level control** (◆◇◇ Expand ⤢ / ‹ Smaller ◆◆◇ Full page › / ‹ Smaller ◆◆◆) is on every sheet and full page. **Words since 20 Nov:** Open › · Expand ⤢ · Full page › · ‹ Smaller (the old words Peek and Panel are gone from the screen). The diamonds can be clicked. The page stays the same at every level (Week peek ⇄ Week panel ⇄ Week full page).
+- **A small sheet has one header row** (since R4c): the page tabs on the left; ⇄ linked, **Expand** and **Close** as icon keys on the right (each says its name and key in a tooltip). It is as tall as its content, up to the room it has, and grows or shrinks smoothly; it floats under (or above) its card and never covers the Focus card.
+- Bigger levels keep the words **Expand · Full page › · ‹ Smaller** (Peek and Panel are gone from the screen). The page stays the same at every level (Week sheet ⇄ Week panel ⇄ Week full page).
 - A peek **reopens on the page you saw last**.
 - Moving between levels **grows or shrinks** the frame into the next one (off with Reduce motion).
 
@@ -49,6 +49,7 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
 - A **panel covers its own column**; the cards under it are hidden.
 - **Centre tools** (Search, Capture) open in the middle and take no side; whatever is open stays open under them.
 - **Linked day:** with both sides open, "⇄ linked" shows on the peeks. Picking a day in the Calendar (Agenda, Week, Month, or the This week card) makes the Journal's Timeline or Day show that day ("‹ Back to today" returns). Open panels follow too. Click ⇄ to unlink.
+- **A day on the This week card** (unlinked, since R4d S1) opens the Calendar's small Week sheet with that day marked, like every other card opens its small sheet.
 - **Closing (since 19 Nov, `00-compass.md` §3):** peeks, centre tools, the add line and the menu are *light*: a press anywhere outside closes them and the press still does its job. A press on a card closes only that card's side; a press inside one side keeps the other side. Panels and Settings close the same way (since 20 Nov), except while you're writing in them. In overlay mode a click on the app behind counts as outside.
 - **Esc order:** Welcome → the add line → a ritual → a centre tool → the side opened last → the other side → a full page (it brings back what was open before it). Only the Close button Esc will close shows the `Esc` key.
 
@@ -64,9 +65,10 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
 - **Routines:** each routine with its rhythm, the last 14 days as diamonds, "N of M on track" over a rolling 7-day week. Hover to pause or edit. "Every day" stays on track after one miss; "whenever" isn't counted.
 
 **Writing a line (the open line, on every page):**
-- **Marks:** Tab cycles task · event · note · mood.
+- **Marks:** Tab cycles task · event · note · mood (drawn marks, with the mark's name beside them).
 - **Shortcuts as you type:**
-  - `15.00` makes it an event.
+  - `15.00` makes it an event, at the start, right after a day word ("tmr 15.00") or after "at". A price ("2.50") stays text. The time chip follows the 12/24 h setting.
+  - The typing area keeps at least 180 px; chips wrap below it.
   - `#wo` tags it (the default tag is Me).
   - Day words and dates ("fri", "tmr", "besok", "21 nov", "next week") send the line to that day; a chip shows where it will land, and × on the chip keeps the words as text.
   - A calendar diamond picks any day.
@@ -89,15 +91,15 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
 | State | When | Shows |
 |---|---|---|
 | Day | before 21:00 | reminder diamond "3 left" |
-| Close | from 21:00 (Settings) | purple drawer under Today + purple "close" diamond; a Windows notification once |
-| Late | the day isn't closed by 01:00, or yesterday was used but not closed | red drawer and diamond, Home red too; "Close yesterday" |
-| Closed | after closing | lilac "closed" |
+| Close | from 21:00 (Settings) | purple "Close day" key + the pill; a Windows notification once (since R4c the strip under Today is gone: one evening signal) |
+| Late | the day isn't closed by 01:00, or yesterday was used but not closed | red "Late" key; "Close yesterday" |
+| Closed | after closing | lilac "Closed" |
 | Quiet days | days with nothing written since the last used day | purple "N days"; one optional line per day or Skip all ("Welcome back" after 3+ days) |
 | Month start | the first days of a month, when last month had a plan or Future holds items | "month" diamond; waits for daytime (Close the day comes first in the evening) |
 
-**Close the day** (4 steps, purple; red when late):
+**Close the day** (4 steps, purple; red when late; "Step 1 of 4 · Done today" on top, keycap buttons "Next ›" and finally "Close the day"):
 1. What got done; you can still tick things.
-2. Mood (5 words, drained → great) and On my mind.
+2. Mood (5 words, drained → great, deep purple to sky: red only means late) and On my mind.
 3. What's still open: › tomorrow · future · someday · drop.
 4. Tomorrow's Top 3 (up to 3, in order) and tomorrow's intention.
 
@@ -114,7 +116,7 @@ Nothing is written until the last button, so one Undo takes it all back. "Open t
   - **Week:** seven columns of cards (time or "to do", tag-colour bar, a now line); "Show hours ›" switches to an hour grid.
   - **Agenda:** days from tomorrow in two columns; empty days are named at the bottom.
   - **Activity:** the action log as sentences ("Finished **Room cleanup**", "Moved **Request reimbursement** to Fri 20 Nov", "Focused **25 min** on WO closing"), with "What matters" / "Everything", filters by kind, and search. The full page has **Export as Markdown** (writes `Calendar/Activity/<month>.md`) and Copy a day as text.
-- **Peek pages:** Month · Week · Agenda · Activity. The card's "Peek ›" opens the page you saw last; the pill opens Agenda.
+- **Peek pages:** Month · Week · Agenda · Activity. The card's "Open ›" opens the page you saw last; the pill opens Agenda.
 - **Opening a day** from the Calendar: if the Journal is open on the other side and linked, it follows; otherwise the Journal's Day panel on that date.
 
 ## 7. The pill: what's next
@@ -137,7 +139,7 @@ Each module suggests, and the lowest rank wins:
 
 ## 8. Focus (module)
 - **Focus card** (by the clock; opened by the Focus diamond, by the clock while a timer runs, or by the pill), a thin strip:
-  - **Idle:** [◷ Focus] [task ▾] [25 min ▾] [Start]. Under it: today's total, the daily-goal diamonds (gold when reached), Peek › and ✕.
+  - **Idle:** [Focus] [task ▾] [25 min ▾] [Start]. Under it: today's total, the daily-goal diamonds (gold when reached), Open › and Close. The panel has Pomodoro · Timer · Stopwatch tabs and "Pick another task".
   - **Task menu:** your Top 3, "any open task: type to find", or No task.
   - **Length menu:** 25 min, 50 min, Other length…, Stopwatch.
   - **Running:** the task, Pause/Resume · Stop · +5, and "round 2 of 4 · break at 21.40 · the time is on the clock".
@@ -163,38 +165,42 @@ Each module suggests, and the lowest rank wins:
   - Each report goes to `feedback/REPORTS.md` in the project folder (pictures and videos in `feedback/shots/`), with what the dashboard was showing (Home or full page, both sides, tool, ritual, Focus, overlay). Without the project folder: `Dashboard reports` next to the journal folder.
   - **Right-click → Report this…** puts the ring where you right-clicked and adds what you clicked (its labels, the card it sits in, its text). Text fields keep the normal copy/paste menu.
   - The dashboard says "Report saved · N open" with **Open** (REPORTS.md) and **Undo** (removes that report and its copied files). The folder can be changed in Settings → Reports (per PC). Claude reads the list in one session and ticks what is fixed.
-- **Search** (the Search diamond or Ctrl+K on Home, in the centre):
+- **Search, the palette** (the Search diamond or Ctrl+K on Home, in the centre; since R5 21 Nov it also finds **commands and pages**: "dark" finds Settings, "mon" the Journal's and the Calendar's Month; they come first, then lines, then the typed text):
   - **What it searches:** every journal page; "show archived" adds the Archive. Every typed word must appear (any order, accents and capitals ignored). Results are grouped by page, days newest first.
-  - **Using a result:** ↑ ↓ pick, and Enter opens the page in the Book with the line lit up.
+  - **Using a result:** ↑ ↓ pick. **Enter** opens it in the small sheet with the line lit up (a day, Future, Someday or this month in the Journal's sheet); **Shift+Enter** opens the full page (since R4d S2). Another month or an archived line always opens the full page.
   - **Typed text:** two rows under the results, "Log … to today" and "Keep … as an idea in Someday". Enter always does the highlighted row; nothing is saved unless you pick it.
-  - **Before you type:** Recent and Quick (Capture, Close the day, Hide, Focus).
+  - **Before you type:** Recent and Quick (Capture, Close the day, Focus, Hide the dashboard, Settings; from the command list).
 - **Settings** (a panel on the left):
-  - **Look:** Light, Reduce motion.
-  - **Overlay:** Overlay mode, Always on top.
+  - **Look:** **Theme** (per PC): **Day and night** (default: light from 06.00, dark from 18.00; Windows has no schedule of its own) · Follow Windows · Light · Dark. The switch fades over a second (instant with Reduce motion) and works in every window, Capture and Report too. Reduce motion.
+  - **Overlay:** Overlay mode, Always on top, Step back while you use the app behind (0 · 3 · 5 · 10 · 30 s, default 5).
   - **This PC:** Start with Windows.
   - **Home layout:** each card left or right.
-  - **Days and tags:** the tag manager, a new day starts at, 12 / 24-hour clock.
+  - **Days and tags:** the tag manager, a new day starts at, **Time format** (12 / 24 h; every time in the app follows it).
   - **Journal:** close-the-day time, late time, the close-day pop-up.
   - **Notifications:** event reminders (Off · 5 · 10 · 15 · 30 · 60 min; a line's own `remind:` wins), the little reminders and how often.
   - **Focus:** the daily goal and break reminders.
-  - **Also:** shortcuts (Capture and Report clickable; "All shortcuts" opens the sheet); Reports (folder, open count, View, Open folder, Change…); files and safety (journal folder, daily backup with Back up now, error log); Modules on/off with **Restart** (blue "Restart to apply" while changes wait); the version and open reports at the bottom.
+  - **Also:** shortcuts (Capture, Report and Hide; a shortcut another app already holds says "taken"; "All shortcuts" opens the sheet); Reports (folder, open count, View, Open folder, Change…); files and safety (journal folder, daily backup with Back up now, error log); Modules on/off with **Restart** (blue "Restart to apply" while changes wait); the version and open reports at the bottom.
 - **Tag manager:**
   - **Rename and recolour:** only `settings.json` changes, never a journal file.
   - **New tag:** "+ New tag".
   - **Delete:** moves that tag's lines to Me (with Undo). Me can't be deleted.
 
 ## 10. Feedback, safety, the window
-- **Undo:** every change is a command that can be undone from its toast ("✓ Done · Room cleanup · Undo"). Undo refuses if the file changed since (for example in Obsidian) and says why.
+- **Undo:** every change is a command that can be undone from its toast ("Done · Room cleanup · Undo"; ticking shows one too). Undo names what it took back ("Undone: Done · …"). A change without a toast removes an older Undo toast, so Undo never takes back the wrong thing. Undo refuses if the file changed since (for example in Obsidian) and says why.
+- **Tooltips:** every icon key says its name (and key) after half a second, or at once on keyboard focus; any key press or click hides it.
+- **Problems:** a friendly card ("That didn't work") with Details, Copy details, Open log folder, Reload and Dismiss. Details go to the log file too.
 - **Event reminders:** 15 min before by default. A card top right (Snooze 5 min · Open Day) plus a Windows notification. They only fire while the app runs.
 - **Safety:**
   - **Daily backup:** a zip of the whole journal to `D:\Dashboard backups`, the newest 14 kept, made at start and at each new day.
   - **"Not saved":** a red chip if a file can't be written; the app retries every 30 s and nothing typed is lost.
-  - **Error log:** errors also go to `errors.log` in the app's log folder.
+  - **Log:** errors and app events go to the app's log file (1 MB, one old copy kept); Settings and the problem card open the folder.
 - **Files changed outside the app** (Obsidian) show up within about 2 seconds.
 - **The window:**
-  - **Placement:** borderless and transparent, it fills the right monitor.
-  - **Tray:** Show/Hide, Overlay on/off, Quit; only one copy runs at a time.
-  - **Overlay mode:** click-through on empty space (diamonds count only their diamond shape), and it never takes the keyboard from the game unless you click into a text field. **A click on the app behind puts the dashboard in ambient mode:** cards and sheets fade out, the clock and the pill stay smaller in their corner, and every other click goes behind. Rest the mouse on the clock or the pill (or click them) to bring it back; it also comes back by itself (Settings → "Step back while you use the app behind": never · 5 · 10 · 30 s · until I come back; default 30 s).
+  - **Placement:** borderless and transparent, it fills the right monitor; it refills if that monitor or its scaling changes. The 1920×1080 stage is zoomed to fit any monitor size or Windows scaling.
+  - **Behaves like an app, not a page:** no browser right-click menu, F5, Ctrl+P, Ctrl+F or zoom in the installed build; a strict content policy (only the app's own code runs).
+  - **Three states:** **Shown**; **Stepped back** (overlay only: a click on the app behind fades it for a few seconds, below); **Hidden** (until you bring it back). Hide with the strip's Hide key, a left-click on the tray icon, **Ctrl+Alt+H** from any app, or by closing the window (Alt+F4 hides, it doesn't quit). In overlay mode Hidden leaves only the Hide key on screen; as a window it minimises.
+  - **Tray:** left-click hides or shows; right-click: Show dashboard, Capture, Overlay mode ✓, Hidden ✓, Settings…, Quit. The tooltip says the state. Only one copy runs at a time (starting it again shows the dashboard).
+  - **Overlay mode:** click-through on empty space (diamonds count only their diamond shape), and it never takes the keyboard from the game unless you click into a text field. **A click on the app behind puts the dashboard in ambient mode:** cards and sheets fade out, the clock and the pill stay smaller in their corner, and every other click goes behind. Rest the mouse on the clock or the pill (or click them) to bring it back; it also comes back by itself (Settings → "Step back while you use the app behind": 0 · 3 · 5 · 10 · 30 s; default 5 s).
   - **Start with Windows:** a Windows Run entry, switched in Settings.
 - **First launch** asks for the journal folder and shows "Welcome, Chiesa". **Welcome back** shows after 3+ days away.
 
@@ -203,10 +209,12 @@ Each module suggests, and the lowest rank wins:
 |---|---|
 | Ctrl+Alt+. | Capture from any app |
 | Ctrl+Alt+/ | Report a bug or idea (with a screenshot) |
-| Right-click | the quick menu: Report this… · Capture · Search · Focus · Overlay mode · Settings · Shortcuts (each with its key; ↑ ↓ Enter) |
+| Ctrl+Alt+H | Hide or show the dashboard (from any app) |
+| Right-click | the quick menu: Report this… · Capture a line · Search · Focus · Overlay mode · Hide the dashboard · Settings · Help and shortcuts (from the command list, each with its key; ↑ ↓ Enter) |
 | Ctrl+Z | undo the last change (the last 20, one per press; only when the dashboard has the keyboard and you're not typing; the toast says what was undone) |
-| Ctrl+K | Search (on Home); focuses the capture bar on the full page |
-| ? | Shortcuts: every key in one sheet (Tools page `keys`, not on the shelf) |
+| Ctrl+K | Search (on Home); focuses the capture bar on the full page. In Search: Enter small sheet, Shift+Enter full page |
+| ? | **Help** (since R6): every key (generated from the command list, the ones that do something can be tried), how lines work ("Good to know"), Report a bug or idea, open reports, the log folder, the version |
+| A letter on Home | **Type to capture** (R5): opens Capture with what you typed (not on the full page, not while something has the keyboard) |
 | Esc | closes the top thing (order in §3) |
 | ← → | flip the peek's tabs (the side Esc would close; not while typing) · compass on the full page (with ↑ ↓) |
 | Tab | change the mark on the open line |
