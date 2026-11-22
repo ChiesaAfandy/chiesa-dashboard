@@ -8,15 +8,19 @@
   //
   // Timeline and Day follow the day picked on the other side (the Calendar,
   // ⇄ linked): Thu 19 picked there shows Thu 19's log here.
-  import { counts, isClosed, log } from '../../../core/format/day';
+  import { counts, isClosed, isInTop3, log, top3Slots } from '../../../core/format/day';
   import type { DateItem, PageContext } from '../../../core/modules';
   import { addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import DateRow from '../parts/DateRow.svelte';
+  import JournalRow from '../parts/JournalRow.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
   import Row from '../parts/Row.svelte';
   import TimelineList from '../parts/TimelineList.svelte';
   import { buildTimeline } from '../parts/timeline';
   import { futureMonth, routines, someday, tickedIn } from '../lists';
   import { isDue, isOnTrack, parseRhythm } from '../rules/routines';
+
+  import { ADD_LINE } from './addLine';
 
   let { ctx, id }: { ctx: PageContext; id: string } = $props();
   const MAX = 5;
@@ -73,6 +77,29 @@
   const onTrack = $derived(allRoutines.filter((r) => parseRhythm(r.rhythm).kind !== 'whenever' && isOnTrack(parseRhythm(r.rhythm), today, ticked(r.id!))).length);
   const counted = $derived(allRoutines.filter((r) => parseRhythm(r.rhythm).kind !== 'whenever').length);
 
+  // Day: the lines act like on the Day page (Done, Top 3, right-click menu), and
+  // the open line sits at the bottom, so you see the list while you add (bug report 21 Nov).
+  // The Today card's + opens this page with ADD_LINE as the highlight: the line gets the cursor.
+  const slots = $derived(shown ? top3Slots(shown) : []);
+  let editing = $state<string | null>(null);
+  const adding = $derived(id === 'day' && ctx.view.sheetHighlight === ADD_LINE);
+  // A line that wasn't there a moment ago flashes once (the one you just added).
+  let known: Set<string> | null = null;
+  let knownDay = '';
+  let fresh = $state<string | null>(null);
+  $effect(() => {
+    const ids = rest.map((l) => l.entry.id!).filter(Boolean);
+    const added = known && day === knownDay ? ids.find((i) => !known!.has(i)) : undefined;
+    known = new Set(ids);
+    knownDay = day;
+    if (added) {
+      fresh = added;
+      setTimeout(() => fresh === added && (fresh = null), 1400);
+    }
+  });
+  /** The last MAX lines while adding (the new one shows by the open line), else visible(). */
+  const dayLines = $derived(adding || fresh ? rest.slice(-MAX) : visible(rest));
+
   const openPanel = () => ctx.open('journal', id, other && (id === 'day' || id === 'timeline') ? day : undefined);
   const run = (name: string, params: unknown) => ctx.run(name, params);
 </script>
@@ -88,16 +115,24 @@
     {#if other}
       <h2>{shortDate(day)} · the log <span>{shown ? counts(shown).logged : 0} logged · <button class="today" onclick={backToToday}>‹ Today</button></span></h2>
     {:else}
-      <h2>Today · the rest of the log <span>{shortDate(today).replace(/ \w+$/, '')} · {doc ? counts(doc).logged : 0} logged</span></h2>
+      <h2>Today's log <span>{shortDate(today).replace(/ \w+$/, '')} · {doc ? counts(doc).logged : 0} logged</span></h2>
     {/if}
-    <div class="rows">
-      {#each visible(rest) as { entry } (entry.id)}
-        <Row {entry} {today} highlight={entry.id === ctx.view.sheetHighlight} onopen={() => ctx.open('journal', 'day', day)} ontoggle={() => run('entry.done', { date: day, id: entry.id })} />
+    <div class="rows" data-rows role="list">
+      {#if rest.length > MAX && dayLines[0] !== rest[0]}<button class="btn small quiet more" onclick={openPanel}>{rest.indexOf(dayLines[0])} earlier · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
+      {#each dayLines as { entry } (entry.id)}
+        <div class:fresh={entry.id === fresh} class:found={entry.id === ctx.view.sheetHighlight}>
+          <JournalRow {entry} date={day} {ctx} inTop3={shown ? isInTop3(shown, entry.id!) : false} {slots}
+            editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
+        </div>
       {:else}
-        <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing in the log yet. Press + on the Today card.'}</p>
+        <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing logged yet.'}</p>
       {/each}
     </div>
-    {#if rest.length > MAX}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - MAX} more · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
+    {#if rest.length > MAX && dayLines.at(-1) !== rest.at(-1)}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - rest.indexOf(dayLines.at(-1)!) - 1} more · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
+    <div class="line">
+      <OpenLine today={ctx.today} date={day} autofocus={adding}
+        onsave={(mark, text, ignoreDate, at) => ctx.run('entry.add', { date: day, mark, text, ignoreDate, day: at })} />
+    </div>
   {:else if id === 'month'}
     <h2>{monthName(today.slice(0, 7), today)} · coming up <span>{coming.length} planned</span></h2>
     <div class="rows">
@@ -138,6 +173,13 @@
   .nothing { margin: 6px 2px; font: 500 14px var(--font-text); color: var(--ink-secondary); }
   .today { padding: 0; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .more { margin-top: 6px; }
+  .rows .more { margin: 0 0 6px; }
+  .line { margin-top: 10px; }
+  /* Just added: a sky wash that fades (the same sky as a line found by Search). */
+  .fresh { border-radius: var(--radius-row); animation: fresh 1.4s ease-out; }
+  .found :global(.wrap) { box-shadow: 0 0 0 2px var(--accent-sky); }
+  @keyframes fresh { from { background: var(--accent-sky-soft); box-shadow: 0 0 0 2px var(--accent-sky); } to { background: transparent; box-shadow: 0 0 0 2px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .fresh { animation: none; } }
   .ticks { display: flex; flex-wrap: wrap; gap: 6px; }
   .tick { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .tick i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }

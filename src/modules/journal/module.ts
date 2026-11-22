@@ -76,7 +76,8 @@ export default defineModule({
     api.home.widget(TodayCard, { id: 'journal.today', name: 'Today card', side: 'left' });
     api.home.next(journalNext);
     const PEEK: Array<[string, string]> = [['timeline', 'Timeline'], ['day', 'Day'], ['month', 'Month'], ['future', 'Future'], ['someday', 'Someday'], ['routines', 'Routines']];
-    for (const [id, name] of PEEK) api.peek.add({ id, name, panel: id, component: JournalPeek });
+    // Day holds five lines and the open line under them (bug report 21 Nov), so it may grow taller.
+    for (const [id, name] of PEEK) api.peek.add({ id, name, panel: id, component: JournalPeek, height: id === 'day' ? 420 : undefined });
     api.dock.reminder(DockReminder);
     api.settings.section(JournalSettings);
 

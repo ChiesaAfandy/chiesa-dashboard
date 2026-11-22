@@ -168,8 +168,9 @@
   .mark-name { align-self: center; min-width: 38px; margin-left: 4px; font: 600 12px/1 var(--font-text); color: var(--ink-secondary); }
   .glyph { position: relative; display: grid; place-items: center; height: 100%; color: var(--ink-secondary); font: 700 12px/1 var(--font-text); }
   .active .glyph { color: var(--ink-on-fill); }
-  /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter). */
-  input { flex: 1 1 180px; min-width: 180px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
+  /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter);
+     160 px so marks, words, tag, calendar and Add fit one row on the Day page (472 px). */
+  input { flex: 1 1 160px; min-width: 160px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
   input:focus-visible { box-shadow: none; }
   input::placeholder { color: var(--ink-placeholder); }
   .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }

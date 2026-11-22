@@ -2,7 +2,7 @@
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
   import TitleTag from '../../../ui/TitleTag.svelte';
-  // The Today card: the day's Top 3 on paper. The + on the corner opens the add line under it.
+  // The Today card: the day's Top 3 on paper. The + on the corner opens the small Day sheet with the add line at its foot (bug report 21 Nov).
   // Since R4a (Home option B, date style 4 "Big and clean", Figma page 4) it is also the
   // day's header: a thin big date, "Friday, November" and the greeting beside it, and the
   // intention as the first line in handwriting, right above the Top 3.
@@ -10,7 +10,7 @@
   import type { SlotProps } from '../../../core/modules';
   import { counts, intention, top3, top3Slots } from '../../../core/format/day';
   import { dateOf, greeting } from '../../../core/rules/time';
-  import OpenLine from '../parts/OpenLine.svelte';
+  import { ADD_LINE } from './addLine';
   import Row from '../parts/Row.svelte';
 
   let { ctx }: SlotProps = $props();
@@ -18,7 +18,6 @@
   const doc = $derived(ctx.day(ctx.today));
   const rows = $derived(doc ? top3(doc) : []);
   const slots = $derived(doc ? top3Slots(doc).map(({ entry }) => entry.id) : []);
-  const openDay = () => ctx.open('journal', 'day');
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
   const day = $derived(dateOf(ctx.today));
   const dayName = $derived(`${day.toLocaleDateString('en-GB', { weekday: 'long' })}, ${day.toLocaleDateString('en-GB', { month: 'long' })}`);
@@ -33,8 +32,8 @@
   <div class="ribbon" aria-hidden="true"></div>
   <!-- The + is a Keycap diamond like every other key (audit R4c 10). -->
   <span class="add" data-surface="adding">
-    <Diamond size={44} keycap tone="sky" title={ctx.view.adding ? 'Close the line' : 'Add to today'} expanded={ctx.view.adding} onclick={() => ctx.addLine(!ctx.view.adding)}>
-      <Icon name={ctx.view.adding ? 'x' : 'plus'} size={16} weight="bold" />
+    <Diamond size={44} keycap tone="sky" title="Add to today" onclick={() => ctx.peek('journal', 'day', undefined, ADD_LINE)}>
+      <Icon name="plus" size={16} weight="bold" />
     </Diamond>
   </span>
 
@@ -65,16 +64,6 @@
   </div>
 </section>
 
-{#if ctx.view.adding}
-  <div class="drawer" data-hit data-surface="adding">
-    <OpenLine
-      today={ctx.today}
-      autofocus
-      onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: ctx.today, mark, text, ignoreDate, day })}
-      oncancel={() => ctx.addLine(false)}
-    />
-  </div>
-{/if}
 
 <style>
   /* A clickable card answers the mouse (audit I8). */
@@ -114,14 +103,5 @@
   .add { position: absolute; top: 10px; right: 12px; }
 
   /* The add line slides out from under the card. */
-  .drawer {
-    margin: -12px 8px 0;
-    padding: 22px 12px 8px;
-    background: var(--accent-sky-soft);
-    border: 1px solid var(--accent-sky);
-    border-top: none;
-    border-radius: 0 0 var(--radius-paper) var(--radius-paper);
-    animation: slide var(--motion-base) ease-out;
-  }
   @keyframes slide { from { opacity: 0; transform: translateY(-8px); } }
 </style>

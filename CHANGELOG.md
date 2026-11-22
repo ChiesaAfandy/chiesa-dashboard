@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 · not released yet
+### Fixed
+- In overlay mode Settings, Search, Capture, Help and the expanded sheets step back and hide like everything else; Settings closes on a click outside.
+- The Focus card stays open when you click elsewhere (Esc closes it); Hide, Overlay and Settings don't close what's open.
+- Leaving a full page no longer squashes it; the Timeline draws its marks; a stale tooltip goes away.
+### Changed
+- **+ on the Today card opens Today's log** with the add line at the bottom, so you see the list as you add; a new line flashes.
+- **Lines have mouse actions everywhere:** "Done" and "Top 3" on hover, and a right-click menu in words (Done, Make Top 3, Move to…, Tag, Edit, Cancel, Archive).
+- The add line has a real **Add** button.
+
 ## 1.1.0 · 21 Nov 2026
 
 The first update since 1.0: the restructure (R0–R6), dark mode and a run-through. Your journal files and settings carry over as they are.

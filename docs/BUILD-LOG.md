@@ -536,3 +536,10 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - **The Timeline** drew note/mood/moved marks as typed characters ("–Phaser", "=Tired"); now `ui/Mark`. Future's empty state lost its dash. A test catches typed marks.
 - **A tooltip stayed** over the stepped-back dashboard; stepping back or hiding clears it.
 - **The add line's "Enter"** was a label that looked like a button: now a real **Add** button (Enter still works); the chips' × are icons.
+
+## 22 Nov · Bug round 1, part 2: adding and acting on lines (reports 21 Nov)
+- **+ on the Today card** opens the small **Day sheet** ("Today's log") with the add line at its foot and the cursor in it (`ADD_LINE` highlight, `home/addLine.ts`); the drawer under the card is gone. The sheet shows the last five lines while adding, and a new line flashes once. The Day sheet may grow to 420 px.
+- **Lines act in every sheet size:** the small Day sheet uses `JournalRow` (was the plain Row). On hover two labelled buttons, **Done** and **Top 3**, sit before the diamonds (move, cancel, tag, edit).
+- **Right-click a line:** Done · Make Top 3 · Move to… · Tag… · Edit · Cancel · Archive, with their keys, above the usual menu. Anything can offer items: `ui/contextItems.ts` (`offerMenu`, read by ContextMenu).
+- Words: "Today's log", "Nothing logged yet". Icon added: `archive`.
+- Checked: type check, 139 tests, layout check, a click-through (+ → type → Enter → hover → right-click → Make Top 3 → Top 3 full) in light and dark, no page errors.
