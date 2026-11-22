@@ -14,6 +14,9 @@ export const notify = (title: string, body: string) => call('notify', { title, b
 export const backupVault = (vault: string, folder: string, name: string, keep: number) =>
   call<string>('backup_vault', { vault, folder, name, keep }, '');
 
+/** Settings → "Delete all data": a zip first (`folder/<name>.zip`), then the dashboard's own folders go. Returns the zip's path. */
+export const deleteAllData = (vault: string, folder: string, name: string) => call<string>('delete_all_data', { vault, folder, name }, '');
+
 /** The newest backup's file name ("2026-11-17.zip"), or null. */
 export const lastBackup = (folder: string) => call<string | null>('last_backup', { folder }, null);
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.1.1 · not released yet
+### New
+- **Delete all data** (Settings → Start over): type "delete" to confirm. A zip of everything goes to the backups folder first; then the journal is emptied and the settings reset, and the dashboard starts like a fresh install.
 ### Fixed
 - In overlay mode Settings, Search, Capture, Help and the expanded sheets step back and hide like everything else; Settings closes on a click outside.
 - The Focus card stays open when you click elsewhere (Esc closes it); Hide, Overlay and Settings don't close what's open.

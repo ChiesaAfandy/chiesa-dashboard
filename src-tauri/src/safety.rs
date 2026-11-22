@@ -2,7 +2,9 @@
 //! - a daily zip of the whole vault in a folder outside it (not synced),
 //!   keeping the newest `keep` zips;
 //! - an error log in the app's log folder;
-//! - "Open folder" for Settings.
+//! - "Open folder" for Settings;
+//! - "Delete all data" (Settings → Files and safety): one zip first, then the
+//!   folders the dashboard writes are removed. Nothing else in the folder is touched.
 
 use std::{
     fs,
@@ -58,11 +60,13 @@ pub fn backup_vault(vault: String, folder: String, name: String, keep: usize) ->
     zip.finish().map_err(message)?;
     fs::rename(&temp, &target).map_err(message)?;
 
-    // Keep the newest ones (names are dates, so they sort by age).
+    // Keep the newest daily ones (names are dates, so they sort by age).
+    // Other zips here ("before-delete-…") are never pruned.
     let mut zips: Vec<PathBuf> = fs::read_dir(&folder)
         .map_err(message)?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|x| x == "zip"))
+        .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(|c: char| c.is_ascii_digit())))
         .collect();
     zips.sort();
     while zips.len() > keep {
@@ -71,13 +75,36 @@ pub fn backup_vault(vault: String, folder: String, name: String, keep: usize) ->
     Ok(target.to_string_lossy().into_owned())
 }
 
+/// The folders the dashboard writes in the journal folder. "Delete all data"
+/// removes these and nothing else (a .rar or an Obsidian folder there stays).
+const OWN_FOLDERS: [&str; 4] = ["Days", "Months", "Journal", ".dashboard"];
+
+/// Settings → "Delete all data": zips the whole journal folder to
+/// `<folder>/<name>.zip` first, then removes the dashboard's own folders.
+/// Stops before deleting anything if the zip fails. Returns the zip's path.
+#[tauri::command]
+pub fn delete_all_data(vault: String, folder: String, name: String) -> Result<String, String> {
+    let root = PathBuf::from(&vault);
+    if !root.is_dir() {
+        return Err(format!("The journal folder isn't there: {vault}"));
+    }
+    let zip = backup_vault(vault, folder, name, usize::MAX)?;
+    for own in OWN_FOLDERS {
+        let path = root.join(own);
+        if path.is_dir() {
+            fs::remove_dir_all(&path).map_err(message)?;
+        }
+    }
+    Ok(zip)
+}
+
 /// The newest backup's file name (e.g. "2026-11-17.zip"), if any.
 #[tauri::command]
 pub fn last_backup(folder: String) -> Option<String> {
     let mut names: Vec<String> = fs::read_dir(folder)
         .ok()?
         .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
-        .filter(|n| n.ends_with(".zip") && !n.starts_with('.'))
+        .filter(|n| n.ends_with(".zip") && n.starts_with(|c: char| c.is_ascii_digit()))
         .collect();
     names.sort();
     names.pop()
@@ -108,4 +135,33 @@ pub fn open_folder(app: AppHandle, path: String) -> Result<(), String> {
     let opener = "xdg-open";
     std::process::Command::new(opener).arg(path).spawn().map_err(message)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn delete_all_data_zips_first_and_keeps_other_files() {
+        let base = std::env::temp_dir().join(format!("dash-delete-{}", std::process::id()));
+        let vault = base.join("data");
+        let backups = base.join("backups");
+        fs::create_dir_all(vault.join("Days")).unwrap();
+        fs::create_dir_all(vault.join("Journal/Archive")).unwrap();
+        fs::create_dir_all(vault.join(".dashboard")).unwrap();
+        fs::create_dir_all(vault.join(".obsidian")).unwrap();
+        fs::write(vault.join("Days/2026-11-22.md"), "- [ ] a line").unwrap();
+        fs::write(vault.join("Journal/Someday.md"), "idea").unwrap();
+        fs::write(vault.join("mine.rar"), "not the dashboard's").unwrap();
+        fs::create_dir_all(&backups).unwrap();
+        fs::write(backups.join("2026-11-21.zip"), "").unwrap();
+
+        let zip = delete_all_data(vault.to_string_lossy().into(), backups.to_string_lossy().into(), "before-delete-test".into()).unwrap();
+
+        assert!(Path::new(&zip).is_file(), "the zip is made first");
+        assert!(!vault.join("Days").exists() && !vault.join("Journal").exists() && !vault.join(".dashboard").exists());
+        assert!(vault.join("mine.rar").is_file() && vault.join(".obsidian").is_dir(), "files the dashboard didn't make stay");
+        assert_eq!(last_backup(backups.to_string_lossy().into()), Some("2026-11-21.zip".into()), "the before-delete zip isn't the daily backup");
+        fs::remove_dir_all(base).unwrap();
+    }
 }

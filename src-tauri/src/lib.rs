@@ -146,6 +146,7 @@ pub fn run() {
             notify::notify,
             safety::backup_vault,
             safety::last_backup,
+            safety::delete_all_data,
             safety::log_error,
             safety::open_folder,
             startup::get_autostart,

@@ -191,6 +191,8 @@ export interface PrefsApi {
   readonly vault: string;
   readonly backup: { folder: string; last: string | null; busy: boolean; error: string };
   backupNow(): Promise<void>;
+  /** "Delete all data": a zip first, then the journal and this PC's settings go; the app restarts. */
+  deleteAll(): Promise<void>;
   openFolder(which: 'vault' | 'backups' | 'logs'): void;
   /** Start with Windows (read from Windows itself). */
   getAutostart(): Promise<boolean>;

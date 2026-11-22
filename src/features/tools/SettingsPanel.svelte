@@ -4,7 +4,7 @@
   // Settings (Figma "Settings · Panel", "· rituals, tags, notifications",
   // "· tags"): one tall glass sheet over a dimmed Home.
   //   Look · Overlay · Days and tags · each module's own part · Notifications · Shortcuts ·
-  //   Files and safety (journal folder, backups, error log) · Modules
+  //   Files and safety (journal folder, backups, error log) · Modules · Start over (delete all data)
   // Shared choices go to settings.json in the vault; overlay, always on top,
   // reduce motion and the backup folder belong to this PC only.
   import { onMount } from 'svelte';
@@ -30,6 +30,28 @@
   const shared = $derived(prefs.shared);
   const device = $derived(prefs.device);
   let tags = $state(false);
+  // Start over → Delete all data (Chiesa 22 Nov): the row opens a box; typing "delete"
+  // unlocks the button. A zip is saved to the backups folder first (state/safety.svelte.ts).
+  let deleting = $state<null | 'ask' | 'busy'>(null);
+  let typed = $state('');
+  let deleteError = $state('');
+  /** The box opens at the bottom of the list: bring it into view and put the cursor in the word field. */
+  function reveal(node: HTMLElement) {
+    requestAnimationFrame(() => {
+      node.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      node.querySelector('input')?.focus({ preventScroll: true });
+    });
+  }
+  async function deleteAll() {
+    deleting = 'busy';
+    deleteError = '';
+    try {
+      await prefs.deleteAll();
+    } catch (error) {
+      deleting = 'ask';
+      deleteError = `Nothing was deleted: ${error}`;
+    }
+  }
   // Modules are loaded at start, so switching one needs a restart: the
   // Restart row under the switches turns blue while they differ from what is
   // running now. It can restart any time (nothing written is lost).
@@ -232,6 +254,26 @@
       <span class="name">{restart ? 'Restart to apply' : 'Restart the dashboard'}<small>{restart ? 'Module changes take effect after a restart.' : 'Reloads everything.'} Nothing you wrote is lost.</small></span>
       <button class="btn small" class:on={restart} onclick={() => location.reload()}>Restart now</button>
     </div>
+
+    <p class="group">Start over</p>
+    <div class="row">
+      <span class="name">Delete all data<small>Every day, Month, Future, Someday and Routines, and this PC's settings</small></span>
+      <button class="btn small" class:on={deleting} disabled={!!deleting} onclick={() => ((deleting = 'ask'), (typed = ''), (deleteError = ''))}>Delete all data…</button>
+    </div>
+    {#if deleting}
+      <div class="danger" role="group" aria-label="Delete all data" use:reveal>
+        <p class="what"><Icon name="warning" size={16} weight="bold" />This empties your journal and resets the dashboard, like a fresh install.</p>
+        <p class="detail">A zip of everything goes to {prefs.backup.folder || 'the backups folder'} first, so a mistake can be undone by hand. Other files in the journal folder stay.</p>
+        {#if deleteError}<p class="detail bad">{deleteError}</p>{/if}
+        <div class="confirm">
+          <label class="detail" for="delete-word">Type <b>delete</b> to confirm</label>
+          <input id="delete-word" class="word" bind:value={typed} autocomplete="off" spellcheck="false" disabled={deleting === 'busy'}
+            onkeydown={(e) => { if (e.key === 'Enter' && typed.trim().toLowerCase() === 'delete') void deleteAll(); }} />
+          <button class="btn small quiet" disabled={deleting === 'busy'} onclick={() => (deleting = null)}>Cancel</button>
+          <button class="btn small go" disabled={typed.trim().toLowerCase() !== 'delete' || deleting === 'busy'} onclick={() => void deleteAll()}>{deleting === 'busy' ? 'Saving the zip…' : 'Delete all data'}</button>
+        </div>
+      </div>
+    {/if}
   </div>
 </section>
 
@@ -240,6 +282,18 @@
 
 <style>
   .taken { color: var(--attention); }
+  /* Delete all data: the one place with an alert edge; red stays for "late" (audit X4). */
+  .danger { margin: 4px 0 8px; padding: 12px 14px; border: 1.5px solid var(--attention); border-radius: var(--radius-row); background: var(--surface-card); }
+  .danger p { margin: 0 0 6px; }
+  .what { display: flex; align-items: center; gap: 8px; font: 600 14px var(--font-text); color: var(--ink-primary); }
+  .what :global(svg) { color: var(--attention); flex: none; }
+  .detail { font: 500 13px/1.4 var(--font-text); color: var(--ink-secondary); }
+  .detail.bad { color: var(--attention); }
+  .confirm { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .confirm label { flex: none; }
+  .word { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); font: 600 13px var(--font-text); color: var(--ink-primary); user-select: text; }
+  .word:focus-visible { border-color: var(--attention); }
+  .btn.go:not(:disabled) { border-color: var(--attention); color: var(--attention); }
   .settings {
     position: absolute;
     left: var(--zone-edge);

@@ -543,3 +543,10 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - **Right-click a line:** Done · Make Top 3 · Move to… · Tag… · Edit · Cancel · Archive, with their keys, above the usual menu. Anything can offer items: `ui/contextItems.ts` (`offerMenu`, read by ContextMenu).
 - Words: "Today's log", "Nothing logged yet". Icon added: `archive`.
 - Checked: type check, 139 tests, layout check, a click-through (+ → type → Enter → hover → right-click → Make Top 3 → Top 3 full) in light and dark, no page errors.
+
+## 22 Nov · Delete all data (Chiesa: "reset the whole data / delete the whole data")
+- Settings → **Start over → Delete all data…** opens a box under the row (it scrolls into view, the cursor goes in the field). Typing **delete** unlocks the red button. Chosen with Chiesa: one safety zip first, and the settings reset too.
+- Rust `safety::delete_all_data`: zips the whole journal folder to `before-delete-<date>-<time>.zip` in the backups folder, then removes only `Days`, `Months`, `Journal` and `.dashboard`. If the zip fails, nothing is deleted. Daily pruning and "last backup" now only count dated zips, so the before-delete zip is never pruned and never shown as the daily one. Rust test in safety.rs (a .rar and `.obsidian/` stay).
+- Front end: `deleteEverything` in state/safety.svelte.ts clears this PC's settings (keeps `vaultPath` and `deviceName`) and reloads, so the Welcome screen shows.
+- The red edge is an accepted exception to "red only means late" (05 §6, X5).
+- Checked: type check, 139 tests, `cargo test --lib safety`, `cargo check`, a browser click-through in light and dark (box, typing, delete → Welcome), no page errors. Not checkable here: the real delete on Windows (see the release check).

@@ -1,11 +1,13 @@
 // Keeping the journal safe on this PC.
 //  - Backups: one zip of the whole vault per day, in a folder outside it
 //    ("D:\Dashboard backups" next to "D:\Dashboard data"), newest 14 kept.
+//  - Delete all data: one "before-delete" zip in the backups folder, then the
+//    journal's own folders go and this PC's settings are cleared (first run again).
 //  - Not saved: a write that failed is kept here and tried again every 30 s
 //    (and on "Retry"), so nothing typed is lost while the disk is unhappy.
 
 import type { Storage } from '../platform/storage';
-import { backupVault, lastBackup, logError } from '../platform/native';
+import { backupVault, deleteAllData, lastBackup, logError } from '../platform/native';
 import { defaultBackupFolder, device } from './settings.svelte';
 
 export const KEEP_BACKUPS = 14;
@@ -33,6 +35,21 @@ export async function backupToday(today: string): Promise<void> {
   } finally {
     safety.backup.busy = false;
   }
+}
+
+/** What survives "Delete all data" on this PC: where the journal folder is, and the PC's name in history files. */
+const KEEP_ON_DELETE = ['vaultPath', 'deviceName'];
+
+/**
+ * Settings → "Delete all data". Zips everything first ("before-delete-2026-11-22-2045.zip");
+ * if the zip fails, nothing is deleted. Then the journal's own folders go, this PC's
+ * settings are cleared, and the app starts again at the Welcome screen.
+ */
+export async function deleteEverything(now: Date): Promise<void> {
+  const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+  if (safety.vault) await deleteAllData(safety.vault, backupFolder(), `before-delete-${stamp}`);
+  for (const key of Object.keys(localStorage)) if (!KEEP_ON_DELETE.includes(key)) localStorage.removeItem(key);
+  location.reload();
 }
 
 /**

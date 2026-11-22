@@ -24,7 +24,7 @@ import { deviceName, pickVault, savedVault } from './platform/vault';
 import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
-import { backupFolder, backupToday, guarded, retryUnsaved, safety } from './state/safety.svelte';
+import { backupFolder, backupToday, deleteEverything, guarded, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { openReports, undoReport } from './platform/reports';
@@ -327,6 +327,7 @@ export const pageCtx: PageContext = {
       return { ...safety.backup, folder: backupFolder() };
     },
     backupNow: () => backupToday(vault.today),
+    deleteAll: () => deleteEverything(new Date()),
     openFolder(which) {
       void openFolder(which === 'logs' ? 'logs' : which === 'vault' ? safety.vault : backupFolder()).catch((error) => showToast(String(error)));
     },
