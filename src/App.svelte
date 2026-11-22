@@ -212,7 +212,10 @@
   main > :global([data-ambient]) { transition: opacity 400ms ease-out, transform 400ms ease-out; transform-origin: left bottom; }
   main.faded > :global([data-ambient]) { opacity: 0.9; transform: scale(0.82); }
   /* Hidden (Q2 A): only the Show key stays (the Hide key of the system strip). */
-  main.hidden > :global(*) { opacity: 0; pointer-events: none; transition-duration: 160ms; }
+  /* A page with its own frame (Settings, the Calendar and Focus sheets) sits in a display: contents
+     wrapper, which has no box, so opacity on it does nothing: fade its children instead (22 Nov). */
+  main.faded > :global([data-frame='own'] > *) { opacity: 0.28; scale: 0.97; transition-duration: 200ms; pointer-events: none; }
+  main.hidden > :global(*), main.hidden > :global([data-frame='own'] > *) { opacity: 0; pointer-events: none; transition-duration: 160ms; }
   main.hidden > :global(.strip) { opacity: 0.75; pointer-events: auto; }
   main.hidden :global(.strip .key:not([data-show-key])) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { main > :global(*) { transition: none !important; } }

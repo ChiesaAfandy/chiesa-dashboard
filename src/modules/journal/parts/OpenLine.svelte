@@ -1,9 +1,10 @@
 <script lang="ts">
+  import Icon from '../../../ui/Icon.svelte';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import MarkIcon from '../../../ui/Mark.svelte';
   // The open line (Figma "Journal / open line"): mark diamonds, the text,
   // then the tag it will get (Me unless you type #…), the calendar diamond
-  // (pick a day) and the key hint. Tab moves to the next mark; Enter saves
+  // (pick a day) and Add. Tab moves to the next mark; Enter or Add saves
   // and leaves the line open for the next one.
   // While typing, a chip shows where the line lands ("→ Fri 21 Nov");
   // × on it keeps the words as plain text. A page can offer its own target
@@ -65,15 +66,23 @@
   const asEvent = $derived(draft?.entry.mark === 'event' && mark !== 'event' ? draft.entry.time : null);
   const tag = $derived(draft ? draft.entry.tag : mark === 'mood' ? undefined : 'me');
 
+  let field = $state<HTMLInputElement>();
+  /** Enter, or a click on Add (Chiesa 21 Nov: "can't be sent using a click"). */
+  function save() {
+    if (!text.trim()) return;
+    onsave(mark, text, ignoreDate, pickedDay);
+    text = ''; // stay open for the next line
+    ignoreDate = false;
+    field?.focus();
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Tab' && marks.length > 1) {
       event.preventDefault();
       const step = event.shiftKey ? marks.length - 1 : 1;
       mark = marks[(marks.indexOf(mark) + step) % marks.length];
     } else if (event.key === 'Enter' && text.trim()) {
-      onsave(mark, text, ignoreDate, pickedDay);
-      text = ''; // stay open for the next line
-      ignoreDate = false;
+      save();
     } else if (event.key === 'ArrowUp' && !text && onup) {
       event.preventDefault();
       onup();
@@ -109,14 +118,14 @@
     <!-- The marks are named, not just drawn (audit I3): the chosen one says what it is. -->
     <span class="mark-name" aria-hidden="true">{NAMES[mark]}</span>
   </div>
-  <input class="body-m" {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
+  <input class="body-m" bind:this={field} {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
   {#if asEvent}<span class="chip" title="A time makes it an event"><MarkIcon mark="event" size={11} /> {showTime(asEvent)}</span>{/if}
   {#if typed}
-    <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}>×</button></span>
+    <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}><Icon name="x" size={10} weight="bold" /></button></span>
   {:else if pickedDay}
-    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}>×</button></span>
+    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}><Icon name="x" size={10} weight="bold" /></button></span>
   {:else if target}
-    <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}>×</button>{/if}</span>
+    <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={10} weight="bold" /></button>{/if}</span>
   {/if}
   {#if tag}<Tag {tag} faint={!draft || !/#/.test(text)} />{/if}
   {#if !noDates}
@@ -134,7 +143,8 @@
       {/if}
     </span>
   {/if}
-  <span class="key">{text.trim() || marks.length === 1 ? 'Enter' : 'Tab'}</span>
+  <!-- A real button (it used to be a key label that looked like one): adds the line, keeps the line open. -->
+  <button class="btn small main add" disabled={!text.trim()} title="Add the line · Enter" onclick={save}><Icon name="arrow-right" size={12} weight="bold" />Add</button>
 </div>
 
 <style>
@@ -171,5 +181,5 @@
   .cal:hover::before, .cal.on::before { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
   .months { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 6px; font: 600 13px var(--font-text); }
   .months button { width: 28px; height: 28px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; }
-  .key { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; background: var(--bg-surface); border: 1px solid var(--line-default); border-radius: 5px; font: 700 12px/1 var(--font-text); color: var(--ink-secondary); }
+  .add { flex: none; gap: 4px; }
 </style>

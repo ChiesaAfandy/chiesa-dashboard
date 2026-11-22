@@ -5,6 +5,7 @@
   // focus. The title moves to `data-tip` (and to aria-label when it was the only name).
   // "Search (Ctrl+K)" and "Hide · Ctrl+Alt+H" show the key as a key.
   import { stageZoom } from './stage';
+  import { ui } from '../state/ui.svelte';
   let tip = $state<{ text: string; key: string; x: number; y: number; below: boolean } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -32,7 +33,12 @@
   function hide() {
     clearTimeout(timer);
     tip = null;
-  }
+  }  // A click on the app behind never reaches this page, so stepping back or hiding clears the tip
+  // (it stayed over the stepped-back dashboard, 22 Nov).
+  $effect(() => {
+    if (ui.faded || ui.hidden) hide();
+  });
+
   const target = (event: Event) => (event.target as Element | null)?.closest?.('[title], [data-tip]') ?? null;
 </script>
 

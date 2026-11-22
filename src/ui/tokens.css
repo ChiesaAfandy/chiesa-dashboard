@@ -301,3 +301,22 @@ button, input { font: inherit; color: inherit; }
 :root.theme-switching:not(.reduce-motion) *::after {
   transition: background-color 1s ease, color 1s ease, border-color 1s ease, fill 1s ease, stroke 1s ease, box-shadow 1s ease !important;
 }
+
+/* Changing level (card ⇄ sheet ⇄ expanded ⇄ full page, boot.svelte.ts morph()): the frame
+   grows or shrinks into the next one. The browser's default stretches a picture of the old
+   content to the new size; from the full page down to a sheet that squashed a whole screen
+   of text into the sheet (Chiesa's video, 21 Nov). Now the frame still moves, but its
+   content is never stretched: the old picture is cropped and fades out fast, the new one
+   fades in. */
+::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  overflow: clip;
+}
+::view-transition-old(*) { animation: 90ms ease-in both level-out; }
+::view-transition-new(*) { animation: 200ms ease-out 60ms both level-in; }
+@keyframes level-out { to { opacity: 0; } }
+@keyframes level-in { from { opacity: 0; } }

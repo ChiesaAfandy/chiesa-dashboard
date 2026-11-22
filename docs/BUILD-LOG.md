@@ -526,3 +526,13 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - Contrast (axe, light and dark): deep sky text #0B8DC2 → #0877A3 (key edges keep #0B8DC2 via `--action-edge`); the Timeline's "evening ritual" in deep purple; weekend head cream lighter; weekend text #9A5718; Sunday no longer red (red only means late): Sat and Sun match. Left as decided: white on sky; done lines faded.
 - Diamond keys show a keyboard focus ring with a gap (the keycap shadow hid it).
 - Palette: typed-text rows are options of the list (screen readers); PanelHost tab switch no longer warns.
+
+## 22 Nov · Bug round 1 (1.1.1)
+- **Settings, Search, Capture, Help and the Calendar/Focus expanded sheets didn't step back or hide** in overlay mode: their hosts are `display: contents` wrappers, which have no box, so the fade on them did nothing. The wrappers are marked `data-frame="own"` and App.svelte fades or hides their children.
+- **Settings never closed** on a click outside or behind: its time fields always hold text, which counted as "writing". Now only the focused field with text (or `data-draft`) keeps a surface open.
+- **The Focus card** is a pinned surface (`card:focus`): Esc closes it when on top; a press outside doesn't; the timer keeps running. `registerPinned` in ui.svelte.ts, test in surfaces.test.ts.
+- **Hide, Overlay and Settings in the strip** no longer close what you have open (`data-neutral`).
+- **Leaving the full page** no longer squashes a picture of the whole page into the sheet: level morphs crop and fade the content instead of stretching it (tokens.css).
+- **The Timeline** drew note/mood/moved marks as typed characters ("–Phaser", "=Tired"); now `ui/Mark`. Future's empty state lost its dash. A test catches typed marks.
+- **A tooltip stayed** over the stepped-back dashboard; stepping back or hiding clears it.
+- **The add line's "Enter"** was a label that looked like a button: now a real **Add** button (Enter still works); the chips' × are icons.

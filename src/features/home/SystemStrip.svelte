@@ -29,7 +29,8 @@
 </script>
 
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div class="strip" role="toolbar" aria-label="Dashboard" tabindex={-1} {onkeydown}>
+<!-- data-neutral: Hide, Overlay and Settings don't close what you have open (Hide then Show brings it all back). -->
+<div class="strip" data-neutral role="toolbar" aria-label="Dashboard" tabindex={-1} {onkeydown}>
   {#each items as item, i (item.id)}
     <span class="key" data-show-key={item.id === 'hide' ? '' : undefined}>
       <Diamond size={60} keycap below tone={item.id === 'hide' && ui.hidden && ui.alert ? 'red' : item.pressed ? 'soft' : 'glass'} label={item.label} title={item.title}

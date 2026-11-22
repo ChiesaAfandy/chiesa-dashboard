@@ -7,7 +7,7 @@
   // with a module off its parts are simply not here.
   import { loaded, pageCtx, panelSide } from '../../boot.svelte';
   import { GAP, LEFT_BOTTOM, RIGHT_BOTTOM, TOP } from '../../core/rules/layout';
-  import { ui } from '../../state/ui.svelte';
+  import { registerPinned, ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Clock from './Clock.svelte';
@@ -56,6 +56,8 @@
   const covered = (side: 'left' | 'right') => panelSide(ui.lanes[side].panel) === side;
   // The Focus diamond by the clock belongs to Tools: there only while Tools is on.
   const hasFocus = $derived(!!focusCard);
+  // The Focus card is a pinned surface: Esc (when it's on top) or ✕ closes it, a press outside doesn't.
+  $effect(() => registerPinned('focus', { open: () => !!pageCtx.ask('focusCard')?.open, close: () => { const card = pageCtx.ask('focusCard'); if (card?.open) card.toggle(); } }));
 </script>
 
 {#snippet column(side: 'left' | 'right', list: typeof widgets)}

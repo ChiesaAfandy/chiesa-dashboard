@@ -9,7 +9,7 @@
 </script>
 
 {#if found?.page.panel}
-  <div data-surface="tool" style="display: contents">
+  <div data-surface="tool" data-frame="own" style="display: contents">
     {#key `${found.module.def.id}:${found.page.id}`}<found.page.panel ctx={pageCtx} />{/key}
   </div>
 {/if}

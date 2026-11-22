@@ -91,4 +91,11 @@ describe('surfaces', () => {
     s.tool = { module: 'tools', page: 'search' };
     expect(escModule(openSurfaces(s))).toBe(null);
   });
+  it('a pinned card (the Focus card) closes on Esc when on top, never on a press outside', () => {
+    const s = { ...empty(), pinned: ['focus'], lanes: { left: { quick: 'focus:today', panel: null }, right: { quick: null, panel: null } } };
+    const open = openSurfaces(s);
+    expect(open.map((x) => x.id)).toEqual(['peek:left', 'card:focus']); // its sheet first, then the card
+    expect(pressCloses(open, new Set())).toEqual(['peek:left']);
+  });
 });
+

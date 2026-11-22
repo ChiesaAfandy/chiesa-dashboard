@@ -51,7 +51,7 @@
   {#each days as item (item.date + item.title + (item.id ?? ''))}
     <DateRow {item} variant="inline" onopen={() => ctx.openFull('day', item.date)} />
   {/each}
-  {#if !lines.length && !days.length}<p class="nothing">– Nothing yet</p>{/if}
+  {#if !lines.length && !days.length}<p class="nothing">Nothing yet</p>{/if}
 {/snippet}
 
 <div class="book-page">

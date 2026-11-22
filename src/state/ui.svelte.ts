@@ -93,7 +93,14 @@ let toolKind: (tool: PanelRef) => Kind = () => 'light';
 export const setToolKind = (fn: typeof toolKind) => void (toolKind = fn);
 
 /** Everything open, top first, with its kind (core/rules/surfaces.ts). */
-export const surfaces = () => openSurfaces(state, toolKind);
+/** Cards opened on demand that stay while you work (pinned surfaces): the Focus card. Home registers them. */
+const pinnedCards = new Map<string, { open: () => boolean; close: () => void }>();
+export function registerPinned(name: string, card: { open: () => boolean; close: () => void }): () => void {
+  pinnedCards.set(name, card);
+  return () => pinnedCards.delete(name);
+}
+const openPinned = () => [...pinnedCards].filter(([, card]) => card.open()).map(([name]) => name);
+export const surfaces = () => openSurfaces({ ...state, pinned: openPinned() }, toolKind);
 
 /** Which module Esc closes next (its Close button shows the Esc key), or null. */
 export const escTarget = (): string | null => escModule(surfaces());
@@ -115,7 +122,8 @@ export function closeSurface(id: SurfaceId): void {
       state.recent = state.book.back.recent;
     }
     state.book = null;
-  } else if (id === 'shelf') state.shelf = null;
+  } else if (id.startsWith('card:')) pinnedCards.get(id.slice(5))?.close();
+  else if (id === 'shelf') state.shelf = null;
   else if (id === 'menu') {
     state.menuOpen = false;
     state.shelf = null;
@@ -127,9 +135,13 @@ function busySurfaces(): Set<SurfaceId> {
   const busy = new Set<SurfaceId>();
   if (typeof document === 'undefined') return busy;
   for (const root of document.querySelectorAll('[data-surface]')) {
-    // text you wrote (not numbers, checkboxes, or throwaway fields like Search and filters)
-    const typing = [...root.querySelectorAll('input:not([type]):not([data-throwaway]), input[type=text]:not([data-throwaway]), textarea:not([data-throwaway])')]
-      .some((field) => (field as HTMLInputElement).value.trim() !== '') || !!root.querySelector('[data-draft]');
+    // You're writing in it: the text field you're in (it has focus) holds text, or the page
+    // marks a draft. Not saved values (Settings' times, 22 Nov: they kept Settings open for
+    // ever), not numbers or checkboxes, not throwaway fields like Search and filters.
+    const field = document.activeElement;
+    const writing = !!field && root.contains(field) && field.matches('input:not([type]):not([data-throwaway]), input[type=text]:not([data-throwaway]), textarea:not([data-throwaway]), [contenteditable=true]')
+      && ((field as HTMLInputElement).value ?? field.textContent ?? '').trim() !== '';
+    const typing = writing || !!root.querySelector('[data-draft]');
     if (typing) root.getAttribute('data-surface')!.split(' ').forEach((id) => busy.add(id));
   }
   return busy;

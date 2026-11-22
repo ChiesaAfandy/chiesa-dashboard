@@ -6,8 +6,8 @@
 //           Peeks and panels (compact and expanded sheets), centre tools (Search,
 //           Capture, Shortcuts), the add line, the menu. While you are typing in one
 //           (a field with text in it, or [data-draft]) it is kept, so nothing typed is lost.
-//   pinned  stays until closed on purpose (✕, or Esc when on top). None today; kept
-//           for things you want to stay while you work elsewhere (a movable sheet, later).
+//   pinned  stays until closed on purpose (✕, or Esc when on top). The Focus card (since
+//           22 Nov: before that only its ✕ closed it); later a movable sheet.
 //   modal   above everything until finished or cancelled. Rituals, Welcome.
 //   page    the full page; Esc goes back to what was open before.
 //
@@ -30,6 +30,8 @@ export interface Screen {
   book: unknown;
   menuOpen: boolean;
   shelf: string | null;
+  /** Cards opened on demand that stay while you work (the Focus card): `card:<name>`. */
+  pinned?: string[];
 }
 
 const other = (side: Side): Side => (side === 'left' ? 'right' : 'left');
@@ -46,6 +48,7 @@ export function openSurfaces(s: Screen, toolKind: (tool: { module: string; page:
     if (lane.quick) open.push({ id: `peek:${side}`, kind: 'light', module: lane.quick.split(':')[0] });
     if (lane.panel) open.push({ id: `panel:${side}`, kind: 'light', module: lane.panel.module });
   }
+  for (const name of s.pinned ?? []) open.push({ id: `card:${name}`, kind: 'pinned', module: name });
   if (s.book) open.push({ id: 'book', kind: 'page' });
   if (s.shelf) open.push({ id: 'shelf', kind: 'light' });
   if (s.menuOpen) open.push({ id: 'menu', kind: 'light' });

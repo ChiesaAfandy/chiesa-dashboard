@@ -16,7 +16,7 @@
 </script>
 
 {#if open && module && page?.panel && page.frame === 'own'}
-  <div data-surface="panel:{side}" style="display: contents">
+  <div data-surface="panel:{side}" data-frame="own" style="display: contents">
     {#key `${module.def.id}:${page.id}`}<page.panel ctx={pageCtx} date={open.date} />{/key}
   </div>
 {:else if open && module && page}

@@ -3,6 +3,7 @@
   // The time line: times on the left, a thin line with a node per item, the
   // text on the right. "now" is sky; the next event is highlighted with how
   // soon it is; Close the day is purple.
+  import Mark from '../../../ui/Mark.svelte';
   import Tag from '../../../ui/Tag.svelte';
   import type { TimelineItem } from './timeline';
 
@@ -18,7 +19,7 @@
         <span class="nowline"></span><span class="soon">now</span>
       {:else}
         <span class="text">
-          {#if item.kind === 'mood'}= {:else if item.kind === 'note'}– {:else if item.kind === 'moved'}› {/if}{item.text}{#if item.kind === 'moved' && item.entry?.link} → {item.entry.link}{/if}
+          {#if item.kind === 'mood' || item.kind === 'note' || item.kind === 'moved'}<span class="mark"><Mark mark={item.kind} size={12} /></span>{/if}{item.text}{#if item.kind === 'moved' && item.entry?.link} → {item.entry.link}{/if}
         </span>
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">evening ritual</span>{/if}
@@ -29,6 +30,7 @@
 </ol>
 
 <style>
+  .mark { display: inline-flex; vertical-align: -1px; margin-right: 6px; color: var(--ink-secondary); }
   .timeline { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .timeline::before { content: ''; position: absolute; left: 65px; top: 14px; bottom: 14px; width: 1.5px; background: var(--line-default); }
   li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 28px; padding-right: 8px; border-radius: var(--radius-row); font: 500 15px/1.3 var(--font-text); }
