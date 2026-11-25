@@ -550,3 +550,10 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - Front end: `deleteEverything` in state/safety.svelte.ts clears this PC's settings (keeps `vaultPath` and `deviceName`) and reloads, so the Welcome screen shows.
 - The red edge is an accepted exception to "red only means late" (05 §6, X5).
 - Checked: type check, 139 tests, `cargo test --lib safety`, `cargo check`, a browser click-through in light and dark (box, typing, delete → Welcome), no page errors. Not checkable here: the real delete on Windows (see the release check).
+
+## 26 Nov · Main monitor and back, then 1.1.1 (Chiesa: "a toggle button to switch between monitors so inputting is more comfortable")
+- Rust `placement.rs` owns which monitor the window fills (`fill` replaces `fill_side_monitor`; the monitor watch and scale changes use it). `toggle_monitor`, `monitor_count`; global **Ctrl+Alt+M**; tray ✓ "On the main monitor". Going to the main monitor shows the window and focuses it; it always starts on the side monitor.
+- Front end: `state/placement.svelte.ts` (`ui.onMain`, `ui.monitors`, the `placement-changed` event). The strip gets a **Monitor** key after Hide (only with 2+ monitors; "Back" and pressed while on main); the command list gets "Move to the main monitor / Back to the side monitor" (right-click menu, Ctrl+K, Help); Settings → Shortcuts lists the key and says if it's taken. Icon `monitor-arrow-up`. The visual pass finds strip keys by title now and has a `monitor-main` scene.
+- No Figma round: one more key in an existing row, same part and pattern as Overlay; checked on screenshots.
+- Version 1.1.1 (package.json, tauri.conf.json, Cargo.toml), CHANGELOG dated.
+- Checked: type check, 139 tests, cargo check, layout check, the visual pass (home, settings, help, context menu, monitor-main, overlay-hidden). Not checkable here: the real move between monitors (release check 12a).

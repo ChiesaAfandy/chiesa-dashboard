@@ -24,6 +24,7 @@ import { deviceName, pickVault, savedVault } from './platform/vault';
 import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
+import { startPlacement } from './state/placement.svelte';
 import { backupFolder, backupToday, deleteEverything, guarded, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
@@ -364,6 +365,7 @@ function onScreen(): string {
 }
 
 async function bootSteps(): Promise<void> {
+  void startPlacement(); // the Monitor key (Ctrl+Alt+M)
   if (isTauri()) {
     const folder = savedVault();
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu

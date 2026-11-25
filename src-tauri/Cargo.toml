@@ -1,6 +1,6 @@
 [package]
 name = "chiesa-dashboard"
-version = "1.1.0"
+version = "1.1.1"
 description = "Chiesa Dashboard"
 authors = ["Chiesa"]
 license = ""
@@ -15,7 +15,7 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
+tauri-build = { version = "2.7.4" }
 
 [dependencies]
 serde_json = "1.0"

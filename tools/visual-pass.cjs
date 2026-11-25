@@ -47,14 +47,15 @@ const SCENES = {
   'search': { steps: [key('Control+k'), type('w')] },
   'palette': { steps: [key('Control+k'), type('mon')] },
   'type-to-capture': { steps: [(p) => p.mouse.click(960, 700), type('Call the venue tmr 15.00')] },
-  'settings': { steps: [(p) => p.locator('.strip button').nth(2).click()] },
+  'settings': { steps: [(p) => p.locator('.strip button[title="Settings"]').click()] },
   'help': { steps: [(p) => p.mouse.click(960, 700), key('Shift+Slash')] },
   'focus-card': { steps: [focusCard] },
   'focus-running': { steps: [focusCard, (p) => p.locator('.by-clock').getByText('Start', { exact: true }).first().click()] },
   'close-the-day': { time: '2026-11-20T21:40:00', steps: [(p) => p.locator('.dock .slot.reminder button').first().click()] },
   'context-menu': { steps: [(p) => p.locator('.column .rows').first().click({ button: 'right' })] },
+  'monitor-main': { steps: [(p) => p.locator('.strip button[title^="Move to the main"]').click()] },
   'overlay': { overlay: true },
-  'overlay-hidden': { overlay: true, steps: [(p) => p.locator('.strip button').first().click()] },
+  'overlay-hidden': { overlay: true, steps: [(p) => p.locator('.strip button[title^="Hide"]').click()] },
   'error-card': { steps: [(p) => p.evaluate(() => window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: new Error('Example error for the visual pass') })))] },
 };
 

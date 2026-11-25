@@ -62,6 +62,10 @@ const state = $state({
   faded: false,
   /** Hidden (a toggle; compass §11 rule 8): overlay mode keeps only the Show key. */
   hidden: false,
+  /** On the main monitor for a while (state/placement.svelte.ts; Ctrl+Alt+M). */
+  onMain: false,
+  /** How many monitors there are: the Monitor key shows from two. */
+  monitors: 1,
   /** The day each module's small sheet shows, when not today (flow review S1/S2). */
   sheetDay: {} as Record<string, string | undefined>,
   sheetHighlight: null as string | null,

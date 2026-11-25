@@ -1,7 +1,11 @@
 # Changelog
 
-## 1.1.1 · not released yet
+## 1.1.1 · 26 Nov 2026
+
+Fixes from the first days of use, and two new things. Your journal files and settings carry over as they are.
+
 ### New
+- **Move to the main monitor and back** for comfortable typing: the **Monitor** key in the strip (shown with two monitors), the tray (✓ On the main monitor), the right-click menu, Ctrl+K, or **Ctrl+Alt+M** from any app. It comes forward with the keyboard; the same key sends it back. It always starts on the side monitor.
 - **Delete all data** (Settings → Start over): type "delete" to confirm. A zip of everything goes to the backups folder first; then the journal is emptied and the settings reset, and the dashboard starts like a fresh install.
 ### Fixed
 - In overlay mode Settings, Search, Capture, Help and the expanded sheets step back and hide like everything else; Settings closes on a click outside.

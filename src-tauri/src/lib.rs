@@ -2,39 +2,15 @@ mod capture;
 mod files;
 mod notify;
 mod overlay;
+mod placement;
 mod report;
 mod safety;
 mod startup;
 mod tray;
 mod visibility;
 
-use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::Manager;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
-
-/// Puts the window on the side monitor (the one that is not the primary),
-/// filling it. With a single monitor it fills the primary one.
-fn fill_side_monitor(window: &WebviewWindow) {
-    let Ok(monitors) = window.available_monitors() else {
-        return;
-    };
-    let primary = window.primary_monitor().ok().flatten();
-    let is_primary = |m: &tauri::Monitor| {
-        primary
-            .as_ref()
-            .is_some_and(|p| p.position() == m.position())
-    };
-    let target = monitors
-        .iter()
-        .find(|m| !is_primary(m))
-        .or(monitors.first());
-
-    if let Some(monitor) = target {
-        let position: PhysicalPosition<i32> = *monitor.position();
-        let size: PhysicalSize<u32> = *monitor.size();
-        let _ = window.set_position(position);
-        let _ = window.set_size(size);
-    }
-}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 /// Which global keys this app got (false = another program owns it).
@@ -57,11 +33,11 @@ fn watch_monitors(app: tauri::AppHandle) {
         }
         let (Ok(Some(monitor)), Ok(size), Ok(position)) = (window.current_monitor(), window.outer_size(), window.outer_position())
         else {
-            fill_side_monitor(&window);
+            placement::fill(&window);
             continue;
         };
         if *monitor.size() != size || *monitor.position() != position {
-            fill_side_monitor(&window);
+            placement::fill(&window);
         }
     });
 }
@@ -114,12 +90,15 @@ pub fn run() {
                         report::open(app);
                     } else if *shortcut == visibility::shortcut() {
                         visibility::toggle(app);
+                    } else if *shortcut == placement::shortcut() {
+                        placement::toggle(app);
                     }
                 })
                 .build(),
         )
         .manage(overlay::Overlay::default())
         .manage(visibility::Visibility::default())
+        .manage(placement::Placement::default())
         .manage(Shortcuts::default())
         // Closing never loses the app (compass §11 rule 4): ✕ or Alt+F4 hides it; Quit is in the tray.
         .on_window_event(|window, event| {
@@ -131,7 +110,7 @@ pub fn run() {
             }
             if let tauri::WindowEvent::ScaleFactorChanged { .. } = event {
                 if let Some(main) = window.app_handle().get_webview_window("main") {
-                    fill_side_monitor(&main);
+                    placement::fill(&main);
                 }
             }
         })
@@ -142,6 +121,8 @@ pub fn run() {
             overlay::set_always_on_top,
             visibility::toggle_hidden,
             visibility::show_dashboard,
+            placement::toggle_monitor,
+            placement::monitor_count,
             shortcut_status,
             notify::notify,
             safety::backup_vault,
@@ -167,7 +148,7 @@ pub fn run() {
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
-                fill_side_monitor(&window);
+                placement::fill(&window);
             }
             tray::create(app)?;
             capture::create(app.handle())?;
@@ -178,6 +159,7 @@ pub fn run() {
                 ("capture", capture::shortcut()),
                 ("report", report::shortcut()),
                 ("hide", visibility::shortcut()),
+                ("monitor", placement::shortcut()),
             ];
             for (name, key) in keys {
                 let ok = app.global_shortcut().register(key).is_ok();

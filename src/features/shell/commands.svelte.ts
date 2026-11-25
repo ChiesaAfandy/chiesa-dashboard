@@ -6,6 +6,7 @@ import type { Command } from '../../core/commandList';
 import { loaded, pageCtx } from '../../boot.svelte';
 import { openReportBox } from '../../platform/reports';
 import { toggleHidden } from '../../state/fade.svelte';
+import { toggleMonitor } from '../../state/placement.svelte';
 import { setOverlayMode, ui, undoLast } from '../../state/ui.svelte';
 
 export function commands(): Command[] {
@@ -19,6 +20,10 @@ export function commands(): Command[] {
       run: () => void openReportBox() },
     { id: 'hide', name: 'Hide the dashboard', icon: 'eye-slash', keys: 'Ctrl+Alt+H', group: 'From any app', menu: 30, words: 'show visibility',
       run: () => { ctx.close(); void toggleHidden(); } },
+    ...(ui.monitors > 1
+      ? [{ id: 'monitor', name: ui.onMain ? 'Back to the side monitor' : 'Move to the main monitor', icon: 'monitor-arrow-up', keys: 'Ctrl+Alt+M', group: 'From any app' as const, menu: 21, words: 'screen display switch type comfortable',
+        run: () => void toggleMonitor() }]
+      : []),
     // On the dashboard
     { id: 'search', name: 'Search', icon: 'magnifying-glass', keys: 'Ctrl+K', group: 'On the dashboard', menu: 11, words: 'find palette command',
       run: () => ctx.open('tools', 'search') },

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core';
+  import { toggleMonitor } from '../../state/placement.svelte';
+  import { ui } from '../../state/ui.svelte';
   import { toggleHidden } from '../../state/fade.svelte';
   // Settings (Figma "Settings · Panel", "· rituals, tags, notifications",
   // "· tags"): one tall glass sheet over a dimmed Home.
@@ -219,6 +221,7 @@
     <div class="row"><span class="name">Capture from anywhere{#if taken.capture}<small class="taken">Another program already uses this key</small>{/if}</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
     <div class="row"><span class="name">Report a bug or idea<small>{taken.report ? 'Another program already uses this key' : 'also: right-click → Report this…'}</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
     <div class="row"><span class="name">Hide or show the dashboard{#if taken.hide}<small class="taken">Another program already uses this key</small>{:else}<small>also: the tray icon</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleHidden()}>Ctrl + Alt + H ›</button></div>
+    {#if ui.monitors > 1}<div class="row"><span class="name">Main monitor and back{#if taken.monitor}<small class="taken">Another program already uses this key</small>{:else}<small>also: the Monitor key and the tray</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleMonitor()}>Ctrl + Alt + M ›</button></div>{/if}
     <div class="row"><span class="name">Help and every shortcut</span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>? ›</button></div>
 
     <p class="group">Files and safety</p>
