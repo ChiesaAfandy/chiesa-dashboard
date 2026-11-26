@@ -9,7 +9,7 @@
 
 import { dayDoc, dayFileSource, dayFilesBetween } from '../../core/dates';
 import { getMeta } from '../../core/format/doc';
-import { isClosed, log, top3, top3Slots } from '../../core/format/day';
+import { dayLines, isClosed, log, top3, top3Slots } from '../../core/format/day';
 import { defineModule, type DateItem, type PageContext } from '../../core/modules';
 import type { FocusTask } from '../../core/rules/focus';
 import { routeCapture, type CapturePage } from './capture';
@@ -109,7 +109,7 @@ export default defineModule({
       },
       all: () => {
         const doc = api.ctx.day(api.ctx.today);
-        const lines = doc ? [...top3(doc), ...log(doc)].map(({ entry }) => entry) : [];
+        const lines = doc ? dayLines(doc).map(({ entry }) => entry) : [];
         return lines.filter((e) => e.mark === 'task' && e.state === 'open' && e.indent === 0).map((e) => taskOf(api.ctx, e));
       },
     });

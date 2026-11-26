@@ -198,3 +198,100 @@ export function setSectionText(doc: Doc, heading: string, text: string): void {
   const after = range.end < doc.lines.length ? [textLine('')] : [textLine('')];
   doc.lines.splice(range.start, range.end - range.start, ...lines, ...after);
 }
+
+/** Puts lines at the top of a section (above its first entry), creating the section if the file has none. */
+export function putAtStart(doc: Doc, heading: string, lines: Line[]): void {
+  const range = sectionRange(doc, heading);
+  if (!range) return putInSection(doc, heading, lines);
+  let at = range.start;
+  for (let i = range.start; i < range.end; i++) {
+    if (doc.lines[i].entry) { at = i; break; }
+    if (doc.lines[i].raw.trim()) at = i + 1; // keep any text under the heading above the list
+    if (i === range.end - 1) at = i + 1;
+  }
+  if (range.start === range.end) at = range.start;
+  doc.lines.splice(at, 0, ...lines);
+}
+
+// ── Order and nesting (report 26 Nov: lines can be moved up and down, and notes sit under a line) ──
+
+/** Where an entry's block ends: the line after its last indented child. */
+function blockEnd(doc: Doc, line: number): number {
+  const indent = doc.lines[line].entry!.indent;
+  let end = line + 1;
+  while (end < doc.lines.length && (doc.lines[end].entry?.indent ?? -1) > indent) end++;
+  return end;
+}
+
+/** The start of the block just above (same depth, same list), or -1. */
+function siblingAbove(doc: Doc, line: number): number {
+  const indent = doc.lines[line].entry!.indent;
+  for (let i = line - 1; i >= 0; i--) {
+    const entry = doc.lines[i].entry;
+    if (!entry) return -1;
+    if (entry.indent === indent) return i;
+    if (entry.indent < indent) return -1;
+  }
+  return -1;
+}
+
+const reindent = (lines: Line[], by: number) => {
+  if (!by) return;
+  for (const l of lines) if (l.entry) { l.entry.indent = Math.max(0, l.entry.indent + by); l.dirty = true; }
+};
+
+/** Swaps a line (with what is under it) with the one above or below. Returns true when it moved. */
+export function shiftEntry(doc: Doc, id: string, by: -1 | 1): boolean {
+  const found = findEntry(doc, id);
+  if (!found) return false;
+  const start = found.line;
+  const end = blockEnd(doc, start);
+  if (by < 0) {
+    const above = siblingAbove(doc, start);
+    if (above < 0) return false;
+    const moving = doc.lines.splice(start, end - start);
+    doc.lines.splice(above, 0, ...moving);
+  } else {
+    const below = doc.lines[end]?.entry;
+    if (!below || below.indent !== found.entry.indent) return false;
+    const next = doc.lines.splice(end, blockEnd(doc, end) - end);
+    doc.lines.splice(start, 0, ...next);
+  }
+  return true;
+}
+
+/**
+ * Drag and drop: puts a line (with what is under it) just before or after another one, at that
+ * line's depth. Tasks and events stay at the top level. Returns true when it moved.
+ */
+export function placeEntry(doc: Doc, id: string, targetId: string, after: boolean): boolean {
+  const found = findEntry(doc, id);
+  let target = findEntry(doc, targetId);
+  if (!found || !target || id === targetId) return false;
+  const end = blockEnd(doc, found.line);
+  if (target.line > found.line && target.line < end) return false; // onto its own child
+  const canNest = found.entry.mark === 'note' || found.entry.mark === 'mood';
+  if (!canNest) {
+    // Climb to the top-level line the target sits under.
+    let at = target.line;
+    while (at > 0 && doc.lines[at].entry!.indent > 0 && doc.lines[at - 1].entry) at--;
+    target = { line: at, entry: doc.lines[at].entry! };
+  }
+  const moving = doc.lines.splice(found.line, end - found.line);
+  reindent(moving, target.entry.indent - found.entry.indent);
+  const targetEntry = target.entry;
+  const line = doc.lines.findIndex((l) => l.entry === targetEntry);
+  doc.lines.splice(after ? blockEnd(doc, line) : line, 0, ...moving);
+  return true;
+}
+
+/** Puts a note or mood under the line above (by 1), or brings it back out (by -1). */
+export function nestEntry(doc: Doc, id: string, by: -1 | 1): boolean {
+  const found = findEntry(doc, id);
+  if (!found) return false;
+  if (by > 0 && siblingAbove(doc, found.line) < 0) return false;
+  if (by < 0 && found.entry.indent === 0) return false;
+  const end = blockEnd(doc, found.line);
+  reindent(doc.lines.slice(found.line, end), by * 2);
+  return true;
+}

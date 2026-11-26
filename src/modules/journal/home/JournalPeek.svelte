@@ -8,7 +8,7 @@
   //
   // Timeline and Day follow the day picked on the other side (the Calendar,
   // ⇄ linked): Thu 19 picked there shows Thu 19's log here.
-  import { counts, isClosed, isInTop3, log, top3Slots } from '../../../core/format/day';
+  import { counts, dayLines as dayLinesOf, isClosed, isInTop3, top3Slots } from '../../../core/format/day';
   import type { DateItem, PageContext } from '../../../core/modules';
   import { addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import DateRow from '../parts/DateRow.svelte';
@@ -67,7 +67,7 @@
           .map((i) => ({ ...i, past: day < today, soon: undefined }))
       : buildTimeline(doc, ctx.now, ctx.clock, { from: 'now', closed: doc ? isClosed(doc) : false }),
   );
-  const rest = $derived(shown ? log(shown).filter((e) => e.entry.indent === 0) : []);
+  const rest = $derived(shown ? dayLinesOf(shown).filter((e) => e.entry.mark !== 'focus') : []);
   const next = $derived(nextMonth(today));
   const futureLines = $derived(futureMonth(ctx.page('future'), next));
   const ideas = $derived(someday(ctx.page('someday')).ideas);
@@ -81,6 +81,7 @@
   // the open line sits at the bottom, so you see the list while you add (bug report 21 Nov).
   // The Today card's + opens this page with ADD_LINE as the highlight: the line gets the cursor.
   const slots = $derived(shown ? top3Slots(shown) : []);
+  const rankOf = (rid?: string) => { const i = slots.findIndex(({ entry }) => entry.id === rid); return i < 0 ? undefined : i + 1; };
   let editing = $state<string | null>(null);
   const adding = $derived(id === 'day' && ctx.view.sheetHighlight === ADD_LINE);
   // A line that wasn't there a moment ago flashes once (the one you just added).
@@ -121,7 +122,7 @@
       {#if rest.length > MAX && dayLines[0] !== rest[0]}<button class="btn small quiet more" onclick={openPanel}>{rest.indexOf(dayLines[0])} earlier · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
       {#each dayLines as { entry } (entry.id)}
         <div class:fresh={entry.id === fresh} class:found={entry.id === ctx.view.sheetHighlight}>
-          <JournalRow {entry} date={day} {ctx} inTop3={shown ? isInTop3(shown, entry.id!) : false} {slots}
+          <JournalRow {entry} date={day} {ctx} rank={rankOf(entry.id)} inTop3={shown ? isInTop3(shown, entry.id!) : false} {slots}
             editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
         </div>
       {:else}

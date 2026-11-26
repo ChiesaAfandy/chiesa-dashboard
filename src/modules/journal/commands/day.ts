@@ -1,7 +1,7 @@
 // Commands on a whole day: the mood, closing the day, catching up on quiet days.
 
 import { entryLine, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line } from '../../../core/format/doc';
-import { LOG, TOP3, top3 } from '../../../core/format/day';
+import { LOG, liftTop3, top3 } from '../../../core/format/day';
 import { parseDraft } from '../../../core/format/draft';
 import { newId } from '../../../core/format/ids';
 import { editDay } from '../../../core/files';
@@ -68,24 +68,18 @@ const close: Command<CloseParams> = {
         else await editDay(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.state = 'cancelled')));
       }
 
-      // 3 · Tomorrow's Top 3, in the order picked. What was there and isn't picked goes to the log.
+      // 3 · Tomorrow's Top 3: the picked lines are marked where they are; new ones go at the end of the log.
       await editDay(files, tomorrow, (doc) => {
         if (params.top3.length) {
-          const picked: Line[][] = [];
+          liftTop3(doc, LOG);
+          for (const { entry } of top3(doc)) updateEntry(doc, entry.id!, (e) => void delete e.top);
           for (const pick of params.top3) {
-            if ('id' in pick) {
-              const lines = takeEntry(doc, pick.id);
-              if (lines) picked.push(lines);
-            } else {
+            if ('id' in pick) updateEntry(doc, pick.id, (e) => void (e.top = true));
+            else {
               const { entry } = parseDraft('task', pick.text, tomorrow);
-              if (entry.text) picked.push([entryLine({ ...entry, id: newId() })]);
+              if (entry.text) putInSection(doc, LOG, [entryLine({ ...entry, top: true, id: newId() })]);
             }
           }
-          for (const id of top3(doc).map(({ entry }) => entry.id!)) {
-            const lines = takeEntry(doc, id);
-            if (lines) putInSection(doc, LOG, lines);
-          }
-          for (const lines of picked) putInSection(doc, TOP3, lines);
         }
         if (params.intention && !getMeta(doc, 'intention')) setMeta(doc, 'intention', params.intention);
       });

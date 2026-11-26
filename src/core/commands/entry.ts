@@ -2,7 +2,7 @@
 // They work on every journal page; `date` is a place (core/places.ts): a day
 // like "2026-11-17", or "month:2026-11", "future", "someday", "routines".
 
-import { entryLine, findEntry, putInSection, sectionOf, takeEntry, updateEntry, type Line } from '../format/doc';
+import { entryLine, findEntry, nestEntry, placeEntry, putInSection, sectionOf, shiftEntry, takeEntry, updateEntry, type Line } from '../format/doc';
 import { parseDraft } from '../format/draft';
 import { newId } from '../format/ids';
 import { archivePath, editDoc } from '../files';
@@ -102,6 +102,7 @@ const setMark: Command<At & { mark: Mark }> = {
         updateEntry(doc, id, (entry) => {
           if (entry.mark === mark || entry.mark === 'focus' || mark === 'focus') return;
           entry.mark = mark;
+          if (mark !== 'task') delete entry.top;
           if (mark !== 'task') entry.state = 'open';
           if (mark !== 'event') { delete entry.time; delete entry.endTime; }
           if (mark === 'mood') delete entry.tag;
@@ -238,4 +239,43 @@ const archive: Command<At> = {
   },
 };
 
-export const entryCommands: Command[] = [add, done, cancel, setTag, setMark, edit, archive];
+/** Up or down by one (Alt+↑ / Alt+↓, or the right-click menu); what is under the line goes with it. */
+const shift: Command<At & { by: -1 | 1 }> = {
+  name: 'entry.shift',
+  title: 'Move up / down',
+  async run(ctx, { date, id, by }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) => shiftEntry(doc, id, by));
+    });
+    return { undo };
+  },
+};
+
+/** Drag and drop: just before or after another line on the same page. */
+const place: Command<At & { target: string; after: boolean }> = {
+  name: 'entry.place',
+  title: 'Drag to a new place',
+  async run(ctx, { date, id, target, after }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) => placeEntry(doc, id, target, after));
+    });
+    return { undo, toast: undo ? 'Moved' : undefined };
+  },
+};
+
+/** A note or mood goes under the line above it (Alt+→), or back out (Alt+←). */
+const nest: Command<At & { by: -1 | 1 }> = {
+  name: 'entry.nest',
+  title: 'Put under the line above / bring out',
+  async run(ctx, { date, id, by }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) => {
+        const found = findEntry(doc, id);
+        if (found && (found.entry.mark === 'note' || found.entry.mark === 'mood')) nestEntry(doc, id, by);
+      });
+    });
+    return { undo };
+  },
+};
+
+export const entryCommands: Command[] = [add, done, cancel, setTag, setMark, edit, archive, shift, place, nest];

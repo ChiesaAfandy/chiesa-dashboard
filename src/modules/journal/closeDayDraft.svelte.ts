@@ -4,7 +4,7 @@
 // `finish`, which runs one command (one Undo).
 
 import type { OpenChoice, Top3Pick } from './commands/day';
-import { intention, log, top3 } from '../../core/format/day';
+import { dayLines, intention, top3 } from '../../core/format/day';
 import type { Entry, Mood } from '../../core/model';
 import type { PageContext } from '../../core/modules';
 import { dayPhase } from './rules/day';
@@ -17,7 +17,7 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
   const date = $derived(getDate());
   const tomorrow = $derived(addDays(date, 1));
   const doc = $derived(ctx.day(date));
-  const all = $derived(doc ? [...top3(doc), ...log(doc)].map(({ entry }) => entry).filter((e) => e.indent === 0) : []);
+  const all = $derived(doc ? dayLines(doc).map(({ entry }) => entry).filter((e) => e.indent === 0) : []);
   const done = $derived(all.filter((e) => (e.mark === 'task' && e.state === 'done') || e.mark === 'event'));
   const open = $derived(all.filter((e) => e.mark === 'task' && e.state === 'open'));
   const tomorrowDoc = $derived(ctx.day(tomorrow));
@@ -37,7 +37,7 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
   const choiceOf = (id: string): OpenChoice => state.choices[id] ?? 'tomorrow';
   /** Tasks that will be on tomorrow's page: what is planned there plus what goes there now. */
   const candidates = $derived([
-    ...(tomorrowDoc ? [...top3(tomorrowDoc), ...log(tomorrowDoc)].map(({ entry }) => entry).filter((e) => e.mark === 'task' && e.state === 'open' && e.indent === 0) : []),
+    ...(tomorrowDoc ? dayLines(tomorrowDoc).map(({ entry }) => entry).filter((e) => e.mark === 'task' && e.state === 'open' && e.indent === 0) : []),
     ...open.filter((e) => choiceOf(e.id!) === 'tomorrow'),
   ]);
 

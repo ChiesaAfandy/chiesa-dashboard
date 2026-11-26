@@ -1,6 +1,7 @@
 // One Markdown line ⇄ one Entry.
 //
 //   - [ ] Buy vitamins #me ^k3f9x2            task
+//   - [ ] * Pay rent ^a1b2c3                  one of the Top 3 (it keeps its place)
 //   - [x] Pay the deposit #wo @16.10 ^p81mzq  done, with the time it was finished
 //   - [>] Reimbursement → [[2026-11-18]] ^t5  moved to another day
 //   - (o) 19.00 Kelas #me remind:15m ^e19abc  event
@@ -48,6 +49,10 @@ export function parseEntry(raw: string): Entry | null {
     entry.mark = 'task';
     entry.state = STATE_OF[box[1]];
     rest = rest.slice(box[0].length);
+    if (/^\*(?: |$)/.test(rest)) {
+      entry.top = true;
+      rest = rest.slice(2);
+    }
   } else if (/^\(o\)(?: |$)/.test(rest)) {
     entry.mark = 'event';
     rest = rest.slice(4);
@@ -100,6 +105,7 @@ export function parseEntry(raw: string): Entry | null {
 export function formatEntry(entry: Entry): string {
   const parts: string[] = [];
   if (entry.mark === 'task') parts.push(BOX_OF[entry.state]);
+  if (entry.mark === 'task' && entry.top) parts.push('*');
   if (entry.mark === 'event') parts.push('(o)');
   if (entry.mark === 'mood') parts.push('=');
   if (entry.mark === 'focus') parts.push('◷');

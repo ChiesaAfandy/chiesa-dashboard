@@ -13,8 +13,10 @@ export interface Entry {
   mark: Mark;
   state: State;
   text: string;
-  /** How far the line is indented (focus lines sit under their task). */
+  /** How far the line is indented (focus lines sit under their task; notes and moods can sit under a line). */
   indent: number;
+  /** Tasks: one of the Top 3, written `- [ ] * text` (the bullet-journal priority sign). The line keeps its place. */
+  top?: boolean;
   /** The `^abc123` at the end of the line. Missing on hand-written lines until the app saves the file. */
   id?: string;
   /** Tag key without the #, e.g. "wo". */

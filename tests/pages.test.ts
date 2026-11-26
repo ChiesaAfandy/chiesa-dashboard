@@ -112,13 +112,39 @@ describe('moving between pages', () => {
 });
 
 describe('Top 3 of the month', () => {
-  it('works like the day: three slots, the rest stays in Also this month', async () => {
+  it('works like the day: three slots, marked where they are', async () => {
     const lines = ['a1', 'b2', 'c3', 'd4'].map((id) => `- [ ] Task ${id} #me ^${id}xxxx`).join('\n');
     const { registry, read } = setup({ [MONTH]: `${newPlaceText('month:2026-11')}`.replace('## Also this month\n', `## Also this month\n${lines}\n`) });
     for (const id of ['a1', 'b2', 'c3']) await registry.run('top3.add', { date: 'month:2026-11', id: `${id}xxxx` });
     await expect(registry.run('top3.add', { date: 'month:2026-11', id: 'd4xxxx' })).rejects.toThrow('full');
     await registry.run('top3.remove', { date: 'month:2026-11', id: 'a1xxxx' });
-    expect(read(MONTH)).toMatch(/## Also this month\n- \[ \] Task d4 #me \^d4xxxx\n- \[ \] Task a1/);
+    expect(read(MONTH)).toMatch(/## Also this month\n- \[ \] Task a1 #me \^a1xxxx\n- \[ \] \* Task b2 #me \^b2xxxx\n- \[ \] \* Task c3/);
+  });
+});
+
+describe('Line rows (report 26 Nov)', () => {
+  const day = (body: string) => `---\ndate: ${TODAY}\n---\n## Top 3\n- [ ] Old top #me ^t0p001\n\n## Log\n${body}`;
+  const LOG = ['- [ ] One #me ^one001', '- [ ] Two #me ^two002', '- Note on two #me ^n0te02', '- [ ] Three #me ^thr003'].join('\n') + '\n';
+
+  it('Top 3 is a mark: the line keeps its place; an old Top 3 heading is lifted into the log', async () => {
+    const { registry, read } = setup({ [dayPath(TODAY)]: day(LOG) });
+    await registry.run('top3.add', { date: TODAY, id: 'two002' });
+    expect(read(dayPath(TODAY))).toMatch(/## Log\n- \[ \] \* Old top #me \^t0p001\n- \[ \] One #me \^one001\n- \[ \] \* Two/);
+    await registry.run('top3.remove', { date: TODAY, id: 'two002' });
+    expect(read(dayPath(TODAY))).toContain('- [ ] Two #me ^two002');
+  });
+
+  it('moves a line up and down with what is under it, and nests notes', async () => {
+    const { registry, read } = setup({ [dayPath(TODAY)]: day(LOG) });
+    await registry.run('entry.nest', { date: TODAY, id: 'n0te02', by: 1 });
+    expect(read(dayPath(TODAY))).toContain('- [ ] Two #me ^two002\n  - Note on two #me ^n0te02');
+    await registry.run('entry.shift', { date: TODAY, id: 'two002', by: -1 });
+    expect(read(dayPath(TODAY))).toMatch(/- \[ \] Two #me \^two002\n  - Note on two #me \^n0te02\n- \[ \] One/);
+    await registry.run('entry.place', { date: TODAY, id: 'thr003', target: 'two002', after: false });
+    expect(read(dayPath(TODAY))).toMatch(/## Log\n- \[ \] Three #me \^thr003\n- \[ \] Two/);
+    // A task dropped onto a note lands beside the note's line, not under it.
+    await registry.run('entry.place', { date: TODAY, id: 'one001', target: 'n0te02', after: true });
+    expect(read(dayPath(TODAY))).toMatch(/  - Note on two #me \^n0te02\n- \[ \] One #me \^one001/);
   });
 });
 

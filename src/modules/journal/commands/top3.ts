@@ -1,14 +1,22 @@
 // Top 3: at most three tasks per day (and per month on the Month page) that matter most. Moving or cancelling
-// one frees its slot; a fourth asks which one to replace (the replaced one
-// goes back to the log).
+// one frees its slot; a fourth asks which one to replace. A Top 3 task is only marked (`- [ ] * …`):
+// it keeps its place in the log (report 26 Nov).
 
-import { findEntry, putInSection, takeEntry } from '../../../core/format/doc';
-import { TOP3, isInTop3, top3Slots } from '../../../core/format/day';
+import { findEntry, putInSection, takeEntry, updateEntry, type Doc } from '../../../core/format/doc';
+import { isInTop3, liftTop3, top3Slots } from '../../../core/format/day';
 import { editPlace, mainSection, type Place } from '../../../core/places';
 import type { Command } from '../../../core/commands/registry';
 import { tracked } from '../../../core/commands/track';
 
 type At = { date: Place; id: string };
+
+const mark = (doc: Doc, id: string, on: boolean) => updateEntry(doc, id, (entry) => { if (on) entry.top = true; else delete entry.top; });
+
+/** Takes a line out of the Top 3 (old files were lifted first, so it is only a mark). */
+function unmark(doc: Doc, date: Place, id: string) {
+  void date;
+  mark(doc, id, false);
+}
 
 const add: Command<At> = {
   name: 'top3.add',
@@ -16,10 +24,11 @@ const add: Command<At> = {
   async run(ctx, { date, id }) {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) => {
+        liftTop3(doc, mainSection(date)); // an old file: its Top 3 goes back into the list, marked
         const found = findEntry(doc, id);
         if (!found || found.entry.mark !== 'task' || found.entry.state !== 'open' || isInTop3(doc, id)) return;
         if (top3Slots(doc).length >= 3) throw new Error('Top 3 is full. Replace one instead.');
-        putInSection(doc, TOP3, takeEntry(doc, id)!);
+        mark(doc, id, true);
       });
     });
     return { undo };
@@ -36,10 +45,9 @@ const replace: Command<At & { replaceId: string }> = {
   async run(ctx, { date, id, replaceId }) {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) => {
-        const out = takeEntry(doc, replaceId);
-        const into = takeEntry(doc, id);
-        if (out) putInSection(doc, mainSection(date), out);
-        if (into) putInSection(doc, TOP3, into);
+        liftTop3(doc, mainSection(date)); // an old file: its Top 3 goes back into the list, marked
+        unmark(doc, date, replaceId);
+        mark(doc, id, true);
       });
     });
     return { undo };
@@ -56,8 +64,9 @@ const remove: Command<At> = {
   async run(ctx, { date, id }) {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) => {
+        liftTop3(doc, mainSection(date)); // an old file: its Top 3 goes back into the list, marked
         if (!isInTop3(doc, id)) return;
-        putInSection(doc, mainSection(date), takeEntry(doc, id)!);
+        unmark(doc, date, id);
       });
     });
     return { undo };

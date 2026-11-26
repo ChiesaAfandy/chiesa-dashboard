@@ -3,8 +3,8 @@
   // Day · Full page (Figma "Day · Full page"). Left: Top 3 and the Log with
   // the open line. Right: this week as date diamonds, the day's schedule on a
   // time line, "On my mind" (free text saved in the day file) and the mood.
-  import { TOP3, isClosed, isInTop3, log, top3, top3Slots } from '../../../core/format/day';
-  import { getMeta, sectionText, sectionEntries } from '../../../core/format/doc';
+  import { dayLines, isClosed, isInTop3, top3Slots } from '../../../core/format/day';
+  import { getMeta, sectionText } from '../../../core/format/doc';
   import { MIND } from '../commands/day';
   import type { Mood } from '../../../core/model';
   import type { PageProps } from '../../../core/modules';
@@ -31,14 +31,12 @@
   });
 
   const doc = $derived(ctx.day(date));
-  const top = $derived(doc ? top3(doc) : []);
-  // What is drawn under Top 3: its lines plus what is written under them (focus sessions).
-  const topRows = $derived(doc ? sectionEntries(doc, TOP3) : []);
-  const rest = $derived(doc ? log(doc) : []);
+  // One log in the order it was written (report 26 Nov): Top 3 lines keep their place, marked ① ② ③.
+  const rest = $derived(doc ? dayLines(doc) : []);
   const slots = $derived(doc ? top3Slots(doc) : []);
   const kind = $derived(date === ctx.today ? 'Today' : date < ctx.today ? 'Past day' : 'Planned');
   const meta = $derived.by(() => {
-    const tasks = [...top, ...rest].map((e) => e.entry).filter((e) => e.mark === 'task' && e.indent === 0);
+    const tasks = rest.map((e) => e.entry).filter((e) => e.mark === 'task' && e.indent === 0);
     const count = (s: string) => tasks.filter((t) => t.state === s).length;
     const closed = doc && isClosed(doc) ? getMeta(doc, 'closed') : undefined;
     const parts = date < ctx.today ? ['Past day', `${count('done')} done`, `${count('moved') + count('scheduled')} moved on`] : [`${count('open')} open`, ...(count('moved') ? [`${count('moved')} moved`] : [])];
@@ -71,7 +69,7 @@
   const short = (d: string) => shortDate(d).replace(/ \w+$/, '');
   const dots = (d: string) => {
     const day = ctx.day(d);
-    return day ? Math.min(3, log(day).length + top3(day).length) : 0;
+    return day ? Math.min(3, dayLines(day).length) : 0;
   };
 </script>
 
@@ -80,22 +78,16 @@
     <BookHead tag={kind} title={longDate(date)} {meta}
       nav={{ back: () => go(addDays(date, -1)), home: () => go(ctx.today), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: 'Today', nextLabel: short(addDays(date, 1)), atHome: date === ctx.today }} />
     <ScrollArea>
-      {#if !top.length && !rest.length}
+      {#if !rest.length}
         <EmptyCard text={date < ctx.today ? 'Nothing was logged this day.' : 'Nothing logged yet.'} />
       {:else}
         <div class="rows" data-rows role="list">
-          {#if topRows.length}
-            <Section title="Top 3" />
-            {#each topRows as { entry, line } (entry.id ?? `l${line}`)}
-              <JournalRow {entry} {date} {ctx} rank={rankOf(entry.id)} inTop3={rankOf(entry.id) !== undefined} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
-            {/each}
-          {/if}
           {#if rest.length}
-            <Section title="Log" />
-            {#each rest as { entry, line } (entry.id ?? `l${line}`)}
-              <JournalRow {entry} {date} {ctx} inTop3={doc ? isInTop3(doc, entry.id!) : false} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
-            {/each}
-          {/if}
+          <Section title="Log" />
+          {#each rest as { entry, line } (entry.id ?? `l${line}`)}
+            <JournalRow {entry} {date} {ctx} rank={rankOf(entry.id)} inTop3={doc ? isInTop3(doc, entry.id!) : false} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
+          {/each}
+        {/if}
         </div>
       {/if}
       <RoutineTicks {ctx} {date} />

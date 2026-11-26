@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.1.2 · not released yet
+- **Line rows (reports 26 Nov).** Hover only lights a line; a click picks it and its buttons sit on their own row under the text (Done, Top 3, Move to…, ↑ ↓, tag, cancel, edit). Esc or a click elsewhere lets go.
+- **Reorder any list:** drag a picked line (a sky line shows where it lands; the list scrolls at its edges), Alt+↑ / Alt+↓, or Move up / Move down in the right-click menu. What is under a line moves with it. Day, Month, Future and Someday.
+- **Top 3 keeps its place:** a Top 3 task is marked where it is written (`- [ ] * …`, the bullet-journal priority sign) and shows ① ② ③ in the log. Old files move their Top 3 back into the log the first time Top 3 is changed.
+- **Notes and moods can sit under a line:** Alt+→ (Put under the line above) and Alt+← (Bring it out); they show indented with a thin guide.
 From the first evening of filling in old days (reports 26 Nov).
 ### Fixed
 - No grey flash when a sheet opens or changes size in overlay mode.

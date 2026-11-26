@@ -1,9 +1,9 @@
 <script lang="ts">
-  // A row on a journal page (Day, Month, Future, Someday): the Row plus
-  // everything you can do with it. Hover (or keyboard focus) shows two
-  // labelled buttons, "Done" and "Top 3", then the diamonds: › move / plan it ·
-  // ✕ cancel · # tag · ✎ edit. Right-click: the same in words (bug report 21 Nov).
-  // Keys on a focused row: ↑ ↓ move · Space done · E or Enter edit · T Top 3 · M move · # tag.
+  // A row on a journal page (Day, Month, Future, Someday): the Row plus everything you can do with it.
+  // Hover only lights it; a click picks it, and its buttons appear on their own row under the text
+  // (report 26 Nov: buttons on hover were cluttered and finicky). A picked line can be dragged.
+  // Right-click: the same in words. Keys on a focused row: ↑ ↓ go · Alt+↑ ↓ move it · Alt+→ ← put under
+  // the line above / bring out · Space done · E or Enter edit · T Top 3 · M move · # tag · Esc let go.
   import type { EntryAt } from '../../../core/format/doc';
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
@@ -17,6 +17,7 @@
   import RowEdit from './RowEdit.svelte';
   import TagPicker from './TagPicker.svelte';
   import Top3Full from './Top3Full.svelte';
+  import { selection } from './selected.svelte';
 
   let {
     entry,
@@ -61,6 +62,10 @@
   const canTag = $derived(entry.mark !== 'mood' && entry.mark !== 'focus');
   const canTop3 = $derived(top3Here && (openTask || inTop3));
   const canDone = $derived(entry.mark === 'task' && entry.state !== 'cancelled');
+  const canNest = $derived(entry.mark === 'note' || entry.mark === 'mood');
+  const selected = $derived(!!entry.id && selection.id === entry.id);
+  const shift = (by: -1 | 1) => void ctx.run('entry.shift', { ...at, by });
+  const nest = (by: -1 | 1) => void ctx.run('entry.nest', { ...at, by });
 
   /** Right-click on the line: what you can do with it, in words, before the usual menu. */
   function oncontextmenu() {
@@ -72,6 +77,11 @@
       canMove && { icon: 'arrow-right', label: kindOf(date) === 'someday' ? 'Plan it…' : 'Move to…', keys: 'M', run: () => (pop = 'move') },
       canTag && { icon: 'hash', label: 'Tag…', keys: '#', run: () => (pop = 'tag') },
       { icon: 'pencil-simple', label: 'Edit', keys: 'E', run: () => onedit(true) },
+      'line',
+      { icon: 'arrow-up', label: 'Move up', keys: 'Alt+↑', run: () => shift(-1) },
+      { icon: 'arrow-down', label: 'Move down', keys: 'Alt+↓', run: () => shift(1) },
+      canNest && entry.indent === 0 && { icon: 'text-indent', label: 'Put under the line above', keys: 'Alt+→', run: () => nest(1) },
+      canNest && entry.indent > 0 && { icon: 'text-outdent', label: 'Bring it out', keys: 'Alt+←', run: () => nest(-1) },
       'line',
       // Change what the line is (report 26 Nov).
       ...KINDS.filter(([k]) => k !== entry.mark).map(([k, name]): ContextItem => ({ icon: 'swap', label: `Make it ${k === 'event' ? 'an' : 'a'} ${name.toLowerCase()}`, run: () => void ctx.run('entry.setMark', { ...at, mark: k }) })),
@@ -87,11 +97,73 @@
     rows[rows.indexOf(from) + by]?.focus();
   }
 
+  /** A click picks the line (or lets go of it); clicks on its own buttons only do their job. */
+  function onclick(event: MouseEvent) {
+    if (dragged || entry.mark === 'focus' || !entry.id) return;
+    if ((event.target as Element).closest('button, input, textarea, a')) return;
+    selection.pick(selected ? null : entry.id);
+  }
+
+  // Drag a picked line by pressing on it (or its grip) and moving: a line shows where it lands.
+  let dragging = $state(false);
+  let dragged = false;
+  function onpointerdown(event: PointerEvent) {
+    if (!selected || event.button !== 0 || editing) return;
+    const grip = (event.target as Element).closest('.grip');
+    if (!grip && (event.target as Element).closest('button, input, textarea, a')) return;
+    const self = event.currentTarget as HTMLElement;
+    const list = self.closest('[data-rows]');
+    const x0 = event.clientX, y0 = event.clientY;
+    let drop: { el: HTMLElement; after: boolean } | null = null;
+    dragged = false;
+    const clear = () => drop?.el.removeAttribute('data-drop');
+    // Near the top or bottom edge of the list, it scrolls so far-away lines can be reached.
+    let scroller = list?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    let tick = 0;
+    const move = (e: PointerEvent) => {
+      if (!dragging && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
+      dragging = dragged = true;
+      cancelAnimationFrame(tick);
+      if (scroller) {
+        const box = scroller.getBoundingClientRect();
+        const by = e.clientY < box.top + 40 ? -8 : e.clientY > box.bottom - 40 ? 8 : 0;
+        if (by) tick = requestAnimationFrame(function roll() { scroller!.scrollTop += by; tick = requestAnimationFrame(roll); });
+      }
+      const el = (document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-row]') ?? null) as HTMLElement | null;
+      clear();
+      drop = null;
+      if (!el || el === self || !list?.contains(el) || !el.dataset.id) return;
+      const box = el.getBoundingClientRect();
+      drop = { el, after: e.clientY > box.top + box.height / 2 };
+      el.setAttribute('data-drop', drop.after ? 'after' : 'before');
+    };
+    const up = () => {
+      cancelAnimationFrame(tick);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      clear();
+      if (dragging && drop) void ctx.run('entry.place', { ...at, target: drop.el.dataset.id!, after: drop.after });
+      dragging = false;
+      setTimeout(() => (dragged = false));
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (editing || event.target !== event.currentTarget) return;
     const row = event.currentTarget as HTMLElement;
     const key = event.key.toLowerCase();
-    if (key === 'arrowdown' || key === 'arrowup') step(row, key === 'arrowdown' ? 1 : -1);
+    if (event.altKey && (key === 'arrowdown' || key === 'arrowup')) {
+      shift(key === 'arrowdown' ? 1 : -1);
+      requestAnimationFrame(() => (document.querySelector(`[data-row][data-id="${entry.id}"]`) as HTMLElement | null)?.focus());
+    } else if (event.altKey && (key === 'arrowright' || key === 'arrowleft')) {
+      if (canNest) nest(key === 'arrowright' ? 1 : -1);
+    } else if (key === 'escape' && selected) {
+      selection.pick(null);
+      event.stopPropagation();
+    } else if (key === 'arrowdown' || key === 'arrowup') step(row, key === 'arrowdown' ? 1 : -1);
     else if (key === ' ') void ctx.run('entry.done', at);
     else if (key === 'e' || key === 'enter') onedit(true);
     else if (key === 't' && top3Here && (openTask || inTop3)) toTop3();
@@ -112,27 +184,36 @@
     oncancel={() => onedit(false)}
   />
 {:else}
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-  <div class="wrap" class:holding={pop} data-row data-id={entry.id} tabindex="0" {onkeydown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} {oncontextmenu} role="listitem">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+  <div class="wrap" class:holding={pop} class:selected class:dragging class:nested={entry.indent > 0 && entry.mark !== 'focus'} style:--depth={entry.mark === 'focus' ? 0 : entry.indent / 2}
+    data-row data-id={entry.id} tabindex="0" {onkeydown} {onclick} {onpointerdown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} {oncontextmenu} role="listitem">
     <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
       {#snippet actions()}
         {#if planLink && openTask}<button class="plan label-s" tabindex="-1" onclick={(e) => { e.stopPropagation(); pop = 'move'; }}>plan it</button>{/if}
-        {#if entry.mark !== 'focus'}
-          <span class="diamonds">
-            {#if canDone && entry.state === 'open'}
-              <button class="word label-s" tabindex="-1" title="Done (Space)" onclick={(e) => { e.stopPropagation(); void ctx.run('entry.done', at); }}><Icon name="check" size={13} weight="bold" />Done</button>
-            {/if}
-            {#if canTop3}
-              <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title={inTop3 ? 'Take out of Top 3 (T)' : 'Make Top 3 (T)'} onclick={(e) => { e.stopPropagation(); toTop3(); }}><Icon name="number-circle-one" size={13} weight="bold" />Top 3</button>
-            {/if}
-            {#if canMove}<ActionDiamond icon="arrow-right" title={kindOf(date) === 'someday' ? 'Plan it (M)' : 'Move (M)'} active={pop === 'move'} onclick={() => (pop = 'move')} />{/if}
-            {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
-            {#if entry.mark !== 'mood'}<ActionDiamond icon="hash" title="Tag (#)" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
-            <ActionDiamond icon="pencil-simple" title="Edit (E)" onclick={() => onedit(true)} />
-          </span>
-        {/if}
       {/snippet}
     </Row>
+    {#if selected && entry.mark !== 'focus'}
+      <div class="bar">
+        <span class="grip" title="Drag to move it (or Alt+↑ ↓)" aria-hidden="true"><Icon name="dots-six-vertical" size={16} weight="bold" /></span>
+        {#if canDone}
+          <button class="word label-s" class:on={entry.state === 'done'} tabindex="-1" title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => void ctx.run('entry.done', at)}><Icon name={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} size={13} weight="bold" />{entry.state === 'done' ? 'Not done' : 'Done'}</button>
+        {/if}
+        {#if canTop3}
+          <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title={inTop3 ? 'Take out of Top 3 (T)' : 'Make Top 3 (T)'} onclick={toTop3}><Icon name="number-circle-one" size={13} weight="bold" />Top 3</button>
+        {/if}
+        {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
+        <span class="gap"></span>
+        <ActionDiamond icon="arrow-up" title="Move up (Alt+↑)" onclick={() => shift(-1)} />
+        <ActionDiamond icon="arrow-down" title="Move down (Alt+↓)" onclick={() => shift(1)} />
+        {#if canNest}
+          {#if entry.indent === 0}<ActionDiamond icon="text-indent" title="Put under the line above (Alt+→)" onclick={() => nest(1)} />
+          {:else}<ActionDiamond icon="text-outdent" title="Bring it out (Alt+←)" onclick={() => nest(-1)} />{/if}
+        {/if}
+        {#if canTag}<ActionDiamond icon="hash" title="Tag (#)" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
+        {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
+        <ActionDiamond icon="pencil-simple" title="Edit (E)" onclick={() => onedit(true)} />
+      </div>
+    {/if}
 
     {#if pop === 'move'}
       <MovePicker from={date} today={ctx.today} laterToo={openTask} onclose={() => (pop = null)}
@@ -148,20 +229,33 @@
 {/if}
 
 <style>
-  .wrap { position: relative; min-width: 0; border-radius: var(--radius-row); outline: none; } /* min-width: a long line shortens its words, never the actions */
-  .wrap:hover :global(.row:not(.top)), .wrap:focus-visible :global(.row:not(.top)), .holding :global(.row:not(.top)) { background: var(--accent-sky-soft); }
+  /* min-width: a long line shortens its words, never the buttons. Notes and moods under a line sit indented. */
+  .wrap { position: relative; min-width: 0; margin-left: calc(var(--depth, 0) * 30px); border-radius: var(--radius-row); outline: none; transition: background var(--motion-fast); }
+  .nested::before { content: ''; position: absolute; left: -16px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--line-default); }
+  .wrap:hover:not(.selected) { box-shadow: inset 0 0 0 1px var(--line-default); }
   .wrap:focus-visible { box-shadow: var(--focus-ring); }
+  /* Picked: a sky edge, and its buttons on a row of their own under the text. */
+  .selected { background: var(--accent-sky-soft); box-shadow: inset 3px 0 0 var(--accent-sky); }
+  .selected :global(.row) { background: none !important; }
+  .selected:focus-visible { box-shadow: inset 3px 0 0 var(--accent-sky), var(--focus-ring); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 var(--space-2) 8px 6px; }
+  .gap { flex: 1; }
+  .grip { display: grid; place-items: center; width: 28px; height: 28px; margin-right: 6px; color: var(--ink-secondary); cursor: grab; touch-action: none; }
+  .grip:hover { color: var(--accent-sky-deep); }
+  .selected { cursor: grab; }
+  .dragging { opacity: 0.55; cursor: grabbing; }
+  /* Where a dragged line will land. */
+  .wrap:global([data-drop])::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent-sky); pointer-events: none; }
+  .wrap:global([data-drop='before'])::after { top: -3px; }
+  .wrap:global([data-drop='after'])::after { bottom: -3px; }
   /* Found by Search: a sky outline that fades after a moment. */
   .wrap:global(.found) { box-shadow: 0 0 0 2px var(--accent-sky); background: var(--accent-sky-soft); transition: box-shadow 0.6s, background 0.6s; }
-  .diamonds { display: none; gap: 0; align-items: center; }
-  /* The two everyday actions say their name (bug report 21 Nov: diamonds alone weren't found). */
   .word {
-    display: inline-flex; align-items: center; gap: 4px; height: 24px; margin-right: 4px; padding: 0 8px;
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; margin-right: 4px; padding: 0 9px;
     border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface);
     color: var(--ink-secondary); font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .word:hover, .word.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .plan { padding: 0 6px; border: none; background: none; cursor: pointer; color: var(--accent-sky-deep); font-weight: 600; }
   .plan:hover { text-decoration: underline; }
-  .wrap:hover .diamonds, .wrap:focus-visible .diamonds, .holding .diamonds { display: flex; }
 </style>

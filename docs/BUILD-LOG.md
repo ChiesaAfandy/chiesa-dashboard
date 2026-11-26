@@ -2,6 +2,10 @@
 
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
+
+## 26 Nov · Line rows (no Figma, Chiesa's call)
+- Built: picked-line action bar (`parts/selected.svelte.ts`, `JournalRow`), `entry.shift` / `entry.place` / `entry.nest` (core `doc.ts`: `shiftEntry`, `placeEntry`, `nestEntry`), Top 3 as a `*` mark (`model.top`, `format/entry.ts`, `day.ts` `top3` / `dayLines` / `liftTop3`, `top3` commands, close-day picks), one log on Day page, Day sheet and peek.
+- Checked: `npm run check` (141 tests, 2 new), screenshots light + dark of a picked line, Alt+↓, a drag with a nested note, Top 3 in place, the Day sheet.
 ## 26 Nov · 1.1.2 batch from the first evening of use (12 reports, filling in old days)
 - Flicker: the view transition faded the whole screen out and in at offset times; in the transparent overlay window that showed the game through (a grey flash, seen in the 17.37 video). Now the root swaps at once and only the moving frame cross-fades, both images over the same 160 ms with plus-lighter.
 - `fadeAway` skips while a full page (`ui.book`) is open. `placement::fill` uses the monitor's work area (above the taskbar).

@@ -4,8 +4,8 @@
   // date"): Top 3 and the Log, the routines asked for that day, and the open
   // line pinned under the list. Past and planned days work the same way; the
   // ‹ · Today · › chips and a note show when you are on another day.
-  import { TOP3, isClosed, isInTop3, log, top3, top3Slots } from '../../core/format/day';
-  import { getMeta, sectionEntries } from '../../core/format/doc';
+  import { dayLines, isClosed, isInTop3, top3Slots } from '../../core/format/day';
+  import { getMeta } from '../../core/format/doc';
   import type { PageProps } from '../../core/modules';
   import { addDays, longDate, shortDate } from '../../core/rules/time';
   import EmptyCard from './parts/EmptyCard.svelte';
@@ -24,17 +24,15 @@
   });
 
   const doc = $derived(ctx.day(date));
-  const top = $derived(doc ? top3(doc) : []);
-  // What is drawn under Top 3: its lines plus what is written under them (focus sessions).
-  const topRows = $derived(doc ? sectionEntries(doc, TOP3) : []);
-  const rest = $derived(doc ? log(doc) : []);
+  // One log in the order it was written (report 26 Nov): Top 3 lines keep their place, marked ① ② ③.
+  const rest = $derived(doc ? dayLines(doc) : []);
   const slots = $derived(doc ? top3Slots(doc) : []);
   const kind = $derived(date === ctx.today ? 'Today' : date < ctx.today ? 'Past day' : 'Planned');
-  const empty = $derived(!top.length && !rest.length);
+  const empty = $derived(!rest.length);
 
   // "3 open · 1 moved · close the day at 21:00" (Figma), or what the day became.
   const meta = $derived.by(() => {
-    const tasks = [...top, ...rest].map((e) => e.entry).filter((e) => e.mark === 'task' && e.indent === 0);
+    const tasks = rest.map((e) => e.entry).filter((e) => e.mark === 'task' && e.indent === 0);
     const count = (state: string) => tasks.filter((t) => t.state === state).length;
     const closed = doc && isClosed(doc) ? getMeta(doc, 'closed') : undefined;
     const parts =
@@ -72,17 +70,10 @@
       <EmptyCard text={date < ctx.today ? 'Nothing was logged this day.' : 'Nothing logged yet.'} />
     {:else}
       <div data-rows role="list">
-        {#if topRows.length}
-          <Section title="Top 3" />
-          {#each topRows as { entry, line } (entry.id ?? `l${line}`)}
-            <JournalRow {entry} {date} {ctx} rank={rankOf(entry.id)} inTop3={rankOf(entry.id) !== undefined} {slots}
-              editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
-          {/each}
-        {/if}
         {#if rest.length}
           <Section title="Log" />
           {#each rest as { entry, line } (entry.id ?? `l${line}`)}
-            <JournalRow {entry} {date} {ctx} inTop3={doc ? isInTop3(doc, entry.id!) : false} {slots}
+            <JournalRow {entry} {date} {ctx} rank={rankOf(entry.id)} inTop3={doc ? isInTop3(doc, entry.id!) : false} {slots}
               editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
           {/each}
         {/if}

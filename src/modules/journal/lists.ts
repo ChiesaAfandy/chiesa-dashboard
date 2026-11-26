@@ -1,14 +1,15 @@
 // Reading the Journal's list pages (the files are described in core/places.ts).
 
 import { TICKS } from './commands/routine';
-import { TOP3 } from '../../core/format/day';
+import { top3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
 import { ALSO, IDEAS, PAUSED, ROUTINES } from '../../core/places';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);
 
-export const monthTop3 = (doc?: Doc) => (doc ? top(sectionEntries(doc, TOP3)) : []);
-export const monthAlso = (doc?: Doc) => (doc ? top(sectionEntries(doc, ALSO)) : []);
+export const monthTop3 = (doc?: Doc) => (doc ? top3(doc) : []);
+/** The rest of the month plan (Top 3 lines are marked in place and shown above it). */
+export const monthAlso = (doc?: Doc) => (doc ? top(sectionEntries(doc, ALSO)).filter(({ entry }) => !entry.top) : []);
 
 /** Future log: the lines under one "## 2026-12" heading. */
 export const futureMonth = (doc: Doc | undefined, month: string) => (doc ? top(sectionEntries(doc, month)) : []);
