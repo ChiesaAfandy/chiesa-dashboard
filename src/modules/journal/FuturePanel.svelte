@@ -78,7 +78,7 @@
           <button class="pill" class:on={chosen === month} role="radio" aria-checked={chosen === month} onclick={() => (target = month)}>{name(month)}</button>
         {/each}
       </div>
-      <OpenLine today={ctx.today} marks={['task']} months target={monthName(chosen, ctx.today)}
+      <OpenLine today={ctx.today} marks={['task', 'event', 'note']} months target={monthName(chosen, ctx.today)}
         placeholder="plan for a later month… (a day: “4 dec”)"
         onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: 'future', mark, text, ignoreDate, month: chosen, day })} />
     {/snippet}

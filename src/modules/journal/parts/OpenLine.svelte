@@ -1,11 +1,12 @@
 <script lang="ts">
   import Icon from '../../../ui/Icon.svelte';
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, timeFormat } from '../../../core/rules/showtime.svelte';
   import MarkIcon from '../../../ui/Mark.svelte';
-  // The open line (Figma "Journal / open line"): mark diamonds, the text,
-  // then the tag it will get (Me unless you type #…), the calendar diamond
-  // (pick a day) and Add. Tab moves to the next mark; Enter or Add saves
-  // and leaves the line open for the next one.
+  // The open line (Figma "Journal / open line"): the kind of line (one key that opens
+  // its menu: Task · Event · Note · Mood; Tab still cycles), the text, a time, the tag
+  // and the calendar diamond (pick a day), then Add. Enter or Add saves and leaves the
+  // line open for the next one. Report 26 Nov: "instead of all 4, more compact" and
+  // "a time picker and a tag picker here".
   // While typing, a chip shows where the line lands ("→ Fri 21 Nov");
   // × on it keeps the words as plain text. A page can offer its own target
   // (Month: the picked date, Future: the month pill) as `target`.
@@ -15,6 +16,8 @@
   import Tag from '../../../ui/Tag.svelte';
   import DateDiamonds from '../../../kit/DateDiamonds.svelte';
   import Popover from '../../../kit/Popover.svelte';
+  import TagPicker from './TagPicker.svelte';
+  import { tagList } from '../../../ui/tagList';
 
   let {
     today,
@@ -60,21 +63,37 @@
   let pickedDay = $state<string | undefined>();
   let picking = $state(false);
   let pickMonth = $state('');
+  let choosing = $state<null | 'mark' | 'time' | 'tag'>(null);
+  /** Picked with the clock key: "15.00". Typed times still work too. */
+  let pickedTime = $state('');
+  /** Picked with the tag key; a typed #tag wins. */
+  let pickedTag = $state<string | undefined>();
 
   const draft = $derived(text.trim() ? parseDraft(mark, text, today, { ignoreDate: ignoreDate || noDates, months }) : null);
   const typed = $derived(draft?.date ? (draft.date !== date ? shortDate(draft.date) : null) : draft?.month ? monthName(draft.month, today) : null);
   const asEvent = $derived(draft?.entry.mark === 'event' && mark !== 'event' ? draft.entry.time : null);
-  const tag = $derived(draft ? draft.entry.tag : mark === 'mood' ? undefined : 'me');
+  const typedTag = $derived(!!text && /(^|\s)#\w/.test(text));
+  const tag = $derived(mark === 'mood' ? undefined : typedTag && draft ? draft.entry.tag : (pickedTag ?? 'me'));
 
   let field = $state<HTMLInputElement>();
   /** Enter, or a click on Add (Chiesa 21 Nov: "can't be sent using a click"). */
   function save() {
     if (!text.trim()) return;
-    onsave(mark, text, ignoreDate, pickedDay);
-    text = ''; // stay open for the next line
+    // The pickers write what you could have typed: "15.00 …" makes an event, "#wo" the tag.
+    let line = text.trim();
+    if (pickedTime && mark !== 'mood' && mark !== 'note') line = `${pickedTime} ${line}`;
+    if (pickedTag && !typedTag && mark !== 'mood') line = `${line} #${pickedTag}`;
+    onsave(pickedTime && mark === 'task' ? 'event' : mark, line, ignoreDate, pickedDay);
+    text = ''; // stay open for the next line (the tag and day stay picked; the time goes)
+    pickedTime = '';
     ignoreDate = false;
     field?.focus();
   }
+  const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+  const MINUTES = ['00', '15', '30', '45'];
+  let hour = $state('09');
+  /** The hour keys follow Settings → Time format: "15" or "3 PM". */
+  const hourLabel = (h: string) => (timeFormat.hour24 ? h : `${Number(h) % 12 || 12} ${Number(h) < 12 ? 'AM' : 'PM'}`);
 
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Tab' && marks.length > 1) {
@@ -108,16 +127,21 @@
 </script>
 
 <div class="line">
-  <div class="marks" role="radiogroup" aria-label="Kind of line">
-    {#each marks as option}
-      <button class="pick" class:active={mark === option} role="radio" aria-checked={mark === option}
-        title={NAMES[option]} aria-label={NAMES[option]} onclick={() => (mark = option)}>
-        <span class="glyph"><MarkIcon mark={option} /></span>
-      </button>
-    {/each}
-    <!-- The marks are named, not just drawn (audit I3): the chosen one says what it is. -->
-    <span class="mark-name" aria-hidden="true">{NAMES[mark]}</span>
-  </div>
+  <span class="kind-wrap">
+    <button class="kind" class:on={choosing === 'mark'} disabled={marks.length < 2} title="Kind of line · Tab" aria-haspopup="menu"
+      onclick={() => (choosing = choosing === 'mark' ? null : 'mark')}>
+      <span class="glyph"><MarkIcon mark={mark} /></span>{NAMES[mark]}{#if marks.length > 1}<Icon name="caret-down" size={10} weight="bold" />{/if}
+    </button>
+    {#if choosing === 'mark'}
+      <Popover title="Kind of line" width={180} onclose={() => (choosing = null)}>
+        {#each marks as option}
+          <button class="option" class:current={mark === option} onclick={() => { mark = option; choosing = null; field?.focus(); }}>
+            <span class="glyph"><MarkIcon mark={option} /></span>{NAMES[option]}
+          </button>
+        {/each}
+      </Popover>
+    {/if}
+  </span>
   <input class="body-m" bind:this={field} {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
   {#if asEvent}<span class="chip" title="A time makes it an event"><MarkIcon mark="event" size={11} /> {showTime(asEvent)}</span>{/if}
   {#if typed}
@@ -127,7 +151,29 @@
   {:else if target}
     <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={10} weight="bold" /></button>{/if}</span>
   {/if}
-  {#if tag}<Tag {tag} faint={!draft || !/#/.test(text)} />{/if}
+  {#if mark !== 'note' && mark !== 'mood'}
+    <span class="pop-wrap">
+      {#if pickedTime}
+        <span class="chip"><MarkIcon mark="event" size={11} /> {showTime(pickedTime)}<button title="Clear the time" aria-label="Clear the time" onclick={() => (pickedTime = '')}><Icon name="x" size={10} weight="bold" /></button></span>
+      {:else}
+        <button class="mini" class:on={choosing === 'time'} title="Pick a time (makes it an event)" aria-label="Pick a time" onclick={() => (choosing = choosing === 'time' ? null : 'time')}><Icon name="clock" size={14} weight="bold" /></button>
+      {/if}
+      {#if choosing === 'time'}
+        <Popover title="Time" width={300} onclose={() => (choosing = null)}>
+          <div class="hours">{#each HOURS as h}<button class:current={hour === h} onclick={() => (hour = h)}>{hourLabel(h)}</button>{/each}</div>
+          <div class="minutes">{#each MINUTES as m}<button onclick={() => { pickedTime = `${hour}.${m}`; choosing = null; field?.focus(); }}>{showTime(`${hour}.${m}`)}</button>{/each}</div>
+        </Popover>
+      {/if}
+    </span>
+  {/if}
+  {#if tag}
+    <span class="pop-wrap">
+      <button class="tagkey" title="Pick a tag" aria-label="Pick a tag" onclick={() => (choosing = choosing === 'tag' ? null : 'tag')}><Tag {tag} faint={!typedTag && !pickedTag} /></button>
+      {#if choosing === 'tag'}
+        <TagPicker tags={tagList()} current={tag} onclose={() => (choosing = null)} onpick={(key) => { pickedTag = key; choosing = null; field?.focus(); }} />
+      {/if}
+    </span>
+  {/if}
   {#if !noDates}
     <span class="cal-wrap">
       <button class="cal" class:on={picking || pickedDay} title="Pick a day" aria-label="Pick a day" onclick={openPicker}><span></span></button>
@@ -160,17 +206,26 @@
     border-radius: var(--radius-row);
   }
   .line:focus-within { border-color: var(--accent-sky); border-style: solid; background: var(--bg-surface); }
-  .marks { display: flex; gap: 3px; }
-  /* The mark picker: 18 px diamonds, the chosen one sky. */
-  .pick { position: relative; width: 28px; height: 28px; margin: -5px; padding: 0; border: none; background: none; cursor: pointer; }
-  .pick::before { content: ''; position: absolute; inset: 7.6px; transform: rotate(45deg); background: var(--bg-surface); border: 1px solid var(--line-default); border-radius: 1.5px; }
-  .pick.active::before { background: var(--accent-sky); border-color: var(--accent-sky); }
-  .mark-name { align-self: center; min-width: 38px; margin-left: 4px; font: 600 12px/1 var(--font-text); color: var(--ink-secondary); }
-  .glyph { position: relative; display: grid; place-items: center; height: 100%; color: var(--ink-secondary); font: 700 12px/1 var(--font-text); }
-  .active .glyph { color: var(--ink-on-fill); }
+  /* The kind of line: one key with its mark and name; a small menu picks another. */
+  .kind-wrap, .pop-wrap { position: relative; display: flex; }
+  .kind { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px 0 4px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-secondary); font: 700 12px/1 var(--font-text); cursor: pointer; }
+  .kind:disabled { cursor: default; border-color: transparent; background: none; }
+  .kind:not(:disabled):hover, .kind.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .glyph { display: grid; place-items: center; width: 16px; height: 16px; color: var(--accent-sky-deep); font: 700 12px/1 var(--font-text); }
+  .option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; background: none; border-radius: var(--radius-row); cursor: pointer; font: 600 14px/1.3 var(--font-text); color: var(--ink-primary); text-align: left; }
+  .option:hover, .option.current { background: var(--accent-sky-soft); }
+  .mini { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; }
+  .mini:hover, .mini.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .tagkey { padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; display: flex; }
+  .tagkey:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
+  .hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px; }
+  .minutes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .hours button, .minutes button { height: 28px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-primary); font: 600 12px var(--font-text); cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 2px; }
+  .hours button.current { background: var(--accent-sky); border-color: var(--accent-sky); color: var(--ink-on-fill); }
+  .minutes button:hover, .hours button:hover { border-color: var(--accent-sky); }
   /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter);
      160 px so marks, words, tag, calendar and Add fit one row on the Day page (472 px). */
-  input { flex: 1 1 160px; min-width: 160px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
+  input { flex: 1 1 140px; min-width: 140px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
   input:focus-visible { box-shadow: none; }
   input::placeholder { color: var(--ink-placeholder); }
   .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }

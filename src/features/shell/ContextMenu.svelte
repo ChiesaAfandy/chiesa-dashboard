@@ -9,17 +9,19 @@
   import { tick } from 'svelte';
   import { commands, menuItems } from './commands.svelte';
   import Icon from '../../ui/Icon.svelte';
-  import { takeMenu, type ContextItem } from '../../ui/contextItems';
+  import { takeMenu, type Offered } from '../../ui/contextItems';
 
   // Everything after "Report this…" comes from the one command list (core/commandList.ts, R5).
   type Item = { icon: string; label: string; keys?: string; on?: boolean; run: () => void } | 'line';
   // What was clicked can put its own actions first (a journal line: Done, Make Top 3, …; ui/contextItems.ts).
-  let own = $state<ContextItem[]>([]);
+  let own = $state<Offered[]>([]);
+  // Report this… stays first, always in the same place (26 Nov: with the line's items above it,
+  // a quick right-click → first item archived a line instead of reporting it).
   const items = $derived.by((): Item[] => [
-    ...own.flatMap((c): Item[] => [{ icon: c.icon, label: c.label, keys: c.keys, run: c.run }]),
-    ...(own.length ? ['line' as const] : []),
     { icon: 'pencil', label: 'Report this…', keys: 'Ctrl+Alt+/', run: () => void reportThis() },
     'line',
+    ...own.map((c): Item => (c === 'line' ? 'line' : { icon: c.icon, label: c.label, keys: c.keys, run: c.run })),
+    ...(own.length ? ['line' as const] : []),
     ...menuItems(commands()).map((c): Item => (c === 'line' ? 'line' : { icon: c.icon, label: c.name, keys: c.keys, on: c.on, run: () => c.run() })),
   ]);
   let list = $state<HTMLElement>();

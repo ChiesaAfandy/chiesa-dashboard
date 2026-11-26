@@ -19,6 +19,7 @@
     wentLabel,
     actions,
     focused = '',
+    ontag,
   }: {
     entry: Entry;
     /** Opened from Search: the line is marked for a moment. */
@@ -35,6 +36,8 @@
     actions?: Snippet;
     /** Focus time under the task: "◷ 1 h 15 so far". */
     focused?: string;
+    /** A click on the tag: change it (report 26 Nov). */
+    ontag?: () => void;
   } = $props();
 
   const isTask = $derived(entry.mark === 'task');
@@ -84,7 +87,10 @@
   {#if entry.moved}
     <span class="moved label-s" class:often={entry.moved >= 3}>moved {entry.moved}×</span>
   {/if}
-  {#if entry.tag}<Tag tag={entry.tag} />{/if}
+  {#if entry.tag}
+    {#if ontag}<button class="tagbtn" title="Change the tag (#)" aria-label="Change the tag" tabindex="-1" onclick={(e) => { e.stopPropagation(); ontag(); }}><Tag tag={entry.tag} /></button>
+    {:else}<Tag tag={entry.tag} />{/if}
+  {/if}
 </div>
 
 <style>
@@ -101,9 +107,17 @@
     font: 500 19px/1.3 var(--font-text);
   }
   .row.top { background: var(--accent-sky-soft); border-radius: 10px; }
-  .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  /* Long lines wrap so they can be read (report 26 Nov); Home's card limits them with --row-lines. */
+  .text {
+    flex: 1; min-width: 0; padding-block: 6px; text-align: left; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--row-lines, none); line-clamp: var(--row-lines, none); overflow: hidden;
+  }
+  .tagbtn { flex: none; padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; }
+  .tagbtn:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
   button.text { padding: 0; border: none; background: none; font: inherit; cursor: pointer; }
   .muted .text { color: var(--ink-placeholder); }
+  /* Done reads at a glance (report 26 Nov): struck through, and a tick in a filled diamond. */
+  .row:has(.mark.done) .text { text-decoration: line-through; text-decoration-color: var(--line-strong); }
   .cancelled .text { color: var(--ink-placeholder); text-decoration: line-through; }
   .mood .text, .mood .glyph { color: var(--journal-mood); }
   .focused { flex: none; color: var(--accent-sky-deep); white-space: nowrap; }
@@ -128,6 +142,7 @@
 
   /* The task diamond: outline = open, filled = done. */
   .shape {
+    position: relative;
     width: 9px;
     height: 9px;
     transform: rotate(45deg);
@@ -136,11 +151,16 @@
     transition: background var(--motion-fast), border-color var(--motion-fast);
   }
   button.mark:hover .shape { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
-  .done .shape { background: var(--line-strong); border-color: var(--line-strong); }
+  .done .shape { width: 14px; height: 14px; background: var(--accent-sky); border-color: var(--accent-sky); border-radius: 3px; }
+  .done .shape::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 7px; margin: -5px 0 0 -2px;
+    border: solid var(--ink-on-fill); border-width: 0 2px 2px 0; transform: rotate(0deg);
+  }
 
   /* Top 3: a bigger sky diamond with the number inside. */
   .ranked .shape { width: 15px; height: 15px; border-color: var(--accent-sky); background: var(--accent-sky); border-radius: 3px; }
-  .ranked.done .shape { background: var(--line-strong); border-color: var(--line-strong); }
+  .ranked.done .shape { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .ranked.done .number { display: none; }
   .number { position: absolute; color: var(--ink-on-fill); font: 500 12px/1 var(--font-text); }
 
   .time { flex: none; min-width: 44px; white-space: nowrap; text-align: center; padding: 2px 6px; font-size: 12px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; }

@@ -20,7 +20,9 @@
     const z = stageZoom();
     const anchor = node.parentElement!.getBoundingClientRect();
     node.style.position = 'fixed';
-    node.style.right = `${(window.innerWidth - anchor.right) / z + 8}px`;
+    // Right-aligned to its anchor, unless that runs off the left edge: then left-aligned.
+    if (anchor.right / z - 8 - node.offsetWidth < 8) node.style.left = `${Math.max(8, anchor.left / z)}px`;
+    else node.style.right = `${(window.innerWidth - anchor.right) / z + 8}px`;
     const height = node.offsetHeight;
     const below = anchor.bottom / z + 4;
     node.style.top = `${below + height > window.innerHeight / z - 16 ? Math.max(16, anchor.top / z - height - 4) : below}px`;

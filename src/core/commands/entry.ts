@@ -28,7 +28,10 @@ const done: Command<At> = {
           if (entry.mark !== 'task') return;
           if (entry.state === 'open') {
             entry.state = 'done';
-            entry.loggedAt = fileTime(ctx.now());
+            // The time it was finished, only when that is today: ticking an old day's line now
+            // would stamp today's clock on it (report 26 Nov, filling in past days).
+            if (date === ctx.today()) entry.loggedAt = fileTime(ctx.now());
+            else delete entry.loggedAt;
             said = `✓ Done · ${entry.text}`;
           } else if (entry.state === 'done') {
             entry.state = 'open';
@@ -85,6 +88,36 @@ const setTag: Command<At & { tag: string }> = {
   },
 };
 
+/**
+ * Change what a line is: task, event, note or mood (report 26 Nov: "how do I set this up as
+ * event/task/notes/mood"). A task keeps done/cancelled only as a task; a mood has no tag.
+ */
+const setMark: Command<At & { mark: Mark }> = {
+  name: 'entry.setMark',
+  title: 'Change the kind of line',
+  async run(ctx, { date, id, mark }) {
+    let said = '';
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) =>
+        updateEntry(doc, id, (entry) => {
+          if (entry.mark === mark || entry.mark === 'focus' || mark === 'focus') return;
+          entry.mark = mark;
+          if (mark !== 'task') entry.state = 'open';
+          if (mark !== 'event') { delete entry.time; delete entry.endTime; }
+          if (mark === 'mood') delete entry.tag;
+          else entry.tag ??= 'me';
+          said = `${({ task: 'Task', event: 'Event', note: 'Note', mood: 'Mood' } as Record<string, string>)[mark]} · ${entry.text}`;
+        }),
+      );
+    });
+    return { undo, toast: undo && said ? said : undefined };
+  },
+  async log({ date, id, mark }, { find }) {
+    const e = await find(date, id);
+    return e && { kind: 'edited', item: e.text, detail: mark, where: date, tag: e.tag, matters: false };
+  },
+};
+
 interface AddParams {
   /** The page the line was typed on. */
   date: Place;
@@ -114,9 +147,6 @@ const add: Command<AddParams> = {
     const { entry } = draft;
     if (!entry.text) return {};
     entry.id = newId();
-    // Notes and moods remember when they were written; the Timeline needs it.
-    if (entry.mark === 'note' || entry.mark === 'mood') entry.loggedAt = fileTime(ctx.now());
-
     const day = draft.date ?? params.day;
     const month = draft.month ?? params.month ?? (kind === 'future' ? nextMonth(today) : undefined);
     const target = day
@@ -124,6 +154,10 @@ const add: Command<AddParams> = {
       : month && kind !== 'day'
         ? monthTarget(month, today)
         : { place: params.date, section: mainSection(params.date) };
+
+    // Notes and moods remember when they were written (the Timeline needs it), but only on
+    // today's page: a line written now into an old day has no time of its own (report 26 Nov).
+    if ((entry.mark === 'note' || entry.mark === 'mood') && target.place === today) entry.loggedAt = fileTime(ctx.now());
 
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, target.place, (doc) => putInSection(doc, target.section, [entryLine(entry)]));
@@ -204,4 +238,4 @@ const archive: Command<At> = {
   },
 };
 
-export const entryCommands: Command[] = [add, done, cancel, setTag, edit, archive];
+export const entryCommands: Command[] = [add, done, cancel, setTag, setMark, edit, archive];

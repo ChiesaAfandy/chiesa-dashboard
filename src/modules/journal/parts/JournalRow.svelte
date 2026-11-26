@@ -8,7 +8,7 @@
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
   import { hasTop3, kindOf, type Place } from '../../../core/places';
-  import { offerMenu, type ContextItem } from '../../../ui/contextItems';
+  import { offerMenu, type ContextItem, type Offered } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
   import ActionDiamond from './ActionDiamond.svelte';
   import { focusedLabel, focusedUnder } from './focused';
@@ -65,16 +65,21 @@
   /** Right-click on the line: what you can do with it, in words, before the usual menu. */
   function oncontextmenu() {
     if (entry.mark === 'focus') return;
-    const items: Array<ContextItem | false> = [
+    const KINDS = [['task', 'Task'], ['event', 'Event'], ['note', 'Note'], ['mood', 'Mood']] as const;
+    const items: Array<Offered | false> = [
       canDone && { icon: entry.state === 'done' ? 'arrow-counter-clockwise' : 'check', label: entry.state === 'done' ? 'Not done' : 'Done', keys: 'Space', run: () => void ctx.run('entry.done', at) },
       canTop3 && { icon: 'number-circle-one', label: inTop3 ? 'Take out of Top 3' : 'Make Top 3', keys: 'T', run: toTop3 },
       canMove && { icon: 'arrow-right', label: kindOf(date) === 'someday' ? 'Plan it…' : 'Move to…', keys: 'M', run: () => (pop = 'move') },
       canTag && { icon: 'hash', label: 'Tag…', keys: '#', run: () => (pop = 'tag') },
       { icon: 'pencil-simple', label: 'Edit', keys: 'E', run: () => onedit(true) },
+      'line',
+      // Change what the line is (report 26 Nov).
+      ...KINDS.filter(([k]) => k !== entry.mark).map(([k, name]): ContextItem => ({ icon: 'swap', label: `Make it ${k === 'event' ? 'an' : 'a'} ${name.toLowerCase()}`, run: () => void ctx.run('entry.setMark', { ...at, mark: k }) })),
+      'line',
       canCancel && { icon: 'x', label: entry.state === 'cancelled' ? 'Bring back' : 'Cancel', run: () => void ctx.run('entry.cancel', at) },
       { icon: 'archive', label: 'Archive', run: () => void ctx.run('entry.archive', at) },
     ];
-    offerMenu(items.filter((i): i is ContextItem => !!i));
+    offerMenu(items.filter((i): i is Offered => !!i));
   }
 
   function step(from: HTMLElement, by: number) {
@@ -109,7 +114,7 @@
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div class="wrap" class:holding={pop} data-row data-id={entry.id} tabindex="0" {onkeydown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} {oncontextmenu} role="listitem">
-    <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)}>
+    <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
       {#snippet actions()}
         {#if planLink && openTask}<button class="plan label-s" tabindex="-1" onclick={(e) => { e.stopPropagation(); pop = 'move'; }}>plan it</button>{/if}
         {#if entry.mark !== 'focus'}

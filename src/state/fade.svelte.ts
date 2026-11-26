@@ -15,7 +15,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let resting: ReturnType<typeof setTimeout> | undefined;
 
 export function fadeAway(): void {
-  if (!ui.overlay || ui.hidden || !device.fadeBehind) return;
+  // A full page stays: you opened it to work in it (report 26 Nov). Clicks still go behind.
+  if (!ui.overlay || ui.hidden || !device.fadeBehind || ui.book) return;
   if (!ui.faded) pauseHits('ambient');
   ui.faded = true;
   clearTimeout(timer);

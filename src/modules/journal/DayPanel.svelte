@@ -69,7 +69,7 @@
 
   <ScrollArea>
     {#if empty}
-      <EmptyCard text={date < ctx.today ? 'Nothing was logged this day.' : 'A fresh page. Write the first line below.'} />
+      <EmptyCard text={date < ctx.today ? 'Nothing was logged this day.' : 'Nothing logged yet.'} />
     {:else}
       <div data-rows role="list">
         {#if topRows.length}

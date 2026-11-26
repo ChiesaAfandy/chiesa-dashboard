@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.2 · not released yet
+From the first evening of filling in old days (reports 26 Nov).
+### Fixed
+- No grey flash when a sheet opens or changes size in overlay mode.
+- A full page no longer steps back when you click the app behind.
+- The window stays above the taskbar on every monitor.
+- Undo on the toast is readable in dark mode.
+- Lines written into an old day don't get today's clock time; ticking an old day's task doesn't either.
+- Right-click → **Report this…** is always the first item again (a quick right-click once archived a line).
+### Changed
+- **‹ › on every Book page,** also on today and this month, so older days and months are one click away; the week row has its own ‹ › for a week at a time.
+- **The add line is compact:** one key for the kind of line (Task, Event, Note, Mood) with a small menu, a **time picker** (makes it an event) and a **tag picker**. Typing still works as before.
+- **Done tasks are clear:** a ticked sky diamond and the words struck through.
+- **Long lines wrap** so you can read them (the Today card keeps one line each).
+- **Click a line's tag** to change it.
+- **Right-click a line → Make it a task / an event / a note / a mood.**
+- Future offers task, event and note.
+- Fewer hint lines: "Nothing logged yet" instead of instructions.
+
 ## 1.1.1 · 26 Nov 2026
 
 Fixes from the first days of use, and two new things. Your journal files and settings carry over as they are.

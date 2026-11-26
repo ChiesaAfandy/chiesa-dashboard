@@ -41,7 +41,8 @@
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
   button {
     padding: 2px 12px;
-    color: var(--accent-sky-soft);
+    color: var(--ink-on-fill); /* white on the navy pill in both themes (report 26 Nov: the dark sky-soft was unreadable) */
+    font-weight: 700;
     background: transparent;
     border: 1px solid var(--accent-sky);
     border-radius: 12px;

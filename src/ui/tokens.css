@@ -316,7 +316,16 @@ button, input { font: inherit; color: inherit; }
   object-position: top left;
   overflow: clip;
 }
-::view-transition-old(*) { animation: 90ms ease-in both level-out; }
-::view-transition-new(*) { animation: 200ms ease-out 60ms both level-in; }
+/* No cross-fade of the whole screen: in the transparent overlay window two half-faded
+   snapshots let the game behind show through, a grey flash (report 26 Nov "flicker when
+   opening"). The page swaps at once; only the frame that changes level moves. */
+/* The moving frame: old and new fade over the same time and add up to full (plus-lighter),
+   so the frame never turns see-through halfway. */
+::view-transition-image-pair(*) { isolation: isolate; }
+::view-transition-old(*) { animation: 160ms ease-out both level-out; mix-blend-mode: plus-lighter; }
+::view-transition-new(*) { animation: 160ms ease-out both level-in; mix-blend-mode: plus-lighter; }
+/* A name beats *, so the whole screen just swaps. */
+::view-transition-old(root) { animation: none; opacity: 0; }
+::view-transition-new(root) { animation: none; opacity: 1; }
 @keyframes level-out { to { opacity: 0; } }
 @keyframes level-in { from { opacity: 0; } }

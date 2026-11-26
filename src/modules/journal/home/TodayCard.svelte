@@ -55,7 +55,7 @@
       {/each}
     </div>
   {:else}
-    <p class="empty body-s">{count.logged ? 'No Top 3 yet. Hover a line and press T to put it here.' : 'Nothing here yet. Press + or Ctrl+Alt+. and write your first line.'}</p>
+    <p class="empty body-s">{count.logged ? 'No Top 3 yet.' : 'Nothing logged yet.'}</p>
   {/if}
 
   <div class="foot">
@@ -66,6 +66,8 @@
 
 
 <style>
+  /* One line per Top 3 row on the card; the sheet and the Book show the whole line. */
+  .card { --row-lines: 1; }
   /* A clickable card answers the mouse (audit I8). */
   .card { transition: box-shadow var(--motion-fast); }
   .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */

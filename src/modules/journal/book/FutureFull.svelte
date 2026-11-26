@@ -73,7 +73,7 @@
         <div class="pills">
           {#each ahead.slice(0, 4) as m}<button class:on={chosen === m} onclick={() => (target = m)}>{name(m)}</button>{/each}
         </div>
-        <OpenLine today={ctx.today} marks={['task']} months target={monthName(chosen, ctx.today)} placeholder="plan for a later month…"
+        <OpenLine today={ctx.today} marks={['task', 'event', 'note']} months target={monthName(chosen, ctx.today)} placeholder="plan for a later month…"
           onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: 'future', mark, text, ignoreDate, month: chosen, day })} />
       {/snippet}
     </ScrollArea>

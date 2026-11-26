@@ -557,3 +557,16 @@ S1/S2 (approved): `ctx.peek(module, page, date, highlight)` with `ui.sheetDay` /
 - No Figma round: one more key in an existing row, same part and pattern as Overlay; checked on screenshots.
 - Version 1.1.1 (package.json, tauri.conf.json, Cargo.toml), CHANGELOG dated.
 - Checked: type check, 139 tests, cargo check, layout check, the visual pass (home, settings, help, context menu, monitor-main, overlay-hidden). Not checkable here: the real move between monitors (release check 12a).
+
+## 26 Nov · 1.1.2 batch from the first evening of use (12 reports, filling in old days)
+- Flicker: the view transition faded the whole screen out and in at offset times; in the transparent overlay window that showed the game through (a grey flash, seen in the 17.37 video). Now the root swaps at once and only the moving frame cross-fades, both images over the same 160 ms with plus-lighter.
+- `fadeAway` skips while a full page (`ui.book`) is open. `placement::fill` uses the monitor's work area (above the taskbar).
+- Toast Undo: white text on navy in both themes.
+- `entry.add`: notes and moods get `@hh.mm` only when written to today's page; `entry.done` stamps only on today. New command `entry.setMark` (task / event / note / mood), offered in the line's right-click menu.
+- Right-click menu: Report this… first, then the line's items (with dividers: Done… Edit | Make it… | Cancel, Archive), then the general ones. `offerMenu` takes `'line'` dividers.
+- BookHead always shows ‹ › (Today / This month only when away); Day's week row has ‹ › and "Week of 9 Nov".
+- Row: text wraps (`--row-lines`, the Today card sets 1); done = sky diamond with a tick + strike-through; `ontag` makes the tag a button (TagPicker).
+- OpenLine: one kind key + menu (Tab still cycles), a time picker (hours follow 12/24 h, then :00 :15 :30 :45) and a tag picker (`ui/tagList.ts`); the pickers write "15.00 …" and "#tag" into the line on save. Future offers task, event, note. Popover left-aligns when right-aligning would run off the left edge.
+- Hint lines removed from the Today card, the Day page and Month.
+- Not done here (need a design round): an Intentions page; the report manager; the Settings look.
+- Checked: type check, 139 tests, cargo check, layout check, a click-through of the Book Day page in light and dark (add, tick, kind menu, time and tag pickers, right-click menu, week ‹, Month ‹ ›), the visual pass for the touched scenes. Not checkable here: the flicker fix and the taskbar fit (Windows only).

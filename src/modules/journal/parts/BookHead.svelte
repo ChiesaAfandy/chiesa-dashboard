@@ -1,6 +1,7 @@
 <script lang="ts">
-  // The top of a left page in the Book: the ribbon (with ‹ · › chips beside it
-  // when you are away from today or this month), the heading and its meta.
+  // The top of a left page in the Book: the ribbon with ‹ · › chips beside it, the heading
+  // and its meta. ‹ › always show (report 26 Nov: on today and this month there was no way
+  // back to fill in older days); "Today" / "This month" only when you're away.
   import Ribbon from './Ribbon.svelte';
 
   let { tag, title, meta = '', tone = 'ink', nav }: {
@@ -15,10 +16,10 @@
 <div class="head">
   <div class="row">
     <Ribbon label={tag} {tone} />
-    {#if nav && !nav.atHome}
+    {#if nav}
       <nav aria-label="Before and after">
         <button onclick={nav.back}>‹ {nav.backLabel}</button>
-        <button onclick={nav.home}>{nav.homeLabel}</button>
+        {#if !nav.atHome}<button onclick={nav.home}>{nav.homeLabel}</button>{/if}
         <button onclick={nav.next}>{nav.nextLabel} ›</button>
       </nav>
     {/if}

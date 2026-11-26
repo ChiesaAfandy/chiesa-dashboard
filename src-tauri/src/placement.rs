@@ -38,11 +38,13 @@ fn target(window: &WebviewWindow, main: bool) -> Option<Monitor> {
     pick.or(monitors.first()).cloned()
 }
 
-/// Fills the monitor the dashboard belongs on right now.
+/// Fills the monitor the dashboard belongs on right now, above the taskbar
+/// (its work area: report 26 Nov, the clock sat under the taskbar on the main monitor).
 pub fn fill(window: &WebviewWindow) {
     if let Some(monitor) = target(window, on_main(window.app_handle())) {
-        let _ = window.set_position(*monitor.position());
-        let _ = window.set_size(*monitor.size());
+        let area = monitor.work_area();
+        let _ = window.set_position(area.position);
+        let _ = window.set_size(area.size);
     }
 }
 

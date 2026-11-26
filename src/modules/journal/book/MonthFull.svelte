@@ -85,13 +85,13 @@
         {#each top as { entry } (entry.id)}
           <JournalRow {entry} date={place} {ctx} rank={rankOf(entry.id)} inTop3={rankOf(entry.id) !== undefined} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
         {:else}
-          <p class="nothing">No Top 3 for the month yet. Hover a line in Also this month and press T.</p>
+          <p class="nothing">No Top 3 for the month yet.</p>
         {/each}
         <Section title="Also this month" />
         {#each also as { entry } (entry.id)}
           <JournalRow {entry} date={place} {ctx} {slots} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
         {:else}
-          <p class="nothing">Nothing yet. Write it on the left without picking a date.</p>
+          <p class="nothing">Nothing yet.</p>
         {/each}
         {#if waiting.length}
           <Section title="From the Future log" />
