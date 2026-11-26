@@ -19,31 +19,33 @@
   } = $props();
 
   const kind = $derived(kindOf(from));
-  const start = $derived(kind === 'day' && from > today ? from : today);
+  // A line on a day moves relative to *that* day (report 26 Nov: from 3 Oct, "the next day" is 4 Oct,
+  // not tomorrow, and "4 oct" means this year's).
+  const start = $derived(kind === 'day' ? from : today);
   const days = $derived(Array.from({ length: kind === 'day' ? 6 : 4 }, (_, i) => addDays(start, i + 1)));
   const thisMonth = $derived(today.slice(0, 7));
   const months = $derived.by(() => {
     if (!laterToo) return [];
-    if (kind === 'day') return [nextMonth(today)];
+    if (kind === 'day') return [nextMonth(from > today ? from : today)];
     const list = [thisMonth];
     while (list.length < 6) list.push(nextMonth(`${list.at(-1)}-01`));
     return list;
   });
   let typed = $state('');
-  const typedDate = $derived(findDate(typed.trim(), today)?.date);
+  const typedDate = $derived(findDate(typed.trim(), start)?.date);
 
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Enter' && typedDate) onpick(typedDate);
   }
-  const dayName = (day: string, i: number) => (i === 0 && start === today ? 'Tomorrow' : shortDate(day).split(' ')[0]);
+  const dayName = (day: string, i: number) => (day === addDays(today, 1) ? 'Tomorrow' : i === 0 ? 'Next day' : shortDate(day).split(' ')[0]);
 </script>
 
 <Popover title={kind === 'someday' ? 'Plan it' : 'Move to'} {onclose} width={260}>
-  {#if kind !== 'day' || from < today}
+  {#if kind !== 'day' || from !== today}
     <button class="option" onclick={() => onpick(today)}>Today <span>{shortDate(today)}</span></button>
   {/if}
   {#each days as day, i}
-    <button class="option" onclick={() => onpick(day)}>{dayName(day, i)} <span>{shortDate(day)}</span></button>
+    <button class="option" onclick={() => onpick(day)}>{dayName(day, i)} <span>{shortDate(day, today)}</span></button>
   {/each}
   {#if months.length}
     <hr />
@@ -59,7 +61,7 @@
   {/if}
   <hr />
   <input class="body-s" placeholder="type a day: fri, 21 nov…" bind:value={typed} {onkeydown} />
-  {#if typedDate}<p class="hint label-s">Enter → {shortDate(typedDate)}</p>{/if}
+  {#if typedDate}<p class="hint label-s">Enter → {shortDate(typedDate, today)}</p>{/if}
 </Popover>
 
 <style>

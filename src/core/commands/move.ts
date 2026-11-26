@@ -99,4 +99,57 @@ const move: Command<{ date: Place; id: string; to: string }> = {
   },
 };
 
-export const moveCommands: Command[] = [move];
+/** The place a moved or scheduled line points to ("2026-12-01", "2026-12", "Someday"). */
+function linkedPlace(link: string, today: string): Place | null {
+  if (isDay(link)) return link;
+  if (link === 'Someday') return 'someday';
+  if (/^\d{4}-\d{2}$/.test(link)) return monthTarget(link, today).place;
+  return null;
+}
+
+/**
+ * Takes a move back (report 26 Nov: "cancel moving"): the copy where it went goes away and the
+ * line here opens again. Only while the copy is still open there; returns false otherwise.
+ */
+export async function unmoveLine(files: Storage, date: Place, id: string, today: string): Promise<boolean> {
+  const original = findEntry(await readPlace(files, date), id)?.entry;
+  if (!original || original.mark !== 'task' || (original.state !== 'moved' && original.state !== 'scheduled') || !original.link) return false;
+  const there = linkedPlace(original.link, today);
+  if (!there) return false;
+  const copy = findEntry(await readPlace(files, there), id)?.entry;
+  if (copy && copy.state !== 'open') throw new Error(`It has changed in ${placeName(there, today)} since; open it there instead.`);
+  if (copy) await editPlace(files, there, (doc) => void takeEntry(doc, id));
+  await editPlace(files, date, (doc) => {
+    updateEntry(doc, id, (entry) => {
+      entry.state = 'open';
+      delete entry.link;
+    });
+  });
+  return true;
+}
+
+const unmove: Command<{ date: Place; id: string }> = {
+  name: 'entry.unmove',
+  title: 'Bring it back',
+  async run(ctx, { date, id }) {
+    const undo = await tracked(ctx, async (files) => {
+      await unmoveLine(files, date, id, ctx.today());
+    });
+    return { undo, toast: undo ? '✓ Brought back' : undefined };
+  },
+};
+
+/** A new date for a line that was already moved: back here first, then to the new place, in one Undo. */
+const redate: Command<{ date: Place; id: string; to: string }> = {
+  name: 'entry.redate',
+  title: 'Move somewhere else',
+  async run(ctx, { date, id, to }) {
+    const undo = await tracked(ctx, async (files) => {
+      await unmoveLine(files, date, id, ctx.today());
+      if (to !== date) await moveLine(files, date, id, to, ctx.today());
+    });
+    return { undo, toast: undo ? '✓ Moved' : undefined };
+  },
+};
+
+export const moveCommands: Command[] = [move, unmove, redate];

@@ -245,3 +245,24 @@ describe('Month start changes a rhythm', () => {
     expect(read(ROUTINES)).toContain('- Walk rhythm:mon,wed,fri #me ^r-walk');
   });
 });
+
+describe('taking a move back (report 26 Nov)', () => {
+  const OCT3 = '2026-10-03';
+  const day = `---\ndate: ${OCT3}\n---\n## Log\n- [ ] Bikin Homeserver #me ^b1k1n0\n`;
+  it('brings it back: the copy goes, the line opens again', async () => {
+    const { registry, read } = setup({ [dayPath(OCT3)]: day });
+    await registry.run('entry.move', { date: OCT3, id: 'b1k1n0', to: '2026-10-04' });
+    expect(read(dayPath('2026-10-04'))).toContain('Bikin Homeserver');
+    await registry.run('entry.unmove', { date: OCT3, id: 'b1k1n0' });
+    expect(read(dayPath(OCT3))).toContain('- [ ] Bikin Homeserver #me ^b1k1n0');
+    expect(read(dayPath('2026-10-04'))).not.toContain('Bikin Homeserver');
+  });
+  it('changes the date in one step', async () => {
+    const { registry, read } = setup({ [dayPath(OCT3)]: day });
+    await registry.run('entry.move', { date: OCT3, id: 'b1k1n0', to: '2027-10-04' });
+    await registry.run('entry.redate', { date: OCT3, id: 'b1k1n0', to: '2026-10-04' });
+    expect(read(dayPath('2027-10-04'))).not.toContain('Bikin Homeserver');
+    expect(read(dayPath('2026-10-04'))).toContain('Bikin Homeserver');
+    expect(read(dayPath(OCT3))).toContain('- [>] Bikin Homeserver #me → [[2026-10-04]]');
+  });
+});

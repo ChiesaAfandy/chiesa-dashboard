@@ -67,9 +67,11 @@ export function nextMonth(iso: string): string {
 }
 
 /** "Fri 21 Nov" */
-export function shortDate(iso: string): string {
+export function shortDate(iso: string, today?: string): string {
   const date = dateOf(iso);
-  return `${date.toLocaleDateString('en-GB', { weekday: 'short' })} ${date.getDate()} ${date.toLocaleDateString('en-GB', { month: 'short' })}`;
+  // Another year says so ("Mon 4 Oct 2027"; report 26 Nov: a move landed a year off without showing it).
+  const year = today && iso.slice(0, 4) !== today.slice(0, 4) ? ` ${iso.slice(0, 4)}` : '';
+  return `${date.toLocaleDateString('en-GB', { weekday: 'short' })} ${date.getDate()} ${date.toLocaleDateString('en-GB', { month: 'short' })}${year}`;
 }
 
 /** "Tuesday 17 November" */

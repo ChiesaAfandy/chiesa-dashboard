@@ -47,7 +47,7 @@
     if (wentLabel) return wentLabel;
     const link = entry.link;
     if (!link || (entry.state !== 'moved' && entry.state !== 'scheduled')) return '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(link)) return `→ ${shortDate(link)}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(link)) return `→ ${shortDate(link, today)}`;
     if (/^\d{4}-\d{2}$/.test(link)) return `→ ${monthName(link, today || link)}`;
     return `→ ${link}`;
   });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 · 26 Nov 2026 (hotfix: moving)
+- **Moving counts from the line's own day:** on a past (or future) day, "Next day" is the day after it, the next days follow it, and a typed "4 oct" means that year's 4 October. Before, it counted from today, so a move from 3 Oct to "4 Oct" landed in 2027.
+- **Dates in another year say the year** ("→ Mon 4 Oct 2027").
+- **Take a move back or change its date:** a moved line (› → Tue 1 Dec) shows **Bring back** (the copy goes, the line opens here again) and **Change date…** (a new day or month in one step, one Undo); both in the right-click menu too. A moved line no longer offers Done.
+
 ## 1.1.3 · 26 Nov 2026 (hotfix)
 - **Fills any monitor:** on a screen that isn't 16:9 (2560 × 1440 above the taskbar) the dashboard covers the whole window instead of leaving a strip; things on the right stay at the right edge, the centre stays centred.
 - **Future walks a quarter at a time:** ‹ › beside the ribbon (Now comes back); months that have started show their month plan, and the month pills let you write into any shown month, past ones too.

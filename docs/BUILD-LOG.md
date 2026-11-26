@@ -3,6 +3,12 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 26 Nov · 1.1.4 hotfix: moving (three reports while filling in October)
+- `MovePicker`: days, "Next day" and typed dates count from the line's own day (`start = from` on a day page); "Today" offered on any other day.
+- `shortDate(iso, today?)` adds the year when it differs (Row's "→" label, MovePicker).
+- `move.ts`: `unmoveLine` (copy removed while still open, the original reopens; refuses with a reason if the copy changed), commands `entry.unmove` (Bring back) and `entry.redate` (back, then move, one Undo). `JournalRow`: Bring back · Change date… for moved/scheduled lines; Done only for open or done tasks.
+- Checked: `npm run check` (144 tests, 2 new), click-through on a past day: Move to (Next day = the day after), Bring back, screenshots.
+
 ## 26 Nov · 1.1.3 hotfix (three reports right after installing 1.1.2)
 - Any monitor: `App.svelte` grows the stage to the window's shape (`stage.w = max(1920, w / fit)`), sets `--stage-shift`; `--zone-centre-left` and the Book's right column add it. Right-pinned parts already use `right:`.
 - Future full page: `quarter` offset with BookHead ‹ › Now; started months show their month plan (`monthTop3` + `monthAlso`, rows on `month:YYYY-MM`); pills cover the five shown months; `entry.add` already routes a started month to its plan.

@@ -49,6 +49,9 @@
   const focused = $derived(entry.mark === 'task' ? focusedLabel(focusedUnder(ctx.day(date) ?? ctx.page(date), entry.id)) : '');
   const openTask = $derived(entry.mark === 'task' && entry.state === 'open');
   const canMove = $derived(openTask || ((entry.mark === 'event' || entry.mark === 'note') && kindOf(date) !== 'someday'));
+  /** A task already moved or scheduled from here: it can come back, or go somewhere else instead. */
+  const wasMoved = $derived(entry.mark === 'task' && (entry.state === 'moved' || entry.state === 'scheduled') && !!entry.link);
+  const unmove = () => void ctx.run('entry.unmove', at);
   const top3Here = $derived(hasTop3(date));
   const canCancel = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'cancelled'));
 
@@ -58,7 +61,7 @@
 
   const canTag = $derived(entry.mark !== 'mood' && entry.mark !== 'focus');
   const canTop3 = $derived(top3Here && (openTask || inTop3));
-  const canDone = $derived(entry.mark === 'task' && entry.state !== 'cancelled');
+  const canDone = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done'));
   const canNest = $derived(entry.mark === 'note' || entry.mark === 'mood');
   const selected = $derived(!!entry.id && selection.id === entry.id);
   const shift = (by: -1 | 1) => void ctx.run('entry.shift', { ...at, by });
@@ -72,6 +75,8 @@
       canDone && { icon: entry.state === 'done' ? 'arrow-counter-clockwise' : 'check', label: entry.state === 'done' ? 'Not done' : 'Done', keys: 'Space', run: () => void ctx.run('entry.done', at) },
       canTop3 && { icon: 'number-circle-one', label: inTop3 ? 'Not a priority' : 'Make it a priority', keys: 'T', run: toTop3 },
       canMove && { icon: 'arrow-right', label: kindOf(date) === 'someday' ? 'Plan it…' : 'Move to…', keys: 'M', run: () => (pop = 'move') },
+      wasMoved && { icon: 'arrow-counter-clockwise', label: 'Bring it back here', run: unmove },
+      wasMoved && { icon: 'arrow-right', label: 'Move somewhere else…', keys: 'M', run: () => (pop = 'move') },
       canTag && { icon: 'hash', label: 'Tag…', keys: '#', run: () => (pop = 'tag') },
       { icon: 'pencil-simple', label: 'Edit', keys: 'E', run: () => onedit(true) },
       'line',
@@ -164,7 +169,7 @@
     else if (key === ' ') void ctx.run('entry.done', at);
     else if (key === 'e' || key === 'enter') onedit(true);
     else if (key === 't' && top3Here && (openTask || inTop3)) toTop3();
-    else if (key === 'm' && canMove) pop = 'move';
+    else if (key === 'm' && (canMove || wasMoved)) pop = 'move';
     else if (key === '#' && canTag) pop = 'tag';
     else return;
     event.preventDefault();
@@ -198,6 +203,10 @@
         {#if canTop3}
           <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title={inTop3 ? 'Not a priority (T)' : 'Make it a priority (T)'} onclick={toTop3}><Icon name="number-circle-one" size={13} weight="bold" />Priority</button>
         {/if}
+        {#if wasMoved}
+          <button class="word label-s" tabindex="-1" title="Take the move back: it opens here again" onclick={unmove}><Icon name="arrow-counter-clockwise" size={13} weight="bold" />Bring back</button>
+          <button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="Another day or month instead (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />Change date…</button>
+        {/if}
         {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
         <span class="gap"></span>
         <ActionDiamond icon="arrow-up" title="Move up (Alt+↑)" onclick={() => shift(-1)} />
@@ -213,8 +222,8 @@
     {/if}
 
     {#if pop === 'move'}
-      <MovePicker from={date} today={ctx.today} laterToo={openTask} onclose={() => (pop = null)}
-        onpick={(to) => { pop = null; void ctx.run('entry.move', { ...at, to }); }} />
+      <MovePicker from={date} today={ctx.today} laterToo={openTask || wasMoved} onclose={() => (pop = null)}
+        onpick={(to) => { pop = null; void ctx.run(wasMoved ? 'entry.redate' : 'entry.move', { ...at, to }); }} />
     {:else if pop === 'tag'}
       <TagPicker tags={ctx.tags} current={entry.tag} onclose={() => (pop = null)}
         onpick={(tag) => { pop = null; void ctx.run('entry.setTag', { ...at, tag }); }} />
