@@ -1,9 +1,9 @@
-// Top 3: at most three tasks per day (and per month on the Month page) that matter most. Moving or cancelling
-// one frees its slot; a fourth asks which one to replace. A Top 3 task is only marked (`- [ ] * …`):
-// it keeps its place in the log (report 26 Nov).
+// Priority: any number of tasks per day (and per month) can be marked (`- [ ] * …`, the bullet-journal sign);
+// they keep their place in the log and are numbered in order. The Top 3 is simply the first three
+// (reports 26 Nov: the log reads like a book; sometimes more than three things matter).
 
 import { findEntry, putInSection, takeEntry, updateEntry, type Doc } from '../../../core/format/doc';
-import { isInTop3, liftTop3, top3Slots } from '../../../core/format/day';
+import { isInTop3, liftTop3 } from '../../../core/format/day';
 import { editPlace, mainSection, type Place } from '../../../core/places';
 import type { Command } from '../../../core/commands/registry';
 import { tracked } from '../../../core/commands/track';
@@ -20,14 +20,13 @@ function unmark(doc: Doc, date: Place, id: string) {
 
 const add: Command<At> = {
   name: 'top3.add',
-  title: 'Put in Top 3',
+  title: 'Make it a priority',
   async run(ctx, { date, id }) {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) => {
         liftTop3(doc, mainSection(date)); // an old file: its Top 3 goes back into the list, marked
         const found = findEntry(doc, id);
         if (!found || found.entry.mark !== 'task' || found.entry.state !== 'open' || isInTop3(doc, id)) return;
-        if (top3Slots(doc).length >= 3) throw new Error('Top 3 is full. Replace one instead.');
         mark(doc, id, true);
       });
     });
@@ -60,7 +59,7 @@ const replace: Command<At & { replaceId: string }> = {
 
 const remove: Command<At> = {
   name: 'top3.remove',
-  title: 'Take out of Top 3',
+  title: 'Not a priority',
   async run(ctx, { date, id }) {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) => {

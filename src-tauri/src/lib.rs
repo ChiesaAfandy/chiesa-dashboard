@@ -144,6 +144,9 @@ pub fn run() {
             report::report_open,
             report::report_save,
             report::report_recent_recording,
+            report::report_files,
+            report::report_write,
+            report::report_shot,
             report::report_discard
         ])
         .setup(|app| {

@@ -12,7 +12,7 @@
   $effect(() => {
     void ctx.ensurePage(place);
   });
-  const slots = $derived(ctx.page(place) ? top3Slots(ctx.page(place)!) : []);
+  const slots = $derived(ctx.page(place) ? top3Slots(ctx.page(place)!).slice(0, 3) : []);
   let next = $state<DateItem | undefined>();
   $effect(() => {
     void ctx.version;

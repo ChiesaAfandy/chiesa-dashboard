@@ -112,11 +112,10 @@ describe('moving between pages', () => {
 });
 
 describe('Top 3 of the month', () => {
-  it('works like the day: three slots, marked where they are', async () => {
+  it('works like the day: marked where they are', async () => {
     const lines = ['a1', 'b2', 'c3', 'd4'].map((id) => `- [ ] Task ${id} #me ^${id}xxxx`).join('\n');
     const { registry, read } = setup({ [MONTH]: `${newPlaceText('month:2026-11')}`.replace('## Also this month\n', `## Also this month\n${lines}\n`) });
     for (const id of ['a1', 'b2', 'c3']) await registry.run('top3.add', { date: 'month:2026-11', id: `${id}xxxx` });
-    await expect(registry.run('top3.add', { date: 'month:2026-11', id: 'd4xxxx' })).rejects.toThrow('full');
     await registry.run('top3.remove', { date: 'month:2026-11', id: 'a1xxxx' });
     expect(read(MONTH)).toMatch(/## Also this month\n- \[ \] Task a1 #me \^a1xxxx\n- \[ \] \* Task b2 #me \^b2xxxx\n- \[ \] \* Task c3/);
   });

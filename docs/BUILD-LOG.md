@@ -3,6 +3,14 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 26 Nov · The rest of 1.1.2 (built straight away, Chiesa's call)
+- Priority: `top3.add` has no limit; the Top 3 is `top3Slots(doc).slice(0, 3)` (Today card, widgets); `Top3Full` removed; the button and menu say Priority.
+- Intentions: an Intentions page was built, then taken out at Chiesa's word ("one input that only shows on Home"); now a Settings row like Reminder lines (`settings.intentions`). New day files no longer copy the day's intention, so edits show on Home at once (Close the day still writes one when you pick it).
+- Reports: `report_files` / `report_write` / `report_shot` in `report.rs` (only REPORTS.md and done/*.md; a Rust test), `features/tools/reportList.ts` (parse, tick, edit, take, add, export; 2 tests), `ReportsPanel.svelte` (centre tool), opened from Help, Settings, Ctrl+K.
+- Settings: a rail of sections (click scrolls, scrolling lights the current one) and a card per section, module sections included.
+- Interaction pass: scripted walk (card row → sheet, pick a line, Esc lets go first, click outside closes); nothing new fights. Report 21 Nov stays open for what still does.
+- Checked: `npm run check:all`, screenshots light + dark of the Reports panel (list, editing, done tab), Settings (top and middle), Intentions row.
+
 ## 26 Nov · Line rows (no Figma, Chiesa's call)
 - Built: picked-line action bar (`parts/selected.svelte.ts`, `JournalRow`), `entry.shift` / `entry.place` / `entry.nest` (core `doc.ts`: `shiftEntry`, `placeEntry`, `nestEntry`), Top 3 as a `*` mark (`model.top`, `format/entry.ts`, `day.ts` `top3` / `dayLines` / `liftTop3`, `top3` commands, close-day picks), one log on Day page, Day sheet and peek.
 - Checked: `npm run check` (141 tests, 2 new), screenshots light + dark of a picked line, Alt+↓, a drag with a nested note, Top 3 in place, the Day sheet.

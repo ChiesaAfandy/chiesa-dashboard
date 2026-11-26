@@ -29,6 +29,8 @@ export function commands(): Command[] {
       run: () => ctx.open('tools', 'search') },
     { id: 'undo', name: 'Undo the last change', icon: 'arrow-counter-clockwise', keys: 'Ctrl+Z', group: 'On the dashboard', words: 'back revert',
       run: () => void undoLast() },
+    { id: 'reports', name: 'See reports', icon: 'list-checks', group: 'On the dashboard', words: 'bugs ideas feedback list export tick',
+      run: () => ctx.open('tools', 'reports') },
     { id: 'help', name: 'Help and shortcuts', icon: 'question', keys: '?', group: 'On the dashboard', menu: 32, words: 'keys keyboard how',
       run: () => ctx.open('tools', 'keys') },
     { id: 'overlay', name: 'Overlay mode', icon: 'stack', group: 'On the dashboard', menu: 20, on: ui.overlay, words: 'float on top game click through',

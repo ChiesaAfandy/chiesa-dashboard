@@ -406,3 +406,71 @@ pub fn report_discard(shot: Option<String>) {
         }
     }
 }
+
+// ── The report manager (Tools → Reports, report 19 Nov) ─────────────────────────────
+
+/// One Markdown file of reports: REPORTS.md (open) or one under done/ (finished ones, by month).
+#[derive(serde::Serialize)]
+pub struct ReportFile {
+    /// Relative to the reports folder: "REPORTS.md", "done/2026-11.md".
+    name: String,
+    text: String,
+}
+
+/// Only REPORTS.md and Markdown files directly under done/ can be read or written here.
+fn report_path(folder: &Path, name: &str) -> Result<PathBuf, String> {
+    let ok = name == "REPORTS.md"
+        || (name.starts_with("done/") && name.ends_with(".md") && !name[5..].contains(['/', '\\']) && !name.contains(".."));
+    if ok { Ok(folder.join(name)) } else { Err(format!("Not a report file: {name}")) }
+}
+
+/// Every report file, for the manager: REPORTS.md first, then done/ newest first.
+#[tauri::command]
+pub fn report_files(folder: Option<String>, vault: Option<String>) -> Vec<ReportFile> {
+    let folder = self::folder(folder, vault);
+    let mut files = vec![ReportFile { name: "REPORTS.md".into(), text: fs::read_to_string(folder.join("REPORTS.md")).unwrap_or_default() }];
+    let mut done: Vec<String> = fs::read_dir(folder.join("done"))
+        .map(|dir| dir.flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|n| n.ends_with(".md")).collect())
+        .unwrap_or_default();
+    done.sort();
+    done.reverse();
+    for name in done {
+        let text = fs::read_to_string(folder.join("done").join(&name)).unwrap_or_default();
+        files.push(ReportFile { name: format!("done/{name}"), text });
+    }
+    files
+}
+
+/// Saves one report file (ticked, edited, archived from or into).
+#[tauri::command]
+pub fn report_write(folder: Option<String>, vault: Option<String>, name: String, text: String) -> Result<(), String> {
+    let folder = self::folder(folder, vault);
+    let path = report_path(&folder, &name)?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(path, text).map_err(|e| e.to_string())
+}
+
+/// Opens a picture or video of a report with its own app.
+#[tauri::command]
+pub fn report_shot(folder: Option<String>, vault: Option<String>, name: String) -> Result<String, String> {
+    if name.contains(['/', '\\']) || name.contains("..") {
+        return Err("Not a report picture".into());
+    }
+    Ok(self::folder(folder, vault).join("shots").join(name).to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod manager_tests {
+    use super::*;
+    #[test]
+    fn only_report_files_can_be_written() {
+        let folder = Path::new("/r");
+        assert!(report_path(folder, "REPORTS.md").is_ok());
+        assert!(report_path(folder, "done/2026-11.md").is_ok());
+        assert!(report_path(folder, "../x.md").is_err());
+        assert!(report_path(folder, "done/../../x.md").is_err());
+        assert!(report_path(folder, "shots/a.png").is_err());
+    }
+}

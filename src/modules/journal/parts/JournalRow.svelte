@@ -3,7 +3,7 @@
   // Hover only lights it; a click picks it, and its buttons appear on their own row under the text
   // (report 26 Nov: buttons on hover were cluttered and finicky). A picked line can be dragged.
   // Right-click: the same in words. Keys on a focused row: ↑ ↓ go · Alt+↑ ↓ move it · Alt+→ ← put under
-  // the line above / bring out · Space done · E or Enter edit · T Top 3 · M move · # tag · Esc let go.
+  // the line above / bring out · Space done · E or Enter edit · T priority · M move · # tag · Esc let go.
   import type { EntryAt } from '../../../core/format/doc';
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
@@ -16,7 +16,6 @@
   import Row from './Row.svelte';
   import RowEdit from './RowEdit.svelte';
   import TagPicker from './TagPicker.svelte';
-  import Top3Full from './Top3Full.svelte';
   import { selection } from './selected.svelte';
 
   let {
@@ -54,9 +53,7 @@
   const canCancel = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'cancelled'));
 
   function toTop3() {
-    if (inTop3) void ctx.run('top3.remove', at);
-    else if (slots.length >= 3) pop = 'top3';
-    else void ctx.run('top3.add', at);
+    void ctx.run(inTop3 ? 'top3.remove' : 'top3.add', at);
   }
 
   const canTag = $derived(entry.mark !== 'mood' && entry.mark !== 'focus');
@@ -73,7 +70,7 @@
     const KINDS = [['task', 'Task'], ['event', 'Event'], ['note', 'Note'], ['mood', 'Mood']] as const;
     const items: Array<Offered | false> = [
       canDone && { icon: entry.state === 'done' ? 'arrow-counter-clockwise' : 'check', label: entry.state === 'done' ? 'Not done' : 'Done', keys: 'Space', run: () => void ctx.run('entry.done', at) },
-      canTop3 && { icon: 'number-circle-one', label: inTop3 ? 'Take out of Top 3' : 'Make Top 3', keys: 'T', run: toTop3 },
+      canTop3 && { icon: 'number-circle-one', label: inTop3 ? 'Not a priority' : 'Make it a priority', keys: 'T', run: toTop3 },
       canMove && { icon: 'arrow-right', label: kindOf(date) === 'someday' ? 'Plan it…' : 'Move to…', keys: 'M', run: () => (pop = 'move') },
       canTag && { icon: 'hash', label: 'Tag…', keys: '#', run: () => (pop = 'tag') },
       { icon: 'pencil-simple', label: 'Edit', keys: 'E', run: () => onedit(true) },
@@ -199,7 +196,7 @@
           <button class="word label-s" class:on={entry.state === 'done'} tabindex="-1" title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => void ctx.run('entry.done', at)}><Icon name={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} size={13} weight="bold" />{entry.state === 'done' ? 'Not done' : 'Done'}</button>
         {/if}
         {#if canTop3}
-          <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title={inTop3 ? 'Take out of Top 3 (T)' : 'Make Top 3 (T)'} onclick={toTop3}><Icon name="number-circle-one" size={13} weight="bold" />Top 3</button>
+          <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title={inTop3 ? 'Not a priority (T)' : 'Make it a priority (T)'} onclick={toTop3}><Icon name="number-circle-one" size={13} weight="bold" />Priority</button>
         {/if}
         {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
         <span class="gap"></span>
@@ -221,9 +218,6 @@
     {:else if pop === 'tag'}
       <TagPicker tags={ctx.tags} current={entry.tag} onclose={() => (pop = null)}
         onpick={(tag) => { pop = null; void ctx.run('entry.setTag', { ...at, tag }); }} />
-    {:else if pop === 'top3'}
-      <Top3Full text={entry.text} {slots} onclose={() => (pop = null)}
-        onpick={(replaceId) => { pop = null; void ctx.run('top3.replace', { ...at, replaceId }); }} />
     {/if}
   </div>
 {/if}

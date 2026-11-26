@@ -8,7 +8,7 @@
   import type { PageProps } from '../../core/modules';
   import { REFERENCE_KEYS, type CommandGroup } from '../../core/commandList';
   import { commands } from '../shell/commands.svelte';
-  import { appVersion, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
+  import { appVersion, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
   import Icon from '../../ui/Icon.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
 
@@ -68,7 +68,7 @@
         <p class="group label-s">Reports and this app</p>
         <div class="actions">
           <button class="btn small" onclick={() => { ctx.close(); void openReportBox(); }}><Icon name="pencil" size={13} />Report a bug or idea</button>
-          <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.list)}>{place?.open ?? 0} open reports</button>
+          <button class="btn small" onclick={() => ctx.open('tools', 'reports')}><Icon name="list-checks" size={13} />{place?.open ?? 0} open reports</button>
           <button class="btn small" onclick={() => ctx.prefs.openFolder('logs')}><Icon name="folder-open" size={13} />Log folder</button>
         </div>
         <p class="version label-s">Chiesa Dashboard {version}</p>

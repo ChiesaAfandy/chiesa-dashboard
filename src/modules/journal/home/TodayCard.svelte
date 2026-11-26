@@ -8,7 +8,7 @@
   // intention as the first line in handwriting, right above the Top 3.
   import { focusedLabel, focusedUnder } from '../parts/focused';
   import type { SlotProps } from '../../../core/modules';
-  import { counts, intention, top3, top3Slots } from '../../../core/format/day';
+  import { counts, intention, top3Slots } from '../../../core/format/day';
   import { dateOf, greeting } from '../../../core/rules/time';
   import { ADD_LINE } from './addLine';
   import Row from '../parts/Row.svelte';
@@ -16,7 +16,8 @@
   let { ctx }: SlotProps = $props();
 
   const doc = $derived(ctx.day(ctx.today));
-  const rows = $derived(doc ? top3(doc) : []);
+  // The Top 3 is the first three priorities still open or done.
+  const rows = $derived(doc ? top3Slots(doc).slice(0, 3) : []);
   const slots = $derived(doc ? top3Slots(doc).map(({ entry }) => entry.id) : []);
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
   const day = $derived(dateOf(ctx.today));

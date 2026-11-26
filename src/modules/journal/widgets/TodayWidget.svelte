@@ -12,7 +12,7 @@
 
   let { ctx }: PageProps = $props();
   const doc = $derived(ctx.day(ctx.today));
-  const slots = $derived(doc ? top3Slots(doc) : []);
+  const slots = $derived(doc ? top3Slots(doc).slice(0, 3) : []);
   const next = $derived(buildTimeline(doc, ctx.now, ctx.clock).find((i) => i.soon));
   const c = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
 </script>

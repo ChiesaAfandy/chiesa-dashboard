@@ -174,22 +174,12 @@ describe('moving', () => {
 });
 
 describe('Top 3', () => {
-  it('is full at three; replace swaps one back to the log', async () => {
+  it('takes any number of priorities; the Top 3 is the first three, in log order', async () => {
     const { registry, doc } = setup();
-    await expect(registry.run('top3.add', { date: DATE, id: 'v1tam1' })).rejects.toThrow('Top 3 is full');
+    await registry.run('top3.add', { date: DATE, id: 'v1tam1' });
+    expect(top3(doc()).map((e) => e.entry.id)).toEqual(['a1b2c3', 'd4e5f6', 'g7h8i9', 'v1tam1']);
     await registry.run('top3.replace', { date: DATE, id: 'v1tam1', replaceId: 'g7h8i9' });
     expect(top3(doc()).map((e) => e.entry.id)).toEqual(['a1b2c3', 'd4e5f6', 'v1tam1']);
-    expect(log(doc()).some((e) => e.entry.id === 'g7h8i9')).toBe(true);
-  });
-  it('a done task still holds its slot; a moved one does not', async () => {
-    const { registry, doc } = setup();
-    await registry.run('entry.done', { date: DATE, id: 'a1b2c3' });
-    await expect(registry.run('top3.add', { date: DATE, id: 'v1tam1' })).rejects.toThrow('full');
-    await registry.run('entry.move', { date: DATE, id: 'a1b2c3', to: TOMORROW }).catch(() => {});
-    await registry.run('entry.done', { date: DATE, id: 'a1b2c3' });
-    await registry.run('entry.move', { date: DATE, id: 'a1b2c3', to: TOMORROW });
-    await registry.run('top3.add', { date: DATE, id: 'v1tam1' });
-    expect(top3(doc()).some((e) => e.entry.id === 'v1tam1')).toBe(true);
   });
   it('remove puts it back in the log', async () => {
     const { registry, doc } = setup();

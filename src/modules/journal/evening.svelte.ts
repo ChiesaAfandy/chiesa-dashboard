@@ -48,7 +48,7 @@ export function currentEvening(ctx: PageContext): Evening {
 export const isLate = (evening: Evening) => evening.kind === 'late' || evening.kind === 'yesterday';
 
 /**
- * The background job: today's file exists (with the day's intention),
+ * The background job: today's file exists (Home shows the intention whose turn it is, live from Settings),
  * yesterday closed? quiet days? Month start due? And one pop-up at the
  * close-the-day time.
  * @param files the Journal's own view of the vault (Days and Journal)
@@ -56,8 +56,8 @@ export const isLate = (evening: Evening) => evening.kind === 'late' || evening.k
 export async function refreshEvening(ctx: PageContext, files: ModuleApi['vault']): Promise<void> {
   const today = ctx.today;
   if (!today) return;
-  // The day file is the Journal's: it writes today's, with the day's intention.
-  if ((await files.read(dayPath(today))) === null) await files.write(dayPath(today), newDayText(today, ctx.intentionFor(today)));
+  // The day file is the Journal's: it writes today's (an intention is written into it only from Close the day).
+  if ((await files.read(dayPath(today))) === null) await files.write(dayPath(today), newDayText(today));
 
   const read = async (date: string) => ((await files.read(dayPath(date))) === null ? null : readDoc(files, dayPath(date)));
   found.yesterdayLate = needsClosing(await read(addDays(today, -1)));

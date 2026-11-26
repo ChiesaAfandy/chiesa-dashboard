@@ -1,9 +1,13 @@
 # Changelog
 
-## 1.1.2 · not released yet
+## 1.1.2 · 26 Nov 2026
+- **Priority, as many as you like:** any task can be a priority (T, or Priority under a picked line), numbered in log order. The Top 3 on Home is the first three.
+- **Intentions in Settings:** one per line (Settings → Days and tags → Intentions); Home shows one a day, taking turns, and updates as soon as you edit them.
+- **Reports in the app** (Help → open reports, Settings → Reports → See reports, or Ctrl+K "See reports"): Open, Done and All; tick, reopen, change the words, archive (kept in done/archived.md), open a picture or video, copy a tab as Markdown. Every change has Undo.
+- **Settings has a rail of sections** down the left, and each section is a card.
 - **Line rows (reports 26 Nov).** Hover only lights a line; a click picks it and its buttons sit on their own row under the text (Done, Top 3, Move to…, ↑ ↓, tag, cancel, edit). Esc or a click elsewhere lets go.
 - **Reorder any list:** drag a picked line (a sky line shows where it lands; the list scrolls at its edges), Alt+↑ / Alt+↓, or Move up / Move down in the right-click menu. What is under a line moves with it. Day, Month, Future and Someday.
-- **Top 3 keeps its place:** a Top 3 task is marked where it is written (`- [ ] * …`, the bullet-journal priority sign) and shows ① ② ③ in the log. Old files move their Top 3 back into the log the first time Top 3 is changed.
+- **Top 3 keeps its place:** a priority task is marked where it is written (`- [ ] * …`, the bullet-journal priority sign) and shows ① ② ③ in the log. Old files move their Top 3 back into the log the first time Top 3 is changed.
 - **Notes and moods can sit under a line:** Alt+→ (Put under the line above) and Alt+← (Bring it out); they show indented with a thin guide.
 From the first evening of filling in old days (reports 26 Nov).
 ### Fixed

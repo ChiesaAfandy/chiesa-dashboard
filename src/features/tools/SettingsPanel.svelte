@@ -62,6 +62,9 @@
   const EVERY = [0, 15, 30, 60, 120];
   let editingNudges = $state(false);
   const saveNudges = (text: string) => void prefs.update((s) => void (s.reminders.nudges = text.split('\n').map((l) => l.trim()).filter(Boolean)));
+  // Intentions (report 26 Nov): one per line, edited like the reminder lines; Home shows one a day, taking turns.
+  let editingIntentions = $state(false);
+  const saveIntentions = (text: string) => void prefs.update((s) => void (s.intentions = text.split('\n').map((l) => l.trim()).filter(Boolean)));
 
   // Start with Windows lives in Windows itself (a Run entry), so it is read from there.
   let autostart = $state(false);
@@ -107,7 +110,38 @@
   ];
   const restart = $derived(MODULES.some((m) => (shared.modules[m.id] !== false) !== loaded.modules.some((l) => l.def.id === m.id)));
   const homeWidgets = $derived(loaded.modules.flatMap((m) => m.widgets.map((w) => ({ ...w, module: m.def.name }))));
-  const sections = $derived(loaded.modules.flatMap((m) => m.settingsSections));
+  const sections = $derived(loaded.modules.flatMap((m) => m.settingsSections.map((Section) => ({ name: m.def.name, icon: m.def.icon, Section }))));
+
+  // A rail of sections down the left (report 19 Nov: Settings was one long grey list). A click
+  // scrolls to the card; scrolling lights the one you're in.
+  const CORE: Array<[string, string, string]> = [
+    ['Look', 'sun', 'Look'], ['Overlay on Chill with You', 'stack', 'Overlay'], ['This PC', 'monitor-arrow-up', 'This PC'],
+    ['Home layout', 'columns', 'Home layout'], ['Days and tags', 'calendar-blank', 'Days and tags'], ['Notifications', 'bell', 'Notifications'],
+  ];
+  const LATER: Array<[string, string, string]> = [
+    ['Shortcuts', 'keyboard', 'Shortcuts'], ['Files and safety', 'folder-open', 'Files and safety'], ['Modules', 'list-bullets', 'Modules'], ['Start over', 'warning', 'Start over'],
+  ];
+  const rail = $derived([
+    ...CORE.map(([name, icon, short]) => ({ name, icon, short })),
+    ...sections.map(({ name, icon }) => ({ name, icon, short: name })),
+    ...LATER.map(([name, icon, short]) => ({ name, icon, short })),
+  ]);
+  let bodyEl = $state<HTMLElement>();
+  let current = $state('Look');
+  function jump(name: string) {
+    const card = bodyEl?.querySelector<HTMLElement>(`[data-group="${CSS.escape(name)}"]`);
+    if (!card || !bodyEl) return;
+    bodyEl.scrollTo({ top: card.offsetTop - bodyEl.offsetTop - 4, behavior: device.reduceMotion ? 'auto' : 'smooth' });
+    current = name;
+  }
+  function spy() {
+    if (!bodyEl) return;
+    const top = bodyEl.getBoundingClientRect().top + 40;
+    const cards = [...bodyEl.querySelectorAll<HTMLElement>('[data-group]')];
+    const atEnd = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 4;
+    const hit = atEnd ? cards.at(-1) : cards.filter((c) => c.getBoundingClientRect().top <= top).at(-1) ?? cards[0];
+    if (hit) current = hit.dataset.group!;
+  }
 </script>
 
 <section class="settings" data-hit aria-label="Settings">
@@ -118,8 +152,15 @@
     <button class="btn small close" onclick={() => ctx.close()}><Icon name="x" size={13} weight="bold" />Close <kbd>Esc</kbd></button>
   </header>
 
-  <div class="body">
-    <p class="group">Look</p>
+  <div class="layout">
+  <nav class="rail" aria-label="Settings sections">
+    {#each rail as item (item.name)}
+      <button class:on={current === item.name} onclick={() => jump(item.name)}><Icon name={item.icon} size={16} />{item.short}</button>
+    {/each}
+  </nav>
+  <div class="body" bind:this={bodyEl} onscroll={spy}>
+    <div class="card" data-group="Look">
+      <p class="group">Look</p>
     <div class="row">
       <span class="name">Theme<small>{THEME_HINT[device.theme]}</small></span>
       <span class="pills">
@@ -135,7 +176,9 @@
         onclick={() => prefs.setDevice({ reduceMotion: !device.reduceMotion })}></button>
     </div>
 
-    <p class="group">Overlay on Chill with You</p>
+    </div>
+    <div class="card" data-group="Overlay on Chill with You">
+      <p class="group">Overlay on Chill with You</p>
     <div class="row">
       <span class="name">Overlay mode<small>Floats on top of other apps; empty areas let clicks through, and it never takes the keyboard from the game</small></span>
       <button class="switch" class:on={device.overlay} role="switch" aria-checked={device.overlay} aria-label="Overlay mode"
@@ -153,13 +196,17 @@
         onclick={() => prefs.setDevice({ alwaysOnTop: !device.alwaysOnTop })}></button>
     </div>
 
-    <p class="group">This PC</p>
+    </div>
+    <div class="card" data-group="This PC">
+      <p class="group">This PC</p>
     <div class="row">
       <span class="name">Start with Windows<small>The dashboard opens by itself on the side monitor when you log in</small></span>
       <button class="switch" class:on={autostart} role="switch" aria-checked={autostart} aria-label="Start with Windows" onclick={() => void toggleAutostart()}></button>
     </div>
 
-    <p class="group">Home layout</p>
+    </div>
+    <div class="card" data-group="Home layout">
+      <p class="group">Home layout</p>
     {#each homeWidgets as w (w.id)}
       <div class="row">
         <span class="name">{w.name}<small>{w.module} · where its card sits on Home; it opens beside its card</small></span>
@@ -171,7 +218,9 @@
       </div>
     {/each}
 
-    <p class="group">Days and tags</p>
+    </div>
+    <div class="card" data-group="Days and tags">
+      <p class="group">Days and tags</p>
     <div class="row">
       <span class="name">Tags</span>
       <button class="btn small quiet value" onclick={() => (tags = !tags)}>
@@ -191,7 +240,18 @@
       </span>
     </div>
 
-    <p class="group">Notifications</p>
+    <div class="row">
+      <span class="name">Intentions<small>{shared.intentions.length ? `${shared.intentions.length > 1 ? 'One a day, taking turns · ' : ''}${shared.intentions[0]}${shared.intentions.length > 1 ? ' …' : ''}` : 'none: Home shows no intention'}</small></span>
+      <button class="btn small quiet value" onclick={() => (editingIntentions = !editingIntentions)}>{editingIntentions ? 'Done' : `${shared.intentions.length} lines · edit ›`}</button>
+    </div>
+    {#if editingIntentions}
+      <textarea class="nudges" rows="5" aria-label="Intentions, one per line" placeholder="Be actionable with my tasks"
+        value={shared.intentions.join('\n')} onchange={(e) => saveIntentions(e.currentTarget.value)}></textarea>
+    {/if}
+
+    </div>
+    <div class="card" data-group="Notifications">
+      <p class="group">Notifications</p>
     <div class="row">
       <span class="name">Event reminders<small>For lines with a time; a line's own "remind" wins</small></span>
       <select class="value" value={shared.reminders.before} onchange={(e) => void prefs.update((s) => void (s.reminders.before = Number(e.currentTarget.value)))} aria-label="Event reminders">
@@ -215,16 +275,20 @@
     {/if}
 
     <!-- Each switched-on module's own part (the Journal: close time, late time, its pop-up, the key). -->
-    {#each sections as Section}<Section {ctx} />{/each}
+    </div>
+    {#each sections as { name, Section } (name)}<div class="card" data-group={name}><Section {ctx} /></div>{/each}
 
-    <p class="group">Shortcuts</p>
+    <div class="card" data-group="Shortcuts">
+      <p class="group">Shortcuts</p>
     <div class="row"><span class="name">Capture from anywhere{#if taken.capture}<small class="taken">Another program already uses this key</small>{/if}</span><button class="btn small quiet value" title="Open it now" onclick={() => void openCaptureBox()}>Ctrl + Alt + . ›</button></div>
     <div class="row"><span class="name">Report a bug or idea<small>{taken.report ? 'Another program already uses this key' : 'also: right-click → Report this…'}</small></span><button class="btn small quiet value" title="Open it now" onclick={() => void openReportBox()}>Ctrl + Alt + / ›</button></div>
     <div class="row"><span class="name">Hide or show the dashboard{#if taken.hide}<small class="taken">Another program already uses this key</small>{:else}<small>also: the tray icon</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleHidden()}>Ctrl + Alt + H ›</button></div>
     {#if ui.monitors > 1}<div class="row"><span class="name">Main monitor and back{#if taken.monitor}<small class="taken">Another program already uses this key</small>{:else}<small>also: the Monitor key and the tray</small>{/if}</span><button class="btn small quiet value" onclick={() => void toggleMonitor()}>Ctrl + Alt + M ›</button></div>{/if}
     <div class="row"><span class="name">Help and every shortcut</span><button class="btn small quiet value" onclick={() => ctx.open('tools', 'keys')}>? ›</button></div>
 
-    <p class="group">Files and safety</p>
+    </div>
+    <div class="card" data-group="Files and safety">
+      <p class="group">Files and safety</p>
     <div class="row">
       <span class="name">Journal folder<small>Markdown, Obsidian-friendly</small></span>
       <button class="btn small quiet value" disabled={!prefs.vault} onclick={() => prefs.openFolder('vault')}>{prefs.vault || 'in the browser: sample data'} ›</button>
@@ -240,12 +304,15 @@
     <div class="row">
       <span class="name">Reports<small>{place?.folder ?? 'in the browser: not saved'}</small></span>
       <span class="pills">
+        <button class="btn small" onclick={() => ctx.open('tools', 'reports')}>See reports</button>
         <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
         <button class="btn small" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
       </span>
     </div>
 
-    <p class="group">Modules</p>
+    </div>
+    <div class="card" data-group="Modules">
+      <p class="group">Modules</p>
     {#each MODULES as m}
       <div class="row">
         <span class="name">{m.name}<small>{m.note}</small></span>
@@ -258,7 +325,9 @@
       <button class="btn small" class:on={restart} onclick={() => location.reload()}>Restart now</button>
     </div>
 
-    <p class="group">Start over</p>
+    </div>
+    <div class="card" data-group="Start over">
+      <p class="group">Start over</p>
     <div class="row">
       <span class="name">Delete all data<small>Every day, Month, Future, Someday and Routines, and this PC's settings</small></span>
       <button class="btn small" class:on={deleting} disabled={!!deleting} onclick={() => ((deleting = 'ask'), (typed = ''), (deleteError = ''))}>Delete all data…</button>
@@ -277,6 +346,8 @@
         </div>
       </div>
     {/if}
+    </div>
+  </div>
   </div>
 </section>
 
@@ -317,8 +388,17 @@
   .grow { flex: 1; }
   .close { margin-left: auto; }
   kbd { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent-sky-soft); font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .body { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
-  .body :global(.group) { margin: 18px 4px 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 172px 1fr; gap: 18px; padding-top: 12px; }
+  .rail { display: grid; align-content: start; gap: 2px; overflow-y: auto; }
+  .rail button { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; text-align: left; font: 600 13px var(--font-text); color: var(--ink-secondary); }
+  .rail button :global(svg) { flex: none; color: var(--ink-placeholder); }
+  .rail button:hover { background: var(--bg-canvas); color: var(--ink-primary); }
+  .rail button.on { background: var(--accent-sky-soft); color: var(--accent-sky-deep); box-shadow: inset 3px 0 0 var(--accent-sky); }
+  .rail button.on :global(svg) { color: var(--accent-sky-deep); }
+  .body { min-height: 0; overflow: auto; padding: 0 6px 40% 0; display: grid; align-content: start; gap: 12px; }
+  /* Each section is a card of its own. */
+  .card { padding: 6px 16px 8px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); }
+  .body :global(.group) { margin: 8px 4px 2px; font: 700 13px var(--font-text); color: var(--accent-sky-deep); }
   .body :global(.row) { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; padding: 4px 4px; }
   .body :global(.name) { display: grid; gap: 2px; font: 500 15px var(--font-text); color: var(--ink-primary); }
   .body :global(small) { font: 500 12px var(--font-text); color: var(--ink-secondary); }
