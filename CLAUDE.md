@@ -1,11 +1,9 @@
 # Chiesa Dashboard: read first
 
-Before adding or changing anything here, read **`../docs/00-compass.md`** (the project folder's compass) and follow its intake steps (§1):
-restate the request as a rule, list every screen it touches, ask when unclear, Figma first for design, build it everywhere the rule applies, test, update the docs, and say where we are in the restructure plan (§10).
+Read **`../docs/00-compass.md`** (the rules and how to work) and **`../docs/07-status-and-next.md`** (where it stands) before changing anything. Open reports: `../feedback/REPORTS.md`.
 
-Key rules in one breath:
+In one breath:
 - Surfaces have four kinds (light, pinned, modal, page): `src/core/rules/surfaces.ts`. A new surface picks a kind and gets a test.
-- Modules change the screen only through verbs; `ctx.view` is read-only. Data changes only through commands (with Undo).
-- No permanent hint text; tokens only; every clickable thing is a shared component (from R2).
-- **Professional app rules (compass §11):** permissions per window with a test, no browser behaviour, CSP on, close hides, tray per Windows, scaled to any monitor, Shown / Stepped back / Hidden, Phosphor icons only, type ≥ 12 px (white on sky stays, Chiesa 20 Nov), one word one action, Tooltip part, keyboard for everything.
-- Checks before delivery: `npx svelte-check --tsconfig ./tsconfig.app.json --threshold warning`, `npx vitest run`, `npm run audit:layout`, `cargo check` in `src-tauri`, then `npm run visual` and look at every touched screen.
+- Modules change the screen only through verbs (`ctx.view` is read-only) and data only through commands (with Undo). Modules import only `core/`, `ui/`, `kit/` and their own folder.
+- Tokens only, shared parts only, Phosphor icons only, nothing under 12 px, no instruction text on screens.
+- Checks: `npm run check` (types + tests, about 30 s) for every change; `npm run check:all` (adds the layout check and `cargo check`, about 6 min) when layout or Rust changed; `npm run visual -- --only <scenes>` and look at every touched screen.

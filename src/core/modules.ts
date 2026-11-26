@@ -243,7 +243,7 @@ export interface Page {
    */
   frame?: 'panel' | 'own';
   /**
-   * Where its panel goes (docs/HOME-LAYOUT.md). "side" (default): a lane, on
+   * Where its panel goes (docs/05-rules.md in the project folder). "side" (default): a lane, on
    * its widget's side (left without one), covering that column. "centre": a
    * tool between the columns (Search, Capture); it takes no lane, so the peeks
    * and panels on both sides stay as they are.

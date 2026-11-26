@@ -66,7 +66,7 @@ export function findPage(moduleId: string, pageId: string) {
 }
 
 /**
- * The side of Home a panel covers (docs/HOME-LAYOUT.md): a panel always sits
+ * The side of Home a panel covers (docs/05-rules.md in the project folder): a panel always sits
  * on one side and covers that column: its module's widget side (the Calendar
  * right), or the left. Centre tools (Search, Capture) cover nothing.
  */

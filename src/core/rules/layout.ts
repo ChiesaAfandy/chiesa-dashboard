@@ -1,5 +1,5 @@
 // Home's layout rules: where things may go, so modules never fight over the
-// screen. The full rules, with a picture, are in docs/HOME-LAYOUT.md; the
+// screen. The full rules, with a picture, are in docs/05-rules.md in the project folder; the
 // numbers live only here and reach the CSS as variables (--zone-…, set by
 // applyLayoutVars at start), so a frame says `top: var(--zone-top)`, never
 // `top: 24px`. tools/layout-audit.cjs checks them on screen.

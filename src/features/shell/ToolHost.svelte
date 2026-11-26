@@ -1,7 +1,7 @@
 <script lang="ts">
   // A centre tool (Search, Capture): drawn over the middle of Home, between
   // the columns and above the dock. It takes no lane, so the peeks and panels
-  // on both sides stay open under it (docs/HOME-LAYOUT.md).
+  // on both sides stay open under it (docs/05-rules.md in the project folder).
   import { findPage, pageCtx } from '../../boot.svelte';
   import { ui } from '../../state/ui.svelte';
 
