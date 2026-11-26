@@ -25,7 +25,7 @@ const done: Command<At> = {
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, date, (doc) =>
         updateEntry(doc, id, (entry) => {
-          if (entry.mark !== 'task') return;
+          if (entry.mark !== 'task' && entry.mark !== 'event') return;
           if (entry.state === 'open') {
             entry.state = 'done';
             // The time it was finished, only when that is today: ticking an old day's line now

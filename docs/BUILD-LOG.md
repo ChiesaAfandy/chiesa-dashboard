@@ -3,6 +3,13 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 27 Nov · 1.1.5 (seven reports while filling in October)
+- Row: done text muted, not struck (cancelled stays struck); `moved n×` red only while open. Events: `(x)` = done, parsed and written in `format/entry.ts`, `entry.done` takes events, Row draws a circle that ticks.
+- OpenLine: `otherDay` (a day page that isn't today) passes `ignoreDate`, so day words stay text; chips get their own row (`order` + a full-width break).
+- boot: the report toast's Open → `pageCtx.open('tools', 'reports')`.
+- overlay.rs: the mouse loop clears its own "ignore the mouse" when overlay is off (a race with `set_overlay(false)` left the window unclickable after Delete all data).
+- Checked: `npm run check` (145 tests), `cargo check`, screenshots (done / cancelled / ticked event light + dark; the add line on today and on a past day; Welcome at 02.12).
+
 ## 26 Nov · 1.1.4 hotfix: moving (three reports while filling in October)
 - `MovePicker`: days, "Next day" and typed dates count from the line's own day (`start = from` on a day page); "Today" offered on any other day.
 - `shortDate(iso, today?)` adds the year when it differs (Row's "→" label, MovePicker).

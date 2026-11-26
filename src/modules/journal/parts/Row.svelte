@@ -41,7 +41,9 @@
   } = $props();
 
   const isTask = $derived(entry.mark === 'task');
-  const canToggle = $derived(isTask && (entry.state === 'open' || entry.state === 'done'));
+  const isEvent = $derived(entry.mark === 'event');
+  // Events can be ticked too (report 27 Nov): it happened. Their mark stays a circle.
+  const canToggle = $derived((isTask || isEvent) && (entry.state === 'open' || entry.state === 'done'));
   const muted = $derived(entry.state === 'done' || entry.state === 'moved' || entry.state === 'scheduled');
   const wentTo = $derived.by(() => {
     if (wentLabel) return wentLabel;
@@ -65,7 +67,7 @@
   {#if canToggle}
     <button class="mark" class:done={entry.state === 'done'} class:ranked={rank} onclick={ontoggle}
       aria-label="{entry.state === 'done' ? 'Mark not done' : 'Mark done'}: {entry.text}" tabindex={rank ? 0 : -1}>
-      <span class="shape"></span>
+      <span class="shape" class:circle={isEvent}></span>
       {#if rank}<span class="number">{rank}</span>{/if}
     </button>
   {:else}
@@ -85,7 +87,7 @@
   {#if focused}<span class="focused label-s">{focused}</span>{/if}
   {#if wentTo}<span class="went label-s">{wentTo}</span>{/if}
   {#if entry.moved}
-    <span class="moved label-s" class:often={entry.moved >= 3}>moved {entry.moved}×</span>
+    <span class="moved label-s" class:often={entry.moved >= 3 && entry.state === 'open'}>moved {entry.moved}×</span>
   {/if}
   {#if entry.tag}
     {#if ontag}<button class="tagbtn" title="Change the tag (#)" aria-label="Change the tag" tabindex="-1" onclick={(e) => { e.stopPropagation(); ontag(); }}><Tag tag={entry.tag} /></button>
@@ -117,7 +119,9 @@
   button.text { padding: 0; border: none; background: none; font: inherit; cursor: pointer; }
   .muted .text { color: var(--ink-placeholder); }
   /* Done reads at a glance (report 26 Nov): struck through, and a tick in a filled diamond. */
-  .row:has(.mark.done) .text { text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  /* As in the Bullet Journal (report 27 Nov): done changes only the mark, the words stay readable;
+     only a line that no longer matters (cancelled) is struck through. */
+  .row:has(.mark.done) .text { color: var(--ink-secondary); }
   .cancelled .text { color: var(--ink-placeholder); text-decoration: line-through; }
   .mood .text, .mood .glyph { color: var(--journal-mood); }
   .focused { flex: none; color: var(--accent-sky-deep); white-space: nowrap; }
@@ -150,6 +154,9 @@
     border-radius: 2px;
     transition: background var(--motion-fast), border-color var(--motion-fast);
   }
+  .shape.circle { width: 11px; height: 11px; transform: none; border-radius: 50%; }
+  .done .shape.circle { width: 15px; height: 15px; border-radius: 50%; }
+  .done .shape.circle::after { transform: rotate(45deg); margin: -5px 0 0 -1.5px; }
   button.mark:hover .shape { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
   .done .shape { width: 14px; height: 14px; background: var(--accent-sky); border-color: var(--accent-sky); border-radius: 3px; }
   .done .shape::after {

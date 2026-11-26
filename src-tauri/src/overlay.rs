@@ -123,6 +123,14 @@ pub fn start(app: AppHandle) {
 
             let state = app.state::<Overlay>();
             if !*state.enabled.lock().unwrap() {
+                // Overlay just went off: this loop may have set "ignore the mouse" a moment after
+                // `set_overlay(false)` cleared it, which left a window nothing could click (report
+                // 27 Nov, Welcome after Delete all data). The loop clears its own flag.
+                if ignoring {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.set_ignore_cursor_events(false);
+                    }
+                }
                 ignoring = false;
                 continue;
             }

@@ -45,10 +45,17 @@ describe('entry.done', () => {
     await registry.run('entry.done', { date: DATE, id: 'p81mzq' });
     expect(file()).toContain('- [ ] Pay the venue deposit #wo ^p81mzq');
   });
-  it('leaves events and moved tasks alone (no write, nothing to undo)', async () => {
+  it('leaves moved tasks alone (no write, nothing to undo)', async () => {
     const { registry, file } = setup();
-    expect((await registry.run('entry.done', { date: DATE, id: 'e19abc' })).undo).toBeUndefined();
     expect((await registry.run('entry.done', { date: DATE, id: 't5c0ra' })).undo).toBeUndefined();
+    expect(file()).toBe(normal);
+  });
+
+  it('ticks an event that happened: (o) → (x) and back (report 27 Nov)', async () => {
+    const { registry, file } = setup();
+    await registry.run('entry.done', { date: DATE, id: 'e19abc' });
+    expect(file()).toMatch(/- \(x\) 19\.00 /);
+    await registry.run('entry.done', { date: DATE, id: 'e19abc' });
     expect(file()).toBe(normal);
   });
 });

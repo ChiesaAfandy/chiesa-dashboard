@@ -61,7 +61,7 @@
 
   const canTag = $derived(entry.mark !== 'mood' && entry.mark !== 'focus');
   const canTop3 = $derived(top3Here && (openTask || inTop3));
-  const canDone = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done'));
+  const canDone = $derived((entry.mark === 'task' || entry.mark === 'event') && (entry.state === 'open' || entry.state === 'done'));
   const canNest = $derived(entry.mark === 'note' || entry.mark === 'mood');
   const selected = $derived(!!entry.id && selection.id === entry.id);
   const shift = (by: -1 | 1) => void ctx.run('entry.shift', { ...at, by });

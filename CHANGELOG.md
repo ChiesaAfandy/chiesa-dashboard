@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.5 · 27 Nov 2026 (reports from filling in October)
+- **Done vs cancelled, as in the Bullet Journal:** done changes only the mark (ticked diamond), the words stay readable; only a cancelled line (it no longer matters) is struck through, with ✕. "moved 3×" is red only while the task is still open.
+- **Events can be ticked:** click the circle when it happened (`- (x)` in the file, `- (o)` while it's ahead).
+- **Writing on another day:** on a day page that isn't today, typed day words stay words ("Prepare untuk WO besok" on 29 Oct stays on 29 Oct); the When key still sends a line elsewhere. The chips (where it goes, the time) sit under the line, so Add no longer jumps.
+- **The report toast's Open** opens the Reports list in the app.
+- **Fixed:** after Delete all data (with overlay mode on before), the Welcome screen couldn't be clicked; the window was left ignoring the mouse.
+
 ## 1.1.4 · 26 Nov 2026 (hotfix: moving)
 - **Moving counts from the line's own day:** on a past (or future) day, "Next day" is the day after it, the next days follow it, and a typed "4 oct" means that year's 4 October. Before, it counted from today, so a move from 3 Oct to "4 Oct" landed in 2027.
 - **Dates in another year say the year** ("→ Mon 4 Oct 2027").

@@ -69,7 +69,10 @@
   /** Picked with the tag key; a typed #tag wins. */
   let pickedTag = $state<string | undefined>();
 
-  const draft = $derived(text.trim() ? parseDraft(mark, text, today, { ignoreDate: ignoreDate || noDates, months }) : null);
+  // On a day that isn't today (filling in the past, or a planned day), typed day words stay words: you're
+  // writing into that day (report 27 Nov: "…WO besok" on 29 Oct went to tomorrow). The When key still sends it.
+  const otherDay = $derived(!!date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date !== today);
+  const draft = $derived(text.trim() ? parseDraft(mark, text, today, { ignoreDate: ignoreDate || noDates || otherDay, months }) : null);
   const typed = $derived(draft?.date ? (draft.date !== date ? shortDate(draft.date) : null) : draft?.month ? monthName(draft.month, today) : null);
   const asEvent = $derived(draft?.entry.mark === 'event' && mark !== 'event' ? draft.entry.time : null);
   const typedTag = $derived(!!text && /(^|\s)#\w/.test(text));
@@ -83,7 +86,7 @@
     let line = text.trim();
     if (pickedTime && mark !== 'mood' && mark !== 'note') line = `${pickedTime} ${line}`;
     if (pickedTag && !typedTag && mark !== 'mood') line = `${line} #${pickedTag}`;
-    onsave(pickedTime && mark === 'task' ? 'event' : mark, line, ignoreDate, pickedDay);
+    onsave(pickedTime && mark === 'task' ? 'event' : mark, line, ignoreDate || otherDay, pickedDay);
     text = ''; // stay open for the next line (the tag and day stay picked; the time goes)
     pickedTime = '';
     ignoreDate = false;
@@ -189,10 +192,12 @@
   .tagkey:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
   /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter);
      160 px so marks, words, tag, calendar and Add fit one row on the Day page (472 px). */
-  input { flex: 1 1 140px; min-width: 140px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
+  input { flex: 1 1 140px; min-width: 120px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
   input:focus-visible { box-shadow: none; }
   input::placeholder { color: var(--ink-placeholder); }
-  .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }
+  /* Chips (where it goes, the time) sit on a row of their own under the line, so nothing jumps (report 27 Nov). */
+  .chip { order: 20; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }
+  .line:has(> .chip)::after { content: ""; order: 19; flex-basis: 100%; height: 0; }
   .chip button { padding: 0 2px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
   .when-key { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; }
   .when-key:hover, .when-key.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }

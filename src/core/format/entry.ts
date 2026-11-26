@@ -5,6 +5,7 @@
 //   - [x] Pay the deposit #wo @16.10 ^p81mzq  done, with the time it was finished
 //   - [>] Reimbursement → [[2026-11-18]] ^t5  moved to another day
 //   - (o) 19.00 Kelas #me remind:15m ^e19abc  event
+//   - (x) 19.00 Kelas #me ^e19abc              an event that happened (ticked, report 27 Nov)
 //   - Phaser fits the game #fx @14.05 ^n4kq0z note (a plain bullet)
 //   - = Tired but okay @17.40 ^d0m3w1         mood
 //   - Water the plants rhythm:daily #me ^r-water  a routine (Routines.md)
@@ -53,8 +54,9 @@ export function parseEntry(raw: string): Entry | null {
       entry.top = true;
       rest = rest.slice(2);
     }
-  } else if (/^\(o\)(?: |$)/.test(rest)) {
+  } else if (/^\([oxX]\)(?: |$)/.test(rest)) {
     entry.mark = 'event';
+    entry.state = /^\([xX]\)/.test(rest) ? 'done' : 'open';
     rest = rest.slice(4);
     const time = new RegExp(`^(${TIME})(?:[–-](${TIME}))?(?: |$)`).exec(rest);
     if (time) {
@@ -106,7 +108,7 @@ export function formatEntry(entry: Entry): string {
   const parts: string[] = [];
   if (entry.mark === 'task') parts.push(BOX_OF[entry.state]);
   if (entry.mark === 'task' && entry.top) parts.push('*');
-  if (entry.mark === 'event') parts.push('(o)');
+  if (entry.mark === 'event') parts.push(entry.state === 'done' ? '(x)' : '(o)');
   if (entry.mark === 'mood') parts.push('=');
   if (entry.mark === 'focus') parts.push('◷');
   if (entry.time) parts.push(entry.endTime ? `${entry.time}–${entry.endTime}` : entry.time);

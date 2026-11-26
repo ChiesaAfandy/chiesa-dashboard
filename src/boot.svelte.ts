@@ -28,7 +28,7 @@ import { startPlacement } from './state/placement.svelte';
 import { backupFolder, backupToday, deleteEverything, guarded, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
-import { openReports, undoReport } from './platform/reports';
+import { undoReport } from './platform/reports';
 import { fadeAway, setHidden } from './state/fade.svelte';
 import { tick } from 'svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
@@ -387,7 +387,8 @@ async function bootSteps(): Promise<void> {
       showUndoable(
         `Report saved · ${payload.open} open`,
         async () => void (await undoReport(payload.list, payload.head)),
-        { label: 'Open', run: () => void openReports(payload.list) },
+        // Open shows the report list in the app (report 27 Nov), not the Markdown file.
+        { label: 'Open', run: () => pageCtx.open('tools', 'reports') },
       ),
     );
     void listen<{ text: string; mark: string; ask: number }>('capture-route', ({ payload }) => {
