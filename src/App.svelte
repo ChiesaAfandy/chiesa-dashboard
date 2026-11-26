@@ -155,11 +155,15 @@
   // so nothing is cut off. Rust re-places the window when monitors change.
   let viewport = $state({ w: window.innerWidth, h: window.innerHeight });
   const fit = $derived(Math.min(viewport.w / 1920, viewport.h / 1080));
+  // A monitor that isn't 16:9 (2560 × 1440 above a taskbar, an ultrawide): the stage grows to the
+  // window's shape instead of leaving a strip uncovered (report 26 Nov). Things pinned to the right
+  // stay at the right edge, the centre shifts to the middle.
+  const stage = $derived({ w: Math.max(1920, viewport.w / fit), h: Math.max(1080, viewport.h / fit) });
 </script>
 
 <svelte:window {onkeydown} onpointerdowncapture={onpress} onclickcapture={onclickcapture} onresize={() => (viewport = { w: window.innerWidth, h: window.innerHeight })} />
 
-<main class:overlay={ui.overlay} class:faded={ui.faded} class:hidden={ui.overlay && ui.hidden} style:zoom={fit}>
+<main class:overlay={ui.overlay} class:faded={ui.faded} class:hidden={ui.overlay && ui.hidden} style:zoom={fit} style:width="{stage.w}px" style:height="{stage.h}px" style:--stage-shift="{(stage.w - 1920) / 2}px">
   {#if ui.stage === null && slow}
     <p class="starting" data-hit>Still starting… waiting on {ui.starting}.</p>
   {/if}

@@ -71,7 +71,8 @@ export function layoutVars(): Record<string, string> {
     '--zone-clock-y': px(CLOCK.y),
     '--zone-panel-max-width': px(PANEL.maxWidth),
     '--zone-panel-height': px(PANEL.height),
-    '--zone-centre-left': px(CENTRE.left),
+    // The centre follows the middle when the stage is wider than 1920 (App.svelte sets --stage-shift).
+    '--zone-centre-left': `calc(${px(CENTRE.left)} + var(--stage-shift, 0px))`,
     '--zone-centre-width': px(CENTRE.width),
     '--zone-centre-bottom': px(CENTRE.bottom),
     '--zone-peek-min': px(PEEK.min),

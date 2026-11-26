@@ -14,7 +14,7 @@
   import type { Mark } from '../../../core/model';
   import { monthName, shortDate } from '../../../core/rules/time';
   import Tag from '../../../ui/Tag.svelte';
-  import DateDiamonds from '../../../kit/DateDiamonds.svelte';
+  import WhenPicker from '../../../kit/WhenPicker.svelte';
   import Popover from '../../../kit/Popover.svelte';
   import TagPicker from './TagPicker.svelte';
   import { tagList } from '../../../ui/tagList';
@@ -61,9 +61,9 @@
   let text = $state('');
   let ignoreDate = $state(false);
   let pickedDay = $state<string | undefined>();
-  let picking = $state(false);
-  let pickMonth = $state('');
-  let choosing = $state<null | 'mark' | 'time' | 'tag'>(null);
+  let choosing = $state<null | 'mark' | 'when' | 'tag'>(null);
+  /** Notes and moods have no time of their own. */
+  const canTime = $derived(mark !== 'note' && mark !== 'mood');
   /** Picked with the clock key: "15.00". Typed times still work too. */
   let pickedTime = $state('');
   /** Picked with the tag key; a typed #tag wins. */
@@ -89,11 +89,6 @@
     ignoreDate = false;
     field?.focus();
   }
-  const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
-  const MINUTES = ['00', '15', '30', '45'];
-  let hour = $state('09');
-  /** The hour keys follow Settings → Time format: "15" or "3 PM". */
-  const hourLabel = (h: string) => (timeFormat.hour24 ? h : `${Number(h) % 12 || 12} ${Number(h) < 12 ? 'AM' : 'PM'}`);
 
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Tab' && marks.length > 1) {
@@ -111,15 +106,6 @@
     }
   }
 
-  function openPicker() {
-    pickMonth = (pickedDay ?? date ?? today).slice(0, 7);
-    picking = !picking;
-  }
-  function shiftMonth(by: number) {
-    const [y, m] = pickMonth.split('-').map(Number);
-    const d = new Date(y, m - 1 + by, 1, 12);
-    pickMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
 
   function focus(node: HTMLInputElement) {
     if (autofocus) node.focus();
@@ -147,24 +133,12 @@
   {#if typed}
     <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}><Icon name="x" size={10} weight="bold" /></button></span>
   {:else if pickedDay}
-    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}><Icon name="x" size={10} weight="bold" /></button></span>
+    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear the day" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}><Icon name="x" size={10} weight="bold" /></button></span>
   {:else if target}
     <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={10} weight="bold" /></button>{/if}</span>
   {/if}
-  {#if mark !== 'note' && mark !== 'mood'}
-    <span class="pop-wrap">
-      {#if pickedTime}
-        <span class="chip"><MarkIcon mark="event" size={11} /> {showTime(pickedTime)}<button title="Clear the time" aria-label="Clear the time" onclick={() => (pickedTime = '')}><Icon name="x" size={10} weight="bold" /></button></span>
-      {:else}
-        <button class="mini" class:on={choosing === 'time'} title="Pick a time (makes it an event)" aria-label="Pick a time" onclick={() => (choosing = choosing === 'time' ? null : 'time')}><Icon name="clock" size={14} weight="bold" /></button>
-      {/if}
-      {#if choosing === 'time'}
-        <Popover title="Time" width={300} onclose={() => (choosing = null)}>
-          <div class="hours">{#each HOURS as h}<button class:current={hour === h} onclick={() => (hour = h)}>{hourLabel(h)}</button>{/each}</div>
-          <div class="minutes">{#each MINUTES as m}<button onclick={() => { pickedTime = `${hour}.${m}`; choosing = null; field?.focus(); }}>{showTime(`${hour}.${m}`)}</button>{/each}</div>
-        </Popover>
-      {/if}
-    </span>
+  {#if pickedTime && canTime}
+    <span class="chip"><MarkIcon mark="event" size={11} /> {showTime(pickedTime)}<button title="Clear the time" aria-label="Clear the time" onclick={() => (pickedTime = '')}><Icon name="x" size={10} weight="bold" /></button></span>
   {/if}
   {#if tag}
     <span class="pop-wrap">
@@ -174,18 +148,15 @@
       {/if}
     </span>
   {/if}
-  {#if !noDates}
-    <span class="cal-wrap">
-      <button class="cal" class:on={picking || pickedDay} title="Pick a day" aria-label="Pick a day" onclick={openPicker}><span></span></button>
-      {#if picking}
-        <Popover title="Write to a day" width={290} onclose={() => (picking = false)}>
-          <div class="months">
-            <button onclick={() => shiftMonth(-1)} aria-label="Month before">‹</button>
-            <b>{monthName(pickMonth, today)}</b>
-            <button onclick={() => shiftMonth(1)} aria-label="Month after">›</button>
-          </div>
-          <DateDiamonds month={pickMonth} {today} selected={pickedDay} size={34} onpick={(day) => { pickedDay = day; picking = false; }} />
-        </Popover>
+  {#if !noDates || canTime}
+    <span class="pop-wrap">
+      <button class="when-key" class:on={choosing === 'when' || pickedDay || pickedTime} title="When: a day and a time" aria-label="Pick a day and a time" onclick={() => (choosing = choosing === 'when' ? null : 'when')}>
+        <Icon name="calendar-dots" size={15} weight="bold" />
+      </button>
+      {#if choosing === 'when'}
+        <WhenPicker {today} day={pickedDay ?? (date !== today && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined)} time={pickedTime} dates={!noDates} times={canTime}
+          onclose={() => (choosing = null)}
+          onpick={(when) => { pickedDay = when.day && when.day !== date ? when.day : undefined; pickedTime = when.time; choosing = null; field?.focus(); }} />
       {/if}
     </span>
   {/if}
@@ -214,15 +185,8 @@
   .glyph { display: grid; place-items: center; width: 16px; height: 16px; color: var(--accent-sky-deep); font: 700 12px/1 var(--font-text); }
   .option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; background: none; border-radius: var(--radius-row); cursor: pointer; font: 600 14px/1.3 var(--font-text); color: var(--ink-primary); text-align: left; }
   .option:hover, .option.current { background: var(--accent-sky-soft); }
-  .mini { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; }
-  .mini:hover, .mini.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .tagkey { padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; display: flex; }
   .tagkey:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
-  .hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px; }
-  .minutes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .hours button, .minutes button { height: 28px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-primary); font: 600 12px var(--font-text); cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 2px; }
-  .hours button.current { background: var(--accent-sky); border-color: var(--accent-sky); color: var(--ink-on-fill); }
-  .minutes button:hover, .hours button:hover { border-color: var(--accent-sky); }
   /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter);
      160 px so marks, words, tag, calendar and Add fit one row on the Day page (472 px). */
   input { flex: 1 1 140px; min-width: 140px; height: 32px; padding-left: 4px; border: none; background: none; outline: none; user-select: text; }
@@ -230,12 +194,7 @@
   input::placeholder { color: var(--ink-placeholder); }
   .chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }
   .chip button { padding: 0 2px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
-  .cal-wrap { position: relative; display: flex; }
-  .cal { position: relative; width: 28px; height: 28px; margin: -3px; padding: 0; border: none; background: none; cursor: pointer; }
-  .cal::before { content: ''; position: absolute; inset: 6.2px; transform: rotate(45deg); background: var(--bg-surface); border: 1px solid var(--line-default); border-radius: 2px; }
-  .cal span { position: absolute; left: 10px; top: 11px; width: 8px; height: 7px; border: 1.2px solid var(--ink-secondary); border-top-width: 2.4px; border-radius: 1.5px; }
-  .cal:hover::before, .cal.on::before { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
-  .months { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 6px; font: 600 13px var(--font-text); }
-  .months button { width: 28px; height: 28px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; }
+  .when-key { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; }
+  .when-key:hover, .when-key.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .add { flex: none; gap: 4px; }
 </style>

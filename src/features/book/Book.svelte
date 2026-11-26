@@ -118,7 +118,7 @@
 {/if}
 
 <style>
-  .own-capture { position: absolute; left: 1288px; top: 24px; width: 560px; }
+  .own-capture { position: absolute; left: calc(1288px + 2 * var(--stage-shift, 0px)); top: 24px; width: 560px; }
   .book-screen { position: absolute; inset: 0; animation: open var(--motion-slow) ease-out; }
   .topbar { position: absolute; left: 72px; top: 24px; display: flex; align-items: center; gap: 16px; }
   .hello p { margin: 0; }
@@ -156,7 +156,7 @@
   .spread :global(.left) { padding: 40px 36px 28px 40px; }
   .spread :global(.right) { padding: 52px 40px 28px 34px; }
 
-  .side { position: absolute; left: 1288px; top: 24px; width: 560px; height: 910px; } /* ends above the system strip */
+  .side { position: absolute; left: calc(1288px + 2 * var(--stage-shift, 0px)); top: 24px; width: 560px; height: 910px; } /* ends above the system strip */
   .widget { position: absolute; left: 0; top: 676px; bottom: 0; width: 560px; overflow: hidden; }
   .saves { position: absolute; left: 60px; top: 690px; font: 500 20px/1.5 var(--font-text); color: var(--ink-secondary); }
 

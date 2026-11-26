@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 · 26 Nov 2026 (hotfix)
+- **Fills any monitor:** on a screen that isn't 16:9 (2560 × 1440 above the taskbar) the dashboard covers the whole window instead of leaving a strip; things on the right stay at the right edge, the centre stays centred.
+- **Future walks a quarter at a time:** ‹ › beside the ribbon (Now comes back); months that have started show their month plan, and the month pills let you write into any shown month, past ones too.
+- **One "When" picker** for the day and the time (the calendar key on the add line): Today · Tomorrow · Next Monday, a month calendar, and a list of times every 15 minutes opening on the time coming up. A day click marks it, a time click takes both and closes, Done takes just the day; the line at the bottom says what you'll get. Replaces the hour grid and the separate day diamonds.
+
 ## 1.1.2 · 26 Nov 2026
 - **Priority, as many as you like:** any task can be a priority (T, or Priority under a picked line), numbered in log order. The Top 3 on Home is the first three.
 - **Intentions in Settings:** one per line (Settings → Days and tags → Intentions); Home shows one a day, taking turns, and updates as soon as you edit them.

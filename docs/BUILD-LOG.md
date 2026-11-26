@@ -3,6 +3,12 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 26 Nov · 1.1.3 hotfix (three reports right after installing 1.1.2)
+- Any monitor: `App.svelte` grows the stage to the window's shape (`stage.w = max(1920, w / fit)`), sets `--stage-shift`; `--zone-centre-left` and the Book's right column add it. Right-pinned parts already use `right:`.
+- Future full page: `quarter` offset with BookHead ‹ › Now; started months show their month plan (`monthTop3` + `monthAlso`, rows on `month:YYYY-MM`); pills cover the five shown months; `entry.add` already routes a started month to its plan.
+- `kit/WhenPicker.svelte`: one picker for day + time (quick picks, month grid Mo–Su, a 15-minute time list opening on the coming time, No time, summary + Clear + Done); OpenLine's clock key and day diamond replaced by one When key, chips for the day and the time.
+- Checked: `npm run check`, `audit:layout`, screenshots at 2560 × 1392 (Home, Book) and 1920 × 1080 (Future back a quarter + a line written to August; the time list light and dark).
+
 ## 26 Nov · The rest of 1.1.2 (built straight away, Chiesa's call)
 - Priority: `top3.add` has no limit; the Top 3 is `top3Slots(doc).slice(0, 3)` (Today card, widgets); `Top3Full` removed; the button and menu say Priority.
 - Intentions: an Intentions page was built, then taken out at Chiesa's word ("one input that only shows on Home"); now a Settings row like Reminder lines (`settings.intentions`). New day files no longer copy the day's intention, so edits show on Home at once (Close the day still writes one when you pick it).
