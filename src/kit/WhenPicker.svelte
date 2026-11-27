@@ -1,19 +1,24 @@
 <script lang="ts">
   // One picker for "when" (report 26 Nov: the separate hour grid and day diamonds were unclear):
   // the day on the left (quick picks, then the month), the time on the right (a list, opening on
-  // the time coming up). A day click marks it; a time click takes both and closes; Done takes just
-  // the day. The line under them says what you'll get.
+  // the time coming up). 1.2.0 (report 28 Nov: "I can't add a time range other than typing it"):
+  // the time column has Starts and Ends; picking a start turns to Ends, so a range is two clicks.
+  // A reminder row shows where reminders apply. Done takes it all; the line at the bottom says what you'll get.
   import Icon from '../ui/Icon.svelte';
   import Popover from './Popover.svelte';
   import { showTime, timeFormat } from '../core/rules/showtime.svelte';
-  import { addDays, dateOf, isoDate, monthName, nextMonth, shortDate } from '../core/rules/time';
+  import { addDays, dateOf, isoDate, minutesOf, monthName, nextMonth, shortDate } from '../core/rules/time';
 
   let {
     today,
     day: startDay,
     time: startTime = '',
+    end: startEnd = '',
+    remind: startRemind = 0,
     dates = true,
     times = true,
+    reminders = false,
+    usual = false,
     onpick,
     onclose,
   }: {
@@ -21,9 +26,17 @@
     /** The day already picked (or the page's day). */
     day?: string;
     time?: string;
+    /** The end of a range ("09.00"). */
+    end?: string;
+    /** Minutes before, 0 = none. */
+    remind?: number;
     dates?: boolean;
     times?: boolean;
-    onpick: (when: { day?: string; time: string }) => void;
+    /** Show "Remind me" (lines already written; the add line has no reminders). */
+    reminders?: boolean;
+    /** Offer "Usual" (the reminder from Settings, for events); its value is -1. */
+    usual?: boolean;
+    onpick: (when: { day?: string; time: string; end: string; remind: number }) => void;
     onclose: () => void;
   } = $props();
 
@@ -31,6 +44,12 @@
   let day = $state(startDay);
   // svelte-ignore state_referenced_locally
   let time = $state(startTime);
+  // svelte-ignore state_referenced_locally
+  let end = $state(startEnd);
+  // svelte-ignore state_referenced_locally
+  let remind = $state(startRemind);
+  /** Which end of the range the list sets. */
+  let side = $state<'start' | 'end'>('start');
   // svelte-ignore state_referenced_locally
   let month = $state((startDay ?? today).slice(0, 7));
 
@@ -64,17 +83,39 @@
     const q = Math.ceil((d.getHours() * 60 + d.getMinutes()) / 15) % 96;
     return SLOTS[q];
   })();
-  function startAt(list: HTMLElement) {
-    const at = list.querySelector<HTMLElement>(time ? '.on' : '.soon');
-    if (at) list.scrollTop = at.offsetTop - 8;
-  }
+  let list = $state<HTMLElement>();
+  // The list opens on the picked time, else the one coming up; on Ends, an hour after the start.
+  $effect(() => {
+    void side;
+    const at = list?.querySelector<HTMLElement>(side === 'end' ? (end ? '.on' : '.after') : time ? '.on' : '.soon');
+    if (list && at) list.scrollTop = at.offsetTop - 8;
+  });
+  /** "+1 h 30" next to an end time. */
+  const length = (t: string) => {
+    const m = minutesOf(t) - minutesOf(time);
+    return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}` : `${m} min`;
+  };
+  const shown = $derived(side === 'end' && time ? SLOTS.filter((t) => t > time) : SLOTS);
   const label = (t: string) => (timeFormat.hour24 ? t : showTime(t));
 
-  const summary = $derived([dates ? (day ? (day === today ? 'Today' : shortDate(day)) : 'No day') : '', times ? (time ? showTime(time) : 'no time') : ''].filter(Boolean).join(' · '));
-  const pickTime = (t: string) => onpick({ day, time: t });
+  const summary = $derived(
+    [
+      dates ? (day ? (day === today ? 'Today' : shortDate(day)) : 'No day') : '',
+      times ? (time ? (end ? `${showTime(time)}–${showTime(end)}` : showTime(time)) : 'no time') : '',
+      reminders && time && remind > 0 ? `remind ${remind} min before` : reminders && time && remind === 0 && usual ? 'no reminder' : '',
+    ].filter(Boolean).join(' · '),
+  );
+  function pickTime(t: string) {
+    if (side === 'end') { end = t; return; }
+    time = t;
+    if (end && end <= t) end = '';
+    side = 'end';
+  }
+  const REMINDS = $derived(usual ? [-1, 0, 5, 15, 30] : [0, 5, 15, 30]);
+  const take = () => onpick({ day, time, end: time ? end : '', remind: time ? remind : usual ? -1 : 0 });
 </script>
 
-<Popover title="When" width={dates && times ? 470 : dates ? 290 : 200} {onclose}>
+<Popover title="When" width={dates && times ? 500 : dates ? 290 : 230} {onclose}>
   <div class="when" class:both={dates && times}>
     {#if dates}
       <div class="dates">
@@ -100,25 +141,45 @@
     {/if}
     {#if times}
       <div class="times">
-        <button class="none" class:on={!time} onclick={() => (time = '')}>No time</button>
-        <div class="list" use:startAt>
-          {#each SLOTS as t (t)}
-            <button class:on={t === time} class:soon={t === soon} class:hour={t.endsWith('.00')} onclick={() => pickTime(t)}>{label(t)}</button>
+        <div class="sides" role="tablist" aria-label="Which time">
+          <button role="tab" aria-selected={side === 'start'} class:on={side === 'start'} onclick={() => (side = 'start')}>Starts<b>{time ? label(time) : '–'}</b></button>
+          <button role="tab" aria-selected={side === 'end'} class:on={side === 'end'} disabled={!time} onclick={() => (side = 'end')}>Ends<b>{end ? label(end) : '–'}</b></button>
+        </div>
+        {#if side === 'start'}
+          <button class="none" class:on={!time} onclick={() => { time = ''; end = ''; }}>No time</button>
+        {:else}
+          <button class="none" class:on={!end} onclick={() => (end = '')}>No end</button>
+        {/if}
+        <div class="list" bind:this={list}>
+          {#each shown as t, i (t)}
+            {#if side === 'end'}
+              <button class:on={t === end} class:after={i === 3} class:hour={t.endsWith('.00')} onclick={() => pickTime(t)}>{label(t)}<small>{length(t)}</small></button>
+            {:else}
+              <button class:on={t === time} class:soon={t === soon} class:hour={t.endsWith('.00')} onclick={() => pickTime(t)}>{label(t)}</button>
+            {/if}
           {/each}
         </div>
       </div>
     {/if}
   </div>
+  {#if reminders && times}
+    <div class="remind">
+      <span>Remind me</span>
+      {#each REMINDS as m (m)}
+        <button class:on={remind === m} disabled={!time} onclick={() => (remind = m)}>{m > 0 ? `${m} min before` : m === 0 ? 'Off' : 'Usual'}</button>
+      {/each}
+    </div>
+  {/if}
   <div class="foot">
     <span class="sum"><Icon name="calendar-dots" size={14} />{summary}</span>
-    <button class="btn small quiet" onclick={() => onpick({ day: undefined, time: '' })}>Clear</button>
-    <button class="btn small main" onclick={() => onpick({ day, time })}>Done</button>
+    <button class="btn small quiet" onclick={() => onpick({ day: undefined, time: '', end: '', remind: 0 })}>Clear</button>
+    <button class="btn small main" onclick={take}>Done</button>
   </div>
 </Popover>
 
 <style>
   .when { display: grid; gap: 14px; }
-  .when.both { grid-template-columns: 1fr 132px; }
+  .when.both { grid-template-columns: 1fr 160px; }
   .quick { display: flex; gap: 4px; margin-bottom: 10px; }
   .quick button { flex: 1; height: 28px; padding: 0 6px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
   .quick button:hover { border-color: var(--accent-sky); }
@@ -144,6 +205,18 @@
   .list button:hover { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .list button.soon { border-color: var(--accent-sky); }
   .list button.on { background: var(--accent-sky); color: var(--ink-on-fill); }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+  .sides button { display: grid; gap: 1px; padding: 4px 6px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); text-align: left; }
+  .sides button b { font: 700 13px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
+  .sides button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .sides button:disabled { opacity: 0.5; cursor: default; }
+  .list button small { margin-left: 6px; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .list button.on small { color: var(--ink-on-fill); }
+  .remind { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .remind span { margin-right: 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .remind button { height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
+  .remind button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .remind button:disabled { opacity: 0.5; cursor: default; }
   .foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-default); }
   .sum { flex: 1; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .sum :global(svg) { color: var(--accent-sky-deep); }

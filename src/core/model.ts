@@ -17,6 +17,8 @@ export interface Entry {
   indent: number;
   /** Tasks: one of the Top 3, written `- [ ] * text` (the bullet-journal priority sign). The line keeps its place. */
   top?: boolean;
+  /** Its place among the priorities (1 = the day's success), `*2` in the file (1.2.0). */
+  rank?: number;
   /** The `^abc123` at the end of the line. Missing on hand-written lines until the app saves the file. */
   id?: string;
   /** Tag key without the #, e.g. "wo". */

@@ -21,6 +21,7 @@ import { top3Commands } from './commands/top3';
 import { refreshEvening } from './evening.svelte';
 import { journalNext } from './home/next';
 import CloseDayBook from './CloseDayBook.svelte';
+import CloseDaySide from './CloseDaySide.svelte';
 import DockReminder from './home/DockReminder.svelte';
 import JournalPeek from './home/JournalPeek.svelte';
 import JournalSettings from './home/JournalSettings.svelte';
@@ -65,7 +66,7 @@ export default defineModule({
     api.pages.add({ id: 'someday', name: 'Someday', icon: 'cloud', panel: SomedayPanel, full: SomedayFull, widget: ComingWidget });
     api.pages.add({ id: 'routines', name: 'Routines', icon: 'repeat', panel: RoutinesPanel, full: RoutinesFull, widget: SomedayWidget });
 
-    api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook });
+    api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook, side: CloseDaySide });
     api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
     api.rituals.add({ id: 'monthStart', name: 'Month start', panel: MonthStart });
 

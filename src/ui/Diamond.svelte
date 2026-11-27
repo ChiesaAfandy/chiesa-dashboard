@@ -123,6 +123,9 @@
   .keycap.sky::after, .keycap.soft::after { background: var(--action-edge); }
   .keycap.red::after { background: var(--signal-red-deep); }
   .keycap.ink::after { background: var(--ink-deep); }
+  .keycap.purple::after { background: var(--ritual-250); }
+  .keycap.purple::before { box-shadow: 0 10px 26px color-mix(in srgb, var(--ritual-purple) 38%, transparent); }
+  .purple .under { color: var(--ritual-deep); font-weight: 700; }
   .keycap::before { transition: transform var(--press-out) ease-out, box-shadow var(--motion-fast), background var(--motion-fast); }
   .keycap .content { transition: transform var(--press-out) ease-out; }
   .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); transition-duration: var(--press-in); }

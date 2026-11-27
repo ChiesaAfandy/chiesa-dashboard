@@ -22,8 +22,7 @@ export function newDayText(date: string, intention = ''): string {
     'mood:',
     'closed:',
     '---',
-    `## ${TOP3}`,
-    '',
+    // No empty "## Top 3" any more (1.2.0): priorities are marks in the log; old files keep theirs.
     `## ${LOG}`,
     '',
   ].join('\n');
@@ -43,7 +42,27 @@ export function top3(doc: Doc): EntryAt[] {
     const legacy = !!range && line >= range.start && line < range.end;
     if (legacy || (entry.mark === 'task' && entry.top)) found.push({ line, entry });
   });
-  return found;
+  // By rank (1 first); unranked ones after, in the order they were written (report 27 Nov 11.39).
+  return found.map((e, i) => ({ e, i })).sort((a, b) => (a.e.entry.rank ?? 99) - (b.e.entry.rank ?? 99) || a.i - b.i).map(({ e }) => e);
+}
+
+/** Gives the priorities ranks 1, 2, 3… in their order now, with `id` put at `rank` (or taken out when 0). */
+export function rerank(doc: Doc, id?: string, rank?: number): void {
+  const list = top3(doc).filter(({ entry }) => entry.mark === 'task' && entry.id !== id);
+  if (id && rank) {
+    const found = doc.lines.find((l) => l.entry?.id === id);
+    if (found?.entry) list.splice(Math.max(0, Math.min(rank - 1, list.length)), 0, { line: doc.lines.indexOf(found), entry: found.entry });
+  }
+  if (id && !rank) {
+    const found = doc.lines.find((l) => l.entry?.id === id);
+    if (found?.entry) { delete found.entry.top; delete found.entry.rank; found.dirty = true; }
+  }
+  list.forEach(({ line, entry }, n) => {
+    if (entry.top && entry.rank === n + 1) return;
+    entry.top = true;
+    entry.rank = n + 1;
+    doc.lines[line].dirty = true;
+  });
 }
 
 export function log(doc: Doc): EntryAt[] {

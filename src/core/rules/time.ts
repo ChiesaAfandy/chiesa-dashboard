@@ -25,12 +25,18 @@ export function isoDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Which day page is "today" right now. */
-export function journalDate(now: Date, clock: DayClock = DEFAULT_CLOCK): string {
+/**
+ * Which day page is "today" right now. Between midnight and the day start (04:00) it's still
+ * yesterday, unless yesterday is already closed: then the new date starts right away
+ * (28 Nov: "if I close the day already, it goes to the next day right away").
+ */
+export function journalDate(now: Date, clock: DayClock = DEFAULT_CLOCK, closed?: (date: string) => boolean): string {
   const minutes = now.getHours() * 60 + now.getMinutes();
+  if (minutes >= minutesOf(clock.dayStartsAt)) return isoDate(now);
   const day = new Date(now);
-  if (minutes < minutesOf(clock.dayStartsAt)) day.setDate(day.getDate() - 1);
-  return isoDate(day);
+  day.setDate(day.getDate() - 1);
+  const yesterday = isoDate(day);
+  return closed?.(yesterday) ? isoDate(now) : yesterday;
 }
 
 /** "16.10": how times are written in files. */

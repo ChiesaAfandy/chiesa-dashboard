@@ -2,7 +2,7 @@
 // belongs to.
 //
 //   "Call Rina #wo"              task, tag wo
-//   "19.00 Kelas bahasa Jepang"  a time in front makes it an event
+//   "19.00 Kelas bahasa Jepang"  a time in front: the line keeps its kind (task or event)
 //   "7-9 Kelas"                  a range in front: 07.00–09.00 (also "07.00–09.00", "7-9pm")
 //   "Dentist fri 15.00"          event on Friday at 15.00 (when the mark is event)
 //   "Pay the deposit 21 nov"     task on 21 November
@@ -84,7 +84,6 @@ export function parseDraft(
       const from = validTime(hour(range[1]), range[2] ?? '00');
       const to = validTime(hour(range[3]), range[4] ?? '00');
       if (from && to && to > from) {
-        entry.mark = 'event';
         entry.time = from;
         entry.endTime = to;
         entry.text = text.slice(range[0].length).replace(/\s+/g, ' ').trim();
@@ -96,8 +95,7 @@ export function parseDraft(
     const time = lead ?? (mark === 'event' && !afterDay ? TIME.exec(text) : null);
     const valid = afterDay || (time && validTime(time[1], time[2]));
     if (valid) {
-      entry.mark = 'event';
-      entry.time = valid;
+      entry.time = valid; // a time keeps a task a task (decided 28 Nov)
       if (time && !afterDay) text = cut(text, time.index, time.index + time[0].length);
     }
   }

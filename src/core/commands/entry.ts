@@ -104,7 +104,7 @@ const setMark: Command<At & { mark: Mark }> = {
           entry.mark = mark;
           if (mark !== 'task') delete entry.top;
           if (mark !== 'task') entry.state = 'open';
-          if (mark !== 'event') { delete entry.time; delete entry.endTime; }
+          if (mark !== 'event' && mark !== 'task') { delete entry.time; delete entry.endTime; delete entry.remind; } // tasks keep their time (1.2.0)
           if (mark === 'mood') delete entry.tag;
           else entry.tag ??= 'me';
           said = `${({ task: 'Task', event: 'Event', note: 'Note', mood: 'Mood' } as Record<string, string>)[mark]} · ${entry.text}`;
@@ -116,6 +116,34 @@ const setMark: Command<At & { mark: Mark }> = {
   async log({ date, id, mark }, { find }) {
     const e = await find(date, id);
     return e && { kind: 'edited', item: e.text, detail: mark, where: date, tag: e.tag, matters: false };
+  },
+};
+
+/**
+ * A line's time, end and reminder, set from the When button on the line (report 28 Nov 00.37:
+ * "I can't edit the schedule timing"). An empty time takes the time off.
+ */
+const setWhen: Command<At & { time: string; endTime?: string; remind?: number }> = {
+  name: 'entry.setWhen',
+  title: 'Change the time',
+  async run(ctx, { date, id, time, endTime, remind }) {
+    let said = '';
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, date, (doc) =>
+        updateEntry(doc, id, (entry) => {
+          if (entry.mark !== 'task' && entry.mark !== 'event') return;
+          if (time) entry.time = time; else delete entry.time;
+          if (time && endTime && endTime > time) entry.endTime = endTime; else delete entry.endTime;
+          if (time && remind !== undefined && remind >= 0) entry.remind = remind; else delete entry.remind; // 0 = no reminder, none = the usual one
+          said = time ? `${entry.endTime ? `${time}–${entry.endTime}` : time} · ${entry.text}` : `No time · ${entry.text}`;
+        }),
+      );
+    });
+    return { undo, toast: undo && said ? said : undefined };
+  },
+  async log({ date, id, time }, { find }) {
+    const e = await find(date, id);
+    return e && { kind: 'edited', item: e.text, detail: time || 'no time', where: date, tag: e.tag, matters: false };
   },
 };
 
@@ -278,4 +306,4 @@ const nest: Command<At & { by: -1 | 1 }> = {
   },
 };
 
-export const entryCommands: Command[] = [add, done, cancel, setTag, setMark, edit, archive, shift, place, nest];
+export const entryCommands: Command[] = [add, done, cancel, setTag, setMark, setWhen, edit, archive, shift, place, nest];

@@ -52,7 +52,7 @@ export function dayFileSource(files: Storage): DateSource {
         if (entry.mark === 'event') {
           items.push({ date, time: entry.time, end: entry.endTime, title: entry.text, kind: 'event', module: 'journal', tag: entry.tag, remind: entry.remind, id: entry.id });
         } else if (entry.mark === 'task' && entry.state === 'open') {
-          items.push({ date, title: entry.text, kind: 'task', module: 'journal', tag: entry.tag, id: entry.id });
+          items.push({ date, time: entry.time, end: entry.endTime, title: entry.text, kind: 'task', module: 'journal', tag: entry.tag, remind: entry.remind, id: entry.id });
         }
       }
     }

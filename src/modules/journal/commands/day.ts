@@ -1,6 +1,6 @@
 // Commands on a whole day: the mood, closing the day, catching up on quiet days.
 
-import { entryLine, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line } from '../../../core/format/doc';
+import { entryLine, findEntry, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line } from '../../../core/format/doc';
 import { LOG, liftTop3, top3 } from '../../../core/format/day';
 import { parseDraft } from '../../../core/format/draft';
 import { newId } from '../../../core/format/ids';
@@ -34,8 +34,10 @@ export interface CloseParams {
   /** "On your mind": saved as a = line. */
   moodLine?: string;
   choices: Record<string, OpenChoice>;
-  /** Tomorrow's Top 3 in order. Empty = leave tomorrow as it is. */
-  top3: Top3Pick[];
+  /** Tomorrow's Top 3 in order. Empty = leave tomorrow as it is. (Before 1.2.0; `ranks` replaces it.) */
+  top3?: Top3Pick[];
+  /** 1.2.0: tomorrow's priorities in rank order (ids of lines already there or going there now). Others lose the mark. */
+  ranks?: string[];
   /** Tomorrow's intention, written only if tomorrow has none yet. */
   intention?: string;
 }
@@ -75,7 +77,12 @@ const close: Command<CloseParams> = {
 
       // 3 · Tomorrow's Top 3: the picked lines are marked where they are; new ones go at the end of the log.
       await editDay(files, tomorrow, (doc) => {
-        if (params.top3.length) {
+        if (params.ranks) {
+          liftTop3(doc, LOG);
+          const keep = params.ranks.filter((id) => findEntry(doc, id)?.entry.mark === 'task');
+          for (const { entry } of top3(doc)) if (!keep.includes(entry.id!)) updateEntry(doc, entry.id!, (e) => { delete e.top; delete e.rank; });
+          keep.forEach((id, n) => updateEntry(doc, id, (e) => { e.top = true; e.rank = n + 1; }));
+        } else if (params.top3?.length) {
           liftTop3(doc, LOG);
           for (const { entry } of top3(doc)) updateEntry(doc, entry.id!, (e) => void delete e.top);
           for (const pick of params.top3) {
@@ -96,7 +103,7 @@ const close: Command<CloseParams> = {
     const count = (c: OpenChoice) => Object.values(choices).filter((x) => x === c).length;
     const said = [[count('tomorrow'), 'to tomorrow'], [count('future') + count('someday'), 'moved on'], [count('drop'), 'dropped']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
     const log = { kind: 'closed' as const, detail: [params.mood, ...said].filter(Boolean).join(' · ') || undefined, where: date, matters: true };
-    return { undo, log, toast: "✓ Day closed · tomorrow's top 3 is ready. Good night." };
+    return { undo, log, toast: params.ranks ? '✓ Day closed · tomorrow is ready. Good night.' : "✓ Day closed · tomorrow's top 3 is ready. Good night." };
   },
 };
 

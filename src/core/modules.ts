@@ -282,6 +282,8 @@ export interface Ritual {
   panel: Component<RitualProps>;
   /** The ritual as one Book spread (Close the day on the Full page). */
   full?: Component<RitualProps>;
+  /** Beside the book while the ritual is open (Close the day: "When you close", 1.2.0). */
+  side?: Component<RitualProps>;
 }
 
 /** Something a module has on a date; this is how modules meet (the date spine). */

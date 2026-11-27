@@ -38,7 +38,7 @@ function nextEvent(ctx: PageContext): NextUp | null {
   const now = onDay(ctx.now.getHours() * 60 + ctx.now.getMinutes());
 
   const event = (doc ? lines(doc) : [])
-    .filter((e) => e.mark === 'event' && e.time && onDay(minutesOf(e.time)) >= now)
+    .filter((e) => (e.mark === 'event' || (e.mark === 'task' && e.state === 'open')) && e.time && onDay(minutesOf(e.time)) >= now)
     .sort((a, b) => onDay(minutesOf(a.time!)) - onDay(minutesOf(b.time!)))[0];
   if (event) {
     const wait = onDay(minutesOf(event.time!)) - now;

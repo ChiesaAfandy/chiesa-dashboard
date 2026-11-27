@@ -39,7 +39,7 @@ export function currentEvening(ctx: PageContext): Evening {
   if (!today) return { kind: 'day' };
   if (found.yesterdayLate) return { kind: 'yesterday', date: addDays(today, -1) };
   if (found.quiet.length) return { kind: 'quiet', dates: [...found.quiet] };
-  const phase = dayPhase(ctx.day(today), ctx.now, ctx.clock);
+  const phase = dayPhase(ctx.day(today), ctx.now, ctx.clock, today);
   // Month start waits for the daytime; the evening belongs to Close the day.
   if (phase === 'open' && found.monthDue) return { kind: 'month', month: found.monthDue };
   return { kind: phase === 'open' ? 'day' : phase, date: today };

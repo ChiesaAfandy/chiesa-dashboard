@@ -66,6 +66,7 @@
   const canTime = $derived(mark !== 'note' && mark !== 'mood');
   /** Picked with the clock key: "15.00". Typed times still work too. */
   let pickedTime = $state('');
+  let pickedEnd = $state('');
   /** Picked with the tag key; a typed #tag wins. */
   let pickedTag = $state<string | undefined>();
 
@@ -74,7 +75,9 @@
   const otherDay = $derived(!!date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date !== today);
   const draft = $derived(text.trim() ? parseDraft(mark, text, today, { ignoreDate: ignoreDate || noDates || otherDay, months }) : null);
   const typed = $derived(draft?.date ? (draft.date !== date ? shortDate(draft.date) : null) : draft?.month ? monthName(draft.month, today) : null);
-  const asEvent = $derived(draft?.entry.mark === 'event' && mark !== 'event' ? draft.entry.time : null);
+  /** A time typed in the words ("7-9 Kelas"): shown as a chip so you can see it was read as a time. */
+  const typedTime = $derived(!pickedTime && draft?.entry.time ? (draft.entry.endTime ? `${showTime(draft.entry.time)}–${showTime(draft.entry.endTime)}` : showTime(draft.entry.time)) : null);
+  const pickedLabel = $derived(pickedTime ? (pickedEnd ? `${showTime(pickedTime)}–${showTime(pickedEnd)}` : showTime(pickedTime)) : '');
   const typedTag = $derived(!!text && /(^|\s)#\w/.test(text));
   const tag = $derived(mark === 'mood' ? undefined : typedTag && draft ? draft.entry.tag : (pickedTag ?? 'me'));
 
@@ -82,13 +85,14 @@
   /** Enter, or a click on Add (Chiesa 21 Nov: "can't be sent using a click"). */
   function save() {
     if (!text.trim()) return;
-    // The pickers write what you could have typed: "15.00 …" makes an event, "#wo" the tag.
+    // The pickers write what you could have typed: "15.00–16.00 …" the time, "#wo" the tag.
     let line = text.trim();
-    if (pickedTime && mark !== 'mood' && mark !== 'note') line = `${pickedTime} ${line}`;
+    if (pickedTime && mark !== 'mood' && mark !== 'note') line = `${pickedEnd ? `${pickedTime}–${pickedEnd}` : pickedTime} ${line}`;
     if (pickedTag && !typedTag && mark !== 'mood') line = `${line} #${pickedTag}`;
-    onsave(pickedTime && mark === 'task' ? 'event' : mark, line, ignoreDate || otherDay, pickedDay);
+    onsave(mark, line, ignoreDate || otherDay, pickedDay);
     text = ''; // stay open for the next line (the tag and day stay picked; the time goes)
     pickedTime = '';
+    pickedEnd = '';
     ignoreDate = false;
     field?.focus();
   }
@@ -132,7 +136,7 @@
     {/if}
   </span>
   <input class="body-m" bind:this={field} {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
-  {#if asEvent}<span class="chip" title="A time makes it an event"><MarkIcon mark="event" size={11} /> {showTime(asEvent)}</span>{/if}
+  {#if typedTime}<span class="chip"><Icon name="clock" size={11} weight="bold" /> {typedTime}</span>{/if}
   {#if typed}
     <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}><Icon name="x" size={10} weight="bold" /></button></span>
   {:else if pickedDay}
@@ -141,7 +145,7 @@
     <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={10} weight="bold" /></button>{/if}</span>
   {/if}
   {#if pickedTime && canTime}
-    <span class="chip"><MarkIcon mark="event" size={11} /> {showTime(pickedTime)}<button title="Clear the time" aria-label="Clear the time" onclick={() => (pickedTime = '')}><Icon name="x" size={10} weight="bold" /></button></span>
+    <span class="chip"><Icon name="clock" size={11} weight="bold" /> {pickedLabel}<button title="Clear the time" aria-label="Clear the time" onclick={() => { pickedTime = ''; pickedEnd = ''; }}><Icon name="x" size={10} weight="bold" /></button></span>
   {/if}
   {#if tag}
     <span class="pop-wrap">
@@ -154,12 +158,12 @@
   {#if !noDates || canTime}
     <span class="pop-wrap">
       <button class="when-key" class:on={choosing === 'when' || pickedDay || pickedTime} title="When: a day and a time" aria-label="Pick a day and a time" onclick={() => (choosing = choosing === 'when' ? null : 'when')}>
-        <Icon name="calendar-dots" size={15} weight="bold" />
+        <Icon name="calendar-dots" size={15} weight="bold" />When
       </button>
       {#if choosing === 'when'}
-        <WhenPicker {today} day={pickedDay ?? (date !== today && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined)} time={pickedTime} dates={!noDates} times={canTime}
+        <WhenPicker {today} day={pickedDay ?? (/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined)} time={pickedTime} end={pickedEnd} dates={!noDates} times={canTime}
           onclose={() => (choosing = null)}
-          onpick={(when) => { pickedDay = when.day && when.day !== date ? when.day : undefined; pickedTime = when.time; choosing = null; field?.focus(); }} />
+          onpick={(when) => { pickedDay = when.day && when.day !== date ? when.day : undefined; pickedTime = when.time; pickedEnd = when.end; choosing = null; field?.focus(); }} />
       {/if}
     </span>
   {/if}
@@ -199,7 +203,7 @@
   .chip { order: 20; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }
   .line:has(> .chip)::after { content: ""; order: 19; flex-basis: 100%; height: 0; }
   .chip button { padding: 0 2px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
-  .when-key { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; }
+  .when-key { height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; font: 700 12px var(--font-text); }
   .when-key:hover, .when-key.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .add { flex: none; gap: 4px; }
 </style>

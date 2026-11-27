@@ -195,6 +195,24 @@ describe('Top 3', () => {
   });
 });
 
+describe('When on a line (report 28 Nov 00.37)', () => {
+  it('sets a time range and a reminder on a task, and takes them off again', async () => {
+    const { registry, file } = setup();
+    await registry.run('entry.setWhen', { date: DATE, id: 'v1tam1', time: '07.00', endTime: '09.00', remind: 15 });
+    expect(file()).toContain('- [ ] 07.00–09.00 Buy vitamins #me remind:15m ^v1tam1');
+    await registry.run('entry.setWhen', { date: DATE, id: 'v1tam1', time: '' });
+    expect(file()).toContain('- [ ] Buy vitamins #me ^v1tam1');
+  });
+  it('a task keeps its time when it becomes an event and back', async () => {
+    const { registry, file } = setup();
+    await registry.run('entry.setWhen', { date: DATE, id: 'v1tam1', time: '07.00' });
+    await registry.run('entry.setMark', { date: DATE, id: 'v1tam1', mark: 'event' });
+    expect(file()).toContain('- (o) 07.00 Buy vitamins #me ^v1tam1');
+    await registry.run('entry.setMark', { date: DATE, id: 'v1tam1', mark: 'task' });
+    expect(file()).toContain('- [ ] 07.00 Buy vitamins #me ^v1tam1');
+  });
+});
+
 describe('Close the day', () => {
   it('writes mood, moves what is open, sets tomorrow up, and one undo takes it all back', async () => {
     const { registry, file, doc } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });

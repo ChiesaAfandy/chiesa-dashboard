@@ -130,11 +130,16 @@ describe('the open line', () => {
     expect(draft('task', 'Buy vitamins').tag).toBe('me');
     expect(draft('mood', 'tired').tag).toBeUndefined();
   });
-  it('reads times: an event anywhere, a task only at the front (and then it is an event)', () => {
+  it('reads times: an event anywhere, a task only at the front (and it stays a task, 28 Nov)', () => {
     expect(draft('event', '9.30 Dentist')).toMatchObject({ mark: 'event', time: '09.30', text: 'Dentist' });
     expect(draft('event', 'Dentist').time).toBeUndefined();
     expect(draft('task', 'Buy 2.50 kg rice')).toMatchObject({ mark: 'task', text: 'Buy 2.50 kg rice' });
-    expect(draft('task', '15.00 Call the florist')).toMatchObject({ mark: 'event', time: '15.00', text: 'Call the florist' });
+    expect(draft('task', '15.00 Call the florist')).toMatchObject({ mark: 'task', time: '15.00', text: 'Call the florist' });
+  });
+  it('a timed task round-trips through the file: "- [ ] * 07.00–09.00 Japanese class"', () => {
+    const e = parseEntry('- [ ] * 07.00–09.00 Japanese class #me ^j4p');
+    expect(e).toMatchObject({ mark: 'task', top: true, time: '07.00', endTime: '09.00', text: 'Japanese class', tag: 'me', id: 'j4p' });
+    expect(formatEntry(e!)).toBe('- [ ] * 07.00–09.00 Japanese class #me ^j4p');
   });
   it('cuts a day word out and says where the line lands', () => {
     expect(parseDraft('task', 'Send invoice fri #fx', '2026-11-17')).toMatchObject({ date: '2026-11-20', entry: { text: 'Send invoice', tag: 'fx' } });

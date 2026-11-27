@@ -3,6 +3,17 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 28 Nov · 1.2.0 (R7: see it, do it)
+- time.ts `journalDate(now, clock, closed?)`: before the day start, yesterday only while it's open; `dayPhase(…, date)` calls an early new day "open". boot `openToday` passes the closed check.
+- entry.ts: tasks read a time/range after `[ ]` and `*n`; `rank` read/written as `*2`. draft.ts: a time keeps the mark; a leading range sets `endTime`.
+- Commands: `entry.setWhen` (time, end, remind; remind 0 = off, none = usual), `top3.rank` (rerank 1…k), `entry.setMark` keeps a task's time; `day.close` takes `ranks` (tomorrow's priority order).
+- day.ts `rerank`, `top3()` sorted by rank; newDayText without `## Top 3`.
+- WhenPicker: Starts/Ends tabs, durations, Remind me (Usual for events). JournalRow: When and Kind words, Priority menu 1–5, labelled diamonds on their own row; ActionDiamond `label`. MovePicker: "Still worth it?" from the 3rd move.
+- Close the day: closeDayDraft rewritten (done/happened/noted, tomorrowLines, ranks), CloseDayBook new, CloseDaySide ("When you close", via `closeSide` and the new Ritual `side`), CloseDay panel opens the book. DayFull: the Close diamond. Book: a page with an open picker sits above the other.
+- Timed open tasks: Schedule, calendar spine, Home "next", clock ring, reminders (tasks only when asked).
+- Checked: `npm run check` (157 tests), `check:all`; screenshots (dark): Close the day, Day page evening, line bar + Priority menu, When on a line and on the add line, Home.
+- Chiesa tests: close today with a few still-open lines and a line added for tomorrow; after closing (past midnight) the app is on the new day; add "7-9 Japanese class" and change its time from When; set priorities 1–3 and tick one on Home.
+
 ## 28 Nov · 1.1.6 (hotfix, R7)
 - reportList: each report gets `nth` (which report with the same `## …` head); `setDone`, `setText`, `takeReport` and the panel's `{#each}` key use it (two 27 Nov 02.14 reports crashed Done with `each_key_duplicate`).
 - draft.ts: a leading range (`7-9`, `07.00–09.00`, `7.30 - 9`, `7-9pm`) → event with `time` and `endTime`; an end before the start stays text.

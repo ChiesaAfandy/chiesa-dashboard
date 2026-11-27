@@ -1,118 +1,186 @@
 <script lang="ts">
-  import Icon from '../../ui/Icon.svelte';
-  // Close the day as one Book spread (Figma "Close the day · full page"):
-  // all four parts at once. Left: 1 Done today, 2 On my mind + mood. Right:
-  // 3 Still open, 4 Tomorrow's top 3 and the intention. The big purple
-  // diamond closes the day; "Later" goes back to the Day page.
-  import { untrack } from 'svelte';
+  // Close the day as one Book spread (1.2.0, R7, Figma page 4 "Close the day, rebuilt", decided 28 Nov).
+  // Left: 1 Today (Done · Happened · Noted and felt), 2 On my mind and the mood.
+  // Right: 3 Still open (where each one goes, as buttons), 4 Tomorrow (the add line, writing into
+  // tomorrow, and tomorrow's lines as they will start, each with a Priority rank).
+  // The big purple diamond (bottom right, the same place as on the Day page) closes the day; Later goes back.
+  // Beside the book, "When you close" says what the button will do (CloseDaySide).
+  import { onDestroy, untrack } from 'svelte';
   import type { RitualProps } from '../../core/modules';
   import { fileTime, longDate, shortDate } from '../../core/rules/time';
+  import { showTime } from '../../core/rules/showtime.svelte';
+  import Diamond from '../../ui/Diamond.svelte';
+  import Icon from '../../ui/Icon.svelte';
+  import MarkIcon from '../../ui/Mark.svelte';
+  import Popover from '../../kit/Popover.svelte';
   import BookHead from './parts/BookHead.svelte';
   import MoodPicker from './parts/MoodPicker.svelte';
+  import OpenLine from './parts/OpenLine.svelte';
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
+  import { closeSide } from './closeSide.svelte';
 
   let { ctx, date: given }: RitualProps = $props();
   const d = closeDayDraft(untrack(() => ctx), () => given ?? ctx.today);
   const s = d.state;
   $effect(() => d.load());
   $effect(() => {
-    if (d.doc && !s.picked) d.startPicks();
+    if (d.doc) d.startRanks();
   });
+  onDestroy(() => (closeSide.summary = null));
+
   const day = $derived(shortDate(d.date).replace(/ \w+$/, ''));
+  const tomorrowName = $derived(longDate(d.tomorrow));
+  const noted = $derived(d.noted.slice(0, 5));
+  const timeOf = (e: { time?: string; endTime?: string }) => (e.time ? (e.endTime ? `${showTime(e.time)}–${showTime(e.endTime)}` : showTime(e.time)) : '');
+  /** The rank menu open on a tomorrow line (its id). */
+  let ranking = $state<string | null>(null);
+  const RANKS = [1, 2, 3, 4, 5];
 </script>
 
 <div class="book-page" class:late={d.late}>
   <div class="left">
     <BookHead tag={d.yesterday ? 'Close yesterday' : 'Close the day'} tone="ritual" title={longDate(d.date)}
       meta="{fileTime(ctx.now)} · about 2 minutes · nothing here is final" />
-    <h3><b>1</b> Done today</h3>
-    <ul>
-      {#each d.done.slice(0, 6) as entry}<li><i></i>{entry.text}</li>{:else}<li class="none">Nothing ticked off. The page is still kept.</li>{/each}
-    </ul>
-    <p class="note">{plural(d.counts.events, 'event')} · {plural(d.counts.notes, 'note')} · {plural(d.counts.moods, 'mood')}</p>
+
+    <h3><b>1</b> {d.yesterday ? day : 'Today'} <span>what the day held</span></h3>
+    <div class="scroll">
+      <h4>Done · {d.done.length}</h4>
+      {#each d.done.slice(0, 6) as entry (entry.id)}<p class="line"><span class="mk done"></span>{entry.text}</p>
+      {:else}<p class="none">Nothing ticked off. The page is still kept.</p>{/each}
+      {#if d.done.length > 6}<p class="more">and {d.done.length - 6} more</p>{/if}
+      {#if d.happened.length}
+        <h4>Happened · {d.happened.length}</h4>
+        {#each d.happened.slice(0, 4) as entry (entry.id)}<p class="line"><span class="mk"><MarkIcon mark="event" size={12} /></span>{#if entry.time}<span class="time">{timeOf(entry)}</span>{/if}{entry.text}</p>{/each}
+      {/if}
+      {#if noted.length}
+        <h4>Noted and felt</h4>
+        {#each noted as entry (entry.id)}<p class="line small" class:felt={entry.mark === 'mood'}><span class="mk"><MarkIcon mark={entry.mark} size={12} /></span>{entry.text}</p>{/each}
+        {#if d.noted.length > noted.length}<p class="more">and {d.noted.length - noted.length} more</p>{/if}
+      {/if}
+      {#if d.counts.moved || d.counts.cancelled.length}
+        <p class="note">{[d.counts.moved ? `${d.counts.moved} moved on` : '', d.counts.cancelled.length ? `${d.counts.cancelled.length} cancelled (${d.counts.cancelled.map((e) => e.text).join(', ')})` : ''].filter(Boolean).join(' · ')}</p>
+      {/if}
+    </div>
+
     <h3><b>2</b> On my mind</h3>
-    <textarea bind:value={s.moodLine} placeholder="= one line about {d.yesterday ? day : 'today'}…" rows="2"></textarea>
+    <textarea bind:value={s.moodLine} placeholder="a line or two about {d.yesterday ? day : 'today'}…" rows="3"></textarea>
     <div class="mood"><span class="note">Mood</span><MoodPicker value={s.mood} onpick={(m) => (s.mood = m)} /></div>
   </div>
 
   <div class="right">
-    <h3><b>3</b> Still open</h3>
+    <div class="rbody">
+    <h3 class="first"><b>3</b> Still open <span>where each one goes</span></h3>
     {#each d.open as entry (entry.id)}
       <div class="open">
-        <p><i class="dia"></i>{entry.text}{#if entry.moved && entry.moved >= 3}<span class="moved">moved {entry.moved}×</span>{/if}</p>
-        <span class="choices">
-          {#each CHOICES as option}
-            <button class:on={d.choiceOf(entry.id!) === option.key} onclick={() => (s.choices[entry.id!] = option.key)}>{option.name}</button>
+        <p class="line" title={entry.text}><span class="mk task"></span><span class="t">{entry.text}</span>{#if entry.moved}<span class="moved" class:often={entry.moved >= 2}>moved {entry.moved}×{#if entry.moved >= 2 && d.choiceOf(entry.id!) === 'tomorrow'} · still worth it?{/if}</span>{/if}</p>
+        <div class="seg" role="radiogroup" aria-label="Where {entry.text} goes">
+          {#each CHOICES as option (option.key)}
+            <button role="radio" aria-checked={d.choiceOf(entry.id!) === option.key} class:on={d.choiceOf(entry.id!) === option.key} onclick={() => (s.choices[entry.id!] = option.key)}>{option.name}</button>
           {/each}
-        </span>
+        </div>
       </div>
     {:else}
-      <p class="note">Nothing left open. Clean page.</p>
+      <p class="none">Nothing left open. Clean page.</p>
     {/each}
-    <h3><b>4</b> Tomorrow's top 3</h3>
-    <ol class="picks">
-      {#each [0, 1, 2] as i}
-        {#if s.picks[i]}
-          <li class="filled"><b>{i + 1}</b><span>{s.picks[i].label}</span><button aria-label="Take out" onclick={() => s.picks.splice(i, 1)}>×</button></li>
-        {:else if i === s.picks.length}
-          <li class="empty"><b>{i + 1}</b><input bind:value={s.newTop} placeholder="type one, or pick from what's open" onkeydown={(e) => e.key === 'Enter' && d.addNew()} /></li>
-        {/if}
-      {/each}
-    </ol>
-    {#if s.picks.length < 3 && d.candidates.length}
-      <p class="note">Pick: {#each d.candidates.filter((c) => !s.picks.some((p) => 'id' in p && p.id === c.id)) as entry}<button class="tick" onclick={() => d.togglePick(entry)}>{entry.text}</button>{' · '}{/each}</p>
-    {/if}
-    <h3 class="plain">Your intention</h3>
-    <input class="intention" bind:value={s.nextIntention} placeholder={d.usualIntention} aria-label="Tomorrow's intention" />
 
-    <button class="later" onclick={() => ctx.close()}><span>Later</span></button>
-    <button class="done" onclick={d.finish}><span><Icon name="check" size={16} weight="bold" />{d.yesterday ? 'Close yesterday' : 'Close the day'}</span></button>
+    <h3><b>4</b> Tomorrow <span>{tomorrowName} · {plural(d.tomorrowLines.length, 'line')}</span></h3>
+    <OpenLine today={ctx.today} date={d.tomorrow} placeholder="write a line for tomorrow…"
+      onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: d.tomorrow, mark, text, ignoreDate, day })} />
+    <div class="tomorrow">
+      {#each d.tomorrowLines as { entry, fromToday } (entry.id)}
+        {@const rank = entry.mark === 'task' ? d.rankOf(entry.id!) : 0}
+        <div class="tl" class:prio={rank > 0}>
+          {#if rank}<span class="rank">{rank}</span>{:else}<span class="mk"><MarkIcon mark={entry.mark} size={12} /></span>{/if}
+          {#if entry.time}<span class="time">{timeOf(entry)}</span>{/if}
+          <span class="txt">{entry.text}</span>
+          {#if entry.tag && entry.tag !== 'me'}<span class="tag">#{entry.tag}</span>{/if}
+          {#if fromToday}<span class="from">from today</span>{/if}
+          {#if entry.mark === 'task'}
+            <span class="pop">
+              <button class="pbtn" class:on={rank > 0} onclick={() => (ranking = ranking === entry.id ? null : entry.id!)}>{rank ? `Priority ${rank}` : 'Priority'}<Icon name="caret-down" size={10} weight="bold" /></button>
+              {#if ranking === entry.id}
+                <Popover title="Priority" width={250} onclose={() => (ranking = null)}>
+                  <div class="ranks">
+                    {#each RANKS as n (n)}<button class="rank-key" class:current={rank === n} onclick={() => { d.setRank(entry, n); ranking = null; }}>{n}</button>{/each}
+                  </div>
+                  <button class="option" disabled={!rank} onclick={() => { d.setRank(entry, 0); ranking = null; }}>Not a priority</button>
+                </Popover>
+              {/if}
+            </span>
+          {/if}
+        </div>
+      {:else}
+        <p class="none">Nothing for {tomorrowName} yet. Write the first line above.</p>
+      {/each}
+    </div>
+    </div>
+
+    <div class="keys">
+      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the day, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={18} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below title={d.yesterday ? 'Close yesterday' : 'Close the day'} label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={34} weight="bold" /></Diamond></span>
+    </div>
   </div>
 </div>
 
 <style>
   .book-page { display: contents; --tone: var(--ritual-purple); --deep: var(--ritual-deep); }
   .late { --tone: var(--signal-red); --deep: var(--signal-red); }
-  h3 { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font: 700 13px var(--font-text); color: var(--deep); }
+  h3 { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 6px; font: 700 14px var(--font-text); color: var(--deep); }
+  h3.first { margin-top: 0; }
   h3 b { font-weight: 700; }
-  h3.plain { margin-top: 18px; }
-  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-  li { display: flex; align-items: center; gap: 14px; font: 500 17px var(--font-text); }
-  li i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--tone); border-radius: 1.5px; margin-left: 8px; }
-  li.none { color: var(--ink-secondary); font-size: 15px; }
-  .note { margin: 8px 0 4px; font: 500 12px/1.5 var(--font-text); color: var(--ink-secondary); }
-  textarea { padding: 12px 16px; resize: none; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 19px/1.5 var(--font-hand); color: var(--ink-primary); user-select: text; }
-  textarea:focus-visible { border-color: var(--tone); }
+  h3 span { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  h4 { margin: 8px 0 2px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .scroll { min-height: 0; flex: 0 1 auto; overflow-y: auto; }
+  .line { display: flex; align-items: center; gap: 12px; min-height: 28px; margin: 0; font: 500 16px var(--font-text); }
+  .line.small { min-height: 24px; font-size: 14px; color: var(--ink-secondary); }
+  .line.felt { color: var(--ink-primary); }
+  .mk { flex: none; width: 16px; display: grid; place-items: center; color: var(--ink-secondary); }
+  .mk.done::before { content: ''; width: 9px; height: 9px; transform: rotate(45deg); background: var(--tone); border-radius: 1.5px; }
+  .mk.task::before { content: ''; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
+  .time { flex: none; padding: 2px 7px; border-radius: var(--radius-chip); background: var(--accent-sky-soft); color: var(--accent-sky-deep); font: 700 12px var(--font-text); white-space: nowrap; }
+  .none, .more { margin: 4px 0; font: 500 14px var(--font-text); color: var(--ink-secondary); }
+  .more { font-size: 12px; margin-left: 28px; }
+  .note { margin: 8px 0 0; font: 500 12px/1.5 var(--font-text); color: var(--ink-secondary); }
+  textarea { padding: 10px 14px; resize: none; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 15px/1.5 var(--font-text); color: var(--ink-primary); user-select: text; }
+  textarea:focus-visible { border-color: var(--tone); outline: none; }
   .mood { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .mood .note { margin: 0; }
   .mood :global(.moods) { flex: 1; max-width: 330px; }
-  .open { margin-bottom: 6px; }
-  .open p { display: flex; align-items: center; gap: 12px; margin: 0; font: 500 16px var(--font-text); }
-  .dia { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; margin-left: 4px; }
-  .moved { font: 600 12px var(--font-text); color: var(--signal-red); }
-  .choices { display: flex; gap: 14px; margin: 2px 0 0 26px; }
-  .choices button { padding: 0 0 2px; border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .choices button.on { color: var(--deep); font-weight: 700; border-bottom-color: var(--tone); }
-  .picks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; width: 470px; }
-  .picks li { isolation: isolate; height: 40px; padding: 0 12px; gap: 14px; border-radius: 10px; font-size: 17px; }
-  .picks .filled { background: var(--ritual-soft); }
-  .picks .empty { border: 1px dashed var(--line-default); }
-  .picks b { position: relative; width: 18px; height: 18px; display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-on-fill); }
-  .picks b::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--tone); border-radius: 2px; z-index: -1; }
-  .picks .empty b { color: var(--deep); }
-  .picks .empty b::before { background: none; border: 1px solid var(--tone); }
-  .picks span { flex: 1; }
-  .picks li button { border: none; background: none; cursor: pointer; font-size: 18px; color: var(--ink-secondary); }
-  .picks input { flex: 1; height: 100%; border: none; background: none; outline: none; font: 500 15px var(--font-text); user-select: text; }
-  .tick { padding: 0; border: none; background: none; cursor: pointer; font: inherit; color: var(--deep); text-decoration: underline; }
-  .intention { width: 470px; height: 34px; border: none; border-bottom: 1px dashed var(--line-default); background: none; outline: none; font: 400 20px var(--font-hand); color: var(--ink-primary); user-select: text; }
-  .intention::placeholder { color: var(--ink-primary); }
-  /* The two diamonds at the bottom right of the spread. */
-  .done, .later { position: absolute; padding: 0; border: none; background: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-on-fill); }
-  .done { right: 22px; bottom: 26px; width: 150px; height: 150px; }
-  .done::before { content: ''; position: absolute; inset: 22px; transform: rotate(45deg); background: var(--tone); border-radius: 12px; box-shadow: 0 10px 24px color-mix(in srgb, var(--ritual-purple) 40%, transparent); }
-  .done span { position: relative; width: 90px; text-align: center; font: 700 16px/1.35 var(--font-text); }
-  .later { right: 150px; bottom: 6px; width: 64px; height: 64px; }
-  .later::before { content: ''; position: absolute; inset: 10px; transform: rotate(45deg); background: var(--fill-strong); border-radius: 6px; }
-  .later span { position: relative; font: 700 12px var(--font-text); }
-  .done:hover::before, .later:hover::before { filter: brightness(1.08); }
+
+  .open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; }
+  .open .line { min-width: 0; }
+  .open .line .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .moved { flex: none; margin-left: -4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .moved.often { color: var(--signal-red); }
+  .seg { display: flex; border: 1px solid var(--line-default); border-radius: 8px; overflow: hidden; }
+  .seg button { height: 28px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .seg button:last-child { border-right: none; }
+  .seg button:hover { background: var(--ritual-soft); }
+  .seg button.on { background: var(--ritual-soft); color: var(--deep); }
+
+  /* Still open and Tomorrow scroll together and stop above the two diamonds. */
+  .rbody { flex: 1; min-height: 0; margin: 0 -10px 170px 0; padding-right: 10px; overflow-y: auto; }
+  .tomorrow { display: grid; gap: 6px; margin-top: 8px; }
+  .tl { position: relative; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px 0 10px; border-radius: 10px; background: var(--bg-surface); font: 500 15px var(--font-text); }
+  .tl.prio { background: var(--ritual-soft); }
+  .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank { position: relative; flex: none; width: 18px; height: 18px; display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-on-fill); z-index: 0; }
+  .rank::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--tone); border-radius: 2px; z-index: -1; }
+  .tag, .from { flex: none; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .pop { position: relative; flex: none; }
+  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .pbtn:hover, .pbtn.on { border-color: var(--tone); color: var(--deep); }
+  .ranks { display: flex; gap: 6px; margin-bottom: 6px; }
+  .rank-key { position: relative; width: 36px; height: 36px; border: none; background: none; cursor: pointer; font: 700 14px var(--font-text); color: var(--ink-primary); z-index: 0; }
+  .rank-key::before { content: ''; position: absolute; inset: 6px; transform: rotate(45deg); border: 1.5px solid var(--ritual-purple); border-radius: 3px; background: var(--bg-surface); z-index: -1; }
+  .rank-key:hover::before { background: var(--ritual-soft); }
+  .rank-key.current { color: var(--ink-on-fill); }
+  .rank-key.current::before { background: var(--ritual-purple); }
+  .option { display: block; width: 100%; height: 32px; padding: 0 8px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); text-align: left; }
+  .option:hover:not(:disabled) { background: var(--ritual-soft); }
+  .option:disabled { color: var(--ink-placeholder); cursor: default; }
+
+  /* The two diamonds at the bottom right of the spread: the same place as Close the day on the Day page. */
+  .keys { position: absolute; right: 30px; bottom: 44px; display: flex; align-items: flex-end; gap: 12px; }
+  .later { margin-bottom: 6px; }
 </style>

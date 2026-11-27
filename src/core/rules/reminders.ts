@@ -29,7 +29,7 @@ export function startOf(date: string, time: string, clock: DayClock): number {
  */
 export function dueNow(date: string, items: DateItem[], now: number, before: number, clock: DayClock, fired: Set<string>): Due[] {
   return items
-    .filter((i) => i.kind === 'event' && i.time)
+    .filter((i) => i.time && (i.kind === 'event' || (i.kind === 'task' && !!i.remind))) // a timed task reminds only when asked
     .map((item) => {
       const lead = item.remind ?? before;
       const starts = startOf(date, item.time!, clock);

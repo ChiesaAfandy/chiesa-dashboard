@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 · 28 Nov 2026 ("See it, do it": R7, the Close the day reports)
+- **Rule R-visible:** anything you can do has a button where it applies, with its name on it. Typing and shortcuts stay, as faster ways in only.
+- **Close the day, rebuilt** (one place: the book):
+  - Left page: **Today** splits into **Done** and **Happened** (events aren't "done"), with the day's notes and = feelings, and "2 moved on · 1 cancelled". On my mind in plain text (several lines stay several lines), then the mood.
+  - Right page: **Still open** with real buttons per line (Tomorrow · Next month · Someday · Drop). **Tomorrow** has the same add line as the Day page (kind, When, tag), writing into tomorrow, and tomorrow's lines as they will start (timed first), each with a **Priority 1–5** button.
+  - Beside the book, **When you close** says exactly what the button will do. The intention is gone from here (it lives in Settings).
+  - The **Close the day diamond** sits bottom right, in the same spot on the Day page: purple today, quiet on an older day you never closed, "Closed 00.35" afterwards (opens it again).
+- **The day turns at midnight once it's closed.** Before 04.00 the app stays on yesterday only while yesterday is still open.
+- **Times:**
+  - A time keeps a task a task (`- [ ] 07.00–09.00 Japanese class`); it shows in the schedule and on the clock.
+  - **When** on every task and event (in the line's buttons): day, **Starts / Ends** (a range is two clicks), and **Remind me** (Usual · Off · 5 · 15 · 30 min).
+  - The add line's When shows its word, and a typed time shows as a chip.
+- **The line's buttons:** Done · Priority · When · Kind (Task, Event, Note, Mood) · Move to, then Up · Down · Indent · Tag · Cancel · Edit, each with its name.
+- **Ranked priorities:** Priority opens 1–5 · Not a priority (`- [ ] *2` in the file); ranks stay 1, 2, 3…. The Today card shows the next three open by rank, done ones fold into "✓ n done".
+- **Still worth it?** From the 3rd move, Move to… asks first (Someday · Drop it · or keep moving it); Close the day says it next to the line.
+- **Calmer:** the Me tag isn't shown on lines (only other tags are); an older day filled in later isn't red when you close it; new day files have no empty "## Top 3".
+- **Fixed:** a picker opened on one page of the book showed under the other page.
+
 ## 1.1.6 · 28 Nov 2026 (hotfix from trying Close the day)
 - **Reports: Done no longer crashes.** Two reports written in the same minute made the list crash; they now stay apart, and ticking or archiving one touches only that one.
 - **A range typed in front works:** "7-9 Japanese class", "07.00–09.00 …", "7.30 - 9 …", "7-9pm …" make 07.00–09.00 (or 19.00–21.00). Before, "7-9" saved "- 09.00 Japanese class" at 7.00.

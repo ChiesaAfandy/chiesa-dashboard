@@ -36,7 +36,7 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
   const entries = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry).filter((e) => e.indent === 0) : [];
 
   for (const entry of entries) {
-    if (entry.mark === 'event' && entry.time) items.push({ time: entry.time, kind: 'event', text: entry.text, entry, past: false });
+    if ((entry.mark === 'event' || (entry.mark === 'task' && entry.state === 'open')) && entry.time) items.push({ time: entry.time, kind: 'event', text: entry.text, entry, past: false });
     else if (entry.loggedAt) {
       const kind: TimelineKind | null =
         entry.mark === 'note' ? 'note' : entry.mark === 'mood' ? 'mood' : entry.mark === 'task' && entry.state === 'done' ? 'done' : entry.mark === 'task' && entry.state === 'moved' ? 'moved' : null;

@@ -117,7 +117,17 @@ describe('Top 3 of the month', () => {
     const { registry, read } = setup({ [MONTH]: `${newPlaceText('month:2026-11')}`.replace('## Also this month\n', `## Also this month\n${lines}\n`) });
     for (const id of ['a1', 'b2', 'c3']) await registry.run('top3.add', { date: 'month:2026-11', id: `${id}xxxx` });
     await registry.run('top3.remove', { date: 'month:2026-11', id: 'a1xxxx' });
-    expect(read(MONTH)).toMatch(/## Also this month\n- \[ \] Task a1 #me \^a1xxxx\n- \[ \] \* Task b2 #me \^b2xxxx\n- \[ \] \* Task c3/);
+    expect(read(MONTH)).toMatch(/## Also this month\n- \[ \] Task a1 #me \^a1xxxx\n- \[ \] \*1 Task b2 #me \^b2xxxx\n- \[ \] \*2 Task c3/);
+  });
+});
+
+describe('ranked priorities (R6 finding 1, 1.2.0)', () => {
+  it('a rank you set: put at 1, the others shift; None takes it out and closes the gap', async () => {
+    const { registry, read } = setup({ [dayPath(TODAY)]: `---\ndate: ${TODAY}\n---\n## Log\n- [ ] *1 A #me ^aaaaaa\n- [ ] *2 B #me ^bbbbbb\n- [ ] C #me ^cccccc\n` });
+    await registry.run('top3.rank', { date: TODAY, id: 'cccccc', rank: 1 });
+    expect(read(dayPath(TODAY))).toContain('- [ ] *2 A #me ^aaaaaa\n- [ ] *3 B #me ^bbbbbb\n- [ ] *1 C #me ^cccccc');
+    await registry.run('top3.rank', { date: TODAY, id: 'aaaaaa', rank: 0 });
+    expect(read(dayPath(TODAY))).toContain('- [ ] A #me ^aaaaaa\n- [ ] *2 B #me ^bbbbbb\n- [ ] *1 C #me ^cccccc');
   });
 });
 
@@ -128,7 +138,7 @@ describe('Line rows (report 26 Nov)', () => {
   it('Top 3 is a mark: the line keeps its place; an old Top 3 heading is lifted into the log', async () => {
     const { registry, read } = setup({ [dayPath(TODAY)]: day(LOG) });
     await registry.run('top3.add', { date: TODAY, id: 'two002' });
-    expect(read(dayPath(TODAY))).toMatch(/## Log\n- \[ \] \* Old top #me \^t0p001\n- \[ \] One #me \^one001\n- \[ \] \* Two/);
+    expect(read(dayPath(TODAY))).toMatch(/## Log\n- \[ \] \*1 Old top #me \^t0p001\n- \[ \] One #me \^one001\n- \[ \] \*2 Two/);
     await registry.run('top3.remove', { date: TODAY, id: 'two002' });
     expect(read(dayPath(TODAY))).toContain('- [ ] Two #me ^two002');
   });

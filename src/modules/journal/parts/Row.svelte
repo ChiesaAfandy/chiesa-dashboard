@@ -89,7 +89,8 @@
   {#if entry.moved}
     <span class="moved label-s" class:often={entry.moved >= 3 && entry.state === 'open'}>moved {entry.moved}×</span>
   {/if}
-  {#if entry.tag}
+  <!-- The usual tag (Me) isn't shown; only the others are (R6 finding 4: "Me" on every line was noise). -->
+  {#if entry.tag && entry.tag !== 'me'}
     {#if ontag}<button class="tagbtn" title="Change the tag (#)" aria-label="Change the tag" tabindex="-1" onclick={(e) => { e.stopPropagation(); ontag(); }}><Tag tag={entry.tag} /></button>
     {:else}<Tag tag={entry.tag} />{/if}
   {/if}

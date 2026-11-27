@@ -11,6 +11,7 @@ import { between, loggedDays } from './core/dates';
 import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
 import { placeOfPath, readPlace } from './core/places';
 import { journalDate } from './core/rules/time';
+import { isClosed } from './core/format/day';
 import { queryOf, searchAll } from './core/search';
 import { MODULES } from './modules';
 import { coreTools } from './features/tools/tools';
@@ -507,7 +508,7 @@ async function changed(paths: string[]): Promise<void> {
 
 /** Turns to the new day and loads it. Runs again when the day turns (04:00). (The Journal writes the day file.) */
 export async function openToday(): Promise<void> {
-  const today = journalDate(clock.now, settings.clock);
+  const today = journalDate(clock.now, settings.clock, (date) => Boolean(vault.days[date] && isClosed(vault.days[date])));
   if (today === vault.today) return;
   await loadDay(storage, today);
   vault.today = today;

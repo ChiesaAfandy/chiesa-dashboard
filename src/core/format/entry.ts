@@ -1,7 +1,9 @@
 // One Markdown line ⇄ one Entry.
 //
 //   - [ ] Buy vitamins #me ^k3f9x2            task
-//   - [ ] * Pay rent ^a1b2c3                  one of the Top 3 (it keeps its place)
+//   - [ ] * Pay rent ^a1b2c3                  a priority (it keeps its place in the log)
+//   - [ ] *2 Pay rent ^a1b2c3                 a priority with its rank (1.2.0)
+//   - [ ] 07.00–09.00 Japanese class ^j4p   a task with a time (1.2.0)
 //   - [x] Pay the deposit #wo @16.10 ^p81mzq  done, with the time it was finished
 //   - [>] Reimbursement → [[2026-11-18]] ^t5  moved to another day
 //   - (o) 19.00 Kelas #me remind:15m ^e19abc  event
@@ -36,6 +38,15 @@ function dotted(time: string): string {
   return time.replace(':', '.');
 }
 
+/** A time (or a range) at the front: "07.00" or "07.00–09.00". */
+function takeTime(entry: Entry, rest: string): string {
+  const time = new RegExp(`^(${TIME})(?:[–-](${TIME}))?(?: |$)`).exec(rest);
+  if (!time) return rest;
+  entry.time = dotted(time[1]);
+  if (time[2]) entry.endTime = dotted(time[2]);
+  return rest.slice(time[0].length);
+}
+
 /** Reads one line. Returns null when the line is not a list item. */
 export function parseEntry(raw: string): Entry | null {
   const item = /^(\s*)-\s+(.*)$/.exec(raw) ?? /^(\s*)-()$/.exec(raw);
@@ -50,20 +61,17 @@ export function parseEntry(raw: string): Entry | null {
     entry.mark = 'task';
     entry.state = STATE_OF[box[1]];
     rest = rest.slice(box[0].length);
-    if (/^\*(?: |$)/.test(rest)) {
+    const star = /^\*(\d{1,2})?(?: |$)/.exec(rest);
+    if (star) {
       entry.top = true;
-      rest = rest.slice(2);
+      if (star[1]) entry.rank = Number(star[1]);
+      rest = rest.slice(star[0].length);
     }
+    rest = takeTime(entry, rest); // a timed task (1.2.0): "- [ ] 07.00 Japanese class"
   } else if (/^\([oxX]\)(?: |$)/.test(rest)) {
     entry.mark = 'event';
     entry.state = /^\([xX]\)/.test(rest) ? 'done' : 'open';
-    rest = rest.slice(4);
-    const time = new RegExp(`^(${TIME})(?:[–-](${TIME}))?(?: |$)`).exec(rest);
-    if (time) {
-      entry.time = dotted(time[1]);
-      if (time[2]) entry.endTime = dotted(time[2]);
-      rest = rest.slice(time[0].length);
-    }
+    rest = takeTime(entry, rest.slice(4));
   } else if (/^=(?: |$)/.test(rest)) {
     entry.mark = 'mood';
     rest = rest.slice(2);
@@ -107,7 +115,7 @@ export function parseEntry(raw: string): Entry | null {
 export function formatEntry(entry: Entry): string {
   const parts: string[] = [];
   if (entry.mark === 'task') parts.push(BOX_OF[entry.state]);
-  if (entry.mark === 'task' && entry.top) parts.push('*');
+  if (entry.mark === 'task' && entry.top) parts.push(entry.rank ? `*${entry.rank}` : '*');
   if (entry.mark === 'event') parts.push(entry.state === 'done' ? '(x)' : '(o)');
   if (entry.mark === 'mood') parts.push('=');
   if (entry.mark === 'focus') parts.push('◷');

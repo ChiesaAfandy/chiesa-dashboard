@@ -9,11 +9,15 @@
   import { addDays, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import Popover from '../../../kit/Popover.svelte';
 
-  let { from, today, laterToo, onpick, onclose }: {
+  let { from, today, laterToo, moved = 0, ondrop, onpick, onclose }: {
     from: Place;
     today: string;
     /** Tasks can also go to a month or Someday; events and notes only to a day. */
     laterToo: boolean;
+    /** How often it was moved already: from the 3rd move on, ask if it's still worth it (R5 R1, R6). */
+    moved?: number;
+    /** "Drop it": the line no longer matters (cancelled). */
+    ondrop?: () => void;
     onpick: (to: string) => void;
     onclose: () => void;
   } = $props();
@@ -41,6 +45,16 @@
 </script>
 
 <Popover title={kind === 'someday' ? 'Plan it' : 'Move to'} {onclose} width={260}>
+  {#if moved >= 2 && laterToo}
+    <div class="worth">
+      <p>This would be its {moved + 1}{moved + 1 === 3 ? 'rd' : 'th'} move. Still worth it?</p>
+      <span>
+        <button class="btn small quiet" onclick={() => onpick('someday')}>Someday</button>
+        {#if ondrop}<button class="btn small quiet" onclick={ondrop}>Drop it</button>{/if}
+      </span>
+      <small>or keep moving it:</small>
+    </div>
+  {/if}
   {#if kind !== 'day' || from !== today}
     <button class="option" onclick={() => onpick(today)}>Today <span>{shortDate(today)}</span></button>
   {/if}
@@ -76,6 +90,10 @@
     font: 600 14px/1.3 var(--font-text);
     text-align: left;
   }
+  .worth { display: grid; gap: 6px; margin-bottom: 6px; padding: 8px; border-radius: var(--radius-row); background: var(--signal-red-wash); }
+  .worth p { margin: 0; font: 700 13px var(--font-text); color: var(--signal-red-deep); }
+  .worth span { display: flex; gap: 6px; }
+  .worth small { font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .option span { color: var(--ink-secondary); font-weight: 500; }
   .option:hover, .option:focus-visible { background: var(--accent-sky-soft); }
   hr { width: 100%; margin: 4px 0; border: none; border-top: 1px solid var(--line-soft); }

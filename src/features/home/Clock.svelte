@@ -34,7 +34,7 @@
   // Today's events as blocks (an hour when the line has no end), Close the day as a purple diamond.
   const blocks = $derived(
     vault.items
-      .filter((i) => i.time && i.kind === 'event' && !i.ritual)
+      .filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual)
       .flatMap((i) => {
         const from = minutesOf(i.time!);
         const to = i.end ? minutesOf(i.end) : from + 60;

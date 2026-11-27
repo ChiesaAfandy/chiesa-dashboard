@@ -106,7 +106,9 @@
       <div class="side" data-hit>
         {#if !ritual}<CaptureBar bind:this={capture} page={page.id} date={ui.book.date} />{/if}
         <Compass pages={pages} current={page.id} onpick={go} plain={!!ritual} />
-        {#if ritual}
+        {#if ritual?.side}
+          <ritual.side ctx={pageCtx} date={ui.book.date} />
+        {:else if ritual}
           <p class="saves">Everything here saves to {(ui.book.date ?? vault.today) === vault.today ? 'today' : ui.book.date}.<br />You can come back to any part.</p>
         {:else if page.widget}
           <div class="widget"><page.widget ctx={pageCtx} date={ui.book.date} /></div>
@@ -154,6 +156,8 @@
   /* Each page of the spread (the `full` component's two children). */
   .spread :global(.left), .spread :global(.right) { position: relative; min-height: 0; display: flex; flex-direction: column; z-index: 1; }
   .spread :global(.left) { padding: 40px 36px 28px 40px; }
+  /* A picker open on one page (When, Move to) sits over the other page, not under it. */
+  .spread :global(.left:has([role='dialog'])), .spread :global(.right:has([role='dialog'])) { z-index: 3; }
   .spread :global(.right) { padding: 52px 40px 28px 34px; }
 
   .side { position: absolute; left: calc(1288px + 2 * var(--stage-shift, 0px)); top: 24px; width: 560px; height: 910px; } /* ends above the system strip */

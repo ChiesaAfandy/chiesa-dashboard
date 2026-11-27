@@ -16,8 +16,11 @@
   let { ctx }: SlotProps = $props();
 
   const doc = $derived(ctx.day(ctx.today));
-  // The Top 3 is the first three priorities still open or done.
-  const rows = $derived(doc ? top3Slots(doc).slice(0, 3) : []);
+  // The next three open priorities by rank; done ones fold into "✓ n done" (decided 27 Nov, report 11.39:
+  // "get the 4 inside after some of the task is done").
+  const all = $derived(doc ? top3Slots(doc) : []);
+  const rows = $derived(all.filter(({ entry }) => entry.state === 'open').slice(0, 3));
+  const doneCount = $derived(all.filter(({ entry }) => entry.state === 'done').length);
   const slots = $derived(doc ? top3Slots(doc).map(({ entry }) => entry.id) : []);
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
   const day = $derived(dateOf(ctx.today));
@@ -47,13 +50,14 @@
   </div>
   {#if line}<p class="intention">{line}</p>{/if}
 
-  {#if rows.length}
+  {#if rows.length || doneCount}
     <div class="rows">
       {#each rows as { entry }, index (entry.id ?? index)}
         {@const rank = slots.indexOf(entry.id) + 1}
         <Row entry={{ ...entry, tag: undefined }} rank={rank || undefined} today={ctx.today} focused={focusedLabel(focusedUnder(ctx.day(ctx.today), entry.id))}
           ontoggle={() => ctx.run('entry.done', { date: ctx.today, id: entry.id })} />
       {/each}
+      {#if doneCount}<p class="folded label-s"><Icon name="check" size={12} weight="bold" />{doneCount} done{rows.length ? '' : ' · every priority done'}</p>{/if}
     </div>
   {:else}
     <p class="empty body-s">{count.logged ? 'No Top 3 yet.' : 'Nothing logged yet.'}</p>
@@ -107,4 +111,5 @@
 
   /* The add line slides out from under the card. */
   @keyframes slide { from { opacity: 0; transform: translateY(-8px); } }
+  .folded { display: flex; align-items: center; gap: 6px; margin: 2px 0 0 10px; color: var(--done-text); }
 </style>
