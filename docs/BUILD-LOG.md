@@ -12,6 +12,7 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 - Close the day: closeDayDraft rewritten (done/happened/noted, tomorrowLines, ranks), CloseDayBook new, CloseDaySide ("When you close", via `closeSide` and the new Ritual `side`), CloseDay panel opens the book. DayFull: the Close diamond. Book: a page with an open picker sits above the other.
 - Timed open tasks: Schedule, calendar spine, Home "next", clock ring, reminders (tasks only when asked).
 - Checked: `npm run check` (157 tests), `check:all`; screenshots (dark): Close the day, Day page evening, line bar + Priority menu, When on a line and on the add line, Home.
+- Audit 28 Nov (whole project, every report since 19 Nov): 60 end-to-end checks in the browser preview (32 for 1.2.0, 28 for 19–27 Nov), all pass; your 61 journal files read and write back byte for byte; every screen in light and dark without errors; layout check clean. Fixed on the way: the Day page diamond is quiet by day (purple from 9 PM, as designed), Move to listed today twice on yesterday's page, a 3× moved line lost its name in Close the day, "1 line goes". Browser preview only: `window.__files` for the checks.
 - Chiesa tests: close today with a few still-open lines and a line added for tomorrow; after closing (past midnight) the app is on the new day; add "7-9 Japanese class" and change its time from When; set priorities 1–3 and tick one on Home.
 
 ## 28 Nov · 1.1.6 (hotfix, R7)

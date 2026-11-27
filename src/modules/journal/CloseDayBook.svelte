@@ -72,7 +72,7 @@
     <h3 class="first"><b>3</b> Still open <span>where each one goes</span></h3>
     {#each d.open as entry (entry.id)}
       <div class="open">
-        <p class="line" title={entry.text}><span class="mk task"></span><span class="t">{entry.text}</span>{#if entry.moved}<span class="moved" class:often={entry.moved >= 2}>moved {entry.moved}×{#if entry.moved >= 2 && d.choiceOf(entry.id!) === 'tomorrow'} · still worth it?{/if}</span>{/if}</p>
+        <p class="line" title={entry.text}><span class="mk task"></span><span class="tw"><span class="t">{entry.text}</span>{#if entry.moved}<span class="moved" class:often={entry.moved >= 2}>moved {entry.moved}×{#if entry.moved >= 2 && d.choiceOf(entry.id!) === 'tomorrow'} · still worth it?{/if}</span>{/if}</span></p>
         <div class="seg" role="radiogroup" aria-label="Where {entry.text} goes">
           {#each CHOICES as option (option.key)}
             <button role="radio" aria-checked={d.choiceOf(entry.id!) === option.key} class:on={d.choiceOf(entry.id!) === option.key} onclick={() => (s.choices[entry.id!] = option.key)}>{option.name}</button>
@@ -117,7 +117,7 @@
 
     <div class="keys">
       <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the day, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={18} weight="bold" /></Diamond></span>
-      <span class="close"><Diamond size={124} keycap tone="purple" below title={d.yesterday ? 'Close yesterday' : 'Close the day'} label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={34} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={34} weight="bold" /></Diamond></span>
     </div>
   </div>
 </div>
@@ -149,8 +149,9 @@
 
   .open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; }
   .open .line { min-width: 0; }
+  .open .line .tw { min-width: 0; display: grid; }
   .open .line .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .moved { flex: none; margin-left: -4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .moved { line-height: 1.2; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .moved.often { color: var(--signal-red); }
   .seg { display: flex; border: 1px solid var(--line-default); border-radius: 8px; overflow: hidden; }
   .seg button { height: 28px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }

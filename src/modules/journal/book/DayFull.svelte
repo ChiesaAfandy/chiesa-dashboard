@@ -20,6 +20,7 @@
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import RoutineTicks from '../RoutineTicks.svelte';
   import Diamond from '../../../ui/Diamond.svelte';
+  import { dayPhase } from '../rules/day';
   import Icon from '../../../ui/Icon.svelte';
 
   let { ctx, date: shown }: PageProps = $props();
@@ -63,7 +64,8 @@
   };
 
   // Close the day lives in the same spot here as in the ritual (decided 28 Nov): the diamond at the
-  // bottom right. Today: purple. A past day not closed: quiet, never red. Closed: when, and a way back in.
+  // bottom right. Today: quiet by day, purple from the close-the-day time (9 PM). A past day not closed: quiet,
+  // never red. Closed: when, and a way back in.
   const closedAt = $derived.by(() => {
     const at = doc && isClosed(doc) ? getMeta(doc, 'closed') : undefined;
     return at && /T/.test(at) ? at.split('T')[1] : at ? 'looked at' : '';
@@ -71,8 +73,8 @@
   const closeKey = $derived(
     date > ctx.today ? null
       : closedAt ? { tone: 'glass' as const, icon: 'check', label: /\d/.test(closedAt) ? `Closed ${showTime(closedAt)}` : 'Closed', title: 'Open Close the day again' }
-      : date === ctx.today ? { tone: 'purple' as const, icon: 'moon-stars', label: 'Close the day', title: 'Close the day' }
-      : { tone: 'glass' as const, icon: 'moon-stars', label: 'Close this day', title: 'Close this day' },
+      : date === ctx.today ? { tone: dayPhase(doc, ctx.now, ctx.clock, date) === 'open' ? ('glass' as const) : ('purple' as const), icon: 'moon-stars', label: 'Close the day', title: '' }
+      : { tone: 'glass' as const, icon: 'moon-stars', label: 'Close this day', title: '' },
   );
 
   let editing = $state<string | null>(null);

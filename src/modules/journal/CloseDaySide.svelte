@@ -22,10 +22,10 @@
     <ul>
       <li><span class="ic"><Icon name="check" size={14} weight="bold" /></span><span>{name(s.date)} {dayNum(s.date)} is closed<small>{[s.mood ? `mood ${s.mood[0].toUpperCase()}${s.mood.slice(1)}` : 'no mood picked', s.thoughts ? `what's on your mind is saved as ${plural(s.thoughts, '= line')}` : ''].filter(Boolean).join(' · ')}</small></span></li>
       {#if s.toTomorrow.length}
-        <li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.toTomorrow.length, 'line')} go to {name(s.tomorrow)} {dayNum(s.tomorrow)}<small>{list(s.toTomorrow.map((t) => `${t.text} (moved ${t.moved}×)`))}</small></span></li>
+        <li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.toTomorrow.length, 'line')} {s.toTomorrow.length === 1 ? 'goes' : 'go'} to {name(s.tomorrow)} {dayNum(s.tomorrow)}<small>{list(s.toTomorrow.map((t) => `${t.text} (moved ${t.moved}×)`))}</small></span></li>
       {/if}
       {#if s.toLater.length}
-        <li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.toLater.length, 'line')} go to later<small>{list(s.toLater)}</small></span></li>
+        <li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.toLater.length, 'line')} {s.toLater.length === 1 ? 'goes' : 'go'} to later<small>{list(s.toLater)}</small></span></li>
       {/if}
       <li><span class="ic"><Icon name="calendar-dots" size={14} weight="bold" /></span><span>{name(s.tomorrow)} starts with {plural(s.tomorrowCount, 'line')}<small>{[s.priorities ? plural(s.priorities, 'priority').replace('prioritys', 'priorities') : 'no priorities yet', s.first ? `first thing ${showTime(s.first.time)} ${s.first.text}` : ''].filter(Boolean).join(' · ')}</small></span></li>
       <li><span class="ic"><Icon name="x" size={14} weight="bold" /></span>{#if s.dropped.length}<span>{plural(s.dropped.length, 'line')} dropped<small>{list(s.dropped)}</small></span>{:else}<span>Nothing is dropped</span>{/if}</li>

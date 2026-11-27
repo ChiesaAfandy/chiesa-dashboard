@@ -16,7 +16,7 @@
 - **Ranked priorities:** Priority opens 1–5 · Not a priority (`- [ ] *2` in the file); ranks stay 1, 2, 3…. The Today card shows the next three open by rank, done ones fold into "✓ n done".
 - **Still worth it?** From the 3rd move, Move to… asks first (Someday · Drop it · or keep moving it); Close the day says it next to the line.
 - **Calmer:** the Me tag isn't shown on lines (only other tags are); an older day filled in later isn't red when you close it; new day files have no empty "## Top 3".
-- **Fixed:** a picker opened on one page of the book showed under the other page.
+- **Fixed:** a picker opened on one page of the book showed under the other page; on yesterday's page Move to listed today twice (Today and Next day); a line moved 3 times lost its name in Close the day.
 
 ## 1.1.6 · 28 Nov 2026 (hotfix from trying Close the day)
 - **Reports: Done no longer crashes.** Two reports written in the same minute made the list crash; they now stay apart, and ticking or archiving one touches only that one.

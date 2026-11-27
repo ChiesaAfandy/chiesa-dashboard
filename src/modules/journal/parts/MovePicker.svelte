@@ -59,7 +59,10 @@
     <button class="option" onclick={() => onpick(today)}>Today <span>{shortDate(today)}</span></button>
   {/if}
   {#each days as day, i}
-    <button class="option" onclick={() => onpick(day)}>{dayName(day, i)} <span>{shortDate(day, today)}</span></button>
+    <!-- Yesterday's "next day" is today, already offered above (audit 28 Nov). -->
+    {#if !(day === today && (kind !== 'day' || from !== today))}
+      <button class="option" onclick={() => onpick(day)}>{dayName(day, i)} <span>{shortDate(day, today)}</span></button>
+    {/if}
   {/each}
   {#if months.length}
     <hr />

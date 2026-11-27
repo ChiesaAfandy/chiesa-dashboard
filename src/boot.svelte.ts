@@ -408,7 +408,10 @@ async function bootSteps(): Promise<void> {
     await start(tauriStorage(folder));
   } else {
     // Plain browser: pretend files, with a sample day.
-    await start(memoryStorage(sampleFiles(journalDate(new Date()))));
+    const memory = memoryStorage(sampleFiles(journalDate(new Date())));
+    // The browser preview only: lets the visual checks read what the app wrote.
+    if (import.meta.env.DEV) (window as unknown as { __files: Map<string, string> }).__files = memory.files;
+    await start(memory);
   }
 }
 
