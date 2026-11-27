@@ -32,7 +32,7 @@
   let editing = $state<string | null>(null);
   let draft = $state('');
   let details = $state<string | null>(null);
-  const key = (r: Report) => `${r.file}${r.head}`;
+  const key = (r: Report) => `${r.file}${r.head}#${r.nth}`;
   const text = (name: string) => files.find((f) => f.name === name)?.text ?? '';
 
   /** Writes the changed files, then offers Undo (which writes the old ones back). */
@@ -50,13 +50,13 @@
     });
   }
 
-  const toggle = (r: Report) => change({ [r.file]: setDone(text(r.file), r.head, !r.done) }, r.done ? 'Reopened' : 'Marked done');
+  const toggle = (r: Report) => change({ [r.file]: setDone(text(r.file), r.head, !r.done, r.nth) }, r.done ? 'Reopened' : 'Marked done');
   function save(r: Report) {
     editing = null;
-    if (draft.trim() && draft.trim() !== r.text) void change({ [r.file]: setText(text(r.file), r.head, draft) }, 'Report changed');
+    if (draft.trim() && draft.trim() !== r.text) void change({ [r.file]: setText(text(r.file), r.head, draft, r.nth) }, 'Report changed');
   }
   function archive(r: Report) {
-    const [rest, block] = takeReport(text(r.file), r.head);
+    const [rest, block] = takeReport(text(r.file), r.head, r.nth);
     const into = 'done/archived.md';
     const target = r.file === into ? rest : text(into);
     void change(r.file === into ? { [into]: rest } : { [r.file]: rest, [into]: addReport(target, block, 'Archived reports') }, 'Archived');

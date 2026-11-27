@@ -56,8 +56,13 @@ const close: Command<CloseParams> = {
       // 1 · On your mind and the mood.
       await editDay(files, date, (doc) => {
         if (params.mood) setMeta(doc, 'mood', params.mood);
-        const line = params.moodLine?.trim();
-        if (line) putInSection(doc, LOG, [entryLine({ mark: 'mood', state: 'open', text: line, indent: 0, id: newId(), loggedAt: fileTime(now) })]);
+        // Several lines stay several lines: the first is the = line, the rest sit under it
+        // (on 27 Nov the extra lines were written as loose text and broke the file).
+        const [first, ...more] = (params.moodLine ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+        if (first) putInSection(doc, LOG, [
+          entryLine({ mark: 'mood', state: 'open', text: first, indent: 0, id: newId(), loggedAt: fileTime(now) }),
+          ...more.map((text) => entryLine({ mark: 'mood', state: 'open', text, indent: 2, id: newId() })),
+        ]);
       });
 
       // 2 · Still open: tomorrow, Future, Someday, or drop.

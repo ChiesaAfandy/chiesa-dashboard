@@ -21,4 +21,12 @@ describe('report manager (report 19 Nov)', () => {
     expect(addReport('', block, 'Archived reports')).toMatch(/^# Archived reports\n\n## 2026-11-19 21.07 · Idea\n- \[x\]/);
     expect(exportReports(parseReports(FILE, 'x'))).toBe('- [ ] **Idea** · 2026-11-19 21.07 · Reports in the app _(partly 21 Nov)_\n- [x] **Bug** · 2026-11-26 19.05 · Cluttered rows\n');
   });
+  it('two reports in the same minute stay apart (report 27 Nov 23.57: Done crashed)', () => {
+    const twin = '# Reports\n\n## 2026-11-27 02.14 · Bug\n- [x] first\n\n## 2026-11-27 02.14 · Bug\n- [ ] second\n';
+    const list = parseReports(twin, 'R');
+    expect(list.map((r) => r.nth)).toEqual([0, 1]);
+    const text = setDone(twin, list[1].head, true, 1);
+    expect(parseReports(text, 'R').map((r) => r.done)).toEqual([true, true]);
+    expect(takeReport(twin, list[1].head, 1)[1]).toContain('second');
+  });
 });

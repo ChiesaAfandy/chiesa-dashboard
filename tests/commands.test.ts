@@ -221,6 +221,12 @@ describe('Close the day', () => {
     expect(file()).toBe(normal);
     expect(file(TOMORROW)).toBe(newDayText(TOMORROW));
   });
+  it('several lines on your mind stay list lines (27 Nov: the extra lines broke the file)', async () => {
+    const { registry, file, doc } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });
+    await registry.run('day.close', { date: DATE, moodLine: 'still sick\nsome tasks got done\n\nfeels fulfilling a bit', choices: {}, top3: [] });
+    expect(file()).toMatch(/- = still sick @18\.45 \^\S+\n  - = some tasks got done \^\S+\n  - = feels fulfilling a bit \^\S+/);
+    expect(log(doc()).filter((e) => e.entry.mark === 'mood' && /sick|tasks|fulfilling/.test(e.entry.text))).toHaveLength(3);
+  });
   it('catch-up marks quiet days as looked at, with an optional line', async () => {
     const { registry, file } = setup({});
     await registry.run('day.catchUp', { dates: ['2026-11-15', '2026-11-16'], lines: { '2026-11-15': 'beach day' } });

@@ -3,6 +3,7 @@
 //
 //   "Call Rina #wo"              task, tag wo
 //   "19.00 Kelas bahasa Jepang"  a time in front makes it an event
+//   "7-9 Kelas"                  a range in front: 07.00–09.00 (also "07.00–09.00", "7-9pm")
 //   "Dentist fri 15.00"          event on Friday at 15.00 (when the mark is event)
 //   "Pay the deposit 21 nov"     task on 21 November
 //
@@ -75,6 +76,21 @@ export function parseDraft(
 
   text = text.replace(/\s+/g, ' ').trim();
   if (mark === 'task' || mark === 'event') {
+    // A range in front: "7-9", "07.00–09.00", "7.30 - 9", "7-9pm" (report 28 Nov 00.41: "7-9" broke).
+    const range = /^(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)?(?=\s|$)/i.exec(text);
+    if (range) {
+      const pm = range[5]?.toLowerCase() === 'pm';
+      const hour = (h: string) => String(pm && Number(h) < 12 ? Number(h) + 12 : Number(h));
+      const from = validTime(hour(range[1]), range[2] ?? '00');
+      const to = validTime(hour(range[3]), range[4] ?? '00');
+      if (from && to && to > from) {
+        entry.mark = 'event';
+        entry.time = from;
+        entry.endTime = to;
+        entry.text = text.slice(range[0].length).replace(/\s+/g, ' ').trim();
+        return { entry, date, month };
+      }
+    }
     const afterDay = timeAfterDay && validTime(timeAfterDay[1], timeAfterDay[2]);
     const lead = afterDay ? null : /^(\d{1,2})[.:](\d{2})(?:\s|$)/.exec(text) ?? /(?:^|\s)at\s+(\d{1,2})[.:](\d{2})(?=\s|$)/.exec(text);
     const time = lead ?? (mark === 'event' && !afterDay ? TIME.exec(text) : null);

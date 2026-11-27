@@ -40,6 +40,7 @@ const SCENES = {
   'journal-expanded': { steps: [openSheet('left'), expand('left')] },
   'calendar-expanded': { steps: [openSheet('right'), expand('right')] },
   'journal-full': { steps: [openSheet('left'), expand('left'), fullPage] },
+  'journal-full-late': { time: '2026-11-28T00:07:59', size: [2560, 1440], steps: [openSheet('left'), expand('left'), fullPage] },
   'journal-full-month': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.getByRole('button', { name: 'Month' }).first().click()] },
   'calendar-full': { steps: [openSheet('right'), expand('right'), fullPage] },
   'calendar-full-activity': { steps: [openSheet('right'), expand('right'), fullPage, tab('Activity')] },

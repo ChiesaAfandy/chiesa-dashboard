@@ -109,7 +109,7 @@
       <span class="focusline">{focusLine}</span>
       <span class="date">{reading.time}{reading.half ? ` ${reading.half}` : ''}</span>
     {:else}
-      <span class="time">{reading.time}<span class="side"><i>:{String(clock.second).padStart(2, '0')}</i>{#if reading.half}<small>{reading.half}</small>{/if}</span></span>
+      <span class="time" class:long={reading.time.length > 4}>{reading.time}<span class="side"><i>:{String(clock.second).padStart(2, '0')}</i>{#if reading.half}<small>{reading.half}</small>{/if}</span></span>
       <span class="date">{date}</span>
     {/if}
   </div>
@@ -138,6 +138,8 @@
 
   .reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(var(--k) * 2px); padding-bottom: calc(var(--k) * 10px); }
   .time { display: flex; align-items: center; font: 200 calc(var(--k) * 46px) / 1 var(--font-title); letter-spacing: 0.5px; margin-left: calc(var(--k) * 12px); }
+  /* 10.00–12.59: four digits; smaller and centred so the seconds stay inside the frame (report 28 Nov 00.08). */
+  .time.long { font-size: calc(var(--k) * 42px); margin-left: calc(var(--k) * 6px); }
   .side { display: grid; margin-left: calc(var(--k) * 5px); line-height: 1.1; }
   .side i { font: 400 calc(var(--k) * 12px) var(--font-title); font-style: normal; color: var(--ink-placeholder); font-variant-numeric: tabular-nums; }
   .side small { font: 500 calc(var(--k) * 13px) var(--font-title); }

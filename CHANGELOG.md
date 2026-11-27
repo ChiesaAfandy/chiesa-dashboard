@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6 · 28 Nov 2026 (hotfix from trying Close the day)
+- **Reports: Done no longer crashes.** Two reports written in the same minute made the list crash; they now stay apart, and ticking or archiving one touches only that one.
+- **A range typed in front works:** "7-9 Japanese class", "07.00–09.00 …", "7.30 - 9 …", "7-9pm …" make 07.00–09.00 (or 19.00–21.00). Before, "7-9" saved "- 09.00 Japanese class" at 7.00.
+- **Several lines "on your mind" stay list lines** when you close the day: the first is the = line, the others sit under it. Before, the extra lines went into the file as loose text. (27 Nov's file is left as you wrote it.)
+- **The clock's seconds stay inside the diamond** from 10.00 to 12.59.
+
 ## 1.1.5 · 27 Nov 2026 (reports from filling in October)
 - **Done vs cancelled, as in the Bullet Journal:** done changes only the mark (ticked diamond), the words stay readable; only a cancelled line (it no longer matters) is struck through, with ✕. "moved 3×" is red only while the task is still open.
 - **Events can be ticked:** click the circle when it happened (`- (x)` in the file, `- (o)` while it's ahead).

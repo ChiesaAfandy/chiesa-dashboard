@@ -3,6 +3,14 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 28 Nov · 1.1.6 (hotfix, R7)
+- reportList: each report gets `nth` (which report with the same `## …` head); `setDone`, `setText`, `takeReport` and the panel's `{#each}` key use it (two 27 Nov 02.14 reports crashed Done with `each_key_duplicate`).
+- draft.ts: a leading range (`7-9`, `07.00–09.00`, `7.30 - 9`, `7-9pm`) → event with `time` and `endTime`; an end before the start stays text.
+- day.close: a multi-line On my mind → the = line plus nested = lines; `formatEntry` folds any newline in a line's text into a space (one line stays one line).
+- Clock: four-digit times (10.00–12.59) one step smaller, so the seconds stay inside the frame.
+- Checked: `npm run check` (149 tests); screenshots: Reports Done tab with two reports in one minute (browser sample), the Day page clock at 00.07.59 on 2560×1440.
+- Chiesa tests: install 1.1.6 (it includes 1.1.5) · Reports › Done opens · type "7-9 Japanese class" · close a day with two lines on your mind.
+
 ## 27 Nov · 1.1.5 (seven reports while filling in October)
 - Row: done text muted, not struck (cancelled stays struck); `moved n×` red only while open. Events: `(x)` = done, parsed and written in `format/entry.ts`, `entry.done` takes events, Row draws a circle that ticks.
 - OpenLine: `otherDay` (a day page that isn't today) passes `ignoreDate`, so day words stay text; chips get their own row (`order` + a full-width break).

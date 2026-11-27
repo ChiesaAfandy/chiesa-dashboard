@@ -19,3 +19,17 @@ describe('a time after the day word (flow review 20 Nov)', () => {
     expect(parseDraft('task', '19.00 Kelas bahasa Jepang', T).entry.time).toBe('19.00');
   });
 });
+
+describe('a time range in front (report 28 Nov 00.41)', () => {
+  const r = (typed: string) => { const e = parseDraft('task', typed, T).entry; return [e.mark, e.time, e.endTime, e.text]; };
+  it('"7-9", "07.00–09.00", "7.30 - 9", "7-9pm", and a picked time with a typed end', () => {
+    expect(r('7-9 Japanese class')).toEqual(['event', '07.00', '09.00', 'Japanese class']);
+    expect(r('07.00–09.00 Japanese class')).toEqual(['event', '07.00', '09.00', 'Japanese class']);
+    expect(r('7.30 - 9 Kelas')).toEqual(['event', '07.30', '09.00', 'Kelas']);
+    expect(r('7-9pm Wedding #wo')).toEqual(['event', '19.00', '21.00', 'Wedding']);
+    expect(r('07.00 - 09.00 Japanese class')).toEqual(['event', '07.00', '09.00', 'Japanese class']);
+  });
+  it('an end before the start stays text', () => {
+    expect(r('9-7 Something')[0]).toBe('task');
+  });
+});

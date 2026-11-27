@@ -112,7 +112,7 @@ export function formatEntry(entry: Entry): string {
   if (entry.mark === 'mood') parts.push('=');
   if (entry.mark === 'focus') parts.push('◷');
   if (entry.time) parts.push(entry.endTime ? `${entry.time}–${entry.endTime}` : entry.time);
-  if (entry.text) parts.push(entry.text);
+  if (entry.text) parts.push(entry.text.replace(/\s*\n\s*/g, ' ')); // one line is one line, always
   if (entry.rhythm) parts.push(`rhythm:${entry.rhythm}`);
   if (entry.tag) parts.push(`#${entry.tag}`);
   if (entry.remind !== undefined) parts.push(`remind:${entry.remind}m`);
