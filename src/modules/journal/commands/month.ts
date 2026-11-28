@@ -1,31 +1,44 @@
-// Month start (the ritual on the first day of a month, or the first time the
-// app opens in it). One command, so one Undo takes it all back.
-//   1 Last month: what is still open → carry over · Someday · drop
-//   2 Future log: this month's items → this month · a day · not yet (next month)
-//   3 Welcome: pause routines you won't do, the month's intention
+// Month start, "Start December" (the method's monthly migration; 1.2.6 as a Book spread, R9 §9).
+// One command, so one Undo takes it all back. It can run in the last days of the month before
+// (the method: set the new month up at the end of the old one): then everything lands in the new
+// month as if it had started.
+//   1 Last month: its targets → reached · carry · drop; its open tasks → carry · a later month · Someday · drop
+//   2 Future log: this month's items → this month · its target · a day · not yet (next month)
+//   3 This month: the focus (one of the intentions), new targets, routines to pause
 
-import { getMeta, putInSection, setMeta, takeEntry, updateEntry } from '../../../core/format/doc';
-import { PAUSED, editPlace, monthPlace } from '../../../core/places';
+import { entryLine, putInSection, setMeta, takeEntry, updateEntry } from '../../../core/format/doc';
+import { parseDraft } from '../../../core/format/draft';
+import { newId } from '../../../core/format/ids';
+import { PAUSED, TARGETS, editPlace, monthPlace } from '../../../core/places';
 import { fileTime, isoDate, nextMonth } from '../../../core/rules/time';
 import { moveLine } from '../../../core/commands/move';
 import type { Command } from '../../../core/commands/registry';
 import { tracked } from '../../../core/commands/track';
 import { setPick } from '../../../core/format/onMonth';
 
-export type CarryChoice = 'carry' | 'someday' | 'drop';
-/** "month" = this month's plan, "next" = not yet, or a day "2026-12-04". */
-export type FutureChoice = 'month' | 'next' | string;
+/** carry = into the new month · "2027-01" = a later month (the Future log) · someday · drop. */
+export type CarryChoice = 'carry' | 'someday' | 'drop' | string;
+/** "month" = this month's list, "target" = one of its targets, "next" = not yet, or a day "2026-12-04". */
+export type FutureChoice = 'month' | 'target' | 'next' | string;
+export type TargetChoice = 'reached' | 'carry' | 'drop';
 
 export interface MonthStartParams {
   month: string;
   /** Open tasks of last month's plan, by id. */
   carry: Record<string, CarryChoice>;
+  /** Last month's open targets, by id. */
+  targets?: Record<string, TargetChoice>;
   /** This month's Future items, by id. */
   future: Record<string, FutureChoice>;
   /** Routines to pause. */
   pause: string[];
   /** Routines whose rhythm changes: id → "daily", "4w", "mon,wed,fri"… */
   rhythms?: Record<string, string>;
+  /** The month's focus: one of the intentions. */
+  focus?: string;
+  /** New targets written in the ritual. */
+  newTargets?: string[];
+  /** Older name of `focus` (before 1.2.6). */
   intention?: string;
 }
 
@@ -35,22 +48,49 @@ export function previousMonth(month: string): string {
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
 }
 
+const isMonth = (s: string) => /^\d{4}-\d{2}$/.test(s);
+
 const start: Command<MonthStartParams> = {
   name: 'month.start',
   title: 'Start the month',
   async run(ctx, params) {
     const { month } = params;
+    const place = monthPlace(month);
     const last = monthPlace(previousMonth(month));
     const today = ctx.today();
+    // Started early (in the last days of the month before): moves land as if the month had begun.
+    const asOf = today < `${month}-01` ? `${month}-01` : today;
 
     const undo = await tracked(ctx, async (files) => {
+      for (const [id, choice] of Object.entries(params.targets ?? {})) {
+        if (choice === 'carry') {
+          let copy: ReturnType<typeof entryLine> | null = null;
+          await editPlace(files, last, (doc) => {
+            updateEntry(doc, id, (e) => {
+              copy = entryLine({ ...e, state: 'open', link: undefined, moved: (e.moved ?? 0) + 1 });
+              e.state = 'scheduled';
+              e.link = month;
+            });
+          });
+          if (copy) await editPlace(files, place, (doc) => putInSection(doc, TARGETS, [copy!]));
+        } else {
+          await editPlace(files, last, (doc) => updateEntry(doc, id, (e) => (e.state = choice === 'reached' ? 'done' : 'cancelled')));
+        }
+      }
       for (const [id, choice] of Object.entries(params.carry)) {
-        if (choice === 'carry') await moveLine(files, last, id, month, today);
-        else if (choice === 'someday') await moveLine(files, last, id, 'someday', today);
+        if (choice === 'carry') await moveLine(files, last, id, month, asOf);
+        else if (choice === 'someday') await moveLine(files, last, id, 'someday', asOf);
+        else if (isMonth(choice)) await moveLine(files, last, id, choice, asOf);
         else await editPlace(files, last, (doc) => updateEntry(doc, id, (entry) => (entry.state = 'cancelled')));
       }
       for (const [id, choice] of Object.entries(params.future)) {
-        await moveLine(files, 'future', id, choice === 'month' ? month : choice === 'next' ? nextMonth(`${month}-01`) : choice, today);
+        if (choice === 'target') {
+          let lines: ReturnType<typeof takeEntry> = null;
+          await editPlace(files, 'future', (doc) => void (lines = takeEntry(doc, id)));
+          if (lines) await editPlace(files, place, (doc) => putInSection(doc, TARGETS, lines!));
+        } else {
+          await moveLine(files, 'future', id, choice === 'month' ? month : choice === 'next' ? nextMonth(`${month}-01`) : choice, asOf);
+        }
       }
       if (params.pause.length || Object.keys(params.rhythms ?? {}).length) {
         await editPlace(files, 'routines', (doc) => {
@@ -62,13 +102,45 @@ const start: Command<MonthStartParams> = {
         });
       }
       const now = ctx.now();
-      await editPlace(files, monthPlace(month), (doc) => {
-        if (params.intention?.trim() && !getMeta(doc, 'intention')) setMeta(doc, 'intention', params.intention.trim());
+      const focus = (params.focus ?? params.intention)?.trim();
+      await editPlace(files, place, (doc) => {
+        if (focus) setMeta(doc, 'focus', focus);
+        for (const text of params.newTargets ?? []) {
+          const { entry } = parseDraft('task', text, today, { ignoreDate: true });
+          if (entry.text) putInSection(doc, TARGETS, [entryLine({ ...entry, id: newId() })]);
+        }
         setMeta(doc, 'started', `${isoDate(now)}T${fileTime(now)}`);
       });
     });
     const name = new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' });
-    return { undo, log: { kind: 'ritual', item: 'Started the month', detail: name, where: monthPlace(month), matters: true }, toast: '✓ New month started' };
+    return { undo, log: { kind: 'ritual', item: 'Started the month', detail: name, where: place, matters: true }, toast: `✓ ${name} started` };
+  },
+};
+
+/** A target for a month (this one or one ahead): a line under "## Targets" in that month's file. */
+const target: Command<{ month: string; text: string }> = {
+  name: 'month.target',
+  title: 'Add a target for the month',
+  async run(ctx, { month, text }) {
+    const { entry } = parseDraft('task', text, ctx.today(), { ignoreDate: true });
+    if (!entry.text) return {};
+    entry.id = newId();
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, monthPlace(month), (doc) => putInSection(doc, TARGETS, [entryLine(entry)]));
+    });
+    return { undo, toast: `✓ Target · ${entry.text}` };
+  },
+};
+
+/** The month's focus: which of the intentions this month is about. Empty = none. */
+const focus: Command<{ month: string; text: string }> = {
+  name: 'month.focus',
+  title: "Set the month's focus",
+  async run(ctx, { month, text }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, monthPlace(month), (doc) => setMeta(doc, 'focus', text.trim()));
+    });
+    return { undo, toast: text.trim() ? '✓ Focus set' : 'Focus cleared' };
   },
 };
 
@@ -84,16 +156,4 @@ const pick: Command<{ date: string; id: string; on: boolean }> = {
   },
 };
 
-/** The month's intention (shown on top of its timeline). */
-const intention: Command<{ month: string; text: string }> = {
-  name: 'month.intention',
-  title: "Set the month's intention",
-  async run(ctx, { month, text }) {
-    const undo = await tracked(ctx, async (files) => {
-      await editPlace(files, monthPlace(month), (doc) => setMeta(doc, 'intention', text.trim()));
-    });
-    return { undo, toast: '✓ Intention saved' };
-  },
-};
-
-export const monthCommands: Command[] = [start, pick, intention];
+export const monthCommands: Command[] = [start, pick, target, focus];

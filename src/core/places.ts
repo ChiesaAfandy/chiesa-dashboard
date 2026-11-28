@@ -19,6 +19,8 @@ export type Place = string;
 export type PlaceKind = 'day' | 'month' | 'future' | 'someday' | 'routines';
 
 export const ALSO = 'Also this month';
+/** A month's targets (milestones, R9 §9): real lines with a tick, in the month's own file, written even before the month starts. */
+export const TARGETS = 'Targets';
 export const IDEAS = 'Ideas';
 export const ROUTINES = 'Routines';
 export const PAUSED = 'Paused';
@@ -70,7 +72,7 @@ export function newPlaceText(place: Place): string {
   switch (kindOf(place)) {
     case 'day': return newDayText(place);
     case 'month':
-      return ['---', `month: ${monthOf(place)}`, 'intention:', 'started:', '---', `## ${TOP3}`, '', `## ${ALSO}`, ''].join('\n');
+      return ['---', `month: ${monthOf(place)}`, 'focus:', 'started:', '---', `## ${TARGETS}`, '', `## ${TOP3}`, '', `## ${ALSO}`, ''].join('\n');
     case 'future': return '# Future\n';
     case 'someday': return `# Someday\n\n## ${IDEAS}\n`;
     case 'routines': return `# Routines\n\n## ${ROUTINES}\n\n## ${PAUSED}\n\n## ${ARCHIVED}\n`;
@@ -115,7 +117,7 @@ export function placeLink(place: Place): string {
 function giveIds(place: Place, doc: Doc): void {
   const kind = kindOf(place);
   if (kind === 'day') ensureIds(doc);
-  else if (kind === 'month') ensureIds(doc, [TOP3, ALSO]);
+  else if (kind === 'month') ensureIds(doc, [TARGETS, TOP3, ALSO]);
   else ensureIds(doc, headings(doc), kind === 'routines' ? () => `r-${newId()}` : newId);
 }
 

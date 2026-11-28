@@ -4,12 +4,12 @@ import { entryCommands } from './core/commands/entry';
 import { moveCommands } from './core/commands/move';
 import { createRegistry, type Command, type Registry, type Result } from './core/commands/registry';
 import { readActions, type LogNote } from './core/activity';
-import { findEntry } from './core/format/doc';
+import { findEntry, getMeta } from './core/format/doc';
 import { tagCommands } from './core/commands/tags';
 import { createBoard } from './core/connections';
 import { between, loggedDays } from './core/dates';
 import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
-import { placeOfPath, readPlace } from './core/places';
+import { monthPlace, placeOfPath, readPlace } from './core/places';
 import { journalDate } from './core/rules/time';
 import { isClosed } from './core/format/day';
 import { queryOf, searchAll } from './core/search';
@@ -181,7 +181,13 @@ export const pageCtx: PageContext = {
     else ui.panel = null;
     ui.ritual = null;
   },
-  intentionFor,
+  /** The month's focus (Month page, Start the month) shows two days in three; the other intentions take the third. */
+  intentionFor(date) {
+    const month = vault.pages[monthPlace(date.slice(0, 7))];
+    const focus = month ? getMeta(month, 'focus') : '';
+    const day = Math.floor(new Date(`${date}T12:00:00`).getTime() / 86_400_000);
+    return focus && (day % 3 !== 0 || settings.intentions.length <= 1) ? focus : intentionFor(date);
+  },
   get version() {
     return vault.version;
   },
@@ -514,6 +520,7 @@ export async function openToday(): Promise<void> {
   const today = journalDate(clock.now, settings.clock, (date) => Boolean(vault.days[date] && isClosed(vault.days[date])));
   if (today === vault.today) return;
   await loadDay(storage, today);
+  await loadPage(storage, monthPlace(today.slice(0, 7))).catch(() => {});
   vault.today = today;
   await runBackground();
   void backupToday(today); // once a day: does nothing when today's zip exists

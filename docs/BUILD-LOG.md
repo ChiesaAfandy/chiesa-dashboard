@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 29 Nov · 1.2.6 (Future by quarter, Focus + Targets, Start the month; mocks on Figma page 4 approved)
+- places: `TARGETS`, month template `focus:` + `## Targets`; commands `month.target`, `month.focus`; `month.start` takes `targets`, `focus`, `newTargets`, carry to a later month, Future → target, and runs early (moves land as of the 1st). `FutureFull` rewritten (quarters); `parts/ThisMonth.svelte`, `parts/MonthKey.svelte`; `MonthStartBook.svelte` + `MonthStartSide.svelte` (+ `monthSide.svelte.ts`), the panel redirects; `ctx.intentionFor` prefers the month's focus.
+- Checked: `npm run check` (167 tests, two new Start-the-month tests incl. one Undo), flow audits 32/32 and 27/28 (the known one), a click-through (a target ahead on Future → focus and target on Month → Start December with Later…, Target and a new target → the November and December files), screenshots of Future, Month and the Start book.
+
 ## 29 Nov · 1.2.5 (Month as a record, Timeline in time order; mock "time order" approved)
 - `core/format/onMonth.ts` (picks as `[[date#^id]]` lines under `## On the month`, never entries); commands `month.pick`, `month.intention`; `entry.add` takes `onMonth`. `parts/monthStory.ts` + `MonthStory.svelte` (days 1 → last, weeks Mon–Sun, routine counts via `isDue`); `MonthFull.svelte` rebuilt; JournalRow "To the month" + "On the month" marker; CloseDayBook "To the month" on Done / Happened / Noted. `dayStory()` sorts in time order; DayStory: log → now → Still to come, scrolls to now; TimelineFull "Now".
 - Checked: `npm run check` (165 tests, new `month-story.test.ts`), flow audits 32/32 and 27/28 (the known browser-only version check), a click-through (To the month on the Day page → shows on Month; writing on the Month page lands in the day file and the month file's links), screenshots of Month, Timeline, Day bar and Close the day.

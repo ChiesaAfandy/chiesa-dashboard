@@ -221,7 +221,7 @@ describe('Month start', () => {
     });
     expect(read('Journal/Months/2026-10.md')).toContain('- [<] Ship phase 2 #fx → [[2026-11]] ^sh1p02');
     expect(read(MONTH)).toMatch(/started: 2026-11-01T18\.45/);
-    expect(read(MONTH)).toContain('intention: Finish what I start.');
+    expect(read(MONTH)).toContain('focus: Finish what I start.');
     expect(read(MONTH)).toContain('- [ ] Ship phase 2 #fx moved:1 ^sh1p02');
     expect(read(MONTH)).toContain('- [ ] Year plan #me moved:1 ^y3arpl');
     expect(read(SOMEDAY)).toContain('Old idea');
@@ -230,6 +230,40 @@ describe('Month start', () => {
     expect(read(ROUTINES)).toMatch(/## Paused\n- Walk/);
     await result.undo!();
     for (const [path, text] of Object.entries(files)) expect(read(path)).toBe(text);
+  });
+});
+
+describe('Start the month (1.2.6)', () => {
+  it('early, from the last days of the month before: targets, carries, Future → target, focus, new targets; one undo', async () => {
+    const files = {
+      'Journal/Months/2026-11.md': '---\nmonth: 2026-11\nfocus: Be actionable\nstarted: 2026-11-01T08.00\n---\n## Targets\n- [ ] Fix my sleep #me ^t4rg01\n- [ ] Ship 1.3 #me ^t4rg02\n\n## Top 3\n\n## Also this month\n- [ ] Clean room #me ^cl3an1\n- [ ] Renew domain #fx ^d0ma1n\n',
+      [FUTURE]: '# Future\n\n## 2026-12\n- [ ] Settle the debt #me ^d3bt01\n- [ ] Gifts #me ^g1ft55\n',
+    };
+    const { registry, read } = setup(files, '2026-11-29');
+    const result = await registry.run('month.start', {
+      month: '2026-12',
+      targets: { t4rg01: 'carry', t4rg02: 'reached' },
+      carry: { cl3an1: 'carry', d0ma1n: '2027-01' },
+      future: { d3bt01: 'target', g1ft55: 'month' },
+      pause: [],
+      focus: 'Be actionable',
+      newTargets: ['Year review'],
+    });
+    const dec = read('Journal/Months/2026-12.md');
+    expect(dec).toMatch(/focus: Be actionable/);
+    expect(dec).toMatch(/## Targets\n- \[ \] Fix my sleep #me moved:1 \^t4rg01\n- \[ \] Settle the debt #me \^d3bt01\n- \[ \] Year review #me \^\w+/);
+    expect(dec).toContain('- [ ] Clean room #me moved:1 ^cl3an1');
+    expect(dec).toContain('- [ ] Gifts #me moved:1 ^g1ft55');
+    expect(read('Journal/Months/2026-11.md')).toContain('- [x] Ship 1.3 #me ^t4rg02');
+    expect(read(FUTURE)).toMatch(/## 2027-01\n- \[ \] Renew domain #fx moved:1 \^d0ma1n/);
+    await result.undo!();
+    for (const [path, text] of Object.entries(files)) expect(read(path)).toBe(text);
+  });
+  it('a target for a month ahead lives in that month\'s file', async () => {
+    const { registry, read } = setup({}, '2026-11-29');
+    await registry.run('month.target', { month: '2027-01', text: 'Finish the N5 vocabulary' });
+    await registry.run('month.focus', { month: '2027-01', text: 'Be curious' });
+    expect(read('Journal/Months/2027-01.md')).toMatch(/focus: Be curious[\s\S]*## Targets\n- \[ \] Finish the N5 vocabulary #me \^\w+/);
   });
 });
 

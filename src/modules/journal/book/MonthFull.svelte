@@ -1,6 +1,6 @@
 <script lang="ts">
   // Month · Full page (decided with Chiesa 29 Nov, R9 §8, mock "time order").
-  //   Left   the month as a record: the intention, then every day 1 → last (a label per week), the
+  //   Left   the month as a record: This month (the focus and the targets), then every day 1 → last (a label per week), the
   //          lines you put on the month, the routines done that day. Opens at today; a day you pick
   //          gets its own add line (written into that day, and put on the month).
   //   Right  this month's tasks: the priorities, then the rest by tag (Me first), the add line,
@@ -8,7 +8,6 @@
   // The calendar grid and Coming up are gone: the Calendar module has the month grid.
   import { previousMonth } from '../commands/month';
   import { top3Slots } from '../../../core/format/day';
-  import { getMeta } from '../../../core/format/doc';
   import { picksOf } from '../../../core/format/onMonth';
   import type { PageProps } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
@@ -16,7 +15,9 @@
   import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
+  import MonthKey from '../parts/MonthKey.svelte';
   import MonthStory from '../parts/MonthStory.svelte';
+  import ThisMonth from '../parts/ThisMonth.svelte';
   import OpenLine from '../parts/OpenLine.svelte';
   import Row from '../parts/Row.svelte';
   import Section from '../parts/Section.svelte';
@@ -52,7 +53,6 @@
   const slots = $derived(doc ? top3Slots(doc) : []);
   const waiting = $derived(futureMonth(ctx.page('future'), month).filter(({ entry }) => entry.mark !== 'task' || entry.state === 'open'));
   const tasks = $derived([...top, ...also].map((e) => e.entry).filter((e) => e.mark === 'task'));
-  const intention = $derived(doc ? (getMeta(doc, 'intention') ?? '') : '');
   const onMonth = $derived(weeks.reduce((n, w) => n + w.days.reduce((m, d) => m + d.lines.length, 0), 0));
   const routineDays = $derived(weeks.reduce((n, w) => n + w.days.filter((d) => d.routines).length, 0));
   const meta = $derived(`${onMonth} on the month · ${tasks.filter((t) => t.state === 'done').length} of ${tasks.length} month tasks done`);
@@ -76,35 +76,19 @@
   });
   let editing = $state<string | null>(null);
   let story = $state<{ scrollToToday: (smooth?: boolean) => void }>();
-  let draft = $state<string | null>(null);
   const go = (m: string) => ctx.openFull('month', `${m}-01`);
   const rankOf = (id?: string) => {
     const index = slots.findIndex(({ entry }) => entry.id === id);
     return index < 0 ? undefined : index + 1;
   };
   const short = (m: string) => monthName(m, ctx.today).slice(0, 3);
-  function saveIntention() {
-    if (draft !== null && draft.trim() !== intention) void ctx.run('month.intention', { month, text: draft });
-    draft = null;
-  }
 </script>
 
 <div class="book-page">
   <div class="left">
     <BookHead tag="Month" title={dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} {meta}
       nav={{ back: () => go(previousMonth(month)), home: () => (month === thisMonth ? story?.scrollToToday() : go(thisMonth)), next: () => go(nextMonth(first)), backLabel: short(previousMonth(month)), homeLabel: month === thisMonth ? 'Today' : 'This month', nextLabel: short(nextMonth(first)), atHome: false }} />
-    <div class="intention">
-      <span class="what">Intention</span>
-      {#if draft !== null}
-        <!-- svelte-ignore a11y_autofocus -->
-        <input bind:value={draft} placeholder="What this month is for…" autofocus
-          onkeydown={(e) => { if (e.key === 'Enter') saveIntention(); if (e.key === 'Escape') draft = null; }} />
-        <button class="main" onclick={saveIntention}>Save</button>
-      {:else}
-        <span class="words" class:empty={!intention}>{intention || 'None yet'}</span>
-        <button onclick={() => (draft = intention)}>{intention ? 'Edit' : 'Write it'}</button>
-      {/if}
-    </div>
+    <ThisMonth {ctx} {month} />
     <ScrollArea>
       <MonthStory bind:this={story} {weeks} selected={picked}
         onselect={(d) => (picked = picked === d ? undefined : d)}
@@ -154,18 +138,12 @@
         </div>
       {/snippet}
     </ScrollArea>
+    <MonthKey {ctx} {month} />
   </div>
 </div>
 
 <style>
   .book-page { display: contents; }
-  .intention { flex: none; display: flex; align-items: center; gap: 12px; margin: -4px 0 10px; padding: 8px 10px 8px 14px; border: 1px solid var(--line-default); border-radius: var(--radius-row); }
-  .intention .what { flex: none; font: 600 12px var(--font-text); color: var(--ink-secondary); }
-  .intention .words { flex: 1; min-width: 0; font: 500 15px/1.3 var(--font-text); }
-  .intention .words.empty { color: var(--ink-placeholder); }
-  .intention input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
-  .intention button { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
-  .intention button:hover, .intention button.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .group { margin: 12px 0 2px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .numbers { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 2px 0 8px; }
   .numbers span { display: grid; font: 600 12px var(--font-text); color: var(--ink-secondary); }

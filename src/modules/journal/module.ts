@@ -34,6 +34,8 @@ import DayPanel from './DayPanel.svelte';
 import FuturePanel from './FuturePanel.svelte';
 import MonthPanel from './MonthPanel.svelte';
 import MonthStart from './MonthStart.svelte';
+import MonthStartBook from './MonthStartBook.svelte';
+import MonthStartSide from './MonthStartSide.svelte';
 import RoutinesPanel from './RoutinesPanel.svelte';
 import SomedayPanel from './SomedayPanel.svelte';
 import TimelinePanel from './TimelinePanel.svelte';
@@ -70,7 +72,7 @@ export default defineModule({
 
     api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook, side: CloseDaySide });
     api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
-    api.rituals.add({ id: 'monthStart', name: 'Month start', panel: MonthStart });
+    api.rituals.add({ id: 'monthStart', name: 'Start the month', panel: MonthStart, full: MonthStartBook, side: MonthStartSide });
 
     api.search.provide(daySearchSource(api.vault));
     api.search.provide(journalSearchSource(api.files));
