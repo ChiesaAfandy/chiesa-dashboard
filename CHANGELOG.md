@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3 · 28 Nov 2026 (the compass and the ribbons with six pages)
+- **The clock opens the Timeline; on the Timeline page it opens Day.** The four diamonds stay in place (← Day · → Future · ↑ Someday · ↓ Routines) and Month takes the place of whichever is the clock or the page you're on, so every page is one click away from every other.
+- **The box under the clock follows the page before**, in the order Timeline · Day · Month · Future · Someday · Routines: Day shows **Rest of today** (new), Timeline shows Routines, Month shows Today, Future the month, Someday what's coming, Routines Someday.
+- **Ribbons:** the six sit at full width again, ending at the book's right edge; Timeline is over the left page.
+
 ## 1.2.2 · 28 Nov 2026 (the Timeline gets its own full page, to try; report 22.51)
 - **Timeline full page** (a new ribbon before Day): left, Still to come at the real time with the end and how long ("7.00 PM to 9.00 PM · 2 h"), the lines written under it, the now bar, and the day so far grouped; right, **Anytime today** (the open tasks without a time, as real lines you can tick, rank or give a time), the add line, **the day in numbers** (done, open, events, moved on, focus minutes, mood) and the Close the day diamond. No hour grid: only things that have a time sit at one.
 - **Open tasks without a time are "still to come"**: the panel lists them under the timed items as **Anytime** (priorities first, numbered); the small sheet says "and 6 open tasks without a time".

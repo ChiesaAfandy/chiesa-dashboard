@@ -14,13 +14,14 @@
 
   const NAMES = $derived(Object.fromEntries(pages.map((p) => [p.id, p.name])));
   const ICONS = $derived(Object.fromEntries(pages.map((p) => [p.id, p.icon])));
-  // The clock in the middle opens the module's first page (the Journal's Timeline, 28 Nov: "the clock
-  // closes the tab; it should open the Timeline"); the diamonds around it are the other pages.
-  const centre = $derived(pages.length > 5 ? pages[0].id : undefined);
+  // The clock in the middle (Journal, decided 28 Nov): it opens the Timeline, and on the Timeline page it
+  // opens Day. The four diamonds are the rest, in fixed places (← Day · → Future · ↑ Someday ·
+  // ↓ Routines); Month takes the place of whichever of those is the clock or the page you're on.
+  const centre = $derived(pages.length > 5 ? (current === pages[0].id ? pages[1].id : pages[0].id) : undefined);
   const slots = $derived.by(() => {
-    const ids = pages.map((p) => p.id).filter((id) => id !== centre);
+    const ids = pages.map((p) => p.id).filter((id) => pages.length <= 5 || id !== pages[0].id);
     const base: Record<'left' | 'right' | 'up' | 'down', string | undefined> = { left: ids[0], right: ids[2], up: ids[3], down: ids[4] };
-    for (const key of Object.keys(base) as Array<keyof typeof base>) if (base[key] === current) base[key] = ids[1];
+    for (const key of Object.keys(base) as Array<keyof typeof base>) if (base[key] === current || base[key] === centre) base[key] = ids[1];
     return base;
   });
 
