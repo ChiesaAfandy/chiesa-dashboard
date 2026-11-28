@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4 · 29 Nov 2026
+- **Long lines wrap on the Timeline** (panel and full page) instead of being cut off with a sideways scroll bar.
+- **The ribbons start from the spine:** Timeline's right edge meets the middle of the book, so Routines no longer sits on the book's rounded corner (report 28 Nov 23.39).
+
 ## 1.2.3 · 28 Nov 2026 (the compass and the ribbons with six pages)
 - **The clock opens the Timeline; on the Timeline page it opens Day.** The four diamonds stay in place (← Day · → Future · ↑ Someday · ↓ Routines) and Month takes the place of whichever is the clock or the page you're on, so every page is one click away from every other.
 - **The box under the clock follows the page before**, in the order Timeline · Day · Month · Future · Someday · Routines: Day shows **Rest of today** (new), Timeline shows Routines, Month shows Today, Future the month, Someday what's coming, Routines Someday.

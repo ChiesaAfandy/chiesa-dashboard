@@ -62,6 +62,7 @@
   .lights .node i { background: var(--bg-surface); border: 1.5px solid var(--line-default); }
   .text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
   .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .timeline:not(.compact) .words { white-space: normal; overflow-wrap: anywhere; }
   .mood .text { color: var(--journal-mood); }
   .done .text, .moved .text { color: var(--ink-placeholder); }
   .ritual .text { color: var(--ritual-deep); }

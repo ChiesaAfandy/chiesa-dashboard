@@ -71,12 +71,14 @@
   .now .bar { flex: 1; height: 1.5px; background: var(--accent-sky); }
   .now .word { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-  li { display: flex; align-items: center; gap: 12px; min-height: 28px; padding-right: 8px; font: 500 15px/1.3 var(--font-text); color: var(--ink-primary); }
+  li { display: flex; align-items: flex-start; gap: 12px; min-height: 28px; padding-top: 4px; padding-bottom: 4px; padding-right: 8px; font: 500 15px/1.3 var(--font-text); color: var(--ink-primary); }
   .time { width: 62px; flex: none; text-align: right; font: 600 12px var(--font-text); color: var(--ink-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .time.written { color: var(--ink-placeholder); font-weight: 500; }
   .glyph { width: 12px; flex: none; display: grid; place-items: center; color: var(--ink-secondary); }
   .done .glyph { color: var(--done-text); }
-  .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Long lines wrap (report 29 Nov 00.51), the time and the sign stay on the first line. */
+  .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .time, .glyph { padding-top: 2px; }
   .done .text { color: var(--done-text); }
   .moved .text { color: var(--ink-secondary); }
   .mood .text { color: var(--journal-mood); }
