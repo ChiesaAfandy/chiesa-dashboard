@@ -45,6 +45,7 @@ const SCENES = {
   'row-when': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.locator('[data-row]').filter({ hasText: 'Buy vitamins' }).locator('.text').first().click(), (p) => p.locator('.bar .word').filter({ hasText: 'When' }).first().click(), (p) => p.locator('.list button').nth(36).click()] },
   'add-when': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.locator('.when-key').last().click(), (p) => p.locator('.list button').nth(40).click(), (p) => p.locator('.list button').nth(6).click()] },
   'journal-full-evening': { time: '2026-11-20T21:40:00', steps: [openSheet('left'), expand('left'), fullPage] },
+  'timeline-panel': { time: '2026-11-20T21:40:00', steps: [openSheet('left'), expand('left'), (p) => p.locator('[role="tab"]').filter({ hasText: 'Timeline' }).first().click()] },
   'journal-full-month': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.getByRole('button', { name: 'Month' }).first().click()] },
   'calendar-full': { steps: [openSheet('right'), expand('right'), fullPage] },
   'calendar-full-activity': { steps: [openSheet('right'), expand('right'), fullPage, tab('Activity')] },

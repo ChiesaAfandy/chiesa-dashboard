@@ -19,18 +19,19 @@
         <span class="nowline"></span><span class="soon">now</span>
       {:else}
         <span class="text">
-          {#if item.kind === 'mood' || item.kind === 'note' || item.kind === 'moved'}<span class="mark"><Mark mark={item.kind} size={12} /></span>{/if}{item.text}{#if item.kind === 'moved' && item.entry?.link} → {item.entry.link}{/if}
+          {#if item.kind === 'mood' || item.kind === 'note' || item.kind === 'moved'}<span class="mark"><Mark mark={item.kind} size={12} /></span>{/if}<span class="words">{item.text}{#if item.kind === 'moved' && item.entry?.link} → {item.entry.link}{/if}</span>
         </span>
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">evening ritual</span>{/if}
-        {#if item.entry?.tag && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
+        {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
       {/if}
     </li>
   {/each}
 </ol>
 
 <style>
-  .mark { display: inline-flex; vertical-align: -1px; margin-right: 6px; color: var(--ink-secondary); }
+  /* The sign sits in its own slot, centred on the line (report 28 Nov 22.33: the note's dash sat low). */
+  .mark { flex: none; display: grid; place-items: center; width: 14px; color: var(--ink-secondary); }
   .timeline { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   .timeline::before { content: ''; position: absolute; left: 65px; top: 14px; bottom: 14px; width: 1.5px; background: var(--line-default); }
   li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 28px; padding-right: 8px; border-radius: var(--radius-row); font: 500 15px/1.3 var(--font-text); }
@@ -45,7 +46,8 @@
   .ritual .node i { width: 10px; height: 10px; background: var(--ritual-purple); }
   .mood .node i { background: var(--journal-mood); }
   .lights .node i { background: var(--bg-surface); border: 1.5px solid var(--line-default); }
-  .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mood .text { color: var(--journal-mood); }
   .done .text, .moved .text { color: var(--ink-placeholder); }
   .ritual .text { color: var(--ritual-deep); }

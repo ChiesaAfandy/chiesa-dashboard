@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 28 Nov · 1.2.1 (the Timeline, option C)
+- timeline.ts `dayStory()` → `{ coming, groups, now }`; DayStory.svelte; TimelinePanel and the peek's other-day view use it. TimelineList: signs in their own centred slot; Me chips hidden.
+- Checked: `npm run check` (160 tests, `day-story.test.ts` from the 28 Nov evening), screenshot of the Timeline panel (dark).
+
 ## 28 Nov · 1.2.0 (R7: see it, do it)
 - time.ts `journalDate(now, clock, closed?)`: before the day start, yesterday only while it's open; `dayPhase(…, date)` calls an early new day "open". boot `openToday` passes the closed check.
 - entry.ts: tasks read a time/range after `[ ]` and `*n`; `rank` read/written as `*2`. draft.ts: a time keeps the mark; a leading range sets `endTime`.

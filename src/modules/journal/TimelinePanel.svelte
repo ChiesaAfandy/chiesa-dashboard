@@ -1,26 +1,26 @@
 <script lang="ts">
-  // The Timeline tab (Figma "Day · Panel · Timeline tab"): today on a time
-  // line, with now, the next event, the evening ritual and lights out.
+  // The Timeline tab: what's still to come at its real time, then now, then the day so far as a
+  // compact log (decided 28 Nov, option C; reports 22.23 and 22.25).
   import { counts, isClosed } from '../../core/format/day';
   import type { PageProps } from '../../core/modules';
   import { longDate } from '../../core/rules/time';
   import PageHead from './parts/PageHead.svelte';
-  import TimelineList from './parts/TimelineList.svelte';
-  import { buildTimeline } from './parts/timeline';
+  import DayStory from './parts/DayStory.svelte';
+  import { dayStory } from './parts/timeline';
   import ScrollArea from '../../ui/ScrollArea.svelte';
 
   let { ctx }: PageProps = $props();
 
   const doc = $derived(ctx.day(ctx.today));
-  const items = $derived(buildTimeline(doc, ctx.now, ctx.clock, { closed: doc ? isClosed(doc) : false }));
-  const next = $derived(items.find((i) => i.soon));
+  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: true, closed: doc ? isClosed(doc) : false }));
+  const next = $derived(story.coming.find((i) => i.soon));
   const meta = $derived(`${doc ? counts(doc).logged : 0} logged${next ? ` · next: ${next.text} ${next.soon}` : ''}`);
 </script>
 
 <div class="page">
   <PageHead {ctx} onfull={() => ctx.openFull('day')} tag="Timeline" title={longDate(ctx.today)} {meta} />
   <ScrollArea>
-    <TimelineList {items} />
+    <DayStory coming={story.coming} groups={story.groups} now={story.now} />
   </ScrollArea>
 </div>
 

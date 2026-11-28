@@ -58,3 +58,58 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
   }
   return options.from === 'now' ? items.filter((i) => !i.past) : items;
 }
+
+// ---- The Timeline page, split at now (decided 28 Nov, report 22.23 / 22.25, option C) ----
+// Above now: what's still coming, at its real time (events and timed tasks, Close the day, Lights out).
+// Below now: a compact log of the day so far, grouped by part of the day, newest first, with the lines
+// written under a line kept under it. A time is shown once per run of lines written in the same minute,
+// so an evening of typing reads as one block instead of four "10.20 PM"s.
+
+export interface StoryLine {
+  entry: Entry;
+  /** The time shown on the left ('' = same as the line above). */
+  time: string;
+  /** What the time means: when it happens (events) or when it was written or ticked. */
+  at: 'happens' | 'written';
+  children: Entry[];
+}
+export interface StoryGroup {
+  name: 'Night' | 'Evening' | 'Afternoon' | 'Morning' | 'No time';
+  lines: StoryLine[];
+}
+
+const PART = (minutes: number): StoryGroup['name'] =>
+  minutes >= 21 * 60 || minutes < 4 * 60 ? 'Night' : minutes >= 17 * 60 ? 'Evening' : minutes >= 12 * 60 ? 'Afternoon' : 'Morning';
+
+export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, options: { today: boolean; closed?: boolean }) {
+  const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
+  const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
+  const nowM = dayMinutes(nowTime, clock);
+  const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved') : [];
+
+  // The log: top-level lines with their children, each placed by its time.
+  const rows = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry) : [];
+  const placed: Array<{ entry: Entry; minutes: number | null; time: string; at: StoryLine['at']; children: Entry[] }> = [];
+  for (const entry of rows) {
+    if (entry.indent > 0) { placed.at(-1)?.children.push(entry); continue; }
+    const timed = (entry.mark === 'event' || entry.mark === 'task') && entry.time;
+    const shown = entry.mark === 'event' || entry.mark === 'note' || entry.mark === 'mood' || (entry.mark === 'task' && (entry.state === 'done' || entry.state === 'moved'));
+    if (!shown && !(timed && entry.state === 'done')) { placed.push({ entry, minutes: -1, time: '', at: 'written', children: [] }); continue; }
+    const time = timed ? entry.time! : entry.loggedAt ?? '';
+    const minutes = time ? dayMinutes(time, clock) : null;
+    // Today, a line that happens later belongs above now, not in the log.
+    if (options.today && timed && entry.state !== 'done' && minutes !== null && minutes >= nowM) { placed.push({ entry, minutes: -1, time: '', at: 'happens', children: [] }); continue; }
+    placed.push({ entry, minutes, time, at: timed ? 'happens' : 'written', children: [] });
+  }
+  const log = placed.filter((p) => p.minutes !== -1).sort((a, b) => (b.minutes ?? -1) - (a.minutes ?? -1));
+  const groups: StoryGroup[] = [];
+  let last = '';
+  for (const p of log) {
+    const name = p.minutes === null ? 'No time' : PART(p.minutes % (24 * 60));
+    let group = groups.at(-1);
+    if (!group || group.name !== name) { groups.push((group = { name, lines: [] })); last = ''; }
+    group.lines.push({ entry: p.entry, time: p.time === last ? '' : p.time, at: p.at, children: p.children });
+    last = p.time;
+  }
+  return { coming, groups, now: nowTime };
+}

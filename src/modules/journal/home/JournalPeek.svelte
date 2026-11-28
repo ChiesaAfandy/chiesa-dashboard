@@ -16,7 +16,8 @@
   import OpenLine from '../parts/OpenLine.svelte';
   import Row from '../parts/Row.svelte';
   import TimelineList from '../parts/TimelineList.svelte';
-  import { buildTimeline } from '../parts/timeline';
+  import { buildTimeline, dayStory } from '../parts/timeline';
+  import DayStory from '../parts/DayStory.svelte';
   import { futureMonth, routines, someday, tickedIn } from '../lists';
   import { isDue, isOnTrack, parseRhythm } from '../rules/routines';
 
@@ -59,14 +60,9 @@
     void ctx.between(addDays(today, 1), last).then((items) => (coming = items));
   });
 
-  const timeline = $derived(
-    other
-      ? // Another day: its whole timeline, no "now" line; all past or all ahead.
-        buildTimeline(shown, ctx.now, ctx.clock, { closed: shown ? isClosed(shown) : false })
-          .filter((i) => i.kind !== 'now')
-          .map((i) => ({ ...i, past: day < today, soon: undefined }))
-      : buildTimeline(doc, ctx.now, ctx.clock, { from: 'now', closed: doc ? isClosed(doc) : false }),
-  );
+  // Today: the rest of today (what's still to come). Another day: that day's log, grouped (option C, 28 Nov).
+  const timeline = $derived(buildTimeline(doc, ctx.now, ctx.clock, { from: 'now', closed: doc ? isClosed(doc) : false }));
+  const otherStory = $derived(other ? dayStory(shown, ctx.now, ctx.clock, { today: false }) : null);
   const rest = $derived(shown ? dayLinesOf(shown).filter((e) => e.entry.mark !== 'focus') : []);
   const next = $derived(nextMonth(today));
   const futureLines = $derived(futureMonth(ctx.page('future'), next));
@@ -111,7 +107,7 @@
     {:else}
       <h2 class="label">Rest of today <span>until {showTime(ctx.clock.lightsOut)}</span></h2>
     {/if}
-    <TimelineList items={timeline.slice(0, MAX)} compact />
+    {#if otherStory}<DayStory coming={[]} groups={otherStory.groups} now="" today={false} />{:else}<TimelineList items={timeline.slice(0, MAX)} compact />{/if}
   {:else if id === 'day'}
     {#if other}
       <h2>{shortDate(day)} · the log <span>{shown ? counts(shown).logged : 0} logged · <button class="today" onclick={backToToday}>‹ Today</button></span></h2>

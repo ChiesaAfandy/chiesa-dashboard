@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 · 28 Nov 2026 (the Timeline, reports 22.23 / 22.25)
+- **The Timeline, split at now** (option C): **Still to come** at the real time things happen (events, timed tasks, Close the day, Lights out), then the **now** bar, then **so far today** as a compact log, newest first, grouped Night · Evening · Afternoon · Morning. Lines written under a line stay under it; a time shows once per burst of lines written in the same minute; written times are lighter than the times things happen. Open tasks without a time stay on the Day page.
+- Another day in the small sheet's Timeline shows that day's log the same way.
+- The note's dash (and the other signs) sit centred on the line, not on the text's baseline.
+- No "Me" chips on the Timeline (only other tags), as on the Day page.
+
 ## 1.2.0 · 28 Nov 2026 ("See it, do it": R7, the Close the day reports)
 - **Rule R-visible:** anything you can do has a button where it applies, with its name on it. Typing and shortcuts stay, as faster ways in only.
 - **Close the day, rebuilt** (one place: the book):
