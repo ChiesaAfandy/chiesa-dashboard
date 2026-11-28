@@ -22,6 +22,7 @@ import { refreshEvening } from './evening.svelte';
 import { journalNext } from './home/next';
 import CloseDayBook from './CloseDayBook.svelte';
 import CloseDaySide from './CloseDaySide.svelte';
+import TimelineFull from './book/TimelineFull.svelte';
 import DockReminder from './home/DockReminder.svelte';
 import JournalPeek from './home/JournalPeek.svelte';
 import JournalSettings from './home/JournalSettings.svelte';
@@ -56,7 +57,7 @@ export default defineModule({
   setup(api) {
     [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands].forEach((c) => api.commands.add(c));
 
-    api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel, fullPage: 'day' });
+    api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel, full: TimelineFull, widget: MonthWidget });
     api.pages.add({
       id: 'day', name: 'Day', icon: 'sun', panel: DayPanel, full: DayFull, widget: RoutinesWidget,
       watermark: (date, today) => String(Number((date ?? today).slice(8))),

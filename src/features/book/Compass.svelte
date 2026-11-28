@@ -14,8 +14,11 @@
 
   const NAMES = $derived(Object.fromEntries(pages.map((p) => [p.id, p.name])));
   const ICONS = $derived(Object.fromEntries(pages.map((p) => [p.id, p.icon])));
+  // The clock in the middle opens the module's first page (the Journal's Timeline, 28 Nov: "the clock
+  // closes the tab; it should open the Timeline"); the diamonds around it are the other pages.
+  const centre = $derived(pages.length > 5 ? pages[0].id : undefined);
   const slots = $derived.by(() => {
-    const ids = pages.map((p) => p.id);
+    const ids = pages.map((p) => p.id).filter((id) => id !== centre);
     const base: Record<'left' | 'right' | 'up' | 'down', string | undefined> = { left: ids[0], right: ids[2], up: ids[3], down: ids[4] };
     for (const key of Object.keys(base) as Array<keyof typeof base>) if (base[key] === current) base[key] = ids[1];
     return base;
@@ -35,7 +38,7 @@
 <svelte:window {onkeydown} />
 
 <div class="compass" class:plain>
-  <div class="clock"><Clock /></div>
+  <div class="clock" class:on={centre === current}><Clock onopen={centre && !plain ? () => onpick(centre) : undefined} title={centre ? NAMES[centre] : undefined} /></div>
   {#if !plain}
     {#each Object.entries(slots).filter(([, page]) => page) as [slot, page] (slot)}
       <div class="sat {slot}">

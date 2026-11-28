@@ -8,14 +8,33 @@
   import Tag from '../../../ui/Tag.svelte';
   import TimelineList from './TimelineList.svelte';
   import type { StoryGroup, TimelineItem } from './timeline';
+  import type { Entry } from '../../../core/model';
 
-  let { coming, groups, now, today = true }: { coming: TimelineItem[]; groups: StoryGroup[]; now: string; today?: boolean } = $props();
+  let { coming, groups, now, today = true, anytime = [], detail = false }: {
+    coming: TimelineItem[]; groups: StoryGroup[]; now: string; today?: boolean;
+    /** Open tasks without a time, listed under Still to come (the panel; the full page has them on its right page). */
+    anytime?: Entry[];
+    /** The full page: ranges, lengths, and the lines under a line. */
+    detail?: boolean;
+  } = $props();
   const mark = (e: { mark: string; state: string }) => (e.mark === 'task' ? (e.state === 'moved' ? 'moved' : 'done') : e.mark) as 'event' | 'note' | 'mood' | 'done' | 'moved';
 </script>
 
 {#if today}
   <h3 class="label">Still to come</h3>
-  {#if coming.length}<TimelineList items={coming} />{:else}<p class="empty">Nothing timed for the rest of today.</p>{/if}
+  {#if coming.length}<TimelineList items={coming} {detail} />{:else}<p class="empty">Nothing timed for the rest of today.</p>{/if}
+  {#if anytime.length}
+    <ol class="log anytime">
+      {#each anytime as entry, i (entry.id)}
+        <li>
+          <span class="time">{i === 0 ? 'Anytime' : ''}</span>
+          <span class="glyph">{#if entry.top}<span class="rank">{entry.rank ?? i + 1}</span>{:else}<Mark mark="task" size={12} />{/if}</span>
+          <span class="text">{entry.text}</span>
+          {#if entry.tag && entry.tag !== 'me'}<Tag tag={entry.tag} faint />{/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
   <div class="now"><span class="t">{showTime(now)}</span><i></i><span class="bar"></span><span class="word">now · so far today</span></div>
 {/if}
 
@@ -64,5 +83,9 @@
   .aside { color: var(--ink-placeholder); font-size: 13px; }
   .child { min-height: 24px; font-size: 14px; color: var(--ink-secondary); }
   .child .glyph { margin-left: 20px; }
+  .anytime { margin-top: 2px; }
+  .anytime .time { color: var(--ink-secondary); font-weight: 600; }
+  .rank { position: relative; width: 16px; height: 16px; display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-on-fill); z-index: 0; }
+  .rank::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 2px; z-index: -1; }
   .child.mood .text { color: var(--journal-mood); }
 </style>

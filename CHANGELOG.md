@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 · 28 Nov 2026 (the Timeline gets its own full page, to try; report 22.51)
+- **Timeline full page** (a new ribbon before Day): left, Still to come at the real time with the end and how long ("7.00 PM to 9.00 PM · 2 h"), the lines written under it, the now bar, and the day so far grouped; right, **Anytime today** (the open tasks without a time, as real lines you can tick, rank or give a time), the add line, **the day in numbers** (done, open, events, moved on, focus minutes, mood) and the Close the day diamond. No hour grid: only things that have a time sit at one.
+- **Open tasks without a time are "still to come"**: the panel lists them under the timed items as **Anytime** (priorities first, numbered); the small sheet says "and 6 open tasks without a time".
+- The panel's **Full page ›** opens the Timeline page (it opened Day).
+- **The clock in the middle of the compass opens the Timeline** (it opened the Calendar and left the Book).
+- A task with a time that's done stays on the timeline at its time (Japanese class at 7.00 PM), and shows in the Day page's schedule.
+
 ## 1.2.1 · 28 Nov 2026 (the Timeline, reports 22.23 / 22.25)
 - **The Timeline, split at now** (option C): **Still to come** at the real time things happen (events, timed tasks, Close the day, Lights out), then the **now** bar, then **so far today** as a compact log, newest first, grouped Night · Evening · Afternoon · Morning. Lines written under a line stay under it; a time shows once per burst of lines written in the same minute; written times are lighter than the times things happen. Open tasks without a time stay on the Day page.
 - Another day in the small sheet's Timeline shows that day's log the same way.

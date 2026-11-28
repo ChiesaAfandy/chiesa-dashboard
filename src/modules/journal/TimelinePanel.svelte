@@ -18,9 +18,9 @@
 </script>
 
 <div class="page">
-  <PageHead {ctx} onfull={() => ctx.openFull('day')} tag="Timeline" title={longDate(ctx.today)} {meta} />
+  <PageHead {ctx} onfull={() => ctx.openFull('timeline')} tag="Timeline" title={longDate(ctx.today)} {meta} />
   <ScrollArea>
-    <DayStory coming={story.coming} groups={story.groups} now={story.now} />
+    <DayStory coming={story.coming} anytime={story.anytime} groups={story.groups} now={story.now} />
   </ScrollArea>
 </div>
 

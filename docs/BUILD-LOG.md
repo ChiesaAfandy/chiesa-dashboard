@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 28 Nov · 1.2.2 (Timeline full page, option A to try)
+- `book/TimelineFull.svelte` (page `timeline` now has `full`); `parts/CloseKey.svelte` shared by Day and Timeline; `dayStory()` adds `anytime` and children on timed items; TimelineList `detail` (end, length, children); DayStory `anytime` + `detail`; JournalPeek "and n open tasks without a time"; Compass: with 6 pages the first is the clock's (`Clock onopen`), the others the diamonds; ribbons 92 px from 520 px.
+- Checked: `npm run check` (160), the 60 flow checks (test scripts open Day by its ribbon now), `audit:layout` 0 problems, screenshots of the Timeline full page and panel.
+
 ## 28 Nov · 1.2.1 (the Timeline, option C)
 - timeline.ts `dayStory()` → `{ coming, groups, now }`; DayStory.svelte; TimelinePanel and the peek's other-day view use it. TimelineList: signs in their own centred slot; Me chips hidden.
 - Checked: `npm run check` (160 tests, `day-story.test.ts` from the 28 Nov evening), screenshot of the Timeline panel (dark).

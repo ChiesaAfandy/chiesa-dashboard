@@ -63,6 +63,8 @@
   // Today: the rest of today (what's still to come). Another day: that day's log, grouped (option C, 28 Nov).
   const timeline = $derived(buildTimeline(doc, ctx.now, ctx.clock, { from: 'now', closed: doc ? isClosed(doc) : false }));
   const otherStory = $derived(other ? dayStory(shown, ctx.now, ctx.clock, { today: false }) : null);
+  /** Open tasks without a time: still to come today (report 28 Nov 22.51). */
+  const anytime = $derived(other ? 0 : dayStory(doc, ctx.now, ctx.clock, { today: true }).anytime.length);
   const rest = $derived(shown ? dayLinesOf(shown).filter((e) => e.entry.mark !== 'focus') : []);
   const next = $derived(nextMonth(today));
   const futureLines = $derived(futureMonth(ctx.page('future'), next));
@@ -107,7 +109,7 @@
     {:else}
       <h2 class="label">Rest of today <span>until {showTime(ctx.clock.lightsOut)}</span></h2>
     {/if}
-    {#if otherStory}<DayStory coming={[]} groups={otherStory.groups} now="" today={false} />{:else}<TimelineList items={timeline.slice(0, MAX)} compact />{/if}
+    {#if otherStory}<DayStory coming={[]} groups={otherStory.groups} now="" today={false} />{:else}<TimelineList items={timeline.slice(0, MAX)} compact />{#if anytime}<p class="anytime">and {anytime} open {anytime === 1 ? 'task' : 'tasks'} without a time</p>{/if}{/if}
   {:else if id === 'day'}
     {#if other}
       <h2>{shortDate(day)} · the log <span>{shown ? counts(shown).logged : 0} logged · <button class="today" onclick={backToToday}>‹ Today</button></span></h2>
@@ -182,4 +184,5 @@
   .tick i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
   .tick.done { color: var(--ink-secondary); }
   .tick.done i { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .anytime { margin: 4px 0 0 74px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
 </style>

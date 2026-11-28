@@ -19,9 +19,7 @@
   import { buildTimeline } from '../parts/timeline';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import RoutineTicks from '../RoutineTicks.svelte';
-  import Diamond from '../../../ui/Diamond.svelte';
-  import { dayPhase } from '../rules/day';
-  import Icon from '../../../ui/Icon.svelte';
+  import CloseKey from '../parts/CloseKey.svelte';
 
   let { ctx, date: shown }: PageProps = $props();
 
@@ -62,20 +60,6 @@
   const saveMind = () => {
     if (mind.trim() !== (doc ? sectionText(doc, MIND) : '')) void ctx.run('day.setMind', { date, text: mind });
   };
-
-  // Close the day lives in the same spot here as in the ritual (decided 28 Nov): the diamond at the
-  // bottom right. Today: quiet by day, purple from the close-the-day time (9 PM). A past day not closed: quiet,
-  // never red. Closed: when, and a way back in.
-  const closedAt = $derived.by(() => {
-    const at = doc && isClosed(doc) ? getMeta(doc, 'closed') : undefined;
-    return at && /T/.test(at) ? at.split('T')[1] : at ? 'looked at' : '';
-  });
-  const closeKey = $derived(
-    date > ctx.today ? null
-      : closedAt ? { tone: 'glass' as const, icon: 'check', label: /\d/.test(closedAt) ? `Closed ${showTime(closedAt)}` : 'Closed', title: 'Open Close the day again' }
-      : date === ctx.today ? { tone: dayPhase(doc, ctx.now, ctx.clock, date) === 'open' ? ('glass' as const) : ('purple' as const), icon: 'moon-stars', label: 'Close the day', title: '' }
-      : { tone: 'glass' as const, icon: 'moon-stars', label: 'Close this day', title: '' },
-  );
 
   let editing = $state<string | null>(null);
   const go = (to: string) => ctx.openFull('day', to);
@@ -147,13 +131,7 @@
     <Section title="Mood" />
     <MoodPicker value={(doc && (getMeta(doc, 'mood') as Mood)) || undefined} onpick={(mood) => ctx.run('day.setMood', { date, mood })} />
 
-    {#if closeKey}
-      <span class="close-key" class:done={!!closedAt}>
-        <Diamond size={closedAt ? 84 : 112} keycap tone={closeKey.tone} below label={closeKey.label} title={closeKey.title} onclick={() => ctx.openFull('day', date, 'closeDay')}>
-          <Icon name={closeKey.icon} size={closedAt ? 20 : 28} weight="bold" />
-        </Diamond>
-      </span>
-    {/if}
+    <CloseKey {ctx} {date} />
   </div>
 </div>
 
@@ -179,5 +157,4 @@
   .nothing { margin: 4px 0; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   textarea { height: 104px; margin-bottom: 12px; padding: 12px 14px; resize: none; border: 1px solid var(--line-default); border-radius: 10px; background: var(--bg-surface); font: 500 15px/1.5 var(--font-text); color: var(--ink-primary); user-select: text; }
   textarea:focus-visible { border-color: var(--accent-sky); }
-  .close-key { position: absolute; right: 44px; bottom: 50px; }
 </style>

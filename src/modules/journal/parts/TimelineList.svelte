@@ -7,13 +7,20 @@
   import Tag from '../../../ui/Tag.svelte';
   import type { TimelineItem } from './timeline';
 
-  let { items, compact = false }: { items: TimelineItem[]; compact?: boolean } = $props();
+  let { items, compact = false, detail = false }: { items: TimelineItem[]; compact?: boolean; detail?: boolean } = $props();
+  // The full page shows more (report 28 Nov 22.51): the end of a range and how long it lasts, and the
+  // lines written under it.
+  const length = (from: string, to: string) => {
+    const [fh, fm] = from.split('.').map(Number); const [th, tm] = to.split('.').map(Number);
+    const m = th * 60 + tm - (fh * 60 + fm);
+    return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}` : `${m} min`;
+  };
 </script>
 
 <ol class="timeline" class:compact>
   {#each items as item, i (i)}
-    <li class="{item.kind}" class:past={item.past} class:next={!!item.soon}>
-      <span class="time">{showTime(item.time)}</span>
+    <li class="{item.kind}" class:past={item.past} class:next={!!item.soon} class:detail>
+      <span class="time">{showTime(item.time)}{#if detail && item.entry?.endTime}<small>to {showTime(item.entry.endTime)}</small>{/if}</span>
       <span class="node"><i></i></span>
       {#if item.kind === 'now'}
         <span class="nowline"></span><span class="soon">now</span>
@@ -21,11 +28,18 @@
         <span class="text">
           {#if item.kind === 'mood' || item.kind === 'note' || item.kind === 'moved'}<span class="mark"><Mark mark={item.kind} size={12} /></span>{/if}<span class="words">{item.text}{#if item.kind === 'moved' && item.entry?.link} → {item.entry.link}{/if}</span>
         </span>
+        {#if detail && item.entry?.endTime}<span class="len">{length(item.time, item.entry.endTime)}</span>{/if}
+        {#if detail && item.entry?.mark === 'task'}<span class="len">task</span>{/if}
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">evening ritual</span>{/if}
         {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
       {/if}
     </li>
+    {#if detail && item.children?.length}
+      {#each item.children as child (child.id)}
+        <li class="child"><span class="time"></span><span class="node"></span><span class="text"><span class="mark"><Mark mark={child.mark === 'task' ? (child.state === 'done' ? 'done' : 'task') : child.mark} size={11} /></span><span class="words">{child.text}</span></span></li>
+      {/each}
+    {/if}
   {/each}
 </ol>
 
@@ -57,4 +71,10 @@
   .soon { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .aside { font: 500 12px var(--font-text); color: var(--ritual-deep); }
   .next { background: var(--accent-sky-soft); }
+  .detail { min-height: 34px; }
+  .detail .time { width: 62px; display: grid; justify-items: end; line-height: 1.25; }
+  .time small { font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .len { font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .child { min-height: 24px; font-size: 14px; color: var(--ink-secondary); }
+  .child .text { padding-left: 4px; }
 </style>

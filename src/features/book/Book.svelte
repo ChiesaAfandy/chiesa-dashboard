@@ -148,8 +148,8 @@
   .watermark { position: absolute; left: 330px; top: 20px; font: 200 260px/1 var(--font-title); color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--accent-sky) 18%, transparent); pointer-events: none; }
   .bookmark { position: absolute; left: 470px; top: -8px; width: 22px; height: 64px; background: var(--accent-sky); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); z-index: 2; }
   .ritual .bookmark { background: var(--ritual-purple); }
-  .ribbons { position: absolute; left: 538px; top: -44px; display: flex; gap: 6px; z-index: 1; }
-  .ribbons button { width: 102px; height: 36px; margin-top: 8px; border: 1px solid var(--line-default); border-bottom: none; border-radius: 10px 10px 0 0; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
+  .ribbons { position: absolute; left: 520px; top: -44px; display: flex; gap: 6px; z-index: 1; }
+  .ribbons button { width: 92px; height: 36px; margin-top: 8px; border: 1px solid var(--line-default); border-bottom: none; border-radius: 10px 10px 0 0; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .ribbons button:hover { background: var(--accent-sky-soft); }
   .ribbons button.on { height: 44px; margin-top: 0; color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); font-weight: 700; }
   .ritual .ribbons button.on { background: var(--ritual-purple); border-color: var(--ritual-purple); }

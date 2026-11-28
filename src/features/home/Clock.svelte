@@ -20,7 +20,7 @@
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';
 
-  let { size = 240 }: { size?: number } = $props();
+  let { size = 240, onopen, title: label }: { size?: number; onopen?: () => void; title?: string } = $props();
   const scene = `clock-scene-${Math.random().toString(36).slice(2, 8)}`; // one clip per clock on screen
 
   const now = $derived(clock.now);
@@ -67,11 +67,11 @@
     const what = fs.phase === 'break' ? '' : fs.mode === 'timer' ? 'Timer' : fs.mode === 'stopwatch' ? 'Stopwatch' : 'Focus';
     return [word, what].filter(Boolean).join(' · ');
   });
-  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : pageCtx.open('calendar', 'month'));
+  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : pageCtx.open('calendar', 'month'));
 </script>
 
 <button class="clock" class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
-  style:--s="{size}px" style:--k={size / 240} onclick={open} title={timing ? 'Focus' : 'Calendar'}>
+  style:--s="{size}px" style:--k={size / 240} onclick={open} title={timing ? 'Focus' : (label ?? 'Calendar')}>
   <svg viewBox="0 0 240 240" aria-hidden="true">
     <defs>
       <clipPath id={scene}><rect x="90" y="150" width="60" height="47" /></clipPath>

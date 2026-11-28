@@ -18,6 +18,8 @@ export interface TimelineItem {
   entry?: Entry;
   /** "in 15 min" on the next event. */
   soon?: string;
+  /** The lines written under it (shown on the full page). */
+  children?: Entry[];
   past: boolean;
 }
 
@@ -33,10 +35,15 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowMinutes = dayMinutes(nowTime, clock);
   const items: TimelineItem[] = [];
-  const entries = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry).filter((e) => e.indent === 0) : [];
+  const every = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry) : [];
+  const childrenOf = new Map<Entry, Entry[]>();
+  let parent: Entry | undefined;
+  for (const e of every) { if (e.indent === 0) parent = e; else if (parent) childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), e]); }
+  const entries = every.filter((e) => e.indent === 0);
 
   for (const entry of entries) {
-    if ((entry.mark === 'event' || (entry.mark === 'task' && entry.state === 'open')) && entry.time) items.push({ time: entry.time, kind: 'event', text: entry.text, entry, past: false });
+    // Anything with a time sits at that time: events, and tasks with a time (open or done; 1.2.0).
+    if ((entry.mark === 'event' || (entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done'))) && entry.time) items.push({ time: entry.time, kind: 'event', text: entry.text, entry, children: childrenOf.get(entry), past: false });
     else if (entry.loggedAt) {
       const kind: TimelineKind | null =
         entry.mark === 'note' ? 'note' : entry.mark === 'mood' ? 'mood' : entry.mark === 'task' && entry.state === 'done' ? 'done' : entry.mark === 'task' && entry.state === 'moved' ? 'moved' : null;
@@ -85,7 +92,13 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
   const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowM = dayMinutes(nowTime, clock);
-  const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved') : [];
+  const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
+  // Open tasks without a time: still to come, just not at an hour (report 28 Nov 22.51). Priorities first, by rank.
+  const anytime = options.today && doc
+    ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry)
+        .filter((e) => e.indent === 0 && e.mark === 'task' && e.state === 'open' && !e.time)
+        .map((e, i) => ({ e, i })).sort((a, b) => (a.e.top ? (a.e.rank ?? 50) : 99) - (b.e.top ? (b.e.rank ?? 50) : 99) || a.i - b.i).map(({ e }) => e)
+    : [];
 
   // The log: top-level lines with their children, each placed by its time.
   const rows = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry) : [];
@@ -111,5 +124,5 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
     group.lines.push({ entry: p.entry, time: p.time === last ? '' : p.time, at: p.at, children: p.children });
     last = p.time;
   }
-  return { coming, groups, now: nowTime };
+  return { coming, anytime, groups, now: nowTime };
 }
