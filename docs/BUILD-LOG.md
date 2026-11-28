@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 29 Nov · 1.2.5 (Month as a record, Timeline in time order; mock "time order" approved)
+- `core/format/onMonth.ts` (picks as `[[date#^id]]` lines under `## On the month`, never entries); commands `month.pick`, `month.intention`; `entry.add` takes `onMonth`. `parts/monthStory.ts` + `MonthStory.svelte` (days 1 → last, weeks Mon–Sun, routine counts via `isDue`); `MonthFull.svelte` rebuilt; JournalRow "To the month" + "On the month" marker; CloseDayBook "To the month" on Done / Happened / Noted. `dayStory()` sorts in time order; DayStory: log → now → Still to come, scrolls to now; TimelineFull "Now".
+- Checked: `npm run check` (165 tests, new `month-story.test.ts`), flow audits 32/32 and 27/28 (the known browser-only version check), a click-through (To the month on the Day page → shows on Month; writing on the Month page lands in the day file and the month file's links), screenshots of Month, Timeline, Day bar and Close the day.
+
 ## 28 Nov · 1.2.2 (Timeline full page, option A to try)
 - `book/TimelineFull.svelte` (page `timeline` now has `full`); `parts/CloseKey.svelte` shared by Day and Timeline; `dayStory()` adds `anytime` and children on timed items; TimelineList `detail` (end, length, children); DayStory `anytime` + `detail`; JournalPeek "and n open tasks without a time"; Compass: with 6 pages the first is the clock's (`Clock onopen`), the others the diamonds; ribbons 92 px from 520 px.
 - Checked: `npm run check` (160), the 60 flow checks (test scripts open Day by its ribbon now), `audit:layout` 0 problems, screenshots of the Timeline full page and panel.

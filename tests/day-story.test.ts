@@ -22,14 +22,14 @@ describe('the Timeline, split at now', () => {
   it('what is still timed comes first, at its real time', () => {
     expect(s.coming.map((i) => i.text)).toEqual(['Call the venue', 'Lights out']);
   });
-  it('the day so far: newest first, grouped by part of the day, one time per burst', () => {
-    expect(s.groups.map((g) => g.name)).toEqual(['Night', 'Morning']);
-    expect(s.groups[0].lines.map((l) => [l.time, l.entry.text])).toEqual([
+  it('the day so far: in time order (29 Nov), grouped by part of the day, one time per burst', () => {
+    expect(s.groups.map((g) => g.name)).toEqual(['Morning', 'Night']);
+    expect(s.groups[1].lines.map((l) => [l.time, l.entry.text])).toEqual([
       ['22.20', 'Wedding event'], ['', 'Japanese class'], ['', 'Technical meeting di balai kota bango'],
     ]);
   });
   it('a note written under a line stays under it; open untimed tasks stay on the Day page', () => {
-    expect(s.groups[0].lines[2].children.map((c) => c.text)).toEqual(['ada problem politik internal, pengurus ga komitmen']);
+    expect(s.groups[1].lines[2].children.map((c) => c.text)).toEqual(['ada problem politik internal, pengurus ga komitmen']);
     expect(s.groups.flatMap((g) => g.lines).some((l) => l.entry.text === 'Clean room')).toBe(false);
   });
 });

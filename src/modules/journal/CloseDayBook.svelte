@@ -18,6 +18,9 @@
   import OpenLine from './parts/OpenLine.svelte';
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
   import { closeSide } from './closeSide.svelte';
+  import { isPicked } from '../../core/format/onMonth';
+  import { monthPlace } from '../../core/places';
+  import type { Entry } from '../../core/model';
 
   let { ctx, date: given }: RitualProps = $props();
   const d = closeDayDraft(untrack(() => ctx), () => given ?? ctx.today);
@@ -35,7 +38,17 @@
   /** The rank menu open on a tomorrow line (its id). */
   let ranking = $state<string | null>(null);
   const RANKS = [1, 2, 3, 4, 5];
+  /** "To the month" on each line of the day (R9 §8): the ones worth keeping on the month's timeline. */
+  const monthAt = $derived(monthPlace(d.date.slice(0, 7)));
+  $effect(() => void ctx.ensurePage(monthAt));
+  const picked = $derived(ctx.page(monthAt));
 </script>
+
+{#snippet toMonth(entry: Entry)}
+  {@const on = isPicked(picked, d.date, entry.id)}
+  <button class="tomonth" class:on aria-pressed={on} title={on ? "Take it off the month's timeline" : "Put it on the month's timeline"}
+    onclick={() => void ctx.run('month.pick', { date: d.date, id: entry.id, on: !on })}><Icon name="calendar-blank" size={12} weight="bold" />{on ? 'On the month' : 'To the month'}</button>
+{/snippet}
 
 <div class="book-page" class:late={d.late}>
   <div class="left">
@@ -45,16 +58,16 @@
     <h3><b>1</b> {d.yesterday ? day : 'Today'} <span>what the day held</span></h3>
     <div class="scroll">
       <h4>Done · {d.done.length}</h4>
-      {#each d.done.slice(0, 6) as entry (entry.id)}<p class="line"><span class="mk done"></span>{entry.text}</p>
+      {#each d.done.slice(0, 6) as entry (entry.id)}<p class="line"><span class="mk done"></span><span class="lt">{entry.text}</span>{@render toMonth(entry)}</p>
       {:else}<p class="none">Nothing ticked off. The page is still kept.</p>{/each}
       {#if d.done.length > 6}<p class="more">and {d.done.length - 6} more</p>{/if}
       {#if d.happened.length}
         <h4>Happened · {d.happened.length}</h4>
-        {#each d.happened.slice(0, 4) as entry (entry.id)}<p class="line"><span class="mk"><MarkIcon mark="event" size={12} /></span>{#if entry.time}<span class="time">{timeOf(entry)}</span>{/if}{entry.text}</p>{/each}
+        {#each d.happened.slice(0, 4) as entry (entry.id)}<p class="line"><span class="mk"><MarkIcon mark="event" size={12} /></span>{#if entry.time}<span class="time">{timeOf(entry)}</span>{/if}<span class="lt">{entry.text}</span>{@render toMonth(entry)}</p>{/each}
       {/if}
       {#if noted.length}
         <h4>Noted and felt</h4>
-        {#each noted as entry (entry.id)}<p class="line small" class:felt={entry.mark === 'mood'}><span class="mk"><MarkIcon mark={entry.mark} size={12} /></span>{entry.text}</p>{/each}
+        {#each noted as entry (entry.id)}<p class="line small" class:felt={entry.mark === 'mood'}><span class="mk"><MarkIcon mark={entry.mark} size={12} /></span><span class="lt">{entry.text}</span>{@render toMonth(entry)}</p>{/each}
         {#if d.noted.length > noted.length}<p class="more">and {d.noted.length - noted.length} more</p>{/if}
       {/if}
       {#if d.counts.moved || d.counts.cancelled.length}
@@ -132,6 +145,9 @@
   h4 { margin: 8px 0 2px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .scroll { min-height: 0; flex: 0 1 auto; overflow-y: auto; }
   .line { display: flex; align-items: center; gap: 12px; min-height: 28px; margin: 0; font: 500 16px var(--font-text); }
+  .line .lt { flex: 1; min-width: 0; }
+  .tomonth { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .tomonth:hover, .tomonth.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .line.small { min-height: 24px; font-size: 14px; color: var(--ink-secondary); }
   .line.felt { color: var(--ink-primary); }
   .mk { flex: none; width: 16px; display: grid; place-items: center; color: var(--ink-secondary); }

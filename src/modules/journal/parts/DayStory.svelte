@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The Timeline page (decided 28 Nov, option C): what's still to come at its real time, then the "now"
-  // bar, then the day so far as a compact log, newest first, grouped by part of the day. Lines written
+  // The Timeline page: the day so far as a compact log in time order, grouped by part of the day, then the
+  // "now" bar, then what's still to come at its real time (flipped 29 Nov, like the Month's record). Lines written
   // under a line stay under it. A time shows once per run of lines written in the same minute; written
   // times are lighter than the times things happen.
   import { showTime } from '../../../core/rules/showtime.svelte';
@@ -17,26 +17,20 @@
     /** The full page: ranges, lengths, and the lines under a line. */
     detail?: boolean;
   } = $props();
+  let nowBar = $state<HTMLElement>();
+  /** Brings "now" into view in the list's scroller (on opening, and from the Now button). */
+  export function scrollToNow(smooth = true) {
+    const box = nowBar?.closest('.scroller') as HTMLElement | null;
+    if (!box || !nowBar) return;
+    const top = nowBar.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTo({ top: Math.max(0, top - box.clientHeight * 0.45), behavior: smooth ? 'smooth' : 'auto' });
+  }
+  let placed = false;
+  $effect(() => {
+    if (nowBar && !placed) { placed = true; requestAnimationFrame(() => scrollToNow(false)); }
+  });
   const mark = (e: { mark: string; state: string }) => (e.mark === 'task' ? (e.state === 'moved' ? 'moved' : 'done') : e.mark) as 'event' | 'note' | 'mood' | 'done' | 'moved';
 </script>
-
-{#if today}
-  <h3 class="label">Still to come</h3>
-  {#if coming.length}<TimelineList items={coming} {detail} />{:else}<p class="empty">Nothing timed for the rest of today.</p>{/if}
-  {#if anytime.length}
-    <ol class="log anytime">
-      {#each anytime as entry, i (entry.id)}
-        <li>
-          <span class="time">{i === 0 ? 'Anytime' : ''}</span>
-          <span class="glyph">{#if entry.top}<span class="rank">{entry.rank ?? i + 1}</span>{:else}<Mark mark="task" size={12} />{/if}</span>
-          <span class="text">{entry.text}</span>
-          {#if entry.tag && entry.tag !== 'me'}<Tag tag={entry.tag} faint />{/if}
-        </li>
-      {/each}
-    </ol>
-  {/if}
-  <div class="now"><span class="t">{showTime(now)}</span><i></i><span class="bar"></span><span class="word">now · so far today</span></div>
-{/if}
 
 {#each groups as group (group.name)}
   <h3 class="label part">{group.name}</h3>
@@ -60,6 +54,24 @@
 {:else}
   {#if !today}<p class="empty">Nothing written that day.</p>{:else}<p class="empty">Nothing written yet today.</p>{/if}
 {/each}
+
+{#if today}
+  <div class="now" bind:this={nowBar}><span class="t">{showTime(now)}</span><i></i><span class="bar"></span><span class="word">now</span></div>
+  <h3 class="label part">Still to come</h3>
+  {#if coming.length}<TimelineList items={coming} {detail} />{:else if !anytime.length}<p class="empty">Nothing timed for the rest of today.</p>{/if}
+  {#if anytime.length}
+    <ol class="log anytime">
+      {#each anytime as entry, i (entry.id)}
+        <li>
+          <span class="time">{i === 0 ? 'Anytime' : ''}</span>
+          <span class="glyph">{#if entry.top}<span class="rank">{entry.rank ?? i + 1}</span>{:else}<Mark mark="task" size={12} />{/if}</span>
+          <span class="text">{entry.text}</span>
+          {#if entry.tag && entry.tag !== 'me'}<Tag tag={entry.tag} faint />{/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
+{/if}
 
 <style>
   .label { margin: 4px 0 6px; font: 700 12px var(--font-text); color: var(--ink-secondary); }

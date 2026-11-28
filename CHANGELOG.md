@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.5 · 29 Nov 2026 (Month as a record; the Timeline in time order)
+- **Month, new left page: the month as a record.** Every day from the 1st to the last, a label per week, and **the lines you put on the month** under their day. Days with nothing chosen stay blank, like the notebook. The page opens at today ("today" line above today's row); the **Today** button brings you back after scrolling.
+- **"To the month"** on any line of a day: in the line's button bar on the Day page, and on each line in Close the day. A line on the month shows "On the month"; press again to take it off. The line stays in its day: the month file only keeps a link to it (`## On the month` · `[[2026-11-15#^id]]`, Obsidian block links).
+- **Write straight onto the month:** pick a day on the Month page and its own add line opens under it; the line is written into that day and put on the month. The picked day also has **Open the day** and **Take off** on its lines.
+- **Routines per day:** "2 of 3 routines" on days you ticked any (only the routines asked for that day count).
+- **The month's intention** on top, with Edit.
+- **Month, right page:** Tasks this month (priorities first, then the rest by tag, Me first), the add line, the Future log's items for the month, and **the month in numbers** (done, open, on the month, routine days). The calendar grid and Coming up are gone (the Calendar has the month grid); the instruction line under the list is gone.
+- **The Timeline reads top to bottom in time order** (panel and full page): the day so far (morning first), then **now**, then **Still to come**. It opens with now in view; the **Now** button scrolls back to it.
+
 ## 1.2.4 · 29 Nov 2026
 - **Long lines wrap on the Timeline** (panel and full page) instead of being cut off with a sideways scroll bar.
 - **The ribbons start from the spine:** Timeline's right edge meets the middle of the book, so Routines no longer sits on the book's rounded corner (report 28 Nov 23.39).

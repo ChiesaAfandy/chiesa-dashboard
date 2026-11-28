@@ -46,6 +46,7 @@
   const mood = $derived(doc ? getMeta(doc, 'mood') : '');
   const meta = $derived(`${doc ? counts(doc).logged : 0} logged${next ? ` · next: ${next.text} ${next.soon}` : ''}`);
   let editing = $state<string | null>(null);
+  let storyView = $state<{ scrollToNow: (smooth?: boolean) => void }>();
   const go = (to: string) => ctx.openFull('timeline', to);
   const short = (d: string) => shortDate(d).replace(/ \w+$/, '');
   const rankOf = (id?: string) => {
@@ -57,9 +58,9 @@
 <div class="book-page">
   <div class="left">
     <BookHead tag={isToday ? 'Timeline' : date < ctx.today ? 'Past day' : 'Planned'} title={longDate(date)} {meta}
-      nav={{ back: () => go(addDays(date, -1)), home: () => go(ctx.today), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: 'Today', nextLabel: short(addDays(date, 1)), atHome: isToday }} />
+      nav={{ back: () => go(addDays(date, -1)), home: () => (isToday ? storyView?.scrollToNow() : go(ctx.today)), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: isToday ? 'Now' : 'Today', nextLabel: short(addDays(date, 1)), atHome: false }} />
     <ScrollArea>
-      <DayStory coming={story.coming} groups={story.groups} now={story.now} today={isToday} detail />
+      <DayStory bind:this={storyView} coming={story.coming} groups={story.groups} now={story.now} today={isToday} detail />
     </ScrollArea>
   </div>
 

@@ -10,6 +10,7 @@ import { fileTime, isoDate, nextMonth } from '../../../core/rules/time';
 import { moveLine } from '../../../core/commands/move';
 import type { Command } from '../../../core/commands/registry';
 import { tracked } from '../../../core/commands/track';
+import { setPick } from '../../../core/format/onMonth';
 
 export type CarryChoice = 'carry' | 'someday' | 'drop';
 /** "month" = this month's plan, "next" = not yet, or a day "2026-12-04". */
@@ -71,4 +72,28 @@ const start: Command<MonthStartParams> = {
   },
 };
 
-export const monthCommands: Command[] = [start];
+/** "On the month" (R9 §8): a line of a day on the month's timeline, or off it again. The day file is not touched. */
+const pick: Command<{ date: string; id: string; on: boolean }> = {
+  name: 'month.pick',
+  title: 'Put a line on the month',
+  async run(ctx, { date, id, on }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, monthPlace(date.slice(0, 7)), (doc) => void setPick(doc, date, id, on));
+    });
+    return { undo, toast: on ? '✓ On the month' : 'Off the month' };
+  },
+};
+
+/** The month's intention (shown on top of its timeline). */
+const intention: Command<{ month: string; text: string }> = {
+  name: 'month.intention',
+  title: "Set the month's intention",
+  async run(ctx, { month, text }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editPlace(files, monthPlace(month), (doc) => setMeta(doc, 'intention', text.trim()));
+    });
+    return { undo, toast: '✓ Intention saved' };
+  },
+};
+
+export const monthCommands: Command[] = [start, pick, intention];

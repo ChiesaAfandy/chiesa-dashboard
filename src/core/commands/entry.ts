@@ -2,12 +2,13 @@
 // They work on every journal page; `date` is a place (core/places.ts): a day
 // like "2026-11-17", or "month:2026-11", "future", "someday", "routines".
 
+import { setPick } from '../format/onMonth';
 import { entryLine, findEntry, nestEntry, placeEntry, putInSection, sectionOf, shiftEntry, takeEntry, updateEntry, type Line } from '../format/doc';
 import { parseDraft } from '../format/draft';
 import { newId } from '../format/ids';
 import { archivePath, editDoc } from '../files';
 import type { Mark } from '../model';
-import { editPlace, kindOf, mainSection, monthTarget, placeLink, placeName, type Place } from '../places';
+import { editPlace, kindOf, mainSection, monthPlace, monthTarget, placeLink, placeName, type Place } from '../places';
 import { fileTime, isoDate, monthName, nextMonth } from '../rules/time';
 import { moveLine } from './move';
 import type { Command } from './registry';
@@ -158,6 +159,8 @@ interface AddParams {
   day?: string;
   /** A month picked on the page (Future: the month chip). */
   month?: string;
+  /** Also put it on the month's timeline (written from the Month page into a day; R9 §8). */
+  onMonth?: boolean;
 }
 
 /**
@@ -190,6 +193,7 @@ const add: Command<AddParams> = {
 
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, target.place, (doc) => putInSection(doc, target.section, [entryLine(entry)]));
+      if (params.onMonth && kindOf(target.place) === 'day') await editPlace(files, monthPlace(target.place.slice(0, 7)), (doc) => void setPick(doc, target.place, entry.id!, true));
     });
     // "Added" when it stayed on the day you are on; otherwise say where it went ("Added to Someday").
     const stayed = kindOf(target.place) === 'day' && target.place === params.date && !draft.date;

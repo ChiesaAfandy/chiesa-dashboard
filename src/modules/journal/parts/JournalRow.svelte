@@ -7,7 +7,7 @@
   import type { EntryAt } from '../../../core/format/doc';
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
-  import { hasTop3, kindOf, type Place } from '../../../core/places';
+  import { hasTop3, kindOf, monthPlace, type Place } from '../../../core/places';
   import { offerMenu, type ContextItem, type Offered } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
   import ActionDiamond from './ActionDiamond.svelte';
@@ -21,6 +21,7 @@
   import MarkIcon from '../../../ui/Mark.svelte';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import { selection } from './selected.svelte';
+  import { isPicked } from '../../../core/format/onMonth';
 
   let {
     entry,
@@ -71,6 +72,11 @@
   /** Tasks and events can have a day and a time (R-visible: the When button, report 28 Nov 00.37). */
   const canWhen = $derived((entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done')) || entry.mark === 'event');
   const isDay = $derived(kindOf(date) === 'day');
+  /** "On the month" (R9 §8): any line of a day can go on the month's timeline. */
+  const monthOf = $derived(isDay ? monthPlace(date.slice(0, 7)) : '');
+  $effect(() => { if (monthOf) void ctx.ensurePage(monthOf); });
+  const onMonth = $derived(!!monthOf && isPicked(ctx.page(monthOf), date, entry.id));
+  const toMonth = () => void ctx.run('month.pick', { date, id: entry.id, on: !onMonth });
   const whenLabel = $derived(entry.time ? (entry.endTime ? `${showTime(entry.time)}–${showTime(entry.endTime)}` : showTime(entry.time)) : 'When');
   /** -1 = the usual reminder (events), 0 = none. */
   const remindNow = $derived(entry.remind ?? (entry.mark === 'event' ? -1 : 0));
@@ -211,6 +217,7 @@
     data-row data-id={entry.id} tabindex="0" {onkeydown} {onclick} {onpointerdown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} {oncontextmenu} role="listitem">
     <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
       {#snippet actions()}
+        {#if onMonth}<span class="onmonth label-s">On the month</span>{/if}
         {#if planLink && openTask}<button class="plan label-s" tabindex="-1" onclick={(e) => { e.stopPropagation(); pop = 'move'; }}>plan it</button>{/if}
       {/snippet}
     </Row>
@@ -230,6 +237,7 @@
         {#if canWhen}<button class="word label-s" class:on={pop === 'when' || !!entry.time} tabindex="-1" title="The day and time" onclick={() => (pop = 'when')}><Icon name="calendar-dots" size={13} weight="bold" />{whenLabel}</button>{/if}
         <button class="word label-s" class:on={pop === 'kind'} tabindex="-1" title="What the line is" onclick={() => (pop = 'kind')}><span class="glyph"><MarkIcon mark={entry.mark} size={11} /></span>{KIND_NAMES[entry.mark]}<Icon name="caret-down" size={10} weight="bold" /></button>
         {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
+        {#if isDay}<button class="word label-s" class:on={onMonth} aria-pressed={onMonth} tabindex="-1" title={onMonth ? "Take it off the month's timeline" : "Put it on the month's timeline"} onclick={toMonth}><Icon name="calendar-blank" size={13} weight="bold" />{onMonth ? 'On the month' : 'To the month'}</button>{/if}
         <span class="break"></span>
         <ActionDiamond icon="arrow-up" title="Move up (Alt+↑)" label="Up" onclick={() => shift(-1)} />
         <ActionDiamond icon="arrow-down" title="Move down (Alt+↓)" label="Down" onclick={() => shift(1)} />
@@ -297,6 +305,8 @@
   .wrap:global([data-drop='after'])::after { bottom: -3px; }
   /* Found by Search: a sky outline that fades after a moment. */
   .wrap:global(.found) { box-shadow: 0 0 0 2px var(--accent-sky); background: var(--accent-sky-soft); transition: box-shadow 0.6s, background 0.6s; }
+  .onmonth { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--accent-sky-deep); white-space: nowrap; }
+  .onmonth::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); border-radius: 1px; background: var(--accent-sky); }
   .word {
     display: inline-flex; align-items: center; gap: 4px; height: 26px; margin-right: 4px; padding: 0 9px;
     border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface);

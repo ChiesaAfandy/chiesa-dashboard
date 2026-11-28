@@ -68,7 +68,8 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
 
 // ---- The Timeline page, split at now (decided 28 Nov, report 22.23 / 22.25, option C) ----
 // Above now: what's still coming, at its real time (events and timed tasks, Close the day, Lights out).
-// Below now: a compact log of the day so far, grouped by part of the day, newest first, with the lines
+// The day so far: a compact log, grouped by part of the day, in time order (flipped 29 Nov: past on top,
+// then now, then what's still to come), with the lines
 // written under a line kept under it. A time is shown once per run of lines written in the same minute,
 // so an evening of typing reads as one block instead of four "10.20 PM"s.
 
@@ -114,7 +115,8 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
     if (options.today && timed && entry.state !== 'done' && minutes !== null && minutes >= nowM) { placed.push({ entry, minutes: -1, time: '', at: 'happens', children: [] }); continue; }
     placed.push({ entry, minutes, time, at: timed ? 'happens' : 'written', children: [] });
   }
-  const log = placed.filter((p) => p.minutes !== -1).sort((a, b) => (b.minutes ?? -1) - (a.minutes ?? -1));
+  // In time order, morning first (29 Nov: the page reads as a record, top to bottom; untimed lines last).
+  const log = placed.filter((p) => p.minutes !== -1).sort((a, b) => (a.minutes ?? 1e9) - (b.minutes ?? 1e9));
   const groups: StoryGroup[] = [];
   let last = '';
   for (const p of log) {
