@@ -110,7 +110,7 @@
           {#if fromToday}<span class="from">from today</span>{/if}
           {#if entry.mark === 'task'}
             <span class="pop">
-              <button class="pbtn" class:on={rank > 0} onclick={() => (ranking = ranking === entry.id ? null : entry.id!)}>{rank ? `Priority ${rank}` : 'Priority'}<Icon name="caret-down" size={10} weight="bold" /></button>
+              <button class="pbtn" class:on={rank > 0} onclick={() => (ranking = ranking === entry.id ? null : entry.id!)}>{rank ? `Priority ${rank}` : 'Priority'}<Icon name="caret-down" size={12} weight="bold" /></button>
               {#if ranking === entry.id}
                 <Popover title="Priority" width={250} onclose={() => (ranking = null)}>
                   <div class="ranks">
@@ -129,8 +129,8 @@
     </div>
 
     <div class="keys">
-      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the day, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={18} weight="bold" /></Diamond></span>
-      <span class="close"><Diamond size={124} keycap tone="purple" below label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={34} weight="bold" /></Diamond></span>
+      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the day, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={20} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={28} weight="bold" /></Diamond></span>
     </div>
   </div>
 </div>
@@ -146,7 +146,7 @@
   .scroll { min-height: 0; flex: 0 1 auto; overflow-y: auto; }
   .line { display: flex; align-items: center; gap: 12px; min-height: 28px; margin: 0; font: 500 16px var(--font-text); }
   .line .lt { flex: 1; min-width: 0; }
-  .tomonth { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .tomonth { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .tomonth:hover, .tomonth.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .line.small { min-height: 24px; font-size: 14px; color: var(--ink-secondary); }
   .line.felt { color: var(--ink-primary); }
@@ -170,7 +170,7 @@
   .moved { line-height: 1.2; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .moved.often { color: var(--signal-red); }
   .seg { display: flex; border: 1px solid var(--line-default); border-radius: 8px; overflow: hidden; }
-  .seg button { height: 28px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .seg button { height: 32px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .seg button:last-child { border-right: none; }
   .seg button:hover { background: var(--ritual-soft); }
   .seg button.on { background: var(--ritual-soft); color: var(--deep); }
@@ -185,7 +185,7 @@
   .rank::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--tone); border-radius: 2px; z-index: -1; }
   .tag, .from { flex: none; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .pop { position: relative; flex: none; }
-  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .pbtn:hover, .pbtn.on { border-color: var(--tone); color: var(--deep); }
   .ranks { display: flex; gap: 6px; margin-bottom: 6px; }
   .rank-key { position: relative; width: 36px; height: 36px; border: none; background: none; cursor: pointer; font: 700 14px var(--font-text); color: var(--ink-primary); z-index: 0; }

@@ -61,16 +61,16 @@
 <style>
   .label { margin: 14px 0 4px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .sub { margin: 2px 0 0; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .key { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .key { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .key.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .key.add { justify-self: start; margin: 2px 0 4px; border-style: dashed; border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-  .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .write input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
   .dated { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
   .dated li { display: flex; align-items: flex-start; gap: 12px; min-height: 28px; padding: 4px 8px 4px 0; font: 500 15px/1.3 var(--font-text); }
   .dated .time { width: 62px; flex: none; padding-top: 2px; text-align: right; font: 600 12px var(--font-text); color: var(--ink-placeholder); white-space: nowrap; }
   .dated .glyph { width: 12px; flex: none; padding-top: 2px; display: grid; place-items: center; color: var(--ink-placeholder); }
-  .dated .text { flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink-secondary); }
+  .dated .text { flex: 1; min-width: 0; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink-secondary); }
   .dated .text:hover { color: var(--accent-sky-deep); }
   .nothing { margin: 2px 0 4px 74px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
 </style>

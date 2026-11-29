@@ -28,7 +28,7 @@
   {:else}
     <p class="none">No Top 3 today yet.</p>
   {/each}
-  {#if next}<div class="row next"><span class="rank clock"><Icon name="clock" size={13} weight="bold" /></span><span class="text">Next · {showTime(next.time)} {next.text}</span><span class="soon">{next.soon}</span></div>{/if}
+  {#if next}<div class="row next"><span class="rank clock"><Icon name="clock" size={16} weight="bold" /></span><span class="text">Next · {showTime(next.time)} {next.text}</span><span class="soon">{next.soon}</span></div>{/if}
 </WidgetCard>
 
 <style>
@@ -40,7 +40,7 @@
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .text.done { color: var(--ink-placeholder); }
   .soon { font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
-  .tick { position: relative; width: 26px; height: 26px; padding: 0; border: none; background: none; cursor: pointer; flex: none; }
+  .tick { position: relative; width: 32px; height: 32px; padding: 0; border: none; background: none; cursor: pointer; flex: none; }
   .tick::before { content: ''; position: absolute; inset: 5px; transform: rotate(45deg); border: 1.3px solid var(--line-default); border-radius: 3px; background: var(--bg-surface); }
   .tick.done::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .none { margin: 6px 0; font: 500 13px var(--font-text); color: var(--ink-secondary); }

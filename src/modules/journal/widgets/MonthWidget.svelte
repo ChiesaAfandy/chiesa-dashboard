@@ -37,7 +37,7 @@
   .row { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 500 14px var(--font-text); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .text.done { color: var(--ink-placeholder); }
-  .tick { position: relative; width: 26px; height: 26px; padding: 0; border: none; background: none; cursor: pointer; flex: none; }
+  .tick { position: relative; width: 32px; height: 32px; padding: 0; border: none; background: none; cursor: pointer; flex: none; }
   .tick::before { content: ''; position: absolute; inset: 5px; transform: rotate(45deg); border: 1.3px solid var(--line-default); border-radius: 3px; background: var(--bg-surface); }
   .tick.done::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .none { margin: 6px 0; font: 500 13px var(--font-text); color: var(--ink-secondary); }

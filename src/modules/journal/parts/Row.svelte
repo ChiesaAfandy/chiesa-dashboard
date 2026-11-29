@@ -115,7 +115,9 @@
     flex: 1; min-width: 0; padding-block: 6px; text-align: left; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--row-lines, none); line-clamp: var(--row-lines, none); overflow: hidden;
   }
-  .tagbtn { flex: none; padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; }
+  .tagbtn { position: relative; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; }
+  /* A 32 px area around the small tag (30 Nov). */
+  .tagbtn::after { content: ''; position: absolute; inset: -6px -4px; }
   .tagbtn:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
   button.text { padding: 0; border: none; background: none; font: inherit; cursor: pointer; }
   .muted .text { color: var(--ink-placeholder); }
@@ -166,10 +168,11 @@
   }
 
   /* Top 3: a bigger sky diamond with the number inside. */
-  .ranked .shape { width: 15px; height: 15px; border-color: var(--accent-sky); background: var(--accent-sky); border-radius: 3px; }
+  /* Whole pixels and an even size, so the number sits in the middle (30 Nov: 1 and 2 looked off-centre). */
+  .ranked .shape { width: 16px; height: 16px; border: 0; background: var(--accent-sky); border-radius: 3px; }
   .ranked.done .shape { background: var(--accent-sky); border-color: var(--accent-sky); }
   .ranked.done .number { display: none; }
-  .number { position: absolute; color: var(--ink-on-fill); font: 500 12px/1 var(--font-text); }
+  .number { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-on-fill); font: 700 12px/1 var(--font-text); font-variant-numeric: tabular-nums; }
 
   .time { flex: none; min-width: 44px; white-space: nowrap; text-align: center; padding: 2px 6px; font-size: 12px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; }
   .went, .moved { flex: none; color: var(--ink-secondary); font-size: 12px; }

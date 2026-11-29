@@ -35,7 +35,7 @@
     <span class="what">Focus</span>
     <span class="focus" class:empty={!focus}>{focus || 'None yet'}</span>
     <span class="anchor">
-      <button class="key" onclick={() => (choosing = !choosing)}>{focus ? 'Change' : 'Pick one'}<Icon name="caret-down" size={10} weight="bold" /></button>
+      <button class="key" onclick={() => (choosing = !choosing)}>{focus ? 'Change' : 'Pick one'}<Icon name="caret-down" size={12} weight="bold" /></button>
       {#if choosing}
         <Popover title="This month's focus" width={380} onclose={() => (choosing = false)}>
           {#each intentions as text (text)}
@@ -78,11 +78,11 @@
   .focus.empty { font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .anchor { position: relative; flex: none; }
   .list { flex: 1; min-width: 0; display: grid; gap: 2px; }
-  .key { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .key { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .key:hover, .key.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .key.add { justify-self: start; margin: 4px 0 2px; border-style: dashed; border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-  .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .write input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
   .option { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-chip); background: none; cursor: pointer; text-align: left; font: 400 17px/1.25 var(--font-hand); color: var(--ink-primary); }
   .option:hover, .option.current { background: var(--accent-sky-soft); }
   .option.quiet { font: 600 13px var(--font-text); color: var(--ink-secondary); }

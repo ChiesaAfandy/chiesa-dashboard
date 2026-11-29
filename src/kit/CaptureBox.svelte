@@ -105,7 +105,7 @@
   input::placeholder { color: var(--ink-placeholder); }
   .under { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .marks { display: flex; gap: 8px; }
-  .marks button { display: flex; align-items: center; gap: 6px; color: var(--ink-secondary); height: 28px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .marks button { display: flex; align-items: center; gap: 6px; color: var(--ink-secondary); height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .marks button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .time { display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px; background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; }
   .where { margin-left: auto; padding: 3px 10px; border-radius: 8px; background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

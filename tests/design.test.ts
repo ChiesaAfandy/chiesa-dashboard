@@ -81,6 +81,18 @@ describe('look (compass §11 rules 9 and 10)', () => {
       .flatMap(([f, s]) => [...s.matchAll(/(?:font-size:\s*|font:\s*(?:italic\s+)?\d{3}\s+)(\d+(?:\.\d+)?)px/g)].filter((m) => Number(m[1]) < 12).map((m) => `${f}: ${m[0]}`));
     expect(small).toEqual([]);
   });
+  it('the Journal: clickable things are 32 px tall and icons 12 · 16 · 20 (30 Nov, compass R-clear)', () => {
+    const journal = svelte(['src/modules/journal', 'src/kit']).map((f) => [f, readFileSync(f, 'utf8')] as const);
+    // A one-line rule with cursor: pointer and a height under 32 px. A smaller look keeps a 32 px area with ::after.
+    const KEEP = ['.time button', '.c.ahead'];
+    const low = journal.flatMap(([f, s]) => s.split('\n')
+      .filter((l) => /cursor: pointer/.test(l) && !l.includes('::') && !KEEP.some((k) => l.trim().startsWith(k)))
+      .filter((l) => [...l.matchAll(/(?<![-\w])height: (\d+)px/g)].some((m) => Number(m[1]) < 32))
+      .map((l) => `${f}: ${l.trim().slice(0, 60)}`));
+    expect(low).toEqual([]);
+    const sizes = journal.flatMap(([f, s]) => [...s.matchAll(/<Icon\b[^>]*?size=\{(\d+)\}/g)].filter((m) => ![12, 16, 20, 24, 28].includes(Number(m[1]))).map((m) => `${f}: ${m[1]}`));
+    expect(sizes).toEqual([]);
+  });
 });
 
 describe('words (R6)', () => {

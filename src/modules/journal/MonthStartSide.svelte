@@ -17,13 +17,13 @@
     <h2><i></i>When you start {word(s.month)}</h2>
     <p class="sub">What the Start {word(s.month)} button will do, all with one Undo</p>
     <ul>
-      <li><span class="ic"><Icon name="check" size={14} weight="bold" /></span><span>{word(s.last)} is done
+      <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{word(s.last)} is done
         <small>{[s.targets.reached ? `${plural(s.targets.reached, 'target')} reached` : '', s.targets.carried ? `${s.targets.carried} carried` : '', s.targets.dropped ? `${s.targets.dropped} dropped` : ''].filter(Boolean).join(' · ') || 'no open targets'}</small></span></li>
-      {#if s.toMonth.length}<li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.toMonth.length, 'line')} {s.toMonth.length === 1 ? 'goes' : 'go'} to {word(s.month)}<small>{list(s.toMonth)}</small></span></li>{/if}
-      {#if s.days.length}<li><span class="ic"><Icon name="calendar-dots" size={14} weight="bold" /></span><span>{plural(s.days.length, 'line')} {s.days.length === 1 ? 'gets' : 'get'} a day<small>{list(s.days.map((d) => `${d.text} (${shortDate(d.date)})`))}</small></span></li>{/if}
-      {#if s.later.length}<li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.later.length, 'line')} {s.later.length === 1 ? 'waits' : 'wait'} for later<small>{list(s.later.map((l) => `${l.text} (${l.where})`))}</small></span></li>{/if}
-      <li><span class="ic"><Icon name="sparkle" size={14} weight="bold" /></span><span>{word(s.month)} starts with {plural(s.newTargets, 'target')}<small>{s.focus ? `focus: ${s.focus}` : 'no focus picked'}{s.paused.length ? ` · paused: ${list(s.paused)}` : ''}</small></span></li>
-      <li><span class="ic"><Icon name="x" size={14} weight="bold" /></span>{#if s.dropped.length}<span>{plural(s.dropped.length, 'line')} dropped<small>{list(s.dropped)}</small></span>{:else}<span>Nothing is dropped</span>{/if}</li>
+      {#if s.toMonth.length}<li><span class="ic"><Icon name="arrow-right" size={16} weight="bold" /></span><span>{plural(s.toMonth.length, 'line')} {s.toMonth.length === 1 ? 'goes' : 'go'} to {word(s.month)}<small>{list(s.toMonth)}</small></span></li>{/if}
+      {#if s.days.length}<li><span class="ic"><Icon name="calendar-dots" size={16} weight="bold" /></span><span>{plural(s.days.length, 'line')} {s.days.length === 1 ? 'gets' : 'get'} a day<small>{list(s.days.map((d) => `${d.text} (${shortDate(d.date)})`))}</small></span></li>{/if}
+      {#if s.later.length}<li><span class="ic"><Icon name="arrow-right" size={16} weight="bold" /></span><span>{plural(s.later.length, 'line')} {s.later.length === 1 ? 'waits' : 'wait'} for later<small>{list(s.later.map((l) => `${l.text} (${l.where})`))}</small></span></li>{/if}
+      <li><span class="ic"><Icon name="sparkle" size={16} weight="bold" /></span><span>{word(s.month)} starts with {plural(s.newTargets, 'target')}<small>{s.focus ? `focus: ${s.focus}` : 'no focus picked'}{s.paused.length ? ` · paused: ${list(s.paused)}` : ''}</small></span></li>
+      <li><span class="ic"><Icon name="x" size={16} weight="bold" /></span>{#if s.dropped.length}<span>{plural(s.dropped.length, 'line')} dropped<small>{list(s.dropped)}</small></span>{:else}<span>Nothing is dropped</span>{/if}</li>
     </ul>
     <p class="undo">You can come back to any part, and Undo takes it all back.</p>
   </section>

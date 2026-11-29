@@ -80,11 +80,11 @@
   .status { flex: none; font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .status.ok { color: var(--done-text); }
   .status.warn { color: var(--signal-red); }
-  .key { flex: none; height: 24px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .key { flex: none; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .key:hover { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .edit { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--accent-sky); border-radius: var(--radius-row); }
   .edit input { height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 16px var(--font-text); }
   .buttons { display: flex; gap: 6px; }
-  .buttons button { height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .buttons button { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .buttons button.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
 </style>

@@ -75,6 +75,8 @@
     box-shadow: var(--shadow-card);
     animation: rise var(--motion-base) ease-out;
   }
+  /* A Journal quick view is paper like the Journal's panels and the Today card (report 30 Nov 01.25: it was blue). */
+  .quick[data-skin='journal'] { background: var(--journal-paper); border-color: var(--journal-border); }
   /* As tall as its content, up to its page's height or the room there is (audit R4c 3; Apple HIG popovers). */
   .quick { interpolate-size: allow-keywords; transition: height var(--motion-base) ease-out; }
   header { display: flex; align-items: center; gap: 6px; }

@@ -105,7 +105,7 @@
   .text { flex: 1; min-width: 0; }
   .gone { color: var(--ink-secondary); text-decoration: line-through; }
   .went { flex: none; font: 600 12px var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
-  .back { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .back { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .back:hover { border-color: var(--accent-sky); }
   .numbers { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 2px 0 8px; }
   .numbers span { display: grid; font: 600 12px var(--font-text); color: var(--ink-secondary); }

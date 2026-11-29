@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 · 30 Nov 2026 (sizes and the line panel)
+- **The line panel is simpler (option D).** Two rows of quiet buttons: ✓ · **Priority** · **When** · **Move to…** · **Month**, then **Task** · # · ✎ · ↑ · ↓ · **Indent** · ✕. A word only where the icon could mean several things; hover names the others ("Done · Space"), right-click lists everything. The mixed word buttons and labelled diamonds are gone.
+- **Everything you click is at least 32 px tall** across the Journal and its pickers, and the small buttons in heads (‹ Smaller and others). Small-looking things (the tag on a line, "Routines ›", "Shuffle") keep their look with a 32 px area around them.
+- **Centred:** the ① ② ③ numbers in their diamonds, the ‹ › week arrows on the Day page (now icons). Icons come in three sizes only (12, 16, 20).
+- **Habits on Routines:** the month in two halves (1–15, 16–end), each day about 24 px wide, every day numbered.
+- **Reports 30 Nov:** a Journal quick view on Home is the Journal's paper colour (it was blue); the Calendar's month panel fits all six weeks (the last week was cut off).
+
 ## 1.3.0 · 30 Nov 2026 (Close the week)
 - **Close the week, the method's weekly reflection.** From Sunday 18:00 until Wednesday a purple **Close Week 48** diamond sits on the Month page beside Start December, and the dock's Journal key offers it too (**Week**). It opens as a Book spread, like Start the month, and nothing is written until you press it; one Undo takes it all back, **Later** goes back.
 - **1 The week in one look:** done, days closed, left open; the seven days with their mood; **tap a day to read it back** and send any of its lines to **Toward** or **Away**; what moved most.

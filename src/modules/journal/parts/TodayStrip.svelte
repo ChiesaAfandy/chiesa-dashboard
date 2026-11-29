@@ -106,7 +106,7 @@
   .none { margin: 6px 0; font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .what { width: 70px; flex: none; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
   .chip:hover { border-color: var(--accent-sky); }
   .chip i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--ink-secondary); border-radius: 1.5px; }
   .chip.round i { transform: none; width: 10px; height: 10px; border-radius: 50%; }
@@ -116,7 +116,7 @@
   .missed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-chip); background: color-mix(in srgb, var(--signal-red) 12%, transparent); }
   .mt { flex: 1; min-width: 160px; font: 500 13px var(--font-text); color: var(--ink-primary); }
   .md { display: flex; flex-wrap: wrap; gap: 4px; }
-  .md button { height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .md button { height: 32px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .md button:hover { border-color: var(--accent-sky); }
   .md button.quiet { color: var(--ink-secondary); }
 </style>

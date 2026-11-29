@@ -45,9 +45,9 @@
 <CalendarFrame {ctx} view="month" {title} {date}
   nav={{ back: () => go(prev), today: () => ctx.open('calendar', 'month'), next: () => go(nextMonth(first)), atToday: month === ctx.today.slice(0, 7) }}>
   <div class="wrap">
-    <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={92} onpick={pick} />
+    <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={0} onpick={pick} />
     <div class="strip">
-      <DateMark num={Number(day.slice(8))} picked size={34} closed={days[day]?.closed} />
+      <DateMark num={Number(day.slice(8))} picked size={28} closed={days[day]?.closed} />
       <div class="what">
         <p class="head"><b>{longDate(day).replace(/ \d{4}$/, '')}</b><span>· {items.length ? `${items.length} planned` : 'nothing planned'}{day === ctx.today ? ' · today' : ''}</span>
           <button class="link" onclick={() => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {ctx.has('journal', 'day') ? 'in the Journal' : 'full page'} ›</button>
@@ -63,7 +63,7 @@
 </CalendarFrame>
 
 <style>
-  .wrap { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 14px 0 16px; }
+  .wrap { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 14px 0 16px; }
   .strip { display: flex; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
   .what { flex: 1; min-width: 0; }
   .head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; font: 500 13px var(--font-text); color: var(--ink-secondary); }

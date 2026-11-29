@@ -257,8 +257,8 @@
     </div>
 
     <div class="keys">
-      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the month, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={18} weight="bold" /></Diamond></span>
-      <span class="close"><Diamond size={124} keycap tone="purple" below label="Close {weekName(week)}" onclick={finish}><Icon name="calendar-check" size={34} weight="bold" /></Diamond></span>
+      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the month, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={20} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below label="Close {weekName(week)}" onclick={finish}><Icon name="calendar-check" size={28} weight="bold" /></Diamond></span>
     </div>
   </div>
 </div>
@@ -302,7 +302,7 @@
   .moved.quiet { color: var(--ink-secondary); }
   .moved.often { color: var(--signal-red); }
   .seg { position: relative; display: flex; border: 1px solid var(--line-default); border-radius: 8px; }
-  .seg button { height: 28px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .seg button { height: 32px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .seg button:first-child { border-radius: 7px 0 0 7px; }
   .seg button:last-of-type { border-right: none; border-radius: 0 7px 7px 0; }
   .seg button:hover { background: var(--ritual-soft); }
@@ -318,14 +318,14 @@
   .arrow.away { color: var(--signal-red); }
   .from { margin-left: auto; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .from + .x { margin-left: 0; }
-  .x { margin-left: auto; width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; color: var(--ink-secondary); }
+  .x { margin-left: auto; width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; color: var(--ink-secondary); }
   .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-  .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px dashed var(--tone); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .write input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px dashed var(--tone); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
   .days { display: flex; flex-wrap: wrap; gap: 4px; }
-  .days button { height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .days button { height: 32px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .days button:hover { border-color: var(--tone); }
   .days button.on { border-color: var(--tone); background: var(--ritual-soft); color: var(--deep); }
-  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .pbtn:hover:not(:disabled) { border-color: var(--tone); color: var(--deep); }
   .pbtn:disabled { color: var(--ink-placeholder); cursor: default; }
   .option { display: block; width: 100%; min-height: 32px; padding: 6px 8px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); text-align: left; }

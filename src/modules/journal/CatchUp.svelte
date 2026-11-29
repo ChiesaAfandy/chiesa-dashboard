@@ -31,7 +31,7 @@
   {#snippet footer()}
     <button class="btn small" onclick={() => finish(false)}>Skip all</button>
     <span class="spacer"></span>
-    <button class="btn main" onclick={() => finish(true)}><Icon name="check" size={14} weight="bold" />Done</button>
+    <button class="btn main" onclick={() => finish(true)}><Icon name="check" size={16} weight="bold" />Done</button>
   {/snippet}
 </RitualPanel>
 

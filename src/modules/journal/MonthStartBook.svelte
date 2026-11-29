@@ -208,7 +208,7 @@
         <span class="what">Focus</span>
         <span class="focus" class:empty={!chosenFocus}>{chosenFocus || 'None yet'}</span>
         <span class="anchor">
-          <button class="pbtn" onclick={() => (pop = pop === 'focus' ? null : 'focus')}>{chosenFocus ? 'Change' : 'Pick one'}<Icon name="caret-down" size={10} weight="bold" /></button>
+          <button class="pbtn" onclick={() => (pop = pop === 'focus' ? null : 'focus')}>{chosenFocus ? 'Change' : 'Pick one'}<Icon name="caret-down" size={12} weight="bold" /></button>
           {#if pop === 'focus'}
             <Popover title="{word(month)}'s focus" width={380} onclose={() => (pop = null)}>
               {#each intentions as text (text)}<button class="option hand" class:current={text === chosenFocus} onclick={() => { focus = text; pop = null; }}>{text}</button>
@@ -253,8 +253,8 @@
     </div>
 
     <div class="keys">
-      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the month, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={18} weight="bold" /></Diamond></span>
-      <span class="close"><Diamond size={124} keycap tone="purple" below label="Start {word(month)}" onclick={finish}><Icon name="sparkle" size={34} weight="bold" /></Diamond></span>
+      <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the month, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={20} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below label="Start {word(month)}" onclick={finish}><Icon name="sparkle" size={28} weight="bold" /></Diamond></span>
     </div>
   </div>
 </div>
@@ -283,7 +283,7 @@
   .moved { line-height: 1.2; font: 600 12px var(--font-text); color: var(--deep); }
   .moved.often { color: var(--signal-red); }
   .seg { position: relative; display: flex; border: 1px solid var(--line-default); border-radius: 8px; }
-  .seg button { height: 28px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .seg button { height: 32px; padding: 0 9px; border: none; border-right: 1px solid var(--line-default); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .seg button:first-child { border-radius: 7px 0 0 7px; }
   .seg button:last-of-type { border-right: none; border-radius: 0 7px 7px 0; }
   .seg button:hover { background: var(--ritual-soft); }
@@ -300,10 +300,10 @@
   .tline { display: flex; align-items: center; gap: 12px; min-height: 30px; margin: 0; font: 500 15px var(--font-text); }
   .from { margin-left: auto; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .picker { margin: 0 0 6px; }
-  .x { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; color: var(--ink-secondary); }
+  .x { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; color: var(--ink-secondary); }
   .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-  .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px dashed var(--tone); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
-  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .write input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px dashed var(--tone); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 7px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .pbtn:hover:not(:disabled) { border-color: var(--tone); color: var(--deep); }
   .pbtn:disabled { color: var(--ink-placeholder); cursor: default; }
   .option { display: block; width: 100%; min-height: 32px; padding: 6px 8px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); text-align: left; }

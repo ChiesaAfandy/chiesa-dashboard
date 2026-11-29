@@ -23,7 +23,7 @@
   .times { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .time { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 4px 0 10px; border: 1px solid var(--accent-sky); border-radius: 13px; background: var(--accent-sky-soft); font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .time button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; cursor: pointer; color: inherit; font: 700 13px var(--font-text); }
-  input { width: 128px; height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); color: var(--ink-primary); font: 500 12px var(--font-text); }
-  .add { height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  input { width: 128px; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); color: var(--ink-primary); font: 500 12px var(--font-text); }
+  .add { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .add:disabled { color: var(--ink-placeholder); cursor: default; }
 </style>

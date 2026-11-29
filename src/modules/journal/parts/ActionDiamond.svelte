@@ -6,7 +6,7 @@
 </script>
 
 <button class="act" class:active class:labelled={!!label} {title} aria-label={title} tabindex="-1" onclick={(event) => { event.stopPropagation(); onclick(); }}>
-  <span class="d"><span><Icon name={icon} size={13} weight="bold" /></span></span>
+  <span class="d"><span><Icon name={icon} size={16} weight="bold" /></span></span>
   {#if label}<small>{label}</small>{/if}
 </button>
 

@@ -125,9 +125,9 @@
           {/each}
         </div>
         <div class="head">
-          <button class="nav" onclick={prevMonth} aria-label="Month before"><Icon name="caret-left" size={13} weight="bold" /></button>
+          <button class="nav" onclick={prevMonth} aria-label="Month before"><Icon name="caret-left" size={16} weight="bold" /></button>
           <b>{monthName(month, today)}</b>
-          <button class="nav" onclick={() => (month = nextMonth(`${month}-01`))} aria-label="Month after"><Icon name="caret-right" size={13} weight="bold" /></button>
+          <button class="nav" onclick={() => (month = nextMonth(`${month}-01`))} aria-label="Month after"><Icon name="caret-right" size={16} weight="bold" /></button>
         </div>
         <div class="grid" role="grid" aria-label={monthName(month, today)}>
           {#each WEEK as w}<span class="wd">{w}</span>{/each}
@@ -171,7 +171,7 @@
     </div>
   {/if}
   <div class="foot">
-    <span class="sum"><Icon name="calendar-dots" size={14} />{summary}</span>
+    <span class="sum"><Icon name="calendar-dots" size={16} />{summary}</span>
     <button class="btn small quiet" onclick={() => onpick({ day: undefined, time: '', end: '', remind: 0 })}>Clear</button>
     <button class="btn small main" onclick={take}>Done</button>
   </div>
@@ -181,12 +181,12 @@
   .when { display: grid; gap: 14px; }
   .when.both { grid-template-columns: 1fr 160px; }
   .quick { display: flex; gap: 4px; margin-bottom: 10px; }
-  .quick button { flex: 1; height: 28px; padding: 0 6px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
+  .quick button { flex: 1; height: 32px; padding: 0 6px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
   .quick button:hover { border-color: var(--accent-sky); }
   .quick button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
   .head b { font: 600 14px var(--font-text); color: var(--ink-primary); }
-  .nav { display: grid; place-items: center; width: 28px; height: 28px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; color: var(--ink-secondary); }
+  .nav { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; color: var(--ink-secondary); }
   .nav:hover { background: var(--bg-canvas); color: var(--ink-primary); }
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .wd { height: 24px; display: grid; place-items: center; font: 700 12px var(--font-text); color: var(--ink-placeholder); }
@@ -196,11 +196,11 @@
   .d.today { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .d.on { background: var(--accent-sky); border-color: var(--accent-sky); color: var(--ink-on-fill); }
   .times { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line-default); padding-left: 12px; }
-  .none { height: 30px; margin-bottom: 6px; border: 1px dashed var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .none { height: 32px; margin-bottom: 6px; border: 1px dashed var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .none.on { border-style: solid; border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .list { position: relative; display: grid; gap: 1px; max-height: 262px; overflow-y: auto; padding-right: 4px; }
   .when:not(.both) .list { max-height: 300px; }
-  .list button { height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-button); background: none; cursor: pointer; text-align: left; font: 500 13px var(--font-text); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+  .list button { height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-button); background: none; cursor: pointer; text-align: left; font: 500 13px var(--font-text); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
   .list button.hour { color: var(--ink-primary); font-weight: 700; }
   .list button:hover { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .list button.soon { border-color: var(--accent-sky); }
@@ -214,7 +214,7 @@
   .list button.on small { color: var(--ink-on-fill); }
   .remind { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
   .remind span { margin-right: 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
-  .remind button { height: 26px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
+  .remind button { height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }
   .remind button.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .remind button:disabled { opacity: 0.5; cursor: default; }
   .foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-default); }

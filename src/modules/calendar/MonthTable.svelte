@@ -21,6 +21,7 @@
     today: string;
     days: Record<string, DayInfo>;
     picked?: string;
+    /** 0 = the six weeks share the height there is (the panel: the last week was cut off, report 30 Nov 01.19). */
     rowHeight?: number;
     lines?: number;
     onpick: (date: string) => void;
@@ -29,7 +30,7 @@
   const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 </script>
 
-<div class="table" style:--row="{rowHeight}px" role="grid" aria-label="Month">
+<div class="table" class:fill={!rowHeight} style:--row="{rowHeight}px" role="grid" aria-label="Month">
   {#each NAMES as n, i}<span class="name" class:weekend={i >= 5} class:sat={i === 5} class:sun={i === 6}>{n}</span>{/each}
   {#each monthCells(month) as date, i (date)}
     {@const day = days[date]}
@@ -54,6 +55,8 @@
 
 <style>
   .table { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: var(--row); grid-template-rows: 28px; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
+  .table.fill { flex: 1 1 auto; min-height: 0; grid-template-rows: 28px repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .fill .cell { min-height: 0; overflow: hidden; gap: 0; padding-top: 3px; padding-bottom: 2px; }
   .name { display: grid; place-items: center; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .name.weekend { background: var(--day-weekend-head); }
   .name.sat { color: var(--day-weekend-text); }

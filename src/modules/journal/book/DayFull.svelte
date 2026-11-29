@@ -1,5 +1,6 @@
 <script lang="ts">
   import { showTime } from '../../../core/rules/showtime.svelte';
+  import Icon from '../../../ui/Icon.svelte';
   // Day · Full page (Figma "Day · Full page"). Left: Top 3 and the Log with
   // the open line. Right: this week as date diamonds, the day's schedule on a
   // time line, "On my mind" (free text saved in the day file) and the mood.
@@ -108,8 +109,8 @@
     <!-- ‹ › a week at a time (report 26 Nov), for filling in older weeks. -->
     <Section title={monday === addDays(ctx.today, -((dateOf(ctx.today).getDay() + 6) % 7)) ? 'This week' : `Week of ${dateOf(monday).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}>
       <span class="weeknav">
-        <button title="The week before" aria-label="The week before" onclick={() => go(addDays(date, -7))}>‹</button>
-        <button title="The week after" aria-label="The week after" onclick={() => go(addDays(date, 7))}>›</button>
+        <button title="The week before" aria-label="The week before" onclick={() => go(addDays(date, -7))}><Icon name="caret-left" size={16} weight="bold" /></button>
+        <button title="The week after" aria-label="The week after" onclick={() => go(addDays(date, 7))}><Icon name="caret-right" size={16} weight="bold" /></button>
       </span>
     </Section>
     <div class="week">
@@ -145,7 +146,7 @@
   .book-page { display: contents; }
   .rows { display: grid; gap: 4px; padding: 2px 0 4px; }
   .weeknav { margin-left: auto; display: flex; gap: 4px; }
-  .weeknav button { width: 26px; height: 24px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--accent-sky-deep); font: 700 14px/1 var(--font-text); cursor: pointer; }
+  .weeknav button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--accent-sky-deep); font: 700 14px/1 var(--font-text); cursor: pointer; }
   .weeknav button:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
   .week { display: flex; justify-content: space-between; margin: 6px 0 14px; }
   .wd { display: grid; justify-items: center; gap: 2px; width: 60px; padding: 0; border: none; background: none; cursor: pointer; }

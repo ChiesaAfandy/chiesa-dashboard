@@ -71,7 +71,7 @@
       {#if targets.length}Target{targets.length > 1 ? 's' : ''}: {targets.map((t) => (t.state === 'done' ? `✓ ${t.text}` : t.text)).join(' · ')}{:else}{plan && getMeta(plan, 'started') ? 'no target' : 'not started'}{/if}
       {#if done} · {done} done{/if}
     </span>
-    <button class="go" onclick={() => ctx.openFull('month', `${month}-01`)}>Open<Icon name="caret-right" size={11} weight="bold" /></button>
+    <button class="go" onclick={() => ctx.openFull('month', `${month}-01`)}>Open<Icon name="caret-right" size={12} weight="bold" /></button>
   </div>
 {/snippet}
 
@@ -122,8 +122,8 @@
   .past .time { width: 62px; flex: none; text-align: right; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .past.now .time, .past.now b { color: var(--accent-sky-deep); }
   .past .what { flex: 1; min-width: 0; font: 500 14px/1.3 var(--font-text); color: var(--ink-secondary); }
-  .go { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .go { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-  .pills button { height: 26px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .pills button { height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .pills button.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
 </style>

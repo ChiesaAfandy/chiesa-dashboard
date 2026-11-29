@@ -11,7 +11,7 @@
   import { offerMenu, type ContextItem, type Offered } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
   import { shortDate } from '../../../core/rules/time';
-  import ActionDiamond from './ActionDiamond.svelte';
+  import ActionButton from '../../../kit/ActionButton.svelte';
   import { focusedLabel, focusedUnder } from './focused';
   import MovePicker from './MovePicker.svelte';
   import Row from './Row.svelte';
@@ -236,32 +236,48 @@
       {/snippet}
     </Row>
     {#if selected && entry.mark !== 'focus'}
+      <!-- Rule R-clear (option D, 30 Nov): the icon alone when it can't be misread, icon + word when it could mean several things. -->
       <div class="bar">
         <span class="grip" title="Drag to move it (or Alt+↑ ↓)" aria-hidden="true"><Icon name="dots-six-vertical" size={16} weight="bold" /></span>
         {#if canDone}
-          <button class="word label-s" class:on={entry.state === 'done'} tabindex="-1" title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => void ctx.run('entry.done', at)}><Icon name={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} size={13} weight="bold" />{entry.state === 'done' ? 'Not done' : 'Done'}</button>
+          <ActionButton icon={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} on={entry.state === 'done'} title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => void ctx.run('entry.done', at)} />
+          <span class="sep"></span>
         {/if}
         {#if canTop3}
-          <button class="word label-s" class:on={inTop3 || pop === 'top3'} tabindex="-1" title="Its rank among the priorities (T)" onclick={() => (pop = 'top3')}><Icon name="number-circle-one" size={13} weight="bold" />{inTop3 && rank ? `Priority ${rank}` : 'Priority'}<Icon name="caret-down" size={10} weight="bold" /></button>
+          <ActionButton word="Priority" caret on={inTop3 || pop === 'top3'} title="Its rank among the priorities (T)" onclick={() => (pop = 'top3')}>
+            {#snippet glyph()}{#if inTop3 && rank}<span class="rk">{rank}</span>{:else}<Icon name="number-circle-one" size={16} weight="bold" />{/if}{/snippet}
+          </ActionButton>
         {/if}
+        {#if canWhen}<ActionButton icon="calendar-dots" word={whenLabel} on={pop === 'when' || !!entry.time} title="The day and time" onclick={() => (pop = 'when')} />{/if}
         {#if wasMoved}
-          <button class="word label-s" tabindex="-1" title="Take the move back: it opens here again" onclick={unmove}><Icon name="arrow-counter-clockwise" size={13} weight="bold" />Bring back</button>
-          <button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="Another day or month instead (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />Change date…</button>
+          <ActionButton icon="arrow-counter-clockwise" word="Bring back" title="Take the move back: it opens here again" onclick={unmove} />
+          <ActionButton icon="arrow-right" word="Change date…" on={pop === 'move'} title="Another day or month instead (M)" onclick={() => (pop = 'move')} />
         {/if}
-        {#if canWhen}<button class="word label-s" class:on={pop === 'when' || !!entry.time} tabindex="-1" title="The day and time" onclick={() => (pop = 'when')}><Icon name="calendar-dots" size={13} weight="bold" />{whenLabel}</button>{/if}
-        {#if kindOf(date) !== 'someday'}<button class="word label-s" class:on={pop === 'kind'} tabindex="-1" title="What the line is" onclick={() => (pop = 'kind')}><span class="glyph"><MarkIcon mark={entry.mark} size={11} /></span>{KIND_NAMES[entry.mark]}<Icon name="caret-down" size={10} weight="bold" /></button>{/if}
-        {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
-        {#if isDay}<button class="word label-s" class:on={onMonth} aria-pressed={onMonth} tabindex="-1" title={onMonth ? "Take it off the month's timeline" : "Put it on the month's timeline"} onclick={toMonth}><Icon name="calendar-blank" size={13} weight="bold" />{onMonth ? 'On the month' : 'To the month'}</button>{/if}
+        {#if canMove}<ActionButton icon="arrow-right" word={kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'} on={pop === 'move'} title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')} />{/if}
+        {#if isDay}<ActionButton icon="calendar-blank" word="Month" on={onMonth} title={onMonth ? "On the month: take it off the month's timeline" : "Put it on the month's timeline"} onclick={toMonth} />{/if}
         <span class="break"></span>
-        <ActionDiamond icon="arrow-up" title="Move up (Alt+↑)" label="Up" onclick={() => shift(-1)} />
-        <ActionDiamond icon="arrow-down" title="Move down (Alt+↓)" label="Down" onclick={() => shift(1)} />
-        {#if canNest}
-          {#if entry.indent === 0}<ActionDiamond icon="text-indent" title="Put under the line above (Alt+→)" label="Indent" onclick={() => nest(1)} />
-          {:else}<ActionDiamond icon="text-outdent" title="Bring it out (Alt+←)" label="Outdent" onclick={() => nest(-1)} />{/if}
+        <span class="lead"></span>
+        {#if kindOf(date) !== 'someday'}
+          <ActionButton word={KIND_NAMES[entry.mark]} caret on={pop === 'kind'} title="What the line is" onclick={() => (pop = 'kind')}>
+            {#snippet glyph()}<MarkIcon mark={entry.mark} size={14} />{/snippet}
+          </ActionButton>
+          <span class="sep"></span>
         {/if}
-        {#if canTag}<ActionDiamond icon="hash" title="Tag (#)" label="Tag" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
-        {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : letGoHere ? 'Let it go (kept for a year under Let go)' : 'Cancel'} label={entry.state === 'cancelled' ? 'Back' : letGoHere ? 'Let go' : 'Cancel'} onclick={cancel} />{/if}
-        <ActionDiamond icon="pencil-simple" title="Edit (E)" label="Edit" onclick={() => onedit(true)} />
+        {#if canTag}<ActionButton icon="hash" on={pop === 'tag'} title="Tag (#)" onclick={() => (pop = 'tag')} />{/if}
+        <ActionButton icon="pencil-simple" title="Edit (E)" onclick={() => onedit(true)} />
+        <span class="sep"></span>
+        <ActionButton icon="arrow-up" title="Move up (Alt+↑)" onclick={() => shift(-1)} />
+        <ActionButton icon="arrow-down" title="Move down (Alt+↓)" onclick={() => shift(1)} />
+        {#if canNest}
+          {#if entry.indent === 0}<ActionButton icon="text-indent" word="Indent" title="Put under the line above (Alt+→)" onclick={() => nest(1)} />
+          {:else}<ActionButton icon="text-outdent" word="Outdent" title="Bring it out (Alt+←)" onclick={() => nest(-1)} />{/if}
+        {/if}
+        {#if canCancel}
+          <span class="sep"></span>
+          {#if entry.state === 'cancelled'}<ActionButton icon="arrow-counter-clockwise" word="Bring back" title="Bring it back" onclick={cancel} />
+          {:else if letGoHere}<ActionButton icon="x" word="Let go" title="Let it go (kept for a year under Let go)" onclick={cancel} />
+          {:else}<ActionButton icon="x" title="Cancel" onclick={cancel} />{/if}
+        {/if}
       </div>
     {/if}
 
@@ -306,10 +322,14 @@
   .selected { background: var(--accent-sky-soft); box-shadow: inset 3px 0 0 var(--accent-sky); }
   .selected :global(.row) { background: none !important; }
   .selected:focus-visible { box-shadow: inset 3px 0 0 var(--accent-sky), var(--focus-ring); }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 var(--space-2) 8px 6px; }
-  /* Words first (what you do to the line), then the labelled diamonds (where it sits) on their own row. */
-  .break { flex-basis: 100%; height: 4px; }
-  .grip { display: grid; place-items: center; width: 28px; height: 28px; margin-right: 6px; color: var(--ink-secondary); cursor: grab; touch-action: none; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; padding: 0 var(--space-2) 8px 4px; }
+  /* Row 1: what you do to the line; row 2: what it is and where it sits. Thin lines split the groups. */
+  .break { flex-basis: 100%; height: 0; }
+  .lead { width: 24px; flex: none; }
+  .sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line-default); }
+  .rk { position: relative; z-index: 0; width: 18px; height: 18px; display: grid; place-items: center; font: 700 12px/1 var(--font-text); color: var(--ink-on-fill); font-variant-numeric: tabular-nums; }
+  .rk::before { content: ''; position: absolute; inset: 2px; z-index: -1; transform: rotate(45deg); border-radius: 2.5px; background: var(--accent-sky); }
+  .grip { display: grid; place-items: center; width: 24px; height: 32px; color: var(--ink-placeholder); cursor: grab; touch-action: none; }
   .grip:hover { color: var(--accent-sky-deep); }
   .selected { cursor: grab; }
   .dragging { opacity: 0.55; cursor: grabbing; }
@@ -321,13 +341,6 @@
   .wrap:global(.found) { box-shadow: 0 0 0 2px var(--accent-sky); background: var(--accent-sky-soft); transition: box-shadow 0.6s, background 0.6s; }
   .onmonth { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--accent-sky-deep); white-space: nowrap; }
   .onmonth::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); border-radius: 1px; background: var(--accent-sky); }
-  .word {
-    display: inline-flex; align-items: center; gap: 4px; height: 26px; margin-right: 4px; padding: 0 9px;
-    border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface);
-    color: var(--ink-secondary); font-weight: 600; cursor: pointer; white-space: nowrap;
-  }
-  .word:hover, .word.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
-  .word .glyph { display: grid; place-items: center; width: 14px; }
   .option { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border: none; border-radius: var(--radius-button); background: none; cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); text-align: left; }
   .option:hover { background: var(--accent-sky-soft); }
   .option.current { color: var(--accent-sky-deep); }
@@ -339,7 +352,7 @@
   .rank-key.current::before { background: var(--accent-sky); }
   .option:disabled { color: var(--ink-placeholder); cursor: default; background: none; }
   .option .glyph { display: grid; place-items: center; width: 16px; }
-  .plan { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; }
+  .plan { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; }
   .plan:hover { border-color: var(--accent-sky); }
   .since { flex: none; color: var(--ink-secondary); white-space: nowrap; }
   .since.long { color: var(--accent-sky-deep); }

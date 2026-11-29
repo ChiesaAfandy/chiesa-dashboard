@@ -117,7 +117,7 @@
       <h2>Today's log <span>{shortDate(today).replace(/ \w+$/, '')} · {doc ? counts(doc).logged : 0} logged</span></h2>
     {/if}
     <div class="rows" data-rows role="list">
-      {#if rest.length > MAX && dayLines[0] !== rest[0]}<button class="btn small quiet more" onclick={openPanel}>{rest.indexOf(dayLines[0])} earlier · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
+      {#if rest.length > MAX && dayLines[0] !== rest[0]}<button class="btn small quiet more" onclick={openPanel}>{rest.indexOf(dayLines[0])} earlier · Expand<Icon name="arrows-out-simple" size={16} weight="bold" /></button>{/if}
       {#each dayLines as { entry } (entry.id)}
         <div class:fresh={entry.id === fresh} class:found={entry.id === ctx.view.sheetHighlight}>
           <JournalRow {entry} date={day} {ctx} rank={rankOf(entry.id)} inTop3={shown ? isInTop3(shown, entry.id!) : false} {slots}
@@ -127,7 +127,7 @@
         <p class="nothing">{other ? 'Nothing written for this day yet.' : 'Nothing logged yet.'}</p>
       {/each}
     </div>
-    {#if rest.length > MAX && dayLines.at(-1) !== rest.at(-1)}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - rest.indexOf(dayLines.at(-1)!) - 1} more · Expand<Icon name="arrows-out-simple" size={13} weight="bold" /></button>{/if}
+    {#if rest.length > MAX && dayLines.at(-1) !== rest.at(-1)}<button class="btn small quiet more" onclick={openPanel}>+{rest.length - rest.indexOf(dayLines.at(-1)!) - 1} more · Expand<Icon name="arrows-out-simple" size={16} weight="bold" /></button>{/if}
     <div class="line">
       <OpenLine today={ctx.today} date={day} autofocus={adding}
         onsave={(mark, text, ignoreDate, at) => ctx.run('entry.add', { date: day, mark, text, ignoreDate, day: at })} />
@@ -180,7 +180,7 @@
   @keyframes fresh { from { background: var(--accent-sky-soft); box-shadow: 0 0 0 2px var(--accent-sky); } to { background: transparent; box-shadow: 0 0 0 2px transparent; } }
   @media (prefers-reduced-motion: reduce) { .fresh { animation: none; } }
   .ticks { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tick { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
+  .tick { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .tick i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
   .tick.done { color: var(--ink-secondary); }
   .tick.done i { background: var(--accent-sky); border-color: var(--accent-sky); }

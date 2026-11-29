@@ -35,12 +35,12 @@
 
 <style>
   .rhythm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); cursor: pointer; font-weight: 700; color: var(--ink-secondary); }
+  .pill { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font-weight: 700; color: var(--ink-secondary); }
   .pill.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
   .week { padding: 0 2px; gap: 0; cursor: default; }
-  .week button { height: 28px; padding: 0 6px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
+  .week button { min-width: 32px; height: 32px; padding: 0 6px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
   .days { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); }
   .days.on { border-color: var(--accent-sky); }
-  .day { width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; color: var(--ink-secondary); font-weight: 700; }
+  .day { width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; color: var(--ink-secondary); font-weight: 700; }
   .day.on { color: var(--ink-on-fill); background: var(--accent-sky); }
 </style>

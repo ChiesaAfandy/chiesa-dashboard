@@ -4,7 +4,7 @@
      .btn                 secondary: white key on a grey edge       ‹ Smaller · ✕ Close
      .btn.main            the one main action: accent key           Start · Save
      .btn.quiet           a soft accent fill, no edge               Open › · Full page ›
-     .btn.small           28 px tall (in frame heads and cards)
+     .btn.small           32 px tall (in frame heads and cards)
      .btn[aria-pressed=true], .btn.on   selected (tabs, toggles)
      .segmented > .btn    a segmented switch: the selected one lifts
      button.switch[role=switch]   an on/off switch (Settings)
@@ -14,7 +14,7 @@
    tokens, so a module skin ([data-skin]) or a theme changes them everywhere. */
 :root {
   --button-height: 34px;
-  --button-height-small: 28px;
+  --button-height-small: 32px;
   --button-radius: 12px;
   --button-edge: 3px;
   --button-bg: var(--surface-card);

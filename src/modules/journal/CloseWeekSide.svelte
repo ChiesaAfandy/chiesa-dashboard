@@ -16,16 +16,16 @@
     <h2><i></i>When you close {weekName(s.week)}</h2>
     <p class="sub">What the Close the week button will do, all with one Undo</p>
     <ul>
-      <li><span class="ic"><Icon name="note-pencil" size={14} weight="bold" /></span><span>The review is kept in {weekName(s.week)}
+      <li><span class="ic"><Icon name="note-pencil" size={16} weight="bold" /></span><span>The review is kept in {weekName(s.week)}
         <small>{plural(s.toward, 'line')} toward · {plural(s.away, 'line')} away</small></span></li>
       {#if s.targets.track + s.targets.behind + s.targets.reached}
-        <li><span class="ic"><Icon name="flag" size={14} weight="bold" /></span><span>Targets
+        <li><span class="ic"><Icon name="flag" size={16} weight="bold" /></span><span>Targets
           <small>{[s.targets.reached ? `${s.targets.reached} reached` : '', s.targets.track ? `${s.targets.track} on track` : '', s.targets.behind ? `${s.targets.behind} behind` : ''].filter(Boolean).join(' · ')}</small></span></li>
       {/if}
-      {#if s.open.length}<li><span class="ic"><Icon name="arrow-right" size={14} weight="bold" /></span><span>{plural(s.open.length, 'open line')} {s.open.length === 1 ? 'moves' : 'move'} on<small>{list(s.open.map((o) => `${o.text} (${o.where})`))}</small></span></li>{/if}
-      {#if s.habits.length}<li><span class="ic"><Icon name="arrows-clockwise" size={14} weight="bold" /></span><span>Missed habits<small>{list(s.habits.map((h) => `${h.text} (${h.where})`))}</small></span></li>{/if}
-      <li><span class="ic"><Icon name="calendar-check" size={14} weight="bold" /></span>{#if s.actions.length}<span>{plural(s.actions.length, 'step')} for the week ahead<small>{list(s.actions.map((a) => `${a.text} (${a.where})`))}</small></span>{:else}<span>No steps planned for the week ahead</span>{/if}</li>
-      <li><span class="ic"><Icon name="x" size={14} weight="bold" /></span>{#if s.dropped.length}<span>{plural(s.dropped.length, 'line')} dropped<small>{list(s.dropped)}</small></span>{:else}<span>Nothing is dropped</span>{/if}</li>
+      {#if s.open.length}<li><span class="ic"><Icon name="arrow-right" size={16} weight="bold" /></span><span>{plural(s.open.length, 'open line')} {s.open.length === 1 ? 'moves' : 'move'} on<small>{list(s.open.map((o) => `${o.text} (${o.where})`))}</small></span></li>{/if}
+      {#if s.habits.length}<li><span class="ic"><Icon name="arrows-clockwise" size={16} weight="bold" /></span><span>Missed habits<small>{list(s.habits.map((h) => `${h.text} (${h.where})`))}</small></span></li>{/if}
+      <li><span class="ic"><Icon name="calendar-check" size={16} weight="bold" /></span>{#if s.actions.length}<span>{plural(s.actions.length, 'step')} for the week ahead<small>{list(s.actions.map((a) => `${a.text} (${a.where})`))}</small></span>{:else}<span>No steps planned for the week ahead</span>{/if}</li>
+      <li><span class="ic"><Icon name="x" size={16} weight="bold" /></span>{#if s.dropped.length}<span>{plural(s.dropped.length, 'line')} dropped<small>{list(s.dropped)}</small></span>{:else}<span>Nothing is dropped</span>{/if}</li>
     </ul>
     <p class="undo">You can come back to any part, and Undo takes it all back.</p>
   </section>

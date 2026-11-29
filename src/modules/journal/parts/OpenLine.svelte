@@ -127,7 +127,7 @@
   <span class="kind-wrap">
     <button class="kind" class:on={choosing === 'mark'} disabled={marks.length < 2} title="Kind of line · Tab" aria-haspopup="menu"
       onclick={() => (choosing = choosing === 'mark' ? null : 'mark')}>
-      <span class="glyph"><MarkIcon mark={mark} /></span>{NAMES[mark]}{#if marks.length > 1}<Icon name="caret-down" size={10} weight="bold" />{/if}
+      <span class="glyph"><MarkIcon mark={mark} /></span>{NAMES[mark]}{#if marks.length > 1}<Icon name="caret-down" size={12} weight="bold" />{/if}
     </button>
     {#if choosing === 'mark'}
       <Popover title="Kind of line" width={180} onclose={() => (choosing = null)}>
@@ -141,16 +141,16 @@
   </span>
   {/if}
   <input class="body-m" bind:this={field} {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
-  {#if typedTime}<span class="chip"><Icon name="clock" size={11} weight="bold" /> {typedTime}</span>{/if}
+  {#if typedTime}<span class="chip"><Icon name="clock" size={12} weight="bold" /> {typedTime}</span>{/if}
   {#if typed}
-    <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}><Icon name="x" size={10} weight="bold" /></button></span>
+    <span class="chip">→ {typed}<button title="Keep the words as text" aria-label="Keep the words as text" onclick={() => (ignoreDate = true)}><Icon name="x" size={12} weight="bold" /></button></span>
   {:else if pickedDay}
-    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear the day" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}><Icon name="x" size={10} weight="bold" /></button></span>
+    <span class="chip">→ {shortDate(pickedDay)}<button title="Clear the day" aria-label="Clear the day" onclick={() => (pickedDay = undefined)}><Icon name="x" size={12} weight="bold" /></button></span>
   {:else if target}
-    <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={10} weight="bold" /></button>{/if}</span>
+    <span class="chip">{target}{#if onclearTarget}<button title="Clear" aria-label="Clear" onclick={onclearTarget}><Icon name="x" size={12} weight="bold" /></button>{/if}</span>
   {/if}
   {#if pickedTime && canTime}
-    <span class="chip"><Icon name="clock" size={11} weight="bold" /> {pickedLabel}<button title="Clear the time" aria-label="Clear the time" onclick={() => { pickedTime = ''; pickedEnd = ''; }}><Icon name="x" size={10} weight="bold" /></button></span>
+    <span class="chip"><Icon name="clock" size={12} weight="bold" /> {pickedLabel}<button title="Clear the time" aria-label="Clear the time" onclick={() => { pickedTime = ''; pickedEnd = ''; }}><Icon name="x" size={12} weight="bold" /></button></span>
   {/if}
   {#if tag}
     <span class="pop-wrap">
@@ -163,7 +163,7 @@
   {#if !bare && (!noDates || canTime)}
     <span class="pop-wrap">
       <button class="when-key" class:on={choosing === 'when' || pickedDay || pickedTime} title="When: a day and a time" aria-label="Pick a day and a time" onclick={() => (choosing = choosing === 'when' ? null : 'when')}>
-        <Icon name="calendar-dots" size={15} weight="bold" />When
+        <Icon name="calendar-dots" size={16} weight="bold" />When
       </button>
       {#if choosing === 'when'}
         <WhenPicker {today} day={pickedDay ?? (/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined)} time={pickedTime} end={pickedEnd} dates={!noDates} times={canTime}
@@ -191,13 +191,14 @@
   .line:focus-within { border-color: var(--accent-sky); border-style: solid; background: var(--bg-surface); }
   /* The kind of line: one key with its mark and name; a small menu picks another. */
   .kind-wrap, .pop-wrap { position: relative; display: flex; }
-  .kind { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px 0 4px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-secondary); font: 700 12px/1 var(--font-text); cursor: pointer; }
+  .kind { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px 0 4px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-secondary); font: 700 12px/1 var(--font-text); cursor: pointer; }
   .kind:disabled { cursor: default; border-color: transparent; background: none; }
   .kind:not(:disabled):hover, .kind.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .glyph { display: grid; place-items: center; width: 16px; height: 16px; color: var(--accent-sky-deep); font: 700 12px/1 var(--font-text); }
   .option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; background: none; border-radius: var(--radius-row); cursor: pointer; font: 600 14px/1.3 var(--font-text); color: var(--ink-primary); text-align: left; }
   .option:hover, .option.current { background: var(--accent-sky-soft); }
-  .tagkey { padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; display: flex; }
+  .tagkey { position: relative; padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; display: flex; }
+  .tagkey::after { content: ''; position: absolute; inset: -6px -4px; }
   .tagkey:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
   /* The words you type always keep room (flow review 20 Nov: chips squeezed them to one letter);
      160 px so marks, words, tag, calendar and Add fit one row on the Day page (472 px). */
@@ -208,7 +209,7 @@
   .chip { order: 20; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font: 700 12px/1 var(--font-text); white-space: nowrap; }
   .line:has(> .chip)::after { content: ""; order: 19; flex-basis: 100%; height: 0; }
   .chip button { padding: 0 2px; border: none; background: none; color: inherit; cursor: pointer; font: inherit; }
-  .when-key { height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; font: 700 12px var(--font-text); }
+  .when-key { height: 32px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-button); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; font: 700 12px var(--font-text); }
   .when-key:hover, .when-key.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .add { flex: none; gap: 4px; }
 </style>

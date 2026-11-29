@@ -14,5 +14,7 @@
 </WidgetCard>
 
 <style>
-  .open { padding: 0; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
+  /* The look stays a link; the click area is 32 px tall (30 Nov). */
+  .open { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
+  .open::after { content: ''; position: absolute; inset: -8px -6px; }
 </style>

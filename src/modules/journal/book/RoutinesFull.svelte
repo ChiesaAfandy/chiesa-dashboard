@@ -126,22 +126,27 @@
     <ScrollArea>
       <Section title="Habits · {dateOf(`${month}-01`).toLocaleDateString('en-GB', { month: 'long' })}" />
       {#if habits.length}
-        <div class="grid" style:--days={dates.length}>
-          <span></span>
-          {#each dates as d (d)}<span class="head" class:today={d === ctx.today} class:week={letter(d) === 'M'}>{d === ctx.today || letter(d) === 'M' || d.endsWith('-01') ? Number(d.slice(8)) : ''}</span>{/each}
-          {#each habits as h (h.id)}
-            <span class="gname">{h.text}</span>
-            {#each dates as d (d)}
-              {@const state = cell(h.id!, d)}
-              {#if d <= ctx.today}
-                <button class="c {state ?? ''}" class:today={d === ctx.today} aria-label="{h.text} · {d}" aria-pressed={state === 'done'}
-                  onclick={() => ctx.run('routine.tick', { date: d, id: h.id, text: h.text })}><i></i></button>
-              {:else}
-                <span class="c ahead {state ?? ''}"><i></i></span>
-              {/if}
+        <!-- Two halves (1–15, 16–end) so each day is about 24 px wide to click (30 Nov). -->
+        {#each [dates.slice(0, 15), dates.slice(15)] as part, half (half)}
+          <div class="grid" style:--days={16}>
+            <span></span>
+            {#each part as d (d)}<span class="head" class:today={d === ctx.today} class:week={letter(d) === 'M'}>{Number(d.slice(8))}</span>{/each}
+            {#if part.length < 16}<span></span>{/if}
+            {#each habits as h (h.id)}
+              <span class="gname">{h.text}</span>
+              {#each part as d (d)}
+                {@const state = cell(h.id!, d)}
+                {#if d <= ctx.today}
+                  <button class="c {state ?? ''}" class:today={d === ctx.today} aria-label="{h.text} · {d}" aria-pressed={state === 'done'}
+                    onclick={() => ctx.run('routine.tick', { date: d, id: h.id, text: h.text })}><i></i></button>
+                {:else}
+                  <span class="c ahead {state ?? ''}"><i></i></span>
+                {/if}
+              {/each}
+              {#if part.length < 16}<span></span>{/if}
             {/each}
-          {/each}
-        </div>
+          </div>
+        {/each}
         <div class="legend"><span><i class="done"></i>done</span><span><i></i>not done</span><span><i class="planned"></i>a replacement day</span><span><i class="moved"></i>moved</span></div>
       {:else}
         <p class="nothing">Add a habit to see its month here.</p>
@@ -164,26 +169,26 @@
   .nothing { margin: 4px 4px 8px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .add { display: grid; gap: 8px; padding: 10px; border: 1px dashed var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); }
   .line1 { display: flex; align-items: center; gap: 8px; }
-  .line1 input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 0; background: none; color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .line1 input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 0; background: none; color: var(--ink-primary); font: 500 15px var(--font-text); }
   .seg { display: inline-flex; border: 1px solid var(--line-default); border-radius: var(--radius-chip); overflow: hidden; }
-  .seg button { height: 28px; padding: 0 10px; border: 0; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .seg button { height: 32px; padding: 0 10px; border: 0; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .seg button.on { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
-  .go { height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-chip); background: var(--accent-sky); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-on-fill); }
+  .go { height: 32px; padding: 0 14px; border: 0; border-radius: var(--radius-chip); background: var(--accent-sky); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-on-fill); }
   .go:disabled { opacity: 0.5; cursor: default; }
   .ask { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-chip); background: var(--accent-sky-soft); font: 500 13px var(--font-text); color: var(--ink-primary); }
   .opts { display: flex; flex-wrap: wrap; gap: 4px; }
-  .opts button { height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .opts button { height: 32px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .opts button.quiet { color: var(--ink-secondary); }
-  .grid { display: grid; grid-template-columns: 104px repeat(var(--days), minmax(0, 1fr)); align-items: center; row-gap: 8px; margin: 4px 0 6px; }
-  /* Only the Mondays, the 1st and today carry their number (12px would not fit thirty). */
-  .head { position: relative; height: 16px; font: 600 12px/16px var(--font-text); color: var(--ink-secondary); white-space: nowrap; overflow: visible; }
-  .head.week { border-left: 1px solid var(--line-soft); padding-left: 2px; }
+  .grid { display: grid; grid-template-columns: 104px repeat(var(--days), minmax(0, 1fr)); align-items: center; row-gap: 0; margin: 4px 0 12px; }
+  .head { position: relative; height: 16px; font: 600 12px/16px var(--font-text); color: var(--ink-secondary); text-align: center; white-space: nowrap; overflow: visible; }
+  .head.week { box-shadow: inset 1px 0 0 var(--line-soft); }
   .head.today { color: var(--accent-sky-deep); font-weight: 700; }
   .gname { font: 600 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
-  .c { display: grid; place-items: center; height: 18px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+  /* 32 px tall, about 24 px wide (half a month per grid, 30 Nov). */
+  .c { display: grid; place-items: center; height: 32px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
   .c.today { background: var(--accent-sky-soft); }
   .c.ahead { cursor: default; opacity: 0.5; }
-  .c i, .legend i { width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid var(--line-default); border-radius: 1.5px; }
+  .c i, .legend i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--line-default); border-radius: 1.5px; }
   .c.done i, .legend i.done { background: var(--accent-sky); border-color: var(--accent-sky); }
   .c.planned i, .legend i.planned { border: 1.5px dashed var(--accent-sky); }
   .c.moved i, .legend i.moved { background: var(--ritual-purple); border-color: var(--ritual-purple); }

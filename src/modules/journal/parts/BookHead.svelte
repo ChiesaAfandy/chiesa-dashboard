@@ -32,7 +32,7 @@
   .head { flex: none; display: grid; gap: 2px; margin-bottom: 14px; }
   .row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   nav { display: flex; gap: 4px; }
-  nav button { height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  nav button { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   nav button:hover { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
   h1 { margin: 0; font: 400 30px/1.2 var(--font-title); }
   p { margin: 0; font: 500 12px var(--font-text); color: var(--ink-secondary); }

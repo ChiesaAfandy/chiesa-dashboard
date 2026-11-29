@@ -130,7 +130,7 @@
   .count { flex: none; margin-left: auto; padding-top: 2px; font: 500 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .today .count { color: var(--accent-sky-deep); }
   .under { position: relative; display: grid; gap: 6px; padding: 2px 8px 8px 24px; }
-  .small { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .small { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .small:hover { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .small.open { justify-self: start; color: var(--accent-sky-deep); }
 </style>

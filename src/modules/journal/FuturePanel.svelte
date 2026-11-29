@@ -54,7 +54,7 @@
   .page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
   [data-rows] { display: grid; gap: 2px; padding: 2px 0 4px; }
   .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-  .pill { height: 26px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .pill { height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .pill:hover { border-color: var(--accent-sky); }
   .pill.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
 </style>
