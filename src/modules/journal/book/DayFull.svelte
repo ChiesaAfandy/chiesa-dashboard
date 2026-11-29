@@ -17,9 +17,9 @@
   import OpenLine from '../parts/OpenLine.svelte';
   import Section from '../parts/Section.svelte';
   import TimelineList from '../parts/TimelineList.svelte';
-  import { buildTimeline } from '../parts/timeline';
+  import { buildTimeline, dayMinutes } from '../parts/timeline';
+  import { openReminderTimes } from '../lists';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
-  import RoutineTicks from '../RoutineTicks.svelte';
   import CloseKey from '../parts/CloseKey.svelte';
 
   let { ctx, date: shown }: PageProps = $props();
@@ -49,9 +49,14 @@
   });
 
   // Today's schedule: events and now (the Timeline tab shows everything).
-  const schedule = $derived(
-    buildTimeline(doc, ctx.now, ctx.clock, { closed: true }).filter((i) => i.kind === 'event' || (i.kind === 'now' && date === ctx.today)),
-  );
+  // Today's reminder times still to tick sit there too (1.2.9).
+  const schedule = $derived.by(() => {
+    const items = buildTimeline(doc, ctx.now, ctx.clock, { closed: true }).filter((i) => i.kind === 'event' || (i.kind === 'now' && date === ctx.today));
+    if (date !== ctx.today) return items;
+    const nowM = dayMinutes(`${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`, ctx.clock);
+    for (const r of openReminderTimes(ctx.page('routines'), doc, date)) if (dayMinutes(r.time, ctx.clock) >= nowM) items.push({ time: r.time, kind: 'reminder', text: r.text, past: false });
+    return items.sort((a, b) => dayMinutes(a.time, ctx.clock) - dayMinutes(b.time, ctx.clock));
+  });
 
   // On my mind: edited here, saved when you leave the box.
   let mind = $state('');
@@ -93,7 +98,6 @@
         {/if}
         </div>
       {/if}
-      <RoutineTicks {ctx} {date} />
       {#snippet footer()}
         <OpenLine today={ctx.today} {date} onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date, mark, text, ignoreDate, day })} />
       {/snippet}

@@ -14,7 +14,7 @@
   import PageHead from './parts/PageHead.svelte';
   import Section from './parts/Section.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
-  import RoutineTicks from './RoutineTicks.svelte';
+  import TodayStrip from './parts/TodayStrip.svelte';
 
   let { ctx, date: shown }: PageProps = $props();
 
@@ -64,6 +64,7 @@
   <PageHead {ctx} onfull={() => ctx.openFull('day', date)} tag={kind} title={longDate(date)} {meta}
     note={date < ctx.today ? 'Looking back. Adding a line here writes to that day.' : date > ctx.today ? 'Planning ahead. Adding a line here writes to that day.' : ''}
     nav={{ back: () => go(addDays(date, -1)), home: () => go(ctx.today), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: 'Today', nextLabel: short(addDays(date, 1)), atHome: date === ctx.today }} />
+  {#if date <= ctx.today}<TodayStrip {ctx} {date} />{/if}
 
   <ScrollArea>
     {#if empty}
@@ -79,7 +80,6 @@
         {/if}
       </div>
     {/if}
-    <RoutineTicks {ctx} {date} />
 
     {#snippet footer()}
       <OpenLine today={ctx.today} {date} autofocus onup={editLast}

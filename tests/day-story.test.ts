@@ -33,3 +33,10 @@ describe('the Timeline, split at now', () => {
     expect(s.groups.flatMap((g) => g.lines).some((l) => l.entry.text === 'Clean room')).toBe(false);
   });
 });
+
+describe('reminders on the Timeline (1.2.9)', () => {
+  it("today's reminder times still to come sit in Still to come, at their time", () => {
+    const s = dayStory(doc, new Date(2026, 10, 28, 22, 24), DEFAULT_CLOCK, { today: true, reminders: [{ time: '22.30', text: 'Vitamins' }, { time: '08.00', text: 'Old one' }] });
+    expect(s.coming.map((i) => [i.time, i.text, i.kind])).toEqual([['22.30', 'Vitamins', 'reminder'], ['23.00', 'Call the venue', 'event'], ['23.30', 'Lights out', 'lights']]);
+  });
+});

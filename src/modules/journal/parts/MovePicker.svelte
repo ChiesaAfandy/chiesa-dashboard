@@ -1,6 +1,6 @@
 <script lang="ts">
   // Where should this go? Days, months and Someday, depending on the page:
-  //   a day     → the next days · Future · Someday
+  //   a day     → the next days · this month (no day yet) · the months ahead · Someday
   //   a month   → the next days · next months · Someday
   //   Future    → other months · a day · Someday
   //   Someday   → "Plan it": this month · next months · a day
@@ -30,9 +30,9 @@
   const thisMonth = $derived(today.slice(0, 7));
   const months = $derived.by(() => {
     if (!laterToo) return [];
-    if (kind === 'day') return [nextMonth(from > today ? from : today)];
+    // From a day too: this month's list (no day yet, the method's daily migration) and the months ahead (1.2.9).
     const list = [thisMonth];
-    while (list.length < 6) list.push(nextMonth(`${list.at(-1)}-01`));
+    while (list.length < (kind === 'day' ? 4 : 6)) list.push(nextMonth(`${list.at(-1)}-01`));
     return list;
   });
   let typed = $state('');
@@ -68,8 +68,8 @@
     <hr />
     {#each months as month}
       <button class="option" onclick={() => onpick(month)}>
-        {kind === 'day' ? 'Future' : month === thisMonth ? 'This month' : monthName(month, today)}
-        <span>{month === thisMonth ? monthName(month, today) : kind === 'day' ? monthName(month, today) : 'Future log'}</span>
+        {month === thisMonth ? 'This month' : monthName(month, today)}
+        <span>{month === thisMonth ? 'no day yet' : 'Future log'}</span>
       </button>
     {/each}
   {/if}

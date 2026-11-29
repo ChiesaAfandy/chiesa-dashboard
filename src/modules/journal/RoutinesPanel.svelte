@@ -1,92 +1,41 @@
 <script lang="ts">
-  // Routines (Figma "Routines · Panel"): this week's count in big type, then
-  // every routine with the last 14 days as diamonds (filled = done; today's
-  // column is highlighted) and its rhythm on the right. "This week" is the last
-  // 7 days (rolling), so nothing resets on Monday.
+  // Routines · Panel (1.2.9): today first (the same chips as the Day page: reminders and habits, one
+  // tap to tick, a missed habit's other day), then the reminders and habits with Edit and Pause.
+  // Adding one and the month grid are on the full page.
   import type { PageProps } from '../../core/modules';
-  import { isOnTrack, parseRhythm } from './rules/routines';
-  import { addDays, dateOf } from '../../core/rules/time';
-  import EmptyCard from './parts/EmptyCard.svelte';
-  import OpenLine from './parts/OpenLine.svelte';
   import PageHead from './parts/PageHead.svelte';
-  import RhythmPicker from './parts/RhythmPicker.svelte';
-  import Section from './parts/Section.svelte';
+  import RoutineLine from './parts/RoutineLine.svelte';
+  import TodayStrip from './parts/TodayStrip.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
-  import { pausedRoutines, routines, tickedIn } from './lists';
-  import RoutineRow from './RoutineRow.svelte';
+  import { reminders, routines } from './lists';
 
   let { ctx }: PageProps = $props();
-
-  $effect(() => {
-    void ctx.ensurePage('routines');
-    for (let back = 0; back < 14; back++) void ctx.ensureDay(addDays(ctx.today, -back));
-  });
-
+  $effect(() => void ctx.ensurePage('routines'));
   const doc = $derived(ctx.page('routines'));
-  const active = $derived(routines(doc).filter((r) => r.id));
-  const paused = $derived(pausedRoutines(doc).filter((r) => r.id));
-  const counted = $derived(active.filter((r) => parseRhythm(r.rhythm).kind !== 'whenever'));
-  const onTrack = $derived(counted.filter((r) => isOnTrack(parseRhythm(r.rhythm), ctx.today, (d) => tickedIn(ctx.day(d), r.id!))).length);
-  const letters = $derived(Array.from({ length: 14 }, (_, i) => 'SMTWTFS'[dateOf(addDays(ctx.today, i - 13)).getDay()]));
-
-  let rhythm = $state('daily');
+  const remind = $derived(reminders(doc).filter((r) => r.id));
+  const habits = $derived(routines(doc).filter((r) => r.id));
   let editing = $state<string | null>(null);
-  let showPaused = $state(false);
 </script>
 
 <div class="page">
-  <PageHead {ctx} onfull={() => ctx.openFull('routines')} tag="Routines" title="Routines" meta="Small daily quests. Missing a day never resets anything." />
-
+  <PageHead {ctx} onfull={() => ctx.openFull('routines')} tag="Routines" title="Routines" meta="{remind.length} {remind.length === 1 ? 'reminder' : 'reminders'} · {habits.length} {habits.length === 1 ? 'habit' : 'habits'}" />
+  <TodayStrip {ctx} date={ctx.today} empty="Nothing to tick today." />
   <ScrollArea>
-    {#if !active.length && !paused.length}
-      <EmptyCard text="No routines yet. Name one below and pick how often: every day, a few times a week, set days, or whenever." />
-    {:else}
-      <div class="stat">
-        <Section title="This week" />
-        <p class="big">{onTrack} of {counted.length} on track</p>
-      </div>
-      <div class="list" data-rows role="list">
-        <div class="head">
-          <Section title="Every routine" />
-          <span class="letters" aria-hidden="true">{#each letters as letter, i}<i class:today={i === 13}>{letter}</i>{/each}</span>
-        </div>
-        <span class="today-col" aria-hidden="true"></span>
-        {#each active as routine (routine.id)}
-          <RoutineRow {routine} {ctx} editing={editing === routine.id} onedit={(on) => (editing = on ? routine.id! : null)} />
-        {/each}
-        {#if paused.length}
-          <Section title="Paused" note={`${paused.length}`}>
-            <button class="toggle" onclick={() => (showPaused = !showPaused)}>{showPaused ? 'hide' : 'show'}</button>
-          </Section>
-          {#if showPaused}
-            {#each paused as routine (routine.id)}
-              <RoutineRow {routine} {ctx} paused editing={editing === routine.id} onedit={(on) => (editing = on ? routine.id! : null)} />
-            {/each}
-          {/if}
-        {/if}
-      </div>
-    {/if}
-
-    {#snippet footer()}
-      <div class="picker"><RhythmPicker value={rhythm} onchange={(value) => (rhythm = value)} /></div>
-      <OpenLine today={ctx.today} marks={['task']} noDates placeholder="name a routine…"
-        onsave={(_, text) => ctx.run('routine.add', { text, rhythm })} />
-    {/snippet}
+    <div data-rows role="list">
+      <h3 class="group">Daily reminders</h3>
+      {#each remind as r (r.id)}<RoutineLine routine={r} {ctx} editing={editing === r.id} onedit={(on) => (editing = on ? r.id! : null)} />
+      {:else}<p class="nothing">None yet.</p>{/each}
+      <h3 class="group">Habits</h3>
+      {#each habits as h (h.id)}<RoutineLine routine={h} {ctx} editing={editing === h.id} onedit={(on) => (editing = on ? h.id! : null)} />
+      {:else}<p class="nothing">None yet.</p>{/each}
+    </div>
   </ScrollArea>
 </div>
 
 <style>
   .page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
-  .big { margin: 0; font: 400 30px/1.2 var(--font-title); }
-  .list { position: relative; display: grid; gap: 4px; margin-top: 6px; }
-  .head { display: flex; align-items: flex-end; justify-content: space-between; }
-  /* Letters line up with the 14 strip cells: the strip ends 140 px from the right (status column + gap). */
-  .letters { display: grid; grid-template-columns: repeat(14, 18px); margin-right: 160px; }
-  .letters i { font: 500 12px/1 var(--font-text); font-style: normal; text-align: center; color: var(--ink-secondary); }
-  .letters i.today { color: var(--accent-sky-deep); font-weight: 700; }
-  .list { isolation: isolate; }
-  .today-col { position: absolute; top: 4px; bottom: 0; right: 158px; width: 22px; border-radius: 8px; background: var(--accent-sky-soft); z-index: 0; pointer-events: none; }
-  .list > :global(*:not(.today-col)) { position: relative; z-index: 1; }
-  .picker { margin-bottom: 6px; }
-  .toggle { padding: 0; border: none; background: none; color: var(--accent-sky-deep); cursor: pointer; font: 600 12px var(--font-text); }
+  [data-rows] { display: grid; gap: 2px; padding: 2px 3px 4px; }
+  .group { margin: 10px 0 2px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .group:first-child { margin-top: 0; }
+  .nothing { margin: 4px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
 </style>

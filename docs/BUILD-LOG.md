@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 30 Nov · 1.2.9 (synergy pass across the Journal pages)
+- Panels rewritten: `MonthPanel`, `FuturePanel` (shares `parts/FutureMonth.svelte` with `FutureFull`), `SomedayPanel`, `RoutinesPanel`; `TodayStrip` (`bare`, `empty`) in `DayPanel`, `RoutinesPanel` and `RoutinesWidget`; `RoutineTicks` removed. `dayStory` takes `reminders` (TimelineKind `reminder`), `openReminderTimes` in lists, used by TimelineFull, TimelinePanel, TimelineWidget and DayFull's schedule. MovePicker on a day: This month + three months ahead. SomedayWidget Plan it… button.
+- Checked: `npm run check` (172 tests), flow audits 32/32 and 27/28 (the known one), screenshots of the six panels, the Timeline with a reminder, the Move to… picker.
+
 ## 29 Nov · 1.2.8 (Routines: reminders + habits; mock on Figma page 4, the method's suggestions applied)
 - rules: `splitRhythm` / `joinRhythm` / `slotId` / `missedDays`; places `REMINDERS` (template); lists `reminders`, `tickLine`, `tickState`, `tickedIn` = done only; commands `routine.add` (kind, times), `routine.tick` (planned replacement in place), `routine.replace`, `routine.setTimes`, pause keeps a reminder a reminder. Dates: today's untimed-ticked reminder times as items (remind 1 min) for the next-up chip and notifications. `RoutinesFull` rewritten, `RoutineLine`, `TimesPicker`, `TodayStrip` on the Day page; Start the month Keep · Change… · Rest.
 - Checked: `npm run check` (171 tests, two new), flow audits 32/32 and 27/28 (the known one), a click-through (add a reminder with three times, the habit limit question, tick a reminder time from the Day strip), screenshots.

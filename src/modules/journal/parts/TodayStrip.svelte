@@ -9,7 +9,8 @@
   import { isDue, missedDays, parseRhythm, slotId, splitRhythm } from '../rules/routines';
   import { reminders, routines, tickLine, tickState, tickedIn } from '../lists';
 
-  let { ctx, date }: { ctx: PageContext; date: string } = $props();
+  /** `bare`: no frame (inside a widget or a panel). */
+  let { ctx, date, bare = false, empty }: { ctx: PageContext; date: string; bare?: boolean; empty?: string } = $props();
   const isToday = $derived(date === ctx.today);
   $effect(() => {
     void ctx.ensurePage('routines');
@@ -66,7 +67,7 @@
 </script>
 
 {#if chips.length || habits.length || missed.length}
-  <div class="strip">
+  <div class="strip" class:bare>
     {#if chips.length}
       <div class="row">
         <span class="what">Reminders</span>
@@ -95,10 +96,14 @@
       </div>
     {/each}
   </div>
+{:else if empty}
+  <p class="none">{empty}</p>
 {/if}
 
 <style>
   .strip { flex: none; display: grid; gap: 6px; margin: -4px 0 10px; padding: 8px 10px; border: 1px solid var(--line-default); border-radius: var(--radius-row); }
+  .strip.bare { margin: 0; padding: 0; border: 0; }
+  .none { margin: 6px 0; font: 500 13px var(--font-text); color: var(--ink-secondary); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .what { width: 70px; flex: none; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-primary); }

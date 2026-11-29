@@ -9,7 +9,7 @@ import { sectionEntries, type Doc } from '../../../core/format/doc';
 import type { Entry } from '../../../core/model';
 import { minutesOf, type DayClock } from '../../../core/rules/time';
 
-export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights';
+export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights' | 'reminder';
 
 export interface TimelineItem {
   time: string;
@@ -54,7 +54,7 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
   if (!options.closed) items.push({ time: dotted(clock.closeFrom), kind: 'ritual', text: 'Close the day', past: false });
   items.push({ time: dotted(clock.lightsOut), kind: 'lights', text: 'Lights out', past: false });
 
-  const order: Record<TimelineKind, number> = { now: 0, event: 1, ritual: 2, done: 3, note: 3, mood: 3, moved: 3, lights: 4 };
+  const order: Record<TimelineKind, number> = { now: 0, event: 1, ritual: 2, done: 3, note: 3, mood: 3, moved: 3, lights: 4, reminder: 1 };
   items.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock) || order[a.kind] - order[b.kind]);
   for (const item of items) item.past = item.kind !== 'now' && dayMinutes(item.time, clock) < nowMinutes;
 
@@ -89,11 +89,16 @@ export interface StoryGroup {
 const PART = (minutes: number): StoryGroup['name'] =>
   minutes >= 21 * 60 || minutes < 4 * 60 ? 'Night' : minutes >= 17 * 60 ? 'Evening' : minutes >= 12 * 60 ? 'Afternoon' : 'Morning';
 
-export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, options: { today: boolean; closed?: boolean }) {
+/** `reminders`: today's reminder times not ticked yet (Routines), shown in Still to come (1.2.9). */
+export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, options: { today: boolean; closed?: boolean; reminders?: Array<{ time: string; text: string }> }) {
   const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowM = dayMinutes(nowTime, clock);
   const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
+  if (options.today && options.reminders?.length) {
+    for (const r of options.reminders) if (dayMinutes(r.time, clock) >= nowM) coming.push({ time: r.time, kind: 'reminder', text: r.text, past: false });
+    coming.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock));
+  }
   // Open tasks without a time: still to come, just not at an hour (report 28 Nov 22.51). Priorities first, by rank.
   const anytime = options.today && doc
     ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry)

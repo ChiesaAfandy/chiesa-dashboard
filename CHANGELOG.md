@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.9 · 30 Nov 2026 (the Journal pages work together)
+- **The panels on Home match their full pages.** Month: Focus and Targets, "Lately on the month" (the last days you put lines on the month), the month's tasks and the add line; no calendar grid, Coming up or old intention. Future: the next three months with targets, waiting lines and dated days, and the month buttons. Someday: ideas by tag with Plan it… and Picked lately. Routines: today's chips first, then the reminders and habits with Edit and Pause. The explanation lines are gone.
+- **The Day panel has the Reminders and Habits strip** too, so you can tick vitamins from Home. The old routine ticks at the bottom of the Day page are gone (the strip replaces them).
+- **Reminders are on the Timeline:** today's reminder times still to tick are in Still to come, on the Day page's schedule and in the Rest of today widget ("8.00 PM · Vitamins · reminder").
+- **Move to… from a day** now offers **This month** (the month's list, no day yet: the method's daily migration) and the next three months (the Future log), besides the next days and Someday.
+- **Widgets:** the Timeline page's widget is **Today's routines** (the same chips as the Day strip); the Someday widget's "plan it" link is a **Plan it…** button.
+
 ## 1.2.8 · 29 Nov 2026 (Routines: daily reminders and habits)
 - **Two kinds, as in your notebook.** **Daily reminders** are the small things you forget (vitamins 3× a day, watering the plants, 5-minute cleaning): a nudge at each time (the clock's next-up chip and a notification), a tick on the Day page, nothing tracked. **Habits** are what you build (workout, reading, drawing): tracked on the month, and a missed planned day gets a replacement.
 - **Routines page:** Daily reminders, Habits and Resting, each with its rhythm, a reminder's times (dots fill when ticked today), a habit's week ("3 of 4 · on track", "missed Fri 27 Nov"), and visible **Edit** and **Pause** (**Start again** when resting). The add line picks **Reminder** or **Habit**, the rhythm, and a reminder's times. A 4th habit asks which one should rest (the method's three at a time); **Add anyway** is always there.

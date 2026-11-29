@@ -32,6 +32,7 @@
         {#if detail && item.entry?.mark === 'task'}<span class="len">task</span>{/if}
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">evening ritual</span>{/if}
+        {#if item.kind === 'reminder'}<span class="aside">reminder</span>{/if}
         {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
       {/if}
     </li>

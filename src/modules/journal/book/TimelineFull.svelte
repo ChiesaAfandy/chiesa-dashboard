@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { openReminderTimes } from '../lists';
   // Timeline · Full page (option A, tried 28 Nov; reports 22.23, 22.25, 22.51). The same story as the
   // Timeline panel, with more detail, and the open tasks beside it:
   //   left   Still to come at the real time (ranges, how long, the lines under them), now, and the day
@@ -24,7 +25,7 @@
   const isToday = $derived(date === ctx.today);
   $effect(() => void ctx.ensureDay(date));
   const doc = $derived(ctx.day(date));
-  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: isToday, closed: doc ? isClosed(doc) : false }));
+  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: isToday, closed: doc ? isClosed(doc) : false, reminders: openReminderTimes(ctx.page('routines'), doc, ctx.today) }));
   const next = $derived(story.coming.find((i) => i.soon));
   const slots = $derived(doc ? top3Slots(doc) : []);
   /** Today: the open tasks without a time. Another day: what was left open that day. */
@@ -53,6 +54,7 @@
     const index = slots.findIndex(({ entry }) => entry.id === id);
     return index < 0 ? undefined : index + 1;
   };
+  $effect(() => void ctx.ensurePage('routines'));
 </script>
 
 <div class="book-page">

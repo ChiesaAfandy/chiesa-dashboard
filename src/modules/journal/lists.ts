@@ -4,7 +4,7 @@ import { TICKS } from './commands/routine';
 import { top3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
 import { ALSO, IDEAS, PAUSED, REMINDERS, ROUTINES, TARGETS } from '../../core/places';
-import type { TickState } from './rules/routines';
+import { isDue, slotId, splitRhythm, type TickState } from './rules/routines';
 import type { Entry } from '../../core/model';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);
@@ -64,3 +64,14 @@ export function tickState(day: Doc | undefined, id: string): TickState {
 }
 /** The reminders (Routines.md "## Reminders"). */
 export const reminders = (doc?: Doc) => (doc ? top(sectionEntries(doc, REMINDERS)).map(({ entry }) => entry) : []);
+
+/** Today's reminder times not ticked yet, for the Timeline's Still to come (1.2.9). */
+export function openReminderTimes(list: Doc | undefined, day: Doc | undefined, date: string): Array<{ time: string; text: string }> {
+  const out: Array<{ time: string; text: string }> = [];
+  for (const r of reminders(list)) {
+    const { rhythm, times } = splitRhythm(r.rhythm);
+    if (!r.id || !isDue(rhythm, date, () => false)) continue;
+    for (const t of times) if (!tickedIn(day, slotId(r.id, t))) out.push({ time: t, text: r.text });
+  }
+  return out;
+}

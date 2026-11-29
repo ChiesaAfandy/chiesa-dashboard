@@ -10,11 +10,9 @@
   import { monthPlace } from '../../../core/places';
   import { dateOf, isoDate, monthName, nextMonth } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
-  import JournalRow from '../parts/JournalRow.svelte';
-  import OpenLine from '../parts/OpenLine.svelte';
+  import FutureMonth from '../parts/FutureMonth.svelte';
   import Icon from '../../../ui/Icon.svelte';
-  import Mark from '../../../ui/Mark.svelte';
-  import Tag from '../../../ui/Tag.svelte';
+  import OpenLine from '../parts/OpenLine.svelte';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
   import { futureMonth, futureMonths, monthAlso, monthTargets, monthTop3 } from '../lists';
 
@@ -52,21 +50,14 @@
       .then((items) => (dated = items.filter((i) => i.date > ctx.today && (i.kind === 'event' || i.kind === 'task'))));
   });
 
-  let editing = $state<string | null>(null);
   let picked = $state<string | undefined>();
   const ahead = $derived([...shown, ...further].filter((m) => m > thisMonth));
   const chosen = $derived(picked && ahead.includes(picked) ? picked : ahead[0]);
-  let writing = $state<{ month: string; text: string } | null>(null);
-  function addTarget() {
-    if (writing?.text.trim()) void ctx.run('month.target', { month: writing.month, text: writing.text });
-    writing = null;
-  }
   const stats = $derived.by(() => {
     let targets = 0, plans = 0;
     for (const m of ahead) { targets += monthTargets(ctx.page(monthPlace(m))).length; plans += futureMonth(doc, m).length; }
     return `${targets} ${targets === 1 ? 'target' : 'targets'} ahead · ${plans} ${plans === 1 ? 'plan' : 'plans'} · ${dated.length} on a day`;
   });
-  const dayLabel = (d: string) => `${Number(d.slice(8))} ${dateOf(d).toLocaleDateString('en-GB', { weekday: 'short' })}`;
 </script>
 
 {#snippet started(month: string)}
@@ -84,44 +75,7 @@
   </div>
 {/snippet}
 
-{#snippet ahead1(month: string)}
-  {@const targets = monthTargets(ctx.page(monthPlace(month)))}
-  {@const lines = futureMonth(doc, month)}
-  {@const days = dated.filter((item) => item.date.startsWith(month))}
-  <h3 class="label">{monthName(month, ctx.today)}</h3>
-  {#if targets.length}
-    <p class="sub">Target{targets.length > 1 ? 's' : ''}</p>
-    {#each targets as { entry } (entry.id)}
-      <JournalRow {entry} date={monthPlace(month)} {ctx} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
-    {/each}
-  {/if}
-  {#if writing?.month === month}
-    <div class="write">
-      <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={writing.text} placeholder="a milestone for {monthName(month, ctx.today).split(' ')[0]}…" autofocus
-        onkeydown={(e) => { if (e.key === 'Enter') addTarget(); if (e.key === 'Escape') writing = null; }} />
-      <button class="key main" onclick={addTarget}>Add</button>
-    </div>
-  {:else}
-    <button class="key add" onclick={() => (writing = { month, text: '' })}><Icon name="plus" size={12} weight="bold" />Add a target</button>
-  {/if}
-  {#each lines as { entry } (entry.id)}
-    <JournalRow {entry} date="future" {ctx} editing={editing === entry.id} onedit={(on) => (editing = on ? entry.id! : null)} />
-  {/each}
-  {#if days.length}
-    <ol class="dated">
-      {#each days as item (item.date + item.title + (item.id ?? ''))}
-        <li>
-          <span class="time">{dayLabel(item.date)}</span>
-          <span class="glyph"><Mark mark={item.kind === 'task' ? 'task' : 'event'} size={12} /></span>
-          <button class="text" onclick={() => ctx.openFull('day', item.date)}>{item.title}</button>
-          {#if item.tag && item.tag !== 'me'}<Tag tag={item.tag} faint />{/if}
-        </li>
-      {/each}
-    </ol>
-  {/if}
-  {#if !targets.length && !lines.length && !days.length && writing?.month !== month}<p class="nothing">Nothing planned yet.</p>{/if}
-{/snippet}
+{#snippet ahead1(month: string)}<FutureMonth {ctx} {month} {dated} />{/snippet}
 
 {#snippet quarter(months: string[])}
   <div class="qhead"><b>{qName(months[0])}</b><span>{short(months[0])} – {short(months[2])}</span></div>
@@ -163,26 +117,12 @@
   .qhead { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
   .qhead b { font: 400 22px var(--font-title); color: var(--ink-primary); }
   .qhead span { font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .label { margin: 14px 0 4px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
-  .sub { margin: 2px 0 0; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .past { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 4px 8px 4px 0; border-radius: var(--radius-row); }
   .past.now { background: var(--accent-sky-soft); }
   .past .time { width: 62px; flex: none; text-align: right; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .past.now .time, .past.now b { color: var(--accent-sky-deep); }
   .past .what { flex: 1; min-width: 0; font: 500 14px/1.3 var(--font-text); color: var(--ink-secondary); }
   .go { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .key { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
-  .key.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
-  .key.add { justify-self: start; margin: 2px 0 4px; border-style: dashed; border-color: var(--accent-sky); color: var(--accent-sky-deep); }
-  .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-  .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--accent-sky); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }
-  .dated { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-  .dated li { display: flex; align-items: flex-start; gap: 12px; min-height: 28px; padding: 4px 8px 4px 0; font: 500 15px/1.3 var(--font-text); }
-  .dated .time { width: 62px; flex: none; padding-top: 2px; text-align: right; font: 600 12px var(--font-text); color: var(--ink-placeholder); white-space: nowrap; }
-  .dated .glyph { width: 12px; flex: none; padding-top: 2px; display: grid; place-items: center; color: var(--ink-placeholder); }
-  .dated .text { flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink-secondary); }
-  .dated .text:hover { color: var(--accent-sky-deep); }
-  .nothing { margin: 2px 0 4px 74px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
   .pills button { height: 26px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 13px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .pills button.on { color: var(--ink-on-fill); background: var(--accent-sky); border-color: var(--accent-sky); }
