@@ -20,7 +20,7 @@
   import MarkIcon from '../../ui/Mark.svelte';
   import BookHead from './parts/BookHead.svelte';
   import { previousMonth, type CarryChoice, type FutureChoice, type TargetChoice } from './commands/month';
-  import { futureMonth, monthAlso, monthTargets, monthTop3, routines } from './lists';
+  import { futureMonth, monthAlso, monthTargets, monthTop3, routines, somedaySince, staleIdeas } from './lists';
   import { monthSide } from './monthSide.svelte';
 
   let { ctx, date }: RitualProps = $props();
@@ -31,6 +31,7 @@
     void ctx.ensurePage(monthPlace(month));
     void ctx.ensurePage('future');
     void ctx.ensurePage('routines');
+    void ctx.ensurePage('someday');
   });
   onDestroy(() => (monthSide.summary = null));
 
@@ -43,6 +44,7 @@
   const openTargets = $derived(lastTargets.filter((e) => e.state === 'open'));
   const coming = $derived(futureMonth(ctx.page('future'), month).map((e) => e.entry).filter((e) => e.mark !== 'task' || e.state === 'open'));
   const already = $derived(monthTargets(doc).map((e) => e.entry).filter((e) => e.state === 'open'));
+  const stale = $derived(staleIdeas(ctx.page('someday'), ctx.today));
   const running = $derived(routines(ctx.page('routines')).filter((r) => r.id));
   const intentions = $derived(ctx.prefs.shared.intentions);
   const laterMonths = $derived.by(() => {
@@ -55,6 +57,9 @@
   let carry = $state<Record<string, CarryChoice>>({});
   let future = $state<Record<string, FutureChoice>>({});
   let pause = $state<string[]>([]);
+  let ideas = $state<Record<string, 'keep' | 'plan' | 'letgo'>>({});
+  const sd = (e: Entry) => ideas[e.id!] ?? 'keep';
+  const waited = (e: Entry) => { const f = somedaySince(e)!; const [y, m] = ctx.today.split('-').map(Number); return (y - Number(f.slice(0, 4))) * 12 + m - Number(f.slice(5, 7)); };
   let focus = $state<string | null>(null);
   let newTargets = $state<string[]>([]);
   let writing = $state('');
@@ -71,12 +76,12 @@
   const summary = $derived({
     month, last,
     targets: { reached: openTargets.filter((e) => t(e) === 'reached').length, carried: openTargets.filter((e) => t(e) === 'carry').length, dropped: openTargets.filter((e) => t(e) === 'drop').length },
-    toMonth: [...lastOpen.filter((e) => c(e) === 'carry').map((e) => e.text), ...coming.filter((e) => f(e) === 'month').map((e) => e.text)],
+    toMonth: [...lastOpen.filter((e) => c(e) === 'carry').map((e) => e.text), ...coming.filter((e) => f(e) === 'month').map((e) => e.text), ...stale.filter((e) => sd(e) === 'plan').map((e) => e.text)],
     later: [
       ...lastOpen.filter((e) => isMonth(c(e)) || c(e) === 'someday').map((e) => ({ text: e.text, where: c(e) === 'someday' ? 'Someday' : word(c(e)) })),
       ...coming.filter((e) => f(e) === 'next').map((e) => ({ text: e.text, where: word(nextMonth(`${month}-01`)) })),
     ],
-    dropped: lastOpen.filter((e) => c(e) === 'drop').map((e) => e.text),
+    dropped: [...lastOpen.filter((e) => c(e) === 'drop').map((e) => e.text), ...stale.filter((e) => sd(e) === 'letgo').map((e) => e.text)],
     days: coming.filter((e) => isDay(f(e))).map((e) => ({ text: e.text, date: f(e) })),
     focus: chosenFocus,
     newTargets: newTargets.length + coming.filter((e) => f(e) === 'target').length + openTargets.filter((e) => t(e) === 'carry').length + already.length,
@@ -101,6 +106,7 @@
       targets: Object.fromEntries(openTargets.map((e) => [e.id!, t(e)])),
       carry: Object.fromEntries(lastOpen.map((e) => [e.id!, c(e)])),
       future: Object.fromEntries(coming.map((e) => [e.id!, f(e)])),
+      someday: Object.fromEntries(stale.map((e) => [e.id!, sd(e)])),
       pause,
       focus: chosenFocus,
       newTargets,
@@ -153,6 +159,20 @@
       {:else}
         <p class="none">Nothing left open in {word(last)}.</p>
       {/each}
+
+      {#if stale.length}
+        <h3><b>2b</b> Still wanted? <span>Someday ideas waiting 3+ months</span></h3>
+        {#each stale as entry (entry.id)}
+          <div class="open">
+            <p class="line"><span class="mk task"></span><span class="tw"><span class="t">{entry.text}</span><span class="moved">waiting {waited(entry)} months</span></span></p>
+            <div class="seg" role="radiogroup" aria-label="Is {entry.text} still wanted">
+              {#each [['keep', 'Keep'], ['plan', `Plan for ${word(month)}`], ['letgo', 'Let go']] as [key, label] (key)}
+                <button role="radio" aria-checked={sd(entry) === key} class:on={sd(entry) === key} onclick={() => (ideas[entry.id!] = key as 'keep' | 'plan' | 'letgo')}>{label}</button>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      {/if}
     </div>
   </div>
 

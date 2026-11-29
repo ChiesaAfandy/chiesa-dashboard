@@ -4,6 +4,7 @@ import { TICKS } from './commands/routine';
 import { top3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
 import { ALSO, IDEAS, PAUSED, ROUTINES, TARGETS } from '../../core/places';
+import type { Entry } from '../../core/model';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);
 
@@ -19,13 +20,31 @@ export const futureMonth = (doc: Doc | undefined, month: string) => (doc ? top(s
 /** Months that have a heading in the Future log, including past ones left behind. */
 export const futureMonths = (doc?: Doc) => (doc ? headings(doc).filter((h) => /^\d{4}-\d{2}$/.test(h)) : []);
 
-/** Someday: ideas still waiting, and the ones planned lately (newest first). */
-export function someday(doc?: Doc): { ideas: EntryAt[]; picked: EntryAt[] } {
+/** Someday: ideas still waiting, the ones planned lately (newest first), and the ones let go this year. */
+export function someday(doc?: Doc, today?: string): { ideas: EntryAt[]; picked: EntryAt[]; letGo: EntryAt[]; picks: number } {
   const all = doc ? top(sectionEntries(doc, IDEAS)) : [];
+  const yearAgo = today ? `${Number(today.slice(0, 4)) - 1}${today.slice(4)}` : '';
+  const picked = all.filter(({ entry }) => entry.state === 'scheduled' || entry.state === 'moved');
   return {
-    ideas: all.filter(({ entry }) => entry.state !== 'scheduled' && entry.state !== 'moved'),
-    picked: all.filter(({ entry }) => entry.state === 'scheduled' || entry.state === 'moved').reverse().slice(0, 6),
+    ideas: all.filter(({ entry }) => entry.state === 'open' || entry.state === 'done'),
+    picked: [...picked].reverse().slice(0, 6),
+    letGo: all.filter(({ entry }) => entry.state === 'cancelled' && (!entry.archivedAt || entry.archivedAt >= yearAgo)).sort((a, b) => (b.entry.archivedAt ?? '').localeCompare(a.entry.archivedAt ?? '')),
+    picks: picked.length,
   };
+}
+
+/** The day an idea was written or came to Someday ("from:[[2026-11-21]]"), if known. */
+export const somedaySince = (e: Entry) => (e.from && /^\d{4}-\d{2}-\d{2}$/.test(e.from) ? e.from : undefined);
+
+/** Ideas waiting 3 months or more (Start the month's "Still wanted?", R9 §10), oldest first. */
+export function staleIdeas(doc: Doc | undefined, today: string, limit = 5): Entry[] {
+  const [y, m, d] = today.split('-').map(Number);
+  const cut = new Date(y, m - 4, d, 12);
+  const before = `${cut.getFullYear()}-${String(cut.getMonth() + 1).padStart(2, '0')}-${String(cut.getDate()).padStart(2, '0')}`;
+  return someday(doc).ideas.map(({ entry }) => entry)
+    .filter((e) => e.state === 'open' && somedaySince(e) && somedaySince(e)! <= before)
+    .sort((a, b) => somedaySince(a)!.localeCompare(somedaySince(b)!))
+    .slice(0, limit);
 }
 
 export const routines = (doc?: Doc) => (doc ? sectionEntries(doc, ROUTINES).map((e) => e.entry) : []);

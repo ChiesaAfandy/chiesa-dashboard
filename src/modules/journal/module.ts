@@ -17,6 +17,7 @@ import { dayCommands } from './commands/day';
 import { focusCommands } from './commands/focus';
 import { monthCommands } from './commands/month';
 import { routineCommands } from './commands/routine';
+import { somedayCommands } from './commands/someday';
 import { top3Commands } from './commands/top3';
 import { refreshEvening } from './evening.svelte';
 import { journalNext } from './home/next';
@@ -58,7 +59,7 @@ export default defineModule({
   folder: 'Journal',
   owns: ['Days'],
   setup(api) {
-    [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands].forEach((c) => api.commands.add(c));
+    [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...somedayCommands].forEach((c) => api.commands.add(c));
 
     api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel, full: TimelineFull, widget: RoutinesWidget });
     api.pages.add({

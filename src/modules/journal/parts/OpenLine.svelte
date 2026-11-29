@@ -25,6 +25,7 @@
     marks = ['task', 'event', 'note', 'mood'],
     months = false,
     noDates = false,
+    bare = false,
     target,
     placeholder = 'write the next line…',
     autofocus = false,
@@ -42,6 +43,8 @@
     months?: boolean;
     /** Ignore day words (Someday, Routines); also hides the calendar diamond. */
     noDates?: boolean;
+    /** Only the words and the tag (Someday: an idea has no kind to pick and no time). */
+    bare?: boolean;
     /** The page's own pick, shown as the chip while nothing typed overrides it. */
     target?: string;
     placeholder?: string;
@@ -120,6 +123,7 @@
 </script>
 
 <div class="line">
+  {#if !bare}
   <span class="kind-wrap">
     <button class="kind" class:on={choosing === 'mark'} disabled={marks.length < 2} title="Kind of line · Tab" aria-haspopup="menu"
       onclick={() => (choosing = choosing === 'mark' ? null : 'mark')}>
@@ -135,6 +139,7 @@
       </Popover>
     {/if}
   </span>
+  {/if}
   <input class="body-m" bind:this={field} {placeholder} bind:value={text} {onkeydown} oninput={() => (ignoreDate = false)} use:focus />
   {#if typedTime}<span class="chip"><Icon name="clock" size={11} weight="bold" /> {typedTime}</span>{/if}
   {#if typed}
@@ -155,7 +160,7 @@
       {/if}
     </span>
   {/if}
-  {#if !noDates || canTime}
+  {#if !bare && (!noDates || canTime)}
     <span class="pop-wrap">
       <button class="when-key" class:on={choosing === 'when' || pickedDay || pickedTime} title="When: a day and a time" aria-label="Pick a day and a time" onclick={() => (choosing = choosing === 'when' ? null : 'when')}>
         <Icon name="calendar-dots" size={15} weight="bold" />When

@@ -7,6 +7,9 @@ import { moveCommands } from '../src/core/commands/move';
 import { createRegistry } from '../src/core/commands/registry';
 import { routineCommands } from '../src/modules/journal/commands/routine';
 import { top3Commands } from '../src/modules/journal/commands/top3';
+import { somedayCommands } from '../src/modules/journal/commands/someday';
+import { staleIdeas } from '../src/modules/journal/lists';
+import { parseDoc } from '../src/core/format/doc';
 import { dayFileSource, loggedDays } from '../src/core/dates';
 import { findMonth } from '../src/core/format/dates';
 import { dayPath } from '../src/core/format/day';
@@ -23,7 +26,7 @@ const ROUTINES = 'Journal/Routines.md';
 function setup(files: Record<string, string> = {}, today = TODAY) {
   const storage = memoryStorage(files);
   const registry = createRegistry({ files: storage, now: () => new Date(`${today}T18:45:00`), today: () => today, changed: () => {} });
-  [...entryCommands, ...moveCommands, ...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands].forEach((c) => registry.add(c));
+  [...entryCommands, ...moveCommands, ...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...somedayCommands].forEach((c) => registry.add(c));
   const read = (path: string) => storage.files.get(path) ?? '';
   return { storage, registry, read };
 }
@@ -264,6 +267,31 @@ describe('Start the month (1.2.6)', () => {
     await registry.run('month.target', { month: '2027-01', text: 'Finish the N5 vocabulary' });
     await registry.run('month.focus', { month: '2027-01', text: 'Be curious' });
     expect(read('Journal/Months/2027-01.md')).toMatch(/focus: Be curious[\s\S]*## Targets\n- \[ \] Finish the N5 vocabulary #me \^\w+/);
+  });
+});
+
+describe('Someday (1.2.7)', () => {
+  it('an idea remembers the day it was written or came from; let go keeps it with the day; bring back', async () => {
+    const { registry, read } = setup({ [dayPath('2026-11-21')]: '## Log\n- [ ] Portfolio refresh #fx ^p0rtf1\n' }, '2026-11-29');
+    await registry.run('entry.add', { date: 'someday', mark: 'task', text: 'Try a local model' });
+    await registry.run('entry.move', { date: '2026-11-21', id: 'p0rtf1', to: 'someday' });
+    const text = read(SOMEDAY);
+    expect(text).toMatch(/- \[ \] Try a local model #me from:\[\[2026-11-29\]\] \^\w+/);
+    expect(text).toContain(`- [ ] Portfolio refresh #fx moved:1 from:[[2026-11-21]] ^p0rtf1`);
+    await registry.run('someday.letGo', { id: 'p0rtf1' });
+    expect(read(SOMEDAY)).toMatch(/- \[-\] Portfolio refresh #fx moved:1 from:\[\[\S+\]\] archived:2026-11-29T\S+ \^p0rtf1/);
+    await registry.run('someday.bringBack', { id: 'p0rtf1' });
+    expect(read(SOMEDAY)).toContain('- [ ] Portfolio refresh #fx moved:1 from:[[2026-11-29]] ^p0rtf1');
+  });
+  it('"Still wanted?" in Start the month: ideas waiting 3+ months, oldest first; keep · plan · let go', async () => {
+    const files = { [SOMEDAY]: '# Someday\n\n## Ideas\n- [ ] Old one #me from:[[2026-07-02]] ^0ld001\n- [ ] Older #me from:[[2026-05-01]] ^0ld002\n- [ ] Plan me #me from:[[2026-08-01]] ^0ld003\n- [ ] New #me from:[[2026-11-01]] ^n3w001\n- [ ] No day #me ^n0day1\n' };
+    expect(staleIdeas(parseDoc(files[SOMEDAY]), '2026-11-29').map((e) => e.text)).toEqual(['Older', 'Old one', 'Plan me']);
+    const { registry, read } = setup(files, '2026-11-29');
+    await registry.run('month.start', { month: '2026-12', carry: {}, future: {}, pause: [], someday: { '0ld001': 'keep', '0ld002': 'letgo', '0ld003': 'plan' } });
+    const text = read(SOMEDAY);
+    expect(text).toContain('- [ ] Old one #me from:[[2026-11-29]] ^0ld001');
+    expect(text).toMatch(/- \[-\] Older #me from:\[\[2026-05-01\]\] archived:\S+ \^0ld002/);
+    expect(read('Journal/Months/2026-12.md')).toContain('- [ ] Plan me #me moved:1 ^0ld003');
   });
 });
 

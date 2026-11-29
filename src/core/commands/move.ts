@@ -55,7 +55,10 @@ export async function moveLine(files: Storage, from: Place, id: string, to: stri
         takeEntry(doc, id);
         return;
       }
-      moving.copy = { ...entry, top: undefined, indent: 0, state: 'open', link: undefined, loggedAt: undefined, moved: (entry.moved ?? 0) + 1 };
+      // Into Someday it remembers the day it came from ("from Fri 21 Nov", waiting since); out of
+      // Someday that is dropped again (1.2.7).
+      const since = to === 'someday' ? (kindOf(from) === 'day' ? from : today) : undefined;
+      moving.copy = { ...entry, top: undefined, indent: 0, state: 'open', link: undefined, loggedAt: undefined, from: since, moved: (entry.moved ?? 0) + 1 };
       updateEntry(doc, id, (original) => {
         original.state = isDay(to) ? 'moved' : 'scheduled';
         original.link = to === 'someday' ? 'Someday' : to;

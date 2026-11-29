@@ -190,6 +190,8 @@ const add: Command<AddParams> = {
     // Notes and moods remember when they were written (the Timeline needs it), but only on
     // today's page: a line written now into an old day has no time of its own (report 26 Nov).
     if ((entry.mark === 'note' || entry.mark === 'mood') && target.place === today) entry.loggedAt = fileTime(ctx.now());
+    // Someday remembers the day an idea was written, so "waiting 3 months" can be seen (1.2.7).
+    if (kindOf(target.place) === 'someday') entry.from = today;
 
     const undo = await tracked(ctx, async (files) => {
       await editPlace(files, target.place, (doc) => putInSection(doc, target.section, [entryLine(entry)]));

@@ -10,6 +10,7 @@
   import { hasTop3, kindOf, monthPlace, type Place } from '../../../core/places';
   import { offerMenu, type ContextItem, type Offered } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
+  import { shortDate } from '../../../core/rules/time';
   import ActionDiamond from './ActionDiamond.svelte';
   import { focusedLabel, focusedUnder } from './focused';
   import MovePicker from './MovePicker.svelte';
@@ -58,6 +59,9 @@
   const wasMoved = $derived(entry.mark === 'task' && (entry.state === 'moved' || entry.state === 'scheduled') && !!entry.link);
   const unmove = () => void ctx.run('entry.unmove', at);
   const top3Here = $derived(hasTop3(date));
+  /** On Someday, cancelling an idea is "Let go" (R9 §10): it stays in the file with the day. */
+  const letGoHere = $derived(kindOf(date) === 'someday' && entry.state === 'open');
+  const cancel = () => void (letGoHere ? ctx.run('someday.letGo', { id: entry.id }) : entry.state === 'cancelled' && kindOf(date) === 'someday' ? ctx.run('someday.bringBack', { id: entry.id }) : ctx.run('entry.cancel', at));
   const canCancel = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'cancelled'));
 
   function toTop3() {
@@ -70,12 +74,21 @@
   const canNest = $derived(entry.mark === 'note' || entry.mark === 'mood');
   const selected = $derived(!!entry.id && selection.id === entry.id);
   /** Tasks and events can have a day and a time (R-visible: the When button, report 28 Nov 00.37). */
-  const canWhen = $derived((entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done')) || entry.mark === 'event');
+  // Someday has no time and no kinds: an idea is planned with Plan it… (R9 §10).
+  const canWhen = $derived(kindOf(date) !== 'someday' && ((entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done')) || entry.mark === 'event'));
   const isDay = $derived(kindOf(date) === 'day');
   /** "On the month" (R9 §8): any line of a day can go on the month's timeline. */
   const monthOf = $derived(isDay ? monthPlace(date.slice(0, 7)) : '');
   $effect(() => { if (monthOf) void ctx.ensurePage(monthOf); });
   const onMonth = $derived(!!monthOf && isPicked(ctx.page(monthOf), date, entry.id));
+  /** Someday: since when it has waited ("since 21 Nov"), or how long once it's 3 months or more. */
+  const since = $derived.by(() => {
+    if (kindOf(date) !== 'someday' || entry.state !== 'open' || !entry.from || !/^\d{4}-\d{2}-\d{2}$/.test(entry.from)) return null;
+    const [y, m] = ctx.today.split('-').map(Number);
+    const [fy, fm, fd] = entry.from.split('-').map(Number);
+    const months = (y - fy) * 12 + (m - fm) - (Number(ctx.today.slice(8)) < fd ? 1 : 0);
+    return months >= 3 ? { text: `waiting ${months} months`, long: true } : { text: `since ${shortDate(entry.from)}`, long: false };
+  });
   const toMonth = () => void ctx.run('month.pick', { date, id: entry.id, on: !onMonth });
   const whenLabel = $derived(entry.time ? (entry.endTime ? `${showTime(entry.time)}–${showTime(entry.endTime)}` : showTime(entry.time)) : 'When');
   /** -1 = the usual reminder (events), 0 = none. */
@@ -114,7 +127,7 @@
       // Change what the line is (report 26 Nov).
       ...KINDS.filter(([k]) => k !== entry.mark).map(([k, name]): ContextItem => ({ icon: 'swap', label: `Make it ${k === 'event' ? 'an' : 'a'} ${name.toLowerCase()}`, run: () => void ctx.run('entry.setMark', { ...at, mark: k }) })),
       'line',
-      canCancel && { icon: 'x', label: entry.state === 'cancelled' ? 'Bring back' : 'Cancel', run: () => void ctx.run('entry.cancel', at) },
+      canCancel && { icon: 'x', label: entry.state === 'cancelled' ? 'Bring back' : letGoHere ? 'Let go' : 'Cancel', run: cancel },
       { icon: 'archive', label: 'Archive', run: () => void ctx.run('entry.archive', at) },
     ];
     offerMenu(items.filter((i): i is Offered => !!i));
@@ -218,7 +231,8 @@
     <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
       {#snippet actions()}
         {#if onMonth}<span class="onmonth label-s">On the month</span>{/if}
-        {#if planLink && openTask}<button class="plan label-s" tabindex="-1" onclick={(e) => { e.stopPropagation(); pop = 'move'; }}>plan it</button>{/if}
+        {#if since}<span class="since label-s" class:long={since.long}>{since.text}</span>{/if}
+        {#if planLink && openTask}<button class="plan label-s" tabindex="-1" onclick={(e) => { e.stopPropagation(); pop = 'move'; }}>Plan it…</button>{/if}
       {/snippet}
     </Row>
     {#if selected && entry.mark !== 'focus'}
@@ -235,7 +249,7 @@
           <button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="Another day or month instead (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />Change date…</button>
         {/if}
         {#if canWhen}<button class="word label-s" class:on={pop === 'when' || !!entry.time} tabindex="-1" title="The day and time" onclick={() => (pop = 'when')}><Icon name="calendar-dots" size={13} weight="bold" />{whenLabel}</button>{/if}
-        <button class="word label-s" class:on={pop === 'kind'} tabindex="-1" title="What the line is" onclick={() => (pop = 'kind')}><span class="glyph"><MarkIcon mark={entry.mark} size={11} /></span>{KIND_NAMES[entry.mark]}<Icon name="caret-down" size={10} weight="bold" /></button>
+        {#if kindOf(date) !== 'someday'}<button class="word label-s" class:on={pop === 'kind'} tabindex="-1" title="What the line is" onclick={() => (pop = 'kind')}><span class="glyph"><MarkIcon mark={entry.mark} size={11} /></span>{KIND_NAMES[entry.mark]}<Icon name="caret-down" size={10} weight="bold" /></button>{/if}
         {#if canMove}<button class="word label-s" class:on={pop === 'move'} tabindex="-1" title="{kindOf(date) === 'someday' ? 'Plan it' : 'Move to another day'} (M)" onclick={() => (pop = 'move')}><Icon name="arrow-right" size={13} weight="bold" />{kindOf(date) === 'someday' ? 'Plan it' : 'Move to…'}</button>{/if}
         {#if isDay}<button class="word label-s" class:on={onMonth} aria-pressed={onMonth} tabindex="-1" title={onMonth ? "Take it off the month's timeline" : "Put it on the month's timeline"} onclick={toMonth}><Icon name="calendar-blank" size={13} weight="bold" />{onMonth ? 'On the month' : 'To the month'}</button>{/if}
         <span class="break"></span>
@@ -246,7 +260,7 @@
           {:else}<ActionDiamond icon="text-outdent" title="Bring it out (Alt+←)" label="Outdent" onclick={() => nest(-1)} />{/if}
         {/if}
         {#if canTag}<ActionDiamond icon="hash" title="Tag (#)" label="Tag" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
-        {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} label={entry.state === 'cancelled' ? 'Back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
+        {#if canCancel}<ActionDiamond icon="x" title={entry.state === 'cancelled' ? 'Bring back' : letGoHere ? 'Let it go (kept for a year under Let go)' : 'Cancel'} label={entry.state === 'cancelled' ? 'Back' : letGoHere ? 'Let go' : 'Cancel'} onclick={cancel} />{/if}
         <ActionDiamond icon="pencil-simple" title="Edit (E)" label="Edit" onclick={() => onedit(true)} />
       </div>
     {/if}
@@ -325,6 +339,8 @@
   .rank-key.current::before { background: var(--accent-sky); }
   .option:disabled { color: var(--ink-placeholder); cursor: default; background: none; }
   .option .glyph { display: grid; place-items: center; width: 16px; }
-  .plan { padding: 0 6px; border: none; background: none; cursor: pointer; color: var(--accent-sky-deep); font-weight: 600; }
-  .plan:hover { text-decoration: underline; }
+  .plan { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; color: var(--accent-sky-deep); font-weight: 700; white-space: nowrap; }
+  .plan:hover { border-color: var(--accent-sky); }
+  .since { flex: none; color: var(--ink-secondary); white-space: nowrap; }
+  .since.long { color: var(--accent-sky-deep); }
 </style>

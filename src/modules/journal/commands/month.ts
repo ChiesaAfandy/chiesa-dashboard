@@ -3,6 +3,7 @@
 // (the method: set the new month up at the end of the old one): then everything lands in the new
 // month as if it had started.
 //   1 Last month: its targets → reached · carry · drop; its open tasks → carry · a later month · Someday · drop
+//     Someday ideas waiting 3+ months ("Still wanted?") → keep · plan for the month · let go
 //   2 Future log: this month's items → this month · its target · a day · not yet (next month)
 //   3 This month: the focus (one of the intentions), new targets, routines to pause
 
@@ -30,6 +31,8 @@ export interface MonthStartParams {
   targets?: Record<string, TargetChoice>;
   /** This month's Future items, by id. */
   future: Record<string, FutureChoice>;
+  /** Someday ideas waiting 3+ months ("Still wanted?"): keep (rewritten, waits again) · plan (into the month) · letgo. */
+  someday?: Record<string, 'keep' | 'plan' | 'letgo'>;
   /** Routines to pause. */
   pause: string[];
   /** Routines whose rhythm changes: id → "daily", "4w", "mon,wed,fri"… */
@@ -91,6 +94,13 @@ const start: Command<MonthStartParams> = {
         } else {
           await moveLine(files, 'future', id, choice === 'month' ? month : choice === 'next' ? nextMonth(`${month}-01`) : choice, asOf);
         }
+      }
+      for (const [id, choice] of Object.entries(params.someday ?? {})) {
+        if (choice === 'plan') await moveLine(files, 'someday', id, month, asOf);
+        else await editPlace(files, 'someday', (doc) => updateEntry(doc, id, (e) => {
+          if (choice === 'keep') e.from = today;
+          else { e.state = 'cancelled'; e.archivedAt = `${isoDate(ctx.now())}T${fileTime(ctx.now())}`; }
+        }));
       }
       if (params.pause.length || Object.keys(params.rhythms ?? {}).length) {
         await editPlace(files, 'routines', (doc) => {

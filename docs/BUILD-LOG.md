@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 29 Nov · 1.2.7 (Someday; mock on Figma page 4 approved: 3 months, Let go kept a year)
+- `entry.add` into Someday sets `from` (today); `moveLine` into Someday sets `from` (the day it came from) and drops it on the way out; commands `someday.letGo` / `someday.bringBack`; `lists.someday` gains `letGo`, `picks`; `staleIdeas`; `month.start` takes `someday` (keep · plan · letgo). `SomedayFull` rewritten; OpenLine `bare`; JournalRow: "since / waiting n months", Plan it… button, no When/Kind on Someday, Let go.
+- Checked: `npm run check` (169 tests, two new Someday tests), flow audits 32/32 and 27/28 (the known one), a click-through (add an idea, Let go, Bring back), screenshots.
+
 ## 29 Nov · 1.2.6 (Future by quarter, Focus + Targets, Start the month; mocks on Figma page 4 approved)
 - places: `TARGETS`, month template `focus:` + `## Targets`; commands `month.target`, `month.focus`; `month.start` takes `targets`, `focus`, `newTargets`, carry to a later month, Future → target, and runs early (moves land as of the 1st). `FutureFull` rewritten (quarters); `parts/ThisMonth.svelte`, `parts/MonthKey.svelte`; `MonthStartBook.svelte` + `MonthStartSide.svelte` (+ `monthSide.svelte.ts`), the panel redirects; `ctx.intentionFor` prefers the month's focus.
 - Checked: `npm run check` (167 tests, two new Start-the-month tests incl. one Undo), flow audits 32/32 and 27/28 (the known one), a click-through (a target ahead on Future → focus and target on Month → Start December with Later…, Target and a new target → the November and December files), screenshots of Future, Month and the Start book.

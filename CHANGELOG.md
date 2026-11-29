@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.7 · 29 Nov 2026 (Someday: plans without a time yet)
+- **Someday, the far end of the Journal's time axis** (Timeline → Day → Month → Future → Someday). Collections (pages by subject) are for Notes later, not here.
+- **Left page:** your ideas by tag (Me first), each with a visible **Plan it…** button and **since 21 Nov**, or **waiting 3 months** once it's that old. The add line has only words and a tag (an idea has no time or kind). The line's bar has no When or Kind here, and Cancel is **Let go**.
+- **Right page:** **Picked lately** (where each idea went), **Let go** (this year, with **Bring back**), and **Someday in numbers**. The "How it works" text is gone.
+- **Start the month asks "Still wanted?"** of up to 5 ideas waiting 3 months or more: **Keep** (it waits 3 months again) · **Plan for December** · **Let go**. The method's filter: what isn't worth rewriting probably doesn't matter.
+- An idea remembers the day it was written or came from (`from:[[2026-11-21]]`); a let-go idea stays in the file, struck out with its day (`archived:…`).
+
 ## 1.2.6 · 29 Nov 2026 (Future by quarter, the month's Focus and Targets, Start the month as a book)
 - **Future, one quarter per page** (like Carroll's three months a page): today Q4 2026 on the left, Q1 2027 on the right; ‹ › a quarter at a time. A month that has started is one line (its targets, what got done, **Open ›** to its Month page). A month ahead shows its **targets**, the lines waiting for it, and what your days already hold in it (faint, date first, click to open the day). **Add a target** per month; the add line writes into the month picked with the month buttons. The explanation line under the title is gone.
 - **The Month page's "This month" box:** **Focus**, one of your intentions (Settings → Intentions), picked with a button, and **Targets**, the month's milestones as real lines with a tick (the method: the intention is the compass, the goals are landmarks). Home shows the month's focus two days in three. This replaces the Intention row.
