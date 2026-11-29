@@ -4,7 +4,7 @@
   //   Left   1 Last month in one look: the numbers, each open target (reached · carry · drop)
   //          2 Still open: each month task (December · a later month · Someday · drop)
   //   Right  3 The month from the Future log: on the month · its target · a day · not yet
-  //          4 The month: the focus (one of your intentions), its targets, routines to pause
+  //          4 The month: the focus (one of your intentions), its targets, each habit: Keep · Change… · Rest
   // Nothing is written until the purple diamond; one command, one Undo. Later goes back.
   import { onDestroy } from 'svelte';
   import type { RitualProps } from '../../core/modules';
@@ -19,6 +19,8 @@
   import Icon from '../../ui/Icon.svelte';
   import MarkIcon from '../../ui/Mark.svelte';
   import BookHead from './parts/BookHead.svelte';
+  import RhythmPicker from './parts/RhythmPicker.svelte';
+  import { parseRhythm, rhythmLabel } from './rules/routines';
   import { previousMonth, type CarryChoice, type FutureChoice, type TargetChoice } from './commands/month';
   import { futureMonth, monthAlso, monthTargets, monthTop3, routines, somedaySince, staleIdeas } from './lists';
   import { monthSide } from './monthSide.svelte';
@@ -57,6 +59,7 @@
   let carry = $state<Record<string, CarryChoice>>({});
   let future = $state<Record<string, FutureChoice>>({});
   let pause = $state<string[]>([]);
+  let rhythms = $state<Record<string, string>>({});
   let ideas = $state<Record<string, 'keep' | 'plan' | 'letgo'>>({});
   const sd = (e: Entry) => ideas[e.id!] ?? 'keep';
   const waited = (e: Entry) => { const f = somedaySince(e)!; const [y, m] = ctx.today.split('-').map(Number); return (y - Number(f.slice(0, 4))) * 12 + m - Number(f.slice(5, 7)); };
@@ -108,6 +111,7 @@
       future: Object.fromEntries(coming.map((e) => [e.id!, f(e)])),
       someday: Object.fromEntries(stale.map((e) => [e.id!, sd(e)])),
       pause,
+      rhythms: { ...rhythms },
       focus: chosenFocus,
       newTargets,
     });
@@ -229,16 +233,19 @@
       </div>
       {#if running.length}
         <div class="row top">
-          <span class="what">Routines</span>
+          <span class="what">Habits</span>
           <div class="tlist">
             {#each running as r (r.id)}
+              {@const mode = pause.includes(r.id!) ? 'rest' : rhythms[r.id!] !== undefined ? 'change' : 'keep'}
               <div class="open">
-                <p class="line small">{r.text}</p>
-                <div class="seg">
-                  <button class:on={!pause.includes(r.id!)} onclick={() => (pause = pause.filter((id) => id !== r.id))}>Keep</button>
-                  <button class:on={pause.includes(r.id!)} onclick={() => (pause = [...pause.filter((id) => id !== r.id), r.id!])}>Pause</button>
+                <p class="line small">{r.text}<span class="from">{rhythmLabel(parseRhythm(rhythms[r.id!] ?? r.rhythm))}</span></p>
+                <div class="seg" role="radiogroup" aria-label="{r.text} next month">
+                  <button role="radio" aria-checked={mode === 'keep'} class:on={mode === 'keep'} onclick={() => { pause = pause.filter((id) => id !== r.id); delete rhythms[r.id!]; }}>Keep</button>
+                  <button role="radio" aria-checked={mode === 'change'} class:on={mode === 'change'} onclick={() => { pause = pause.filter((id) => id !== r.id); rhythms[r.id!] = rhythms[r.id!] ?? r.rhythm ?? 'daily'; }}>Change…</button>
+                  <button role="radio" aria-checked={mode === 'rest'} class:on={mode === 'rest'} onclick={() => { delete rhythms[r.id!]; pause = [...pause.filter((id) => id !== r.id), r.id!]; }}>Rest</button>
                 </div>
               </div>
+              {#if mode === 'change'}<div class="picker"><RhythmPicker value={rhythms[r.id!]} onchange={(v) => (rhythms[r.id!] = v)} /></div>{/if}
             {/each}
           </div>
         </div>
@@ -292,6 +299,7 @@
   .tlist { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .tline { display: flex; align-items: center; gap: 12px; min-height: 30px; margin: 0; font: 500 15px var(--font-text); }
   .from { margin-left: auto; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .picker { margin: 0 0 6px; }
   .x { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: none; cursor: pointer; color: var(--ink-secondary); }
   .write { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
   .write input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 1px dashed var(--tone); border-radius: var(--radius-chip); background: var(--bg-surface); color: var(--ink-primary); font: 500 15px var(--font-text); }

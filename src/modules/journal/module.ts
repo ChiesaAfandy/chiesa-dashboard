@@ -28,6 +28,8 @@ import TimelineWidget from './widgets/TimelineWidget.svelte';
 import DockReminder from './home/DockReminder.svelte';
 import JournalPeek from './home/JournalPeek.svelte';
 import JournalSettings from './home/JournalSettings.svelte';
+import { reminders, tickedIn } from './lists';
+import { isDue, slotId, splitRhythm } from './rules/routines';
 import TodayCard from './home/TodayCard.svelte';
 import CatchUp from './CatchUp.svelte';
 import CloseDay from './CloseDay.svelte';
@@ -96,6 +98,18 @@ export default defineModule({
       const doc = ctx.day(ctx.today);
       if (ctx.today >= from && ctx.today <= to && !(doc && isClosed(doc))) {
         items.push({ date: ctx.today, time: ctx.clock.closeFrom.replace(':', '.'), title: 'Close the day', kind: 'info', module: 'journal', ritual: true });
+      }
+      // Today's reminders at their times, until ticked (R9 §11): the clock's next-up chip and a notification.
+      if (ctx.today >= from && ctx.today <= to) {
+        await ctx.ensurePage('routines');
+        for (const r of reminders(ctx.page('routines'))) {
+          const { rhythm, times } = splitRhythm(r.rhythm);
+          if (!r.id || !isDue(rhythm, ctx.today, () => false)) continue;
+          for (const time of times) {
+            const id = slotId(r.id, time);
+            if (!tickedIn(doc, id)) items.push({ date: ctx.today, time, title: r.text, kind: 'task', module: 'journal', remind: 1, id });
+          }
+        }
       }
       return items;
     });

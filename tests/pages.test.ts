@@ -8,7 +8,8 @@ import { createRegistry } from '../src/core/commands/registry';
 import { routineCommands } from '../src/modules/journal/commands/routine';
 import { top3Commands } from '../src/modules/journal/commands/top3';
 import { somedayCommands } from '../src/modules/journal/commands/someday';
-import { staleIdeas } from '../src/modules/journal/lists';
+import { staleIdeas, tickState } from '../src/modules/journal/lists';
+import { missedDays, slotId, splitRhythm } from '../src/modules/journal/rules/routines';
 import { parseDoc } from '../src/core/format/doc';
 import { dayFileSource, loggedDays } from '../src/core/dates';
 import { findMonth } from '../src/core/format/dates';
@@ -292,6 +293,37 @@ describe('Someday (1.2.7)', () => {
     expect(text).toContain('- [ ] Old one #me from:[[2026-11-29]] ^0ld001');
     expect(text).toMatch(/- \[-\] Older #me from:\[\[2026-05-01\]\] archived:\S+ \^0ld002/);
     expect(read('Journal/Months/2026-12.md')).toContain('- [ ] Plan me #me moved:1 ^0ld003');
+  });
+});
+
+describe('Reminders and habits (1.2.8)', () => {
+  it('a reminder carries its times after @; one tick per time; pausing and resuming keeps it a reminder', async () => {
+    expect(splitRhythm('daily@13.00,8.00')).toMatchObject({ base: 'daily', times: ['08.00', '13.00'], reminder: true });
+    expect(splitRhythm('3w')).toMatchObject({ base: '3w', times: [], reminder: false });
+    const { registry, read } = setup({}, '2026-11-29');
+    await registry.run('routine.add', { text: 'Vitamins', rhythm: 'daily', kind: 'reminder', times: ['20.00', '08.00', '13.00'] });
+    const id = /Vitamins rhythm:daily@08\.00,13\.00,20\.00 #me \^(r-[\w-]+)/.exec(read(ROUTINES))![1];
+    expect(read(ROUTINES)).toMatch(/## Reminders\n- Vitamins/);
+    await registry.run('routine.tick', { date: '2026-11-29', id: slotId(id, '13.00'), text: 'Vitamins 13.00' });
+    expect(read(dayPath('2026-11-29'))).toMatch(new RegExp(`- \\[x\\] Vitamins 13\\.00 (@\\S+ )?\\^${id}-1300`));
+    await registry.run('routine.pause', { id });
+    await registry.run('routine.pause', { id });
+    expect(read(ROUTINES)).toMatch(/## Reminders\n- Vitamins/);
+  });
+  it('a habit missed on a planned day: another day (planned there, ticked in place) or skip', async () => {
+    const { registry, read } = setup({ [ROUTINES]: '# Routines\n\n## Reminders\n\n## Routines\n- Workout rhythm:mon,wed,fri ^r-work-ab12\n\n## Paused\n' }, '2026-11-29');
+    const state = (d: string) => tickState(parseDoc(read(dayPath(d)) ?? ''), 'r-work-ab12');
+    expect(missedDays(parseRhythm('mon,wed,fri'), '2026-11-29', () => undefined)).toEqual(['2026-11-27', '2026-11-25', '2026-11-23']);
+    await registry.run('routine.replace', { id: 'r-work-ab12', text: 'Workout', missed: '2026-11-27', to: '2026-11-30' });
+    expect(state('2026-11-27')).toBe('moved');
+    expect(read(dayPath('2026-11-30'))).toContain('- [ ] Workout from:[[2026-11-27]] ^r-work-ab12');
+    await registry.run('routine.tick', { date: '2026-11-30', id: 'r-work-ab12', text: 'Workout' });
+    expect(state('2026-11-30')).toBe('done');
+    await registry.run('routine.tick', { date: '2026-11-30', id: 'r-work-ab12', text: 'Workout' });
+    expect(state('2026-11-30')).toBe('planned');
+    await registry.run('routine.replace', { id: 'r-work-ab12', text: 'Workout', missed: '2026-11-25', to: 'skip' });
+    expect(state('2026-11-25')).toBe('skipped');
+    expect(missedDays(parseRhythm('mon,wed,fri'), '2026-11-29', (d) => state(d))).toEqual(['2026-11-23']);
   });
 });
 

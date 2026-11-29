@@ -55,7 +55,7 @@
             {#if selected === day.date}
               <button class="small" onclick={() => onunpick(day.date, line.id!)}><Icon name="x" size={12} weight="bold" />Take off</button>
             {:else if i === 0 && day.routines}
-              <span class="count">{day.routines.done} of {day.routines.due} routines</span>
+              <span class="count">{day.routines.done} of {day.routines.due} habits</span>
             {/if}
           </div>
         {/each}
@@ -64,7 +64,7 @@
           <span class="time">{day.label}</span>
           <span class="glyph"></span>
           <span class="text"></span>
-          {#if day.routines && selected !== day.date}<span class="count">{day.routines.done} of {day.routines.due} routines</span>{/if}
+          {#if day.routines && selected !== day.date}<span class="count">{day.routines.done} of {day.routines.due} habits</span>{/if}
         </div>
       {/if}
       {#if selected === day.date}

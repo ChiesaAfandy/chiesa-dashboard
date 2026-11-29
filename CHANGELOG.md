@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.8 · 29 Nov 2026 (Routines: daily reminders and habits)
+- **Two kinds, as in your notebook.** **Daily reminders** are the small things you forget (vitamins 3× a day, watering the plants, 5-minute cleaning): a nudge at each time (the clock's next-up chip and a notification), a tick on the Day page, nothing tracked. **Habits** are what you build (workout, reading, drawing): tracked on the month, and a missed planned day gets a replacement.
+- **Routines page:** Daily reminders, Habits and Resting, each with its rhythm, a reminder's times (dots fill when ticked today), a habit's week ("3 of 4 · on track", "missed Fri 27 Nov"), and visible **Edit** and **Pause** (**Start again** when resting). The add line picks **Reminder** or **Habit**, the rhythm, and a reminder's times. A 4th habit asks which one should rest (the method's three at a time); **Add anyway** is always there.
+- **Right page:** this month's habit grid, 1 → 30 with no sideways scroll (click a day to tick it), and the month in numbers. The 14-day grid and the instruction texts are gone.
+- **Day page, a strip under the date:** today's reminders as chips (the one due now lit) and the habits planned for the day; one tap ticks. A habit with set days missed this week asks once: **Today · Mon 30 · Tue 1 · Skip this week**. The new day shows it as a replacement.
+- **Start the month** asks of each habit: **Keep · Change… · Rest** (Change shows the rhythm). The Month page counts habits ("2 of 3 habits").
+- In the files: `## Reminders` in Routines.md, a reminder's times after "@" (`rhythm:daily@08.00,13.00,20.00`), one tick per time; a missed day says where it went (`- [>] Workout → [[2026-11-30]]`), the replacement day holds it as planned (`- [ ] Workout from:[[2026-11-27]]`).
+
 ## 1.2.7 · 29 Nov 2026 (Someday: plans without a time yet)
 - **Someday, the far end of the Journal's time axis** (Timeline → Day → Month → Future → Someday). Collections (pages by subject) are for Notes later, not here.
 - **Left page:** your ideas by tag (Me first), each with a visible **Plan it…** button and **since 21 Nov**, or **waiting 3 months** once it's that old. The add line has only words and a tag (an idea has no time or kind). The line's bar has no When or Kind here, and Cancel is **Let go**.

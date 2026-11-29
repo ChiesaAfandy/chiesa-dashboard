@@ -1,89 +1,197 @@
 <script lang="ts">
-  // Routines · Full page (Figma "Routines · Full page"). Left: every routine
-  // with its rhythm, and the line to add one. Right: this week's count and
-  // the last 14 days as a grid, one row per routine, today's column highlighted.
+  // Routines · Full page (1.2.8, R9 §11, mock 29 Nov). Two kinds, as in Chiesa's notebook:
+  //   Daily reminders  the small things you forget (vitamins 3× a day, the plants): a nudge at the
+  //                    time and a tick on the Day page; nothing tracked.
+  //   Habits           what you're building (workout, reading, drawing): tracked on the month; a missed
+  //                    planned day gets a replacement. The method: at most three (a soft limit), and
+  //                    decide again each month (Start the month).
+  // Left: the two lists and Resting, each with visible Edit and Pause, and the add line.
+  // Right: this month's habit grid (1 → last, no sideways scroll) and the numbers.
   import type { PageProps } from '../../../core/modules';
-  import { isOnTrack, parseRhythm, strip } from '../rules/routines';
-  import { addDays, dateOf, shortDate } from '../../../core/rules/time';
+  import { addDays, dateOf } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
-  import EmptyCard from '../parts/EmptyCard.svelte';
-  import OpenLine from '../parts/OpenLine.svelte';
   import RhythmPicker from '../parts/RhythmPicker.svelte';
+  import RoutineLine from '../parts/RoutineLine.svelte';
   import Section from '../parts/Section.svelte';
-  import RoutineRow from '../RoutineRow.svelte';
-  import { routines, tickedIn } from '../lists';
+  import TimesPicker from '../parts/TimesPicker.svelte';
+  import ScrollArea from '../../../ui/ScrollArea.svelte';
+  import { isOnTrack, parseRhythm, splitRhythm } from '../rules/routines';
+  import { pausedRoutines, reminders, routines, tickState, tickedIn } from '../lists';
 
   let { ctx }: PageProps = $props();
+  const month = $derived(ctx.today.slice(0, 7));
+  const dates = $derived.by(() => {
+    const all: string[] = [];
+    for (let d = `${month}-01`; d.startsWith(month); d = addDays(d, 1)) all.push(d);
+    return all;
+  });
   $effect(() => {
     void ctx.ensurePage('routines');
-    for (let back = 0; back < 14; back++) void ctx.ensureDay(addDays(ctx.today, -back));
+    for (let i = -6; i < dates.length; i++) void ctx.ensureDay(i < 0 ? addDays(dates[0], i) : dates[i]);
   });
-
-  const active = $derived(routines(ctx.page('routines')).filter((r) => r.id));
+  const doc = $derived(ctx.page('routines'));
+  const remind = $derived(reminders(doc).filter((r) => r.id));
+  const habits = $derived(routines(doc).filter((r) => r.id));
+  const resting = $derived(pausedRoutines(doc).filter((r) => r.id));
   const ticked = (id: string) => (d: string) => tickedIn(ctx.day(d), id);
-  const counted = $derived(active.filter((r) => parseRhythm(r.rhythm).kind !== 'whenever'));
-  const onTrack = $derived(counted.filter((r) => isOnTrack(parseRhythm(r.rhythm), ctx.today, ticked(r.id!))).length);
-  const days = $derived(Array.from({ length: 14 }, (_, i) => addDays(ctx.today, i - 13)));
+  const onTrack = $derived(habits.filter((h) => parseRhythm(h.rhythm).kind !== 'whenever' && isOnTrack(parseRhythm(h.rhythm), ctx.today, ticked(h.id!))).length);
+  const meta = $derived(`${remind.length} ${remind.length === 1 ? 'reminder' : 'reminders'} · ${habits.length} ${habits.length === 1 ? 'habit' : 'habits'}${habits.length ? ` · ${onTrack} of ${habits.length} on track this week` : ''}`);
 
+  // The month's numbers.
+  const numbers = $derived.by(() => {
+    void ctx.version;
+    let habitDays = 0, replaced = 0, remindersTicked = 0;
+    for (const d of dates) {
+      if (d > ctx.today) break;
+      for (const h of habits) {
+        if (tickedIn(ctx.day(d), h.id!)) habitDays++;
+        if (tickState(ctx.day(d), h.id!) === 'moved') replaced++;
+      }
+      for (const r of remind) {
+        const { times } = splitRhythm(r.rhythm);
+        for (const id of times.length ? times.map((t) => `${r.id}-${t.replace('.', '')}`) : [r.id!]) if (tickedIn(ctx.day(d), id)) remindersTicked++;
+      }
+    }
+    return { habitDays, replaced, remindersTicked };
+  });
+  const cell = (id: string, d: string) => tickState(ctx.day(d), id);
+
+  // The add line.
+  let kind = $state<'reminder' | 'habit'>('reminder');
+  let name = $state('');
   let rhythm = $state('daily');
+  let times = $state<string[]>([]);
+  let asking = $state(false);
   let editing = $state<string | null>(null);
+  function add(force = false) {
+    if (!name.trim()) return;
+    if (kind === 'habit' && habits.length >= 3 && !force) { asking = true; return; }
+    void ctx.run('routine.add', { text: name, rhythm, kind, times });
+    name = '';
+    times = [];
+    asking = false;
+  }
+  async function restAndAdd(id: string) {
+    await ctx.run('routine.pause', { id });
+    add(true);
+  }
+  const letter = (d: string) => 'SMTWTFS'[dateOf(d).getDay()];
 </script>
 
 <div class="book-page">
   <div class="left">
-    <BookHead tag="Routines" title="Routines" meta="Small daily quests. Missing a day never resets anything." />
-    <Section title="Every routine" />
-    {#if active.length}
-      <div class="list" data-rows role="list">
-        {#each active as routine (routine.id)}
-          <div class="lrow"><RoutineRow {routine} {ctx} bare editing={editing === routine.id} onedit={(on) => (editing = on ? routine.id! : null)} /></div>
-        {/each}
+    <BookHead tag="Routines" title="Routines" {meta} />
+    <ScrollArea>
+      <div class="rows" data-rows role="list">
+        <h3 class="group">Daily reminders</h3>
+        {#each remind as r (r.id)}
+          <RoutineLine routine={r} {ctx} editing={editing === r.id} onedit={(on) => (editing = on ? r.id! : null)} />
+        {:else}<p class="nothing">None yet.</p>{/each}
+        <h3 class="group">Habits</h3>
+        {#each habits as h (h.id)}
+          <RoutineLine routine={h} {ctx} editing={editing === h.id} onedit={(on) => (editing = on ? h.id! : null)} />
+        {:else}<p class="nothing">None yet.</p>{/each}
+        {#if resting.length}
+          <h3 class="group">Resting</h3>
+          {#each resting as r (r.id)}<RoutineLine routine={r} {ctx} resting editing={false} onedit={() => {}} />{/each}
+        {/if}
       </div>
-    {:else}
-      <EmptyCard text="No routines yet. Name one below and pick how often." />
-    {/if}
-    <div class="add">
-      <RhythmPicker value={rhythm} onchange={(v) => (rhythm = v)} />
-      <OpenLine today={ctx.today} marks={['task']} noDates placeholder="name a routine…" onsave={(_, text) => ctx.run('routine.add', { text, rhythm })} />
-    </div>
+      {#snippet footer()}
+        <div class="add">
+          {#if asking}
+            <div class="ask">
+              <span>You have {habits.length} habits. Rest one, so you build three at a time?</span>
+              <span class="opts">
+                {#each habits as h (h.id)}<button onclick={() => restAndAdd(h.id!)}>Rest {h.text}</button>{/each}
+                <button class="quiet" onclick={() => add(true)}>Add anyway</button>
+              </span>
+            </div>
+          {/if}
+          <div class="line1">
+            <span class="seg" role="radiogroup" aria-label="Reminder or habit">
+              <button role="radio" aria-checked={kind === 'reminder'} class:on={kind === 'reminder'} onclick={() => (kind = 'reminder')}>Reminder</button>
+              <button role="radio" aria-checked={kind === 'habit'} class:on={kind === 'habit'} onclick={() => (kind = 'habit')}>Habit</button>
+            </span>
+            <input bind:value={name} placeholder={kind === 'reminder' ? 'name a reminder…' : 'name a habit…'} onkeydown={(e) => e.key === 'Enter' && add()} />
+            <button class="go" disabled={!name.trim()} onclick={() => add()}>Add</button>
+          </div>
+          <RhythmPicker value={rhythm} onchange={(v) => (rhythm = v)} />
+          {#if kind === 'reminder'}<TimesPicker {times} onchange={(t) => (times = t)} />{/if}
+        </div>
+      {/snippet}
+    </ScrollArea>
   </div>
 
   <div class="right">
-    <Section title="This week" />
-    <p class="big">{onTrack} of {counted.length} on track</p>
-    <Section title="Last 14 days" />
-    <div class="grid" style:--rows={active.length}>
-      <span class="today-col" aria-hidden="true"></span>
-      {#each days as d (d)}<span class="letter" class:today={d === ctx.today}>{'SMTWTFS'[dateOf(d).getDay()]}</span>{/each}
-      {#each active as routine (routine.id)}
-        {#each strip(parseRhythm(routine.rhythm), ctx.today, ticked(routine.id!)) as cell (cell.date)}
-          {#if cell.date === ctx.today}
-            <button class="cell" class:done={cell.done} title="{routine.text} · today" onclick={() => ctx.run('routine.tick', { date: ctx.today, id: routine.id, text: routine.text })}><i></i></button>
-          {:else}
-            <span class="cell" class:done={cell.done} class:off={!cell.due} title="{routine.text} · {shortDate(cell.date)}"><i></i></span>
-          {/if}
-        {/each}
-      {/each}
-    </div>
-    <p class="note">Filled = done. Today is the highlighted column; click it to tick.</p>
+    <ScrollArea>
+      <Section title="Habits · {dateOf(`${month}-01`).toLocaleDateString('en-GB', { month: 'long' })}" />
+      {#if habits.length}
+        <div class="grid" style:--days={dates.length}>
+          <span></span>
+          {#each dates as d (d)}<span class="head" class:today={d === ctx.today} class:week={letter(d) === 'M'}>{d === ctx.today || letter(d) === 'M' || d.endsWith('-01') ? Number(d.slice(8)) : ''}</span>{/each}
+          {#each habits as h (h.id)}
+            <span class="gname">{h.text}</span>
+            {#each dates as d (d)}
+              {@const state = cell(h.id!, d)}
+              {#if d <= ctx.today}
+                <button class="c {state ?? ''}" class:today={d === ctx.today} aria-label="{h.text} · {d}" aria-pressed={state === 'done'}
+                  onclick={() => ctx.run('routine.tick', { date: d, id: h.id, text: h.text })}><i></i></button>
+              {:else}
+                <span class="c ahead {state ?? ''}"><i></i></span>
+              {/if}
+            {/each}
+          {/each}
+        </div>
+        <div class="legend"><span><i class="done"></i>done</span><span><i></i>not done</span><span><i class="planned"></i>a replacement day</span><span><i class="moved"></i>moved</span></div>
+      {:else}
+        <p class="nothing">Add a habit to see its month here.</p>
+      {/if}
+      <Section title="This month in numbers" />
+      <div class="numbers">
+        <span><b>{numbers.habitDays}</b>habit days</span>
+        <span><b>{numbers.replaced}</b>replacement days</span>
+        <span><b>{numbers.remindersTicked}</b>reminders ticked</span>
+      </div>
+    </ScrollArea>
   </div>
 </div>
 
 <style>
   .book-page { display: contents; }
-  .list { display: grid; gap: 0; }
-  /* The left list shows names and rhythms only; the grid on the right holds the days. */
-  .lrow { min-height: 44px; }
-  .add { margin-top: auto; display: grid; gap: 6px; }
-  .big { margin: 0 0 22px; font: 400 30px/1.2 var(--font-title); }
-  .grid { position: relative; width: max-content; display: grid; grid-template-columns: repeat(14, 30px); grid-auto-rows: 44px; grid-template-rows: 22px; align-items: center; justify-items: center; isolation: isolate; }
-  .today-col { position: absolute; right: 2px; top: 0; bottom: 0; width: 26px; border-radius: 8px; background: var(--accent-sky-soft); z-index: -1; }
-  .letter { font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .letter.today { color: var(--accent-sky-deep); font-weight: 700; }
-  .cell { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: none; background: none; }
-  .cell i { width: 9px; height: 9px; transform: rotate(45deg); border: 1.3px solid var(--line-strong); border-radius: 2px; background: var(--bg-surface); }
-  .cell.off i { border-color: var(--line-soft); }
-  .cell.done i { background: var(--accent-sky); border-color: var(--accent-sky); }
-  button.cell { cursor: pointer; }
-  .note { margin: 14px 0 0; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .rows { display: grid; gap: 2px; padding: 2px 0 4px; }
+  .group { margin: 12px 0 2px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .group:first-child { margin-top: 2px; }
+  .nothing { margin: 4px 4px 8px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
+  .add { display: grid; gap: 8px; padding: 10px; border: 1px dashed var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); }
+  .line1 { display: flex; align-items: center; gap: 8px; }
+  .line1 input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border: 0; background: none; color: var(--ink-primary); font: 500 15px var(--font-text); }
+  .seg { display: inline-flex; border: 1px solid var(--line-default); border-radius: var(--radius-chip); overflow: hidden; }
+  .seg button { height: 28px; padding: 0 10px; border: 0; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .seg button.on { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
+  .go { height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-chip); background: var(--accent-sky); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-on-fill); }
+  .go:disabled { opacity: 0.5; cursor: default; }
+  .ask { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-chip); background: var(--accent-sky-soft); font: 500 13px var(--font-text); color: var(--ink-primary); }
+  .opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .opts button { height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .opts button.quiet { color: var(--ink-secondary); }
+  .grid { display: grid; grid-template-columns: 104px repeat(var(--days), minmax(0, 1fr)); align-items: center; row-gap: 8px; margin: 4px 0 6px; }
+  /* Only the Mondays, the 1st and today carry their number (12px would not fit thirty). */
+  .head { position: relative; height: 16px; font: 600 12px/16px var(--font-text); color: var(--ink-secondary); white-space: nowrap; overflow: visible; }
+  .head.week { border-left: 1px solid var(--line-soft); padding-left: 2px; }
+  .head.today { color: var(--accent-sky-deep); font-weight: 700; }
+  .gname { font: 600 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+  .c { display: grid; place-items: center; height: 18px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+  .c.today { background: var(--accent-sky-soft); }
+  .c.ahead { cursor: default; opacity: 0.5; }
+  .c i, .legend i { width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid var(--line-default); border-radius: 1.5px; }
+  .c.done i, .legend i.done { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .c.planned i, .legend i.planned { border: 1.5px dashed var(--accent-sky); }
+  .c.moved i, .legend i.moved { background: var(--ritual-purple); border-color: var(--ritual-purple); }
+  .c.skipped i { border-color: var(--ink-placeholder); opacity: 0.4; }
+  button.c:hover i { border-color: var(--accent-sky); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 8px 104px; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .numbers { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 2px 0 8px; }
+  .numbers span { display: grid; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .numbers b { font: 400 30px/1.1 var(--font-title); color: var(--ink-primary); }
 </style>

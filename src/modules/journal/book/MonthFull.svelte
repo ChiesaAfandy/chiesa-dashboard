@@ -134,7 +134,7 @@
           <span><b>{tasks.filter((t) => t.state === 'done').length}</b>done</span>
           <span><b>{tasks.filter((t) => t.state === 'open').length}</b>open</span>
           <span><b>{onMonth}</b>on the month</span>
-          <span><b>{routineDays}</b>routine days</span>
+          <span><b>{routineDays}</b>habit days</span>
         </div>
       {/snippet}
     </ScrollArea>

@@ -6,7 +6,7 @@
 //   "month:2026-11"  a month plan  Journal/Months/2026-11.md    ## Top 3 · ## Also this month
 //   "future"         Future log    Journal/Future.md            ## 2026-12 · ## 2027-01 …
 //   "someday"        Someday       Journal/Someday.md           ## Ideas
-//   "routines"       Routines      Journal/Routines.md          ## Routines · ## Paused · ## Archived
+//   "routines"       Routines      Journal/Routines.md          ## Reminders · ## Routines (habits) · ## Paused · ## Archived
 
 import type { Storage } from '../platform/storage';
 import { headings, type Doc } from './format/doc';
@@ -21,6 +21,8 @@ export type PlaceKind = 'day' | 'month' | 'future' | 'someday' | 'routines';
 export const ALSO = 'Also this month';
 /** A month's targets (milestones, R9 §9): real lines with a tick, in the month's own file, written even before the month starts. */
 export const TARGETS = 'Targets';
+/** Routines.md: the small things you forget (a nudge at the time; habits are under ROUTINES). */
+export const REMINDERS = 'Reminders';
 export const IDEAS = 'Ideas';
 export const ROUTINES = 'Routines';
 export const PAUSED = 'Paused';
@@ -75,7 +77,7 @@ export function newPlaceText(place: Place): string {
       return ['---', `month: ${monthOf(place)}`, 'focus:', 'started:', '---', `## ${TARGETS}`, '', `## ${TOP3}`, '', `## ${ALSO}`, ''].join('\n');
     case 'future': return '# Future\n';
     case 'someday': return `# Someday\n\n## ${IDEAS}\n`;
-    case 'routines': return `# Routines\n\n## ${ROUTINES}\n\n## ${PAUSED}\n\n## ${ARCHIVED}\n`;
+    case 'routines': return `# Routines\n\n## ${REMINDERS}\n\n## ${ROUTINES}\n\n## ${PAUSED}\n\n## ${ARCHIVED}\n`;
   }
 }
 

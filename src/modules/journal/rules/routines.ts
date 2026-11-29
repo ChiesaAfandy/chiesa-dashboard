@@ -96,3 +96,40 @@ export function strip(rhythm: Rhythm, today: string, ticked: Ticked): Array<{ da
     return { date, done: ticked(date), due: days ? days.includes(dateOf(date).getDay()) : rhythm.kind !== 'whenever' };
   });
 }
+
+// ── Reminders and habits (1.2.8, R9 §11) ──────────────────────────────────────────────────────────
+// Routines.md has two lists: "## Reminders" (small things you forget: a nudge at the time, a quick
+// tick, nothing tracked) and "## Routines" (the habits you build: tracked on the month, a missed
+// planned day gets a replacement). A reminder's rhythm carries its times after "@":
+//   "daily@08.00,13.00,20.00" · "mon,thu@07.00" · "daily@" (no time: just on the day's list).
+
+/** "daily@08.00,13.00" → the rhythm and the times; `reminder` when there is an "@". */
+export function splitRhythm(text = 'daily'): { rhythm: Rhythm; base: string; times: string[]; reminder: boolean } {
+  const at = text.indexOf('@');
+  const base = at < 0 ? text : text.slice(0, at) || 'daily';
+  const times = at < 0 ? [] : text.slice(at + 1).split(',').map((t) => t.trim()).filter((t) => /^\d{1,2}\.\d{2}$/.test(t)).map((t) => t.padStart(5, '0')).sort();
+  return { rhythm: parseRhythm(base), base, times, reminder: at >= 0 };
+}
+
+/** The other way: "daily", ["08.00", "13.00"] → "daily@08.00,13.00". */
+export const joinRhythm = (base: string, times: string[]) => `${base}@${[...times].sort().join(',')}`;
+
+/** One tick per time of a reminder: "r-vitamin-k3f9" at 13.00 → "r-vitamin-k3f9-1300". */
+export const slotId = (id: string, time?: string) => (time ? `${id}-${time.replace('.', '')}` : id);
+
+/** A habit's tick line on a day: done, planned (open: a replacement day), moved (missed → another day), skipped. */
+export type TickState = 'done' | 'planned' | 'moved' | 'skipped' | undefined;
+
+/**
+ * A habit with set days ("Mon · Wed · Fri") missed in the last 7 days: a planned day that passed with
+ * nothing written for it (not done, not moved to another day, not skipped). Newest first.
+ */
+export function missedDays(rhythm: Rhythm, today: string, state: (date: string) => TickState): string[] {
+  if (rhythm.kind !== 'days') return [];
+  const out: string[] = [];
+  for (let back = 1; back <= 7; back++) {
+    const date = addDays(today, -back);
+    if (rhythm.days.includes(dateOf(date).getDay()) && !state(date)) out.push(date);
+  }
+  return out;
+}

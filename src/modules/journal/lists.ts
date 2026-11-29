@@ -3,7 +3,8 @@
 import { TICKS } from './commands/routine';
 import { top3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
-import { ALSO, IDEAS, PAUSED, ROUTINES, TARGETS } from '../../core/places';
+import { ALSO, IDEAS, PAUSED, REMINDERS, ROUTINES, TARGETS } from '../../core/places';
+import type { TickState } from './rules/routines';
 import type { Entry } from '../../core/model';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);
@@ -51,4 +52,15 @@ export const routines = (doc?: Doc) => (doc ? sectionEntries(doc, ROUTINES).map(
 export const pausedRoutines = (doc?: Doc) => (doc ? sectionEntries(doc, PAUSED).map((e) => e.entry) : []);
 
 /** Was routine `id` ticked in this day file? */
-export const tickedIn = (day: Doc | undefined, id: string) => !!day && sectionEntries(day, TICKS).some(({ entry }) => entry.id === id);
+/** The tick line of a routine on a day, if any. */
+export const tickLine = (day: Doc | undefined, id: string) => (day ? sectionEntries(day, TICKS).find(({ entry }) => entry.id === id)?.entry : undefined);
+/** Done that day (a planned replacement day doesn't count until it's ticked). */
+export const tickedIn = (day: Doc | undefined, id: string) => tickLine(day, id)?.state === 'done';
+/** What a day holds for a habit: done · planned (a replacement) · moved (missed, given another day) · skipped. */
+export function tickState(day: Doc | undefined, id: string): TickState {
+  const e = tickLine(day, id);
+  if (!e) return undefined;
+  return e.state === 'done' ? 'done' : e.state === 'open' ? 'planned' : e.state === 'cancelled' ? 'skipped' : 'moved';
+}
+/** The reminders (Routines.md "## Reminders"). */
+export const reminders = (doc?: Doc) => (doc ? top(sectionEntries(doc, REMINDERS)).map(({ entry }) => entry) : []);

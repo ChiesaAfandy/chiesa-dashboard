@@ -10,6 +10,7 @@
   import type { PageProps } from '../../../core/modules';
   import { addDays, dateOf, longDate, shortDate } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
+  import TodayStrip from '../parts/TodayStrip.svelte';
   import EmptyCard from '../parts/EmptyCard.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
   import MoodPicker from '../parts/MoodPicker.svelte';
@@ -78,6 +79,7 @@
   <div class="left">
     <BookHead tag={kind} title={longDate(date)} {meta}
       nav={{ back: () => go(addDays(date, -1)), home: () => go(ctx.today), next: () => go(addDays(date, 1)), backLabel: short(addDays(date, -1)), homeLabel: 'Today', nextLabel: short(addDays(date, 1)), atHome: date === ctx.today }} />
+    {#if date <= ctx.today}<TodayStrip {ctx} {date} />{/if}
     <ScrollArea>
       {#if !rest.length}
         <EmptyCard text={date < ctx.today ? 'Nothing was logged this day.' : 'Nothing logged yet.'} />

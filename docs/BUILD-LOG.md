@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 29 Nov · 1.2.8 (Routines: reminders + habits; mock on Figma page 4, the method's suggestions applied)
+- rules: `splitRhythm` / `joinRhythm` / `slotId` / `missedDays`; places `REMINDERS` (template); lists `reminders`, `tickLine`, `tickState`, `tickedIn` = done only; commands `routine.add` (kind, times), `routine.tick` (planned replacement in place), `routine.replace`, `routine.setTimes`, pause keeps a reminder a reminder. Dates: today's untimed-ticked reminder times as items (remind 1 min) for the next-up chip and notifications. `RoutinesFull` rewritten, `RoutineLine`, `TimesPicker`, `TodayStrip` on the Day page; Start the month Keep · Change… · Rest.
+- Checked: `npm run check` (171 tests, two new), flow audits 32/32 and 27/28 (the known one), a click-through (add a reminder with three times, the habit limit question, tick a reminder time from the Day strip), screenshots.
+
 ## 29 Nov · 1.2.7 (Someday; mock on Figma page 4 approved: 3 months, Let go kept a year)
 - `entry.add` into Someday sets `from` (today); `moveLine` into Someday sets `from` (the day it came from) and drops it on the way out; commands `someday.letGo` / `someday.bringBack`; `lists.someday` gains `letGo`, `picks`; `staleIdeas`; `month.start` takes `someday` (keep · plan · letgo). `SomedayFull` rewritten; OpenLine `bare`; JournalRow: "since / waiting n months", Plan it… button, no When/Kind on Someday, Let go.
 - Checked: `npm run check` (169 tests, two new Someday tests), flow audits 32/32 and 27/28 (the known one), a click-through (add an idea, Let go, Bring back), screenshots.
