@@ -1,0 +1,111 @@
+<!doctype html>
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/src/ui/fonts.css">
+<link rel="stylesheet" href="/src/ui/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1800px; height: 1000px; padding: 36px 40px; background: var(--bg-canvas); font-family: var(--font-text); color: var(--ink-primary); }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .col h2 { margin: 0 0 4px; font: 500 22px var(--font-title); }
+  .col h2 b { color: #ffd23f; }
+  .col p.why { margin: 0 0 16px; font: 500 14px/1.45 var(--font-text); color: var(--ink-secondary); min-height: 62px; }
+  .cap { margin: 18px 0 8px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .paper { position: relative; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; }
+  .bottom { height: 300px; }
+  .bottom .line { position: absolute; left: 28px; top: 26px; right: 28px; font: 500 14px var(--font-text); color: var(--ink-secondary); }
+  .head { height: 150px; padding: 26px 28px; }
+  .head h1 { margin: 0; font: 400 28px/1.2 var(--font-title); }
+  .head .meta { margin-top: 4px; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+
+  /* the keycap diamond, as in ui/Diamond.svelte: a turned square on a darker edge */
+  .dia { position: absolute; display: grid; place-items: center; width: var(--s); height: var(--s); }
+  .dia::after, .dia::before { content: ''; position: absolute; inset: 14.6%; transform: rotate(45deg); border-radius: 6px; }
+  .dia::after { background: var(--edge-c); transform: translateY(var(--e)) rotate(45deg); z-index: 0; }
+  .dia::before { background: var(--face); z-index: 1; box-shadow: 0 10px 26px color-mix(in srgb, var(--face) 35%, transparent); }
+  .dia > * { position: relative; z-index: 2; }
+  .main { --face: var(--ritual-purple); --edge-c: var(--ritual-250); --e: 5px; color: #fff; }
+  .quiet { --face: var(--bg-surface); --edge-c: var(--line-default); --e: 4px; color: var(--ink-primary); }
+  .quiet::before { box-shadow: none; outline: 1.5px solid var(--line-default); outline-offset: -1.5px; }
+  .ring::before { box-shadow: 0 0 0 0 transparent, 0 10px 26px color-mix(in srgb, var(--face) 35%, transparent); }
+  .lbl { position: absolute; transform: translateX(-50%); font: 700 14px var(--font-text); white-space: nowrap; text-align: center; }
+  .lbl small { display: block; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .inside { display: grid; justify-items: center; gap: 2px; font: 700 15px/1.15 var(--font-title); text-align: center; }
+  svg { display: block; }
+  .pill { position: absolute; display: flex; align-items: center; height: 44px; padding: 0 18px 0 40px; border-radius: 10px; font: 700 15px var(--font-text); white-space: nowrap; }
+  .pill.main { background: var(--ritual-soft); color: var(--ritual-deep); border: 1.5px solid var(--ritual-purple); }
+  .pill.quiet { background: none; color: var(--ink-secondary); border: 1px solid var(--line-default); padding-left: 16px; }
+  .pick { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: #ffd23f; color: #1b1b1b; font: 800 12px var(--font-text); vertical-align: middle; }
+  .wordr { position: absolute; font: 700 14px var(--font-text); white-space: nowrap; }
+  .wordr small { display: block; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="check" viewBox="0 0 256 256"><path d="M40 144l56 56L216 80" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="moon" viewBox="0 0 256 256"><path d="M216.7 152.6A91.9 91.9 0 0 1 103.4 39.3a92 92 0 1 0 113.3 113.3Z" fill="none" stroke="currentColor" stroke-width="20" stroke-linejoin="round"/></symbol>
+    <symbol id="clock" viewBox="0 0 256 256"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="20"/><path d="M128 76v52h52" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<div class="cols">
+
+  <!-- A -->
+  <div class="col">
+    <h2><b>A</b> · Icon in the diamond, word under it <span class="pick">my pick</span></h2>
+    <p class="why">The same language as the dock (Home, Search, Close day): the diamond holds a sign, the word sits under it, so nothing is squeezed into the slanted shape. Big and purple for Close, small and quiet for Later.</p>
+    <div class="cap">7 · bottom of Close the day</div>
+    <div class="paper bottom">
+      <div class="line">… the right page ends here</div>
+      <span class="dia quiet" style="--s:78px; left:200px; top:150px"><svg width="22" height="22"><use href="#clock"/></svg></span>
+      <span class="lbl" style="left:239px; top:236px">Later</span>
+      <span class="dia main" style="--s:132px; left:300px; top:100px"><svg width="40" height="40"><use href="#check"/></svg></span>
+      <span class="lbl" style="left:366px; top:240px">Close the day<small>Friday 27</small></span>
+    </div>
+    <div class="cap">Day page · next to the date</div>
+    <div class="paper head">
+      <h1>Friday 27 November</h1><div class="meta">3 done · 2 open · 1 event</div>
+      <span class="dia main" style="--s:64px; left:356px; top:40px"><svg width="20" height="20"><use href="#moon"/></svg></span>
+      <span class="wordr" style="left:424px; top:52px">Close<br>the day</span>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <h2><b>B</b> · The words inside a bigger diamond</h2>
+    <p class="why">Closest to the old design, done properly: a keycap with depth, the words centred in the widest part, a check above them. Needs a large diamond to fit two lines, so it's heavy on the Day page.</p>
+    <div class="cap">7 · bottom of Close the day</div>
+    <div class="paper bottom">
+      <div class="line">… the right page ends here</div>
+      <span class="dia quiet" style="--s:96px; left:170px; top:170px"><span class="inside" style="font-size:14px">Later</span></span>
+      <span class="dia main" style="--s:180px; left:290px; top:70px"><span class="inside"><svg width="26" height="26"><use href="#check"/></svg>Close<br>the day</span></span>
+    </div>
+    <div class="cap">Day page · next to the date</div>
+    <div class="paper head">
+      <h1>Friday 27 November</h1><div class="meta">3 done · 2 open · 1 event</div>
+      <span class="dia main" style="--s:104px; left:400px; top:22px"><span class="inside" style="font-size:12px">Close<br>the day</span></span>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <h2><b>C</b> · A diamond leading a label</h2>
+    <p class="why">The diamond sits on the left end of a wide button, like a tag. Easy to read and compact, but it's a button with a diamond on it rather than a diamond button.</p>
+    <div class="cap">7 · bottom of Close the day</div>
+    <div class="paper bottom">
+      <div class="line">… the right page ends here</div>
+      <span class="pill quiet" style="left:160px; top:214px">Later</span>
+      <span class="pill main" style="left:290px; top:214px">Close the day</span>
+      <span class="dia main" style="--s:76px; left:252px; top:198px"><svg width="22" height="22"><use href="#check"/></svg></span>
+    </div>
+    <div class="cap">Day page · next to the date</div>
+    <div class="paper head">
+      <h1>Friday 27 November</h1><div class="meta">3 done · 2 open · 1 event</div>
+      <span class="pill main" style="left:380px; top:50px; height:38px; font-size:13px; padding-left:34px">Close the day</span>
+      <span class="dia main" style="--s:60px; left:348px; top:39px"><svg width="18" height="18"><use href="#moon"/></svg></span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

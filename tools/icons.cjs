@@ -10,7 +10,7 @@ const NAMES = [
   'arrows-left-right', 'caret-down', 'caret-left', 'caret-right', 'circle', 'diamond', 'minus', 'equals', 'note-pencil',
   'calendar-dots', 'smiley', 'warning', 'copy', 'folder-open', 'arrow-counter-clockwise', 'flag', 'bell',
   'number-circle-one', 'arrow-right', 'hash', 'pause', 'play', 'shuffle', 'funnel', 'video-camera', 'check-circle',
-  'question', 'lightbulb', 'info', 'archive', 'monitor-arrow-up', 'swap', 'dots-six-vertical', 'arrow-up', 'arrow-down', 'text-indent', 'text-outdent', 'list-checks', 'bug', 'image', 'film-strip', 'export',
+  'question', 'lightbulb', 'info', 'archive', 'monitor-arrow-up', 'swap', 'dots-six-vertical', 'arrow-up', 'arrow-down', 'text-indent', 'text-outdent', 'list-checks', 'bug', 'image', 'film-strip', 'export', 'calendar-check',
 ];
 const root = path.join(__dirname, '..', 'node_modules', '@phosphor-icons', 'core', 'assets');
 const out = {};

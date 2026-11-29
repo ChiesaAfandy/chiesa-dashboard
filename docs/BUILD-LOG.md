@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 30 Nov · 1.3.0 (Close the week; Batch B, decisions 30 Nov: Sun 18:00 → Wed, toward/away typed or picked, option A)
+- places: kind `week` (`week:2026-W48` → `Journal/Weeks/2026-W48.md`, sections Toward · Away · Targets · Next week, no ids); `rules/week.ts` (ISO `weekId`, `mondayOf`, `mondayOfWeek`, `weekDays`, `closableWeek`, `daysAhead`, `weekRange`); `parts/weekLook.ts` (`weekLook`, `weekReview`); command `week.close` (targets reached, open lines moved/dropped, missed habits replaced/skipped, week-ahead lines into days or the month list via `monthTarget`, the review file; one Undo). `CloseWeekBook` + `CloseWeekSide` (+ `weekSide.svelte.ts`), the panel version redirects; ritual `weekClose`; MonthKey shows Close Week n beside Start December; MonthStory week labels "· closed" + Open the review; evening kind `week` and the dock key. Icon `calendar-check`.
+- Checked: `npm run check` (178 tests, new `week-close.test.ts` incl. one Undo), flow audits 32/32 and 27/28 (the known one), a click-through (read Sun, Toward from it, Away typed, Skip and another day for habits, steps on Tue and This week → Close → the files and Open the review), screenshots.
+
 ## 30 Nov · 1.2.9 (synergy pass across the Journal pages)
 - Panels rewritten: `MonthPanel`, `FuturePanel` (shares `parts/FutureMonth.svelte` with `FutureFull`), `SomedayPanel`, `RoutinesPanel`; `TodayStrip` (`bare`, `empty`) in `DayPanel`, `RoutinesPanel` and `RoutinesWidget`; `RoutineTicks` removed. `dayStory` takes `reminders` (TimelineKind `reminder`), `openReminderTimes` in lists, used by TimelineFull, TimelinePanel, TimelineWidget and DayFull's schedule. MovePicker on a day: This month + three months ahead. SomedayWidget Plan it… button.
 - Checked: `npm run check` (172 tests), flow audits 32/32 and 27/28 (the known one), screenshots of the six panels, the Timeline with a reminder, the Move to… picker.

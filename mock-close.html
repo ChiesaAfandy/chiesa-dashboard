@@ -1,0 +1,192 @@
+<!doctype html>
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Close the day · 1.2.0 mock</title>
+<link rel="stylesheet" href="/src/ui/fonts.css">
+<link rel="stylesheet" href="/src/ui/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1920px; height: 1080px; position: relative; overflow: hidden; background: linear-gradient(180deg, var(--wash-top), var(--wash-mid) 50%, var(--wash-bottom)); font-family: var(--font-text); color: var(--ink-primary); }
+  .greet { position: absolute; left: 72px; top: 24px; display: flex; gap: 16px; align-items: center; }
+  .greet b { font: 500 21px var(--font-title); }
+  .greet small { display: block; font: 400 14px var(--font-text); color: var(--ink-secondary); }
+  .home { width: 48px; height: 48px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 6px; }
+
+  .spread { position: absolute; left: 72px; top: 120px; width: 1110px; height: 800px; display: grid; grid-template-columns: 548px 562px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-panel); }
+  .left { padding: 40px 36px 28px 40px; border-right: 1px solid var(--journal-divider); display: flex; flex-direction: column; }
+  .right { padding: 40px 40px 28px 34px; display: flex; flex-direction: column; position: relative; }
+
+  .tag { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; background: var(--ritual-purple); color: #fff; font: 600 16px var(--font-text); align-self: flex-start; }
+  .tag i { width: 9px; height: 9px; border: 1.5px solid #fff; transform: rotate(45deg); border-radius: 1px; }
+  h1 { margin: 14px 0 2px; font: 400 30px/1.2 var(--font-title); }
+  .meta { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+
+  h3 { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 8px; font: 700 14px var(--font-text); color: var(--ritual-deep); }
+  h3 b { font-weight: 700; }
+  h3 span { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  h4 { margin: 10px 0 4px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+
+  .rows { display: grid; gap: 4px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 28px; font: 500 16px var(--font-text); }
+  .mk { flex: none; width: 18px; height: 18px; display: grid; place-items: center; }
+  .mk.done::before { content: ''; width: 9px; height: 9px; transform: rotate(45deg); background: var(--ritual-purple); border-radius: 1.5px; }
+  .mk.event::before { content: ''; width: 9px; height: 9px; border: 1.5px solid var(--ink-primary); border-radius: 50%; }
+  .mk.note::before { content: ''; width: 9px; height: 1.5px; background: var(--ink-secondary); }
+  .mk.mood { font: 700 15px var(--font-text); color: var(--journal-mood); }
+  .row.small { font-size: 14px; min-height: 24px; color: var(--ink-secondary); }
+  .row.small.felt { color: var(--ink-primary); }
+  .count { margin-top: 8px; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+
+  .mind { padding: 10px 14px; min-height: 64px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 15px/1.5 var(--font-text); }
+  .moods { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+  .moods > span { font: 600 12px var(--font-text); color: var(--ink-secondary); width: 40px; }
+  .mood { display: grid; justify-items: center; gap: 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .mood i { width: 22px; height: 22px; transform: rotate(45deg); border: 1.5px solid var(--mood-good); border-radius: 3px; }
+  .mood.on { color: var(--ink-primary); } .mood.on i { background: var(--mood-low); border-color: var(--mood-low); }
+
+  /* still open: real buttons, the choice says where it goes */
+  .open { display: grid; gap: 6px; margin-bottom: 10px; }
+  .open .row .mk::before { content: ''; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
+  .seg { display: flex; justify-self: start; margin-left: 30px; border: 1px solid var(--line-default); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+  .seg span { height: 28px; padding: 0 12px; display: grid; place-items: center; font: 600 12px var(--font-text); color: var(--ink-secondary); border-right: 1px solid var(--line-default); }
+  .seg span:last-child { border-right: none; }
+  .seg span.on { background: var(--ritual-soft); color: var(--ritual-deep); }
+
+  /* tomorrow: the same add line as the Day page */
+  .add { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px; border: 1px dashed var(--line-default); border-radius: 10px; background: var(--bg-surface); }
+  .key { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 7px; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .key.sky { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
+  .key.fill { background: var(--accent-sky); border-color: var(--accent-sky); color: #fff; }
+  .add .ph { flex: 1; font: 400 15px var(--font-text); color: var(--ink-placeholder); }
+  .tm { display: grid; gap: 6px; margin-top: 10px; }
+  .tr { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; background: var(--bg-surface); font: 500 15px var(--font-text); }
+  .tr.prio { background: var(--ritual-soft); }
+  .rank { flex: none; position: relative; width: 20px; height: 20px; display: grid; place-items: center; font: 700 12px var(--font-text); color: #fff; z-index: 0; }
+  .rank::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--ritual-purple); border-radius: 2px; z-index: -1; }
+  .tr .mk.task::before { content: ''; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
+  .tr .txt { flex: 1; }
+  .time { font: 700 12px var(--font-text); color: var(--accent-sky-deep); background: var(--accent-sky-soft); padding: 3px 8px; border-radius: 6px; }
+  .chip { font: 600 12px var(--font-text); color: var(--ink-secondary); border: 1px solid var(--line-default); padding: 2px 7px; border-radius: 6px; }
+  .chip.wo { color: var(--special-gold); border-color: color-mix(in srgb, var(--special-gold) 50%, transparent); }
+  .from { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .pbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: 7px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .pbtn.on { border-color: var(--ritual-purple); color: var(--ritual-deep); }
+
+  .bottom { position: absolute; right: 40px; bottom: 30px; display: flex; align-items: center; gap: 14px; }
+  .btn { height: 44px; padding: 0 20px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; font: 700 15px var(--font-text); }
+  .btn.quiet { border: 1px solid var(--line-default); color: var(--ink-secondary); }
+  .btn.main { background: var(--ritual-purple); color: #fff; box-shadow: 0 3px 0 var(--ritual-250); }
+
+  /* the side: clock above, the "When you close" card below */
+  .clock { position: absolute; left: 1430px; top: 150px; width: 280px; height: 280px; }
+  .clock .d { position: absolute; inset: 40px; transform: rotate(45deg); border: 3px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); }
+  .clock p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; margin: 0; font: 200 52px/1 var(--font-title); }
+  .clock small { font: 600 14px var(--font-text); color: var(--ink-secondary); }
+  .card { position: absolute; left: 1338px; top: 500px; width: 460px; padding: 22px 24px; border: 1px solid var(--line-default); border-radius: 14px; background: var(--bg-surface); box-shadow: var(--shadow-card); }
+  .card h2 { margin: 0 0 4px; display: flex; align-items: center; gap: 10px; font: 500 21px var(--font-title); }
+  .card h2 i { width: 12px; height: 12px; transform: rotate(45deg); background: var(--ritual-purple); border-radius: 2px; }
+  .card .sub { margin: 0 0 14px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
+  .card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .card li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font: 500 15px/1.4 var(--font-text); }
+  .card li .ic { font: 700 14px var(--font-text); color: var(--ritual-deep); }
+  .card li small { display: block; font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .card .undo { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); font: 500 12px var(--font-text); color: var(--ink-secondary); }
+
+  .dia { position: absolute; display: grid; place-items: center; width: var(--s); height: var(--s); }
+  .dia::after, .dia::before { content: ''; position: absolute; inset: 14.6%; transform: rotate(45deg); border-radius: 6px; }
+  .dia::after { background: var(--edge-c); transform: translateY(var(--e)) rotate(45deg); }
+  .dia::before { background: var(--face); z-index: 1; box-shadow: 0 10px 26px color-mix(in srgb, var(--face) 35%, transparent); }
+  .dia > * { position: relative; z-index: 2; }
+  .dmain { --face: var(--ritual-purple); --edge-c: var(--ritual-250); --e: 5px; color: #fff; }
+  .dquiet { --face: var(--bg-surface); --edge-c: var(--line-default); --e: 4px; color: var(--ink-primary); }
+  .dquiet::before { box-shadow: none; outline: 1.5px solid var(--line-default); outline-offset: -1.5px; }
+  .dword { position: absolute; font: 700 14px/1.25 var(--font-text); white-space: nowrap; }
+  .dword small { display: block; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .left { position: relative; }
+</style>
+</head>
+<body><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="check" viewBox="0 0 256 256"><path d="M40 144l56 56L216 80" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clock" viewBox="0 0 256 256"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="20"/><path d="M128 76v52h52" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></symbol></defs></svg>
+  <div class="greet"><div class="home"></div><div><b>Good night, Chiesa</b><small>Be actionable with my tasks, so that I don't waste my life.</small></div></div>
+
+  <div class="spread">
+    <div class="left">
+      <span class="tag"><i></i>Close the day</span>
+      <h1>Friday 27 November</h1>
+      <div class="meta">00.32 · about 2 minutes · nothing here is final</div>
+      <span class="dia dmain" style="--s:76px; left:392px; top:96px"><svg width="22" height="22"><use href="#check"/></svg></span>
+      <span class="dword" style="left:470px; top:112px">Close<br>the day</span>
+
+      <h3><b>1</b> Today <span>what the day held</span></h3>
+      <h4>Done · 3</h4>
+      <div class="rows">
+        <div class="row"><span class="mk done"></span>Complete Glowup Boutique Main game</div>
+        <div class="row"><span class="mk done"></span>Dashboard: 1.1.5</div>
+        <div class="row"><span class="mk done"></span>Completely organize the journal dashboard</div>
+      </div>
+      <h4>Happened · 1</h4>
+      <div class="rows">
+        <div class="row"><span class="mk event"></span>Nino Divya visit kerumah</div>
+      </div>
+      <h4>Noted and felt</h4>
+      <div class="rows">
+        <div class="row small"><span class="mk note"></span>bayar BPJS</div>
+        <div class="row small"><span class="mk note"></span>looking for android tablet</div>
+        <div class="row small felt"><span class="mk mood">=</span>this coughing feel worse</div>
+      </div>
+      <div class="count">2 moved on · 1 cancelled (Check on doctor)</div>
+
+      <h3><b>2</b> On my mind</h3>
+      <div class="mind">I still felt really sick and need to go to doctor. Some of the main tasks are done, at least today feels fulfilling a bit.</div>
+      <div class="moods"><span>Mood</span>
+        <span class="mood"><i></i>Drained</span><span class="mood on"><i></i>Low</span><span class="mood"><i></i>Okay</span><span class="mood"><i></i>Good</span><span class="mood"><i></i>Great</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <span class="dia dquiet" style="--s:52px; left:436px; top:26px"><svg width="16" height="16"><use href="#clock"/></svg></span>
+      <span class="dword" style="left:490px; top:43px; font-size:13px; color:var(--ink-secondary)">Later</span>
+      <h3 style="margin-top:4px"><b>3</b> Still open <span>where each one goes</span></h3>
+      <div class="open">
+        <div class="row"><span class="mk"></span>Clean Room <span class="from">moved 1×</span></div>
+        <div class="seg"><span class="on">Tomorrow</span><span>Next month</span><span>Someday</span><span>Drop</span></div>
+      </div>
+      <div class="open">
+        <div class="row"><span class="mk"></span>Read Some book <span class="from">moved 1×</span></div>
+        <div class="seg"><span class="on">Tomorrow</span><span>Next month</span><span>Someday</span><span>Drop</span></div>
+      </div>
+
+      <h3><b>4</b> Tomorrow <span>Saturday 28 November · 4 lines</span></h3>
+      <div class="add">
+        <span class="key">◇ Task ▾</span>
+        <span class="ph">write a line for tomorrow…</span>
+        <span class="key sky">When</span>
+        <span class="key"># Me</span>
+        <span class="key fill">Add</span>
+      </div>
+      <div class="tm">
+        <div class="tr"><span class="mk event"></span><span class="time">07.00–09.00</span><span class="txt">Japanese class</span><span class="pbtn">Priority</span></div>
+        <div class="tr prio"><span class="rank">1</span><span class="txt">Clean Room</span><span class="from">from today</span><span class="pbtn on">Priority 1</span></div>
+        <div class="tr prio"><span class="rank">2</span><span class="txt">Wedding event</span><span class="chip wo">#wo</span><span class="pbtn on">Priority 2</span></div>
+        <div class="tr"><span class="mk task"></span><span class="txt">Read Some book</span><span class="from">from today</span><span class="pbtn">Priority</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clock"><div class="d"></div><p>12.32<small>28 / 11</small></p></div>
+
+  <div class="card">
+    <h2><i></i>When you close</h2>
+    <p class="sub">What the Close the day button will do, all with one Undo</p>
+    <ul>
+      <li><span class="ic">✓</span><span>Friday 27 is closed<small>mood Low · what's on your mind is saved as = lines</small></span></li>
+      <li><span class="ic">→</span><span>2 lines go to Saturday 28<small>Clean Room, Read Some book (moved 2×)</small></span></li>
+      <li><span class="ic">◇</span><span>Saturday starts with 4 lines<small>2 priorities · first thing 07.00 Japanese class</small></span></li>
+      <li><span class="ic">✕</span><span>Nothing is dropped</span></li>
+    </ul>
+    <p class="undo">You can come back to any part, and Undo takes it all back.</p>
+  </div>
+</body>
+</html>

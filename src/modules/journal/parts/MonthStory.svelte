@@ -10,8 +10,10 @@
   import Tag from '../../../ui/Tag.svelte';
   import type { Entry } from '../../../core/model';
   import type { MonthWeek } from './monthStory';
+  import type { WeekReview } from './weekLook';
+  import Popover from '../../../kit/Popover.svelte';
 
-  let { weeks, selected, onselect, onopen, onunpick, add }: {
+  let { weeks, selected, onselect, onopen, onunpick, add, review }: {
     weeks: MonthWeek[];
     selected?: string;
     onselect: (date: string) => void;
@@ -19,7 +21,10 @@
     onunpick: (date: string, id: string) => void;
     /** The add line under the selected day. */
     add: Snippet<[string]>;
+    /** A closed week's review (Close the week, 1.3.0), shown from its label. */
+    review?: (week: string) => WeekReview | undefined;
   } = $props();
+  let reading = $state<string | null>(null);
 
   const mark = (e: Entry) => (e.mark === 'task' ? (e.state === 'done' ? 'done' : e.state === 'moved' ? 'moved' : 'task') : e.mark) as 'task' | 'event' | 'note' | 'mood' | 'done' | 'moved';
 
@@ -38,7 +43,20 @@
 </script>
 
 {#each weeks as week (week.label)}
-  <h3 class="label">{week.label}</h3>
+  {@const r = review?.(week.id)}
+  <h3 class="label">{week.label}{#if r?.closed}<span class="closed">· closed</span>
+    <span class="anchor"><button class="small review" aria-expanded={reading === week.id} onclick={() => (reading = reading === week.id ? null : week.id)}>Open the review</button>
+      {#if reading === week.id}
+        <Popover title="Week {Number(week.id.slice(6))} · {week.label}" width={380} onclose={() => (reading = null)}>
+          {#each [['Toward', r.toward], ['Away', r.away], ['Targets', r.targets], ['Next week', r.next]] as [name, lines] (name)}
+            {#if (lines as string[]).length}
+              <p class="rh">{name}</p>
+              {#each lines as string[] as text, i (i)}<p class="rl">{text}</p>{/each}
+            {/if}
+          {/each}
+        </Popover>
+      {/if}
+    </span>{/if}</h3>
   {#each week.days as day (day.date)}
     {#if day.today}
       <div class="now" bind:this={todayBar}><span class="t"></span><i></i><span class="bar"></span><span class="word">today</span></div>
@@ -81,6 +99,13 @@
   /* The same measures as the Timeline (DayStory): a 62px time column, a 12px sign, 15px words. */
   .label { margin: 12px 0 4px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .label:first-child { margin-top: 2px; }
+  .label { display: flex; align-items: center; gap: 0; }
+  .closed { margin: 0 10px 0 4px; font-weight: 600; color: var(--ritual-deep); }
+  .anchor { position: relative; }
+  .small.review { color: var(--ritual-deep); }
+  .rh { margin: 8px 4px 2px; font: 700 12px var(--font-text); color: var(--ritual-deep); }
+  .rh:first-child { margin-top: 2px; }
+  .rl { margin: 0 4px; padding: 3px 0; font: 500 14px var(--font-text); color: var(--ink-primary); }
   .now { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; }
   .now .t { width: 62px; flex: none; }
   .now i { width: 10px; height: 10px; flex: none; transform: rotate(45deg); border-radius: 1.5px; background: var(--accent-sky); margin: 0 1px; }

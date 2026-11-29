@@ -1,0 +1,202 @@
+<!doctype html>
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Month · mock</title>
+<link rel="stylesheet" href="/src/ui/fonts.css">
+<link rel="stylesheet" href="/src/ui/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1920px; height: 1080px; position: relative; overflow: hidden; background: linear-gradient(180deg, var(--wash-top), var(--wash-mid) 50%, var(--wash-bottom)); font-family: var(--font-text); color: var(--ink-primary); }
+  .greet { position: absolute; left: 72px; top: 24px; display: flex; gap: 16px; align-items: center; }
+  .greet b { font: 500 21px var(--font-title); }
+  .greet small { display: block; font: 400 14px var(--font-text); color: var(--ink-secondary); }
+  .home { width: 48px; height: 48px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 6px; }
+
+  .ribbons { position: absolute; left: 518px; top: 76px; display: flex; gap: 6px; }
+  .ribbons span { width: 102px; height: 44px; border-radius: 8px 8px 0 0; display: grid; place-items: center; font: 600 13px var(--font-text); color: var(--ink-secondary); background: var(--bg-surface); border: 1px solid var(--journal-border); border-bottom: none; }
+  .ribbons span.on { background: var(--accent-sky); color: #fff; border-color: var(--accent-sky); height: 50px; margin-top: -6px; }
+
+  .spread { position: absolute; left: 72px; top: 120px; width: 1110px; height: 800px; display: grid; grid-template-columns: 548px 562px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-panel); }
+  .left { padding: 34px 30px 24px 36px; border-right: 1px solid var(--journal-divider); display: flex; flex-direction: column; min-height: 0; }
+  .right { padding: 34px 36px 24px 34px; display: flex; flex-direction: column; position: relative; min-height: 0; }
+
+  .head { display: flex; align-items: center; gap: 12px; }
+  .navk { width: 32px; height: 32px; border: 1px solid var(--line-default); border-radius: 8px; display: grid; place-items: center; color: var(--ink-secondary); font: 700 15px var(--font-text); }
+  h1 { margin: 0; flex: 1; font: 400 30px/1.2 var(--font-title); }
+  .meta { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+
+  .intent { margin-top: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent-sky-soft); }
+  .intent b { font: 700 12px var(--font-text); color: var(--accent-sky-deep); white-space: nowrap; }
+  .intent span.t { flex: 1; font: 500 15px/1.35 var(--font-text); }
+  .pbtn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: 7px; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; background: var(--bg-surface); }
+  .pbtn.sky { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
+
+  /* the month's timeline */
+  .cols { display: grid; grid-template-columns: 44px 1fr repeat(3, 58px); align-items: end; margin-top: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--journal-divider); font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .cols span { text-align: center; }
+  .cols span.l { text-align: left; }
+  .tl { flex: 1; overflow: hidden; position: relative; min-height: 0; }
+  .tl .inner { position: absolute; left: 0; right: 10px; bottom: 0; }
+  .tl .bar { position: absolute; right: 0; top: 40%; bottom: 0; width: 4px; border-radius: 2px; background: var(--line-default); }
+  .d { display: grid; grid-template-columns: 44px 1fr repeat(3, 58px); align-items: start; min-height: 27px; padding: 3px 0; }
+  .d.wk { border-top: 1px solid var(--journal-divider); }
+  .d .n { font: 700 13px/21px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .d .n i { font-style: normal; font-weight: 500; margin-left: 4px; }
+  .d.today { background: var(--accent-sky-soft); border-radius: 8px; }
+  .d.today .n { color: var(--accent-sky-deep); padding-left: 6px; }
+  .d.sel { outline: 1.5px solid var(--accent-sky); outline-offset: -1px; border-radius: 8px; }
+  .lines { display: grid; gap: 2px; padding-right: 6px; }
+  .ln { display: flex; gap: 9px; align-items: flex-start; font: 500 14px/21px var(--font-text); }
+  .mk { flex: none; width: 14px; height: 21px; display: grid; place-items: center; }
+  .mk.done::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg); background: var(--ink-primary); border-radius: 1.5px; }
+  .mk.task::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 1.5px; }
+  .mk.event::before { content: ''; width: 8px; height: 8px; border: 1.5px solid var(--ink-primary); border-radius: 50%; }
+  .mk.note::before { content: ''; width: 8px; height: 1.5px; background: var(--ink-secondary); }
+  .mk.mood { font: 700 14px/21px var(--font-text); color: var(--journal-mood); }
+  .hb { display: grid; place-items: center; height: 21px; }
+  .hb::before { content: ''; width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--line-default); border-radius: 2px; }
+  .hb.on::before { background: var(--accent-sky); border-color: var(--accent-sky); }
+  .hb.rest::before { border: none; width: 8px; height: 1.5px; transform: none; background: var(--line-default); }
+  .addday { display: flex; align-items: center; gap: 8px; height: 34px; margin: 4px 6px 2px 0; padding: 0 6px; border: 1px dashed var(--accent-sky); border-radius: 8px; background: var(--bg-surface); }
+  .addday .ph { flex: 1; white-space: nowrap; font: 400 14px var(--font-text); color: var(--ink-placeholder); }
+  .key { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: 7px; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .key.fill { background: var(--accent-sky); border-color: var(--accent-sky); color: #fff; }
+
+  /* right page */
+  .rtitle { display: flex; align-items: baseline; gap: 10px; }
+  .rtitle h2 { margin: 0; font: 400 26px var(--font-title); }
+  .rbody { flex: 1; overflow: hidden; margin-top: 10px; padding-bottom: 120px; }
+  h3 { display: flex; align-items: center; gap: 8px; margin: 16px 0 6px; font: 700 14px var(--font-text); }
+  h3 .chip { font: 700 12px var(--font-text); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line-default); color: var(--ink-secondary); }
+  h3 .chip.me { color: var(--accent-sky-deep); border-color: var(--accent-sky); }
+  h3 .chip.fx { color: var(--ritual-deep); border-color: var(--ritual-purple); }
+  h3 .chip.wo { color: var(--special-gold); border-color: color-mix(in srgb, var(--special-gold) 60%, transparent); }
+  h3 small { font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .tr { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 10px; border-radius: 9px; font: 500 15px var(--font-text); }
+  .tr.prio { background: var(--bg-surface); }
+  .tr .txt { flex: 1; }
+  .tr.isdone .txt { color: var(--ink-secondary); }
+  .rank { flex: none; position: relative; width: 20px; height: 20px; display: grid; place-items: center; font: 700 12px var(--font-text); color: #fff; z-index: 0; }
+  .rank::before { content: ''; position: absolute; inset: 2px; transform: rotate(45deg); background: var(--ritual-purple); border-radius: 2px; z-index: -1; }
+  .sp { flex: none; width: 20px; }
+  .from { font: 500 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
+  .mv { font: 700 14px var(--font-text); color: var(--ink-secondary); width: 14px; text-align: center; }
+  .add { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px; margin-top: 14px; border: 1px dashed var(--line-default); border-radius: 10px; background: var(--bg-surface); }
+  .add .ph { flex: 1; font: 400 15px var(--font-text); color: var(--ink-placeholder); }
+
+  /* Start December key: same spot as Close the day */
+  .keys { position: absolute; right: 44px; bottom: 30px; display: flex; align-items: flex-end; gap: 18px; }
+  .dia { display: grid; justify-items: center; gap: 10px; }
+  .dia .shape { width: 76px; height: 76px; transform: rotate(45deg); border-radius: 14px; display: grid; place-items: center; background: var(--ritual-purple); box-shadow: 0 6px 0 var(--ritual-250), 0 12px 24px rgba(0,0,0,.25); }
+  .dia .shape span { transform: rotate(-45deg); color: #fff; font: 700 13px/1.15 var(--font-text); text-align: center; }
+  .dia b { font: 700 13px var(--font-text); color: var(--ritual-deep); }
+
+  /* the side card: how a line gets on the month (the Day page row) */
+  .side { position: absolute; left: 1230px; top: 120px; width: 600px; display: grid; gap: 18px; }
+  .card { padding: 20px 22px; border-radius: 14px; background: var(--journal-paper); border: 1px solid var(--journal-border); box-shadow: var(--shadow-panel); }
+  .card h4 { margin: 0 0 12px; font: 700 13px var(--font-text); color: var(--ink-secondary); }
+  .jrow { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; background: var(--bg-surface); font: 500 15px var(--font-text); }
+  .jrow .txt { flex: 1; }
+  .onm { display: inline-flex; align-items: center; gap: 5px; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .onm::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 1px; }
+  .barrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .barrow .key { height: 32px; padding: 0 12px; }
+  .key.month { border-color: var(--accent-sky); color: var(--accent-sky-deep); background: var(--accent-sky-soft); }
+  .cd { display: flex; align-items: center; gap: 10px; min-height: 34px; font: 500 15px var(--font-text); }
+  .cd .txt { flex: 1; }
+  .tog { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 7px; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .tog.on { border-color: var(--accent-sky); color: var(--accent-sky-deep); background: var(--accent-sky-soft); }
+</style>
+</head>
+<body>
+  <div class="greet"><div class="home"></div><div><b>Good evening, Chiesa</b><small>Sunday 29 November</small></div></div>
+
+  <div class="ribbons"><span>Timeline</span><span>Day</span><span class="on">Month</span><span>Future</span><span>Someday</span><span>Routines</span></div>
+
+  <div class="spread">
+    <div class="left">
+      <div class="head">
+        <span class="navk">‹</span>
+        <h1>November 2026</h1>
+        <span class="navk">›</span>
+      </div>
+      <div class="intent"><b>This month</b><span class="t">Starting to organize my life and fixing my habits</span><span class="pbtn">Edit</span></div>
+
+      <div class="cols"><span class="l">Day</span><span class="l">On the month</span><span>Japanese</span><span>Reading</span><span>Cycling</span></div>
+      <div class="tl"><div class="inner">
+        <div class="d"><span class="n">11<i>W</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">12<i>T</i></span><div class="lines">
+          <div class="ln"><span class="mk done"></span>Created the personal dashboard prototype</div>
+          <div class="ln"><span class="mk done"></span>Sepedahan</div></div><span class="hb"></span><span class="hb"></span><span class="hb on"></span></div>
+        <div class="d"><span class="n">13<i>F</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">14<i>S</i></span><div class="lines"></div><span class="hb"></span><span class="hb on"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">15<i>S</i></span><div class="lines">
+          <div class="ln"><span class="mk event"></span>Visit Nino &amp; Divya, Jatijajar</div>
+          <div class="ln"><span class="mk done"></span>Jalan ke Margo, Gramedia</div></div><span class="hb"></span><span class="hb on"></span><span class="hb"></span></div>
+        <div class="d wk"><span class="n">16<i>M</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">17<i>T</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">18<i>W</i></span><div class="lines"></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">19<i>T</i></span><div class="lines">
+          <div class="ln"><span class="mk mood">=</span>Sick: sore throat, sore nose</div></div><span class="hb rest"></span><span class="hb rest"></span><span class="hb rest"></span></div>
+        <div class="d"><span class="n">20<i>F</i></span><div class="lines"></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">21<i>S</i></span><div class="lines"></div><span class="hb"></span><span class="hb on"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">22<i>S</i></span><div class="lines"></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d wk"><span class="n">23<i>M</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">24<i>T</i></span><div class="lines"></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">25<i>W</i></span><div class="lines">
+          <div class="ln"><span class="mk done"></span>Frekuensi website: event packages</div></div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">26<i>T</i></span><div class="lines"></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">27<i>F</i></span><div class="lines">
+          <div class="ln"><span class="mk done"></span>Completed Glowup Boutique main game</div>
+          <div class="ln"><span class="mk note"></span>Still sick, more than a week now</div></div><span class="hb"></span><span class="hb on"></span><span class="hb"></span></div>
+        <div class="d"><span class="n">28<i>S</i></span><div class="lines"></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d today sel"><span class="n">29<i>S</i></span><div class="lines">
+          <div class="ln"><span class="mk task"></span>Wedding event</div>
+          <div class="addday"><span class="key fill">Task</span><span class="ph">Write on the 29th…</span><span class="key">Add</span></div>
+        </div><span class="hb on"></span><span class="hb"></span><span class="hb"></span></div>
+        <div class="d wk"><span class="n">30<i>M</i></span><div class="lines">
+          <div class="ln"><span class="mk event"></span>Japanese class</div></div><span class="hb"></span><span class="hb"></span><span class="hb"></span></div>
+      </div><span class="bar"></span></div>
+    </div>
+
+    <div class="right">
+      <div class="rtitle"><h2>Tasks this month</h2><span class="meta">7 open · 5 done</span></div>
+      <div class="rbody">
+        <h3><span class="chip me">Me</span><small>4 open</small></h3>
+        <div class="tr prio"><span class="rank">1</span><span class="mk task"></span><span class="txt">Settle the installments and debt</span><span class="from">from the Future log</span></div>
+        <div class="tr prio"><span class="rank">2</span><span class="mk task"></span><span class="txt">Fix my sleep habit</span></div>
+        <div class="tr"><span class="sp"></span><span class="mk task"></span><span class="txt">Check on the doctor</span><span class="from">moved 1×</span></div>
+        <div class="tr"><span class="sp"></span><span class="mk task"></span><span class="txt">Clean room</span></div>
+        <div class="tr isdone"><span class="sp"></span><span class="mk done"></span><span class="txt">Pay monthly spending and debt</span></div>
+        <div class="tr isdone"><span class="sp"></span><span class="mk done"></span><span class="txt">Japanese exam</span></div>
+
+        <h3><span class="chip fx">FX</span><small>2 open</small></h3>
+        <div class="tr prio"><span class="rank">3</span><span class="mk task"></span><span class="txt">Glow Up Boutique: final build</span></div>
+        <div class="tr"><span class="sp"></span><span class="mk task"></span><span class="txt">Breast Cancer game: QA fixes</span></div>
+        <div class="tr isdone"><span class="sp"></span><span class="mk done"></span><span class="txt">Meeting ACM</span></div>
+
+        <h3><span class="chip wo">WO</span><small>1 open</small></h3>
+        <div class="tr"><span class="sp"></span><span class="mk task"></span><span class="txt">Digital invitation templates</span></div>
+        
+        <div class="add"><span class="key fill">Task</span><span class="key">#Me</span><span class="ph">Add to November…</span><span class="key">Priority</span></div>
+      </div>
+      <div class="keys"><div class="dia"><div class="shape"><span>Start<br>Dec</span></div><b>Start December</b></div></div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h4>On the Day page · any line</h4>
+      <div class="jrow"><span class="mk event"></span><span class="txt">Hangout with Amar</span><span class="onm">On the month</span></div>
+      <div class="barrow"><span class="key">Done</span><span class="key">Priority</span><span class="key">When</span><span class="key">Kind</span><span class="key">Move to…</span><span class="key month">◆ On the month</span></div>
+    </div>
+    <div class="card">
+      <h4>In Close the day · Today</h4>
+      <div class="cd"><span class="mk done"></span><span class="txt">Completed Glowup Boutique main game</span><span class="tog on">◆ On the month</span></div>
+      <div class="cd"><span class="mk done"></span><span class="txt">Paid BPJS</span><span class="tog">On the month</span></div>
+      <div class="cd"><span class="mk event"></span><span class="txt">Icha chat me</span><span class="tog">On the month</span></div>
+    </div>
+  </div>
+</body>
+</html>

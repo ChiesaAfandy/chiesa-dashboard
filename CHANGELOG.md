@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 · 30 Nov 2026 (Close the week)
+- **Close the week, the method's weekly reflection.** From Sunday 18:00 until Wednesday a purple **Close Week 48** diamond sits on the Month page beside Start December, and the dock's Journal key offers it too (**Week**). It opens as a Book spread, like Start the month, and nothing is written until you press it; one Undo takes it all back, **Later** goes back.
+- **1 The week in one look:** done, days closed, left open; the seven days with their mood; **tap a day to read it back** and send any of its lines to **Toward** or **Away**; what moved most.
+- **2 Toward and away** from the month's focus, up to 3 each, typed or picked from a day.
+- **3 Left open** on the week's days: **A day…** (in the week ahead) · **This week** (no day: the month's list) · **Someday** · **Drop**. A line moved twice or more asks "still worth it?".
+- **4 Targets:** **On track · Behind · Reached** (Reached ticks it on the Month page).
+- **5 Missed habits:** **Another day…** or **Skip**.
+- **6 The week ahead:** only what you can do, each on a day (written into that day), or **This week, no day** (the month's list).
+- **The review stays:** `Journal/Weeks/2026-W48.md` (Toward · Away · Targets · Next week). On the Month page a closed week says **· closed** with **Open the review**.
+
 ## 1.2.9 · 30 Nov 2026 (the Journal pages work together)
 - **The panels on Home match their full pages.** Month: Focus and Targets, "Lately on the month" (the last days you put lines on the month), the month's tasks and the add line; no calendar grid, Coming up or old intention. Future: the next three months with targets, waiting lines and dated days, and the month buttons. Someday: ideas by tag with Plan it… and Picked lately. Routines: today's chips first, then the reminders and habits with Edit and Pause. The explanation lines are gone.
 - **The Day panel has the Reminders and Habits strip** too, so you can tick vitamins from Home. The old routine ticks at the bottom of the Day page are gone (the strip replaces them).

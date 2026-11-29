@@ -1,19 +1,20 @@
 // What the Journal's evening drawer and dock reminder show right now, and
 // the background check that keeps it fresh (it runs every 15 s and after
 // every change, as a module background job).
-// Order: yesterday not closed (red) → quiet days (purple) → Month start (by day) → today's phase.
+// Order: yesterday not closed (red) → quiet days (purple) → Month start (by day) → Close the week → today's phase.
 
 import { readDoc } from '../../core/files';
 import { counts, dayPath, isClosed, newDayText } from '../../core/format/day';
 import { getMeta, sectionEntries } from '../../core/format/doc';
 import type { ModuleApi, PageContext } from '../../core/modules';
-import { monthPlace, placePath, readPlace } from '../../core/places';
+import { monthPlace, placePath, readPlace, weekPlace } from '../../core/places';
+import { closableWeek, mondayOfWeek, weekDays } from './rules/week';
 import { addDays } from '../../core/rules/time';
 import { previousMonth } from './commands/month';
 import { dayPhase, needsClosing, quietDays } from './rules/day';
 import { startOf } from '../../core/rules/reminders';
 
-export type EveningKind = 'day' | 'close' | 'late' | 'closed' | 'yesterday' | 'quiet' | 'month';
+export type EveningKind = 'day' | 'close' | 'late' | 'closed' | 'yesterday' | 'quiet' | 'month' | 'week';
 
 export interface Evening {
   kind: EveningKind;
@@ -22,6 +23,8 @@ export interface Evening {
   dates?: string[];
   /** Month start: the month to plan ("2026-12"). */
   month?: string;
+  /** Close the week: the week to close ("2026-W48"). */
+  week?: string;
 }
 
 /** Worked out from earlier days by `refreshEvening`. */
@@ -31,6 +34,8 @@ const found = $state({
   quiet: [] as string[],
   /** The month whose Month start is due, or null. */
   monthDue: null as string | null,
+  /** The week Close the week is due for (Sunday 18:00 → Wednesday), or null. */
+  weekDue: null as string | null,
 });
 
 /** Read inside a $derived: it follows the clock and the day files. */
@@ -42,6 +47,7 @@ export function currentEvening(ctx: PageContext): Evening {
   const phase = dayPhase(ctx.day(today), ctx.now, ctx.clock, today);
   // Month start waits for the daytime; the evening belongs to Close the day.
   if (phase === 'open' && found.monthDue) return { kind: 'month', month: found.monthDue };
+  if (phase === 'open' && found.weekDue) return { kind: 'week', week: found.weekDue };
   return { kind: phase === 'open' ? 'day' : phase, date: today };
 }
 
@@ -63,6 +69,7 @@ export async function refreshEvening(ctx: PageContext, files: ModuleApi['vault']
   found.yesterdayLate = needsClosing(await read(addDays(today, -1)));
   found.quiet = found.yesterdayLate ? [] : await quietDays(read, today);
   found.monthDue = await monthStartDue(files, today.slice(0, 7));
+  found.weekDue = await weekCloseDue(files, closableWeek(today, ctx.now.getHours()));
   closeDayNotice(ctx);
 }
 
@@ -77,6 +84,13 @@ async function monthStartDue(files: ModuleApi['vault'], month: string): Promise<
   const future = await readPlace(files, 'future');
   const forThisMonth = sectionEntries(future, month).some(({ entry }) => entry.mark !== 'task' || entry.state === 'open');
   return lastMonthUsed || forThisMonth ? month : null;
+}
+
+/** Close the week is due when the week can be closed, isn't yet, and one of its days was written. */
+async function weekCloseDue(files: ModuleApi['vault'], week: string | null): Promise<string | null> {
+  if (!week || getMeta(await readPlace(files, weekPlace(week)), 'closed')) return null;
+  for (const date of weekDays(mondayOfWeek(week))) if ((await files.read(dayPath(date))) !== null) return week;
+  return null;
 }
 
 /** At the close-the-day time, one Windows notification if the day is still open (not after "late"). */

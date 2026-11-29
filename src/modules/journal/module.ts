@@ -39,6 +39,10 @@ import MonthPanel from './MonthPanel.svelte';
 import MonthStart from './MonthStart.svelte';
 import MonthStartBook from './MonthStartBook.svelte';
 import MonthStartSide from './MonthStartSide.svelte';
+import CloseWeek from './CloseWeek.svelte';
+import CloseWeekBook from './CloseWeekBook.svelte';
+import CloseWeekSide from './CloseWeekSide.svelte';
+import { weekCommands } from './commands/week';
 import RoutinesPanel from './RoutinesPanel.svelte';
 import SomedayPanel from './SomedayPanel.svelte';
 import TimelinePanel from './TimelinePanel.svelte';
@@ -61,7 +65,7 @@ export default defineModule({
   folder: 'Journal',
   owns: ['Days'],
   setup(api) {
-    [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...somedayCommands].forEach((c) => api.commands.add(c));
+    [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...somedayCommands, ...weekCommands].forEach((c) => api.commands.add(c));
 
     api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel, full: TimelineFull, widget: RoutinesWidget });
     api.pages.add({
@@ -76,6 +80,7 @@ export default defineModule({
     api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook, side: CloseDaySide });
     api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
     api.rituals.add({ id: 'monthStart', name: 'Start the month', panel: MonthStart, full: MonthStartBook, side: MonthStartSide });
+    api.rituals.add({ id: 'weekClose', name: 'Close the week', panel: CloseWeek, full: CloseWeekBook, side: CloseWeekSide });
 
     api.search.provide(daySearchSource(api.vault));
     api.search.provide(journalSearchSource(api.files));

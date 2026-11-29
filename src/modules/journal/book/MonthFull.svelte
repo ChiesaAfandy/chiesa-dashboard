@@ -11,7 +11,8 @@
   import { picksOf } from '../../../core/format/onMonth';
   import type { PageProps } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
-  import { monthPlace } from '../../../core/places';
+  import { monthPlace, weekPlace } from '../../../core/places';
+  import { weekReview } from '../parts/weekLook';
   import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
@@ -42,6 +43,7 @@
     void ctx.ensurePage('routines');
     // The days of the month that have a file (a missing one is not created). A week before the 1st too,
     // so routines asked "4 times a week" count right on the first days.
+    for (const w of weeks) void ctx.ensurePage(weekPlace(w.id));
     for (let i = -6; i < dates.length; i++) void ctx.ensureDay(i < 0 ? addDays(first, i) : dates[i]);
   });
 
@@ -90,7 +92,7 @@
       nav={{ back: () => go(previousMonth(month)), home: () => (month === thisMonth ? story?.scrollToToday() : go(thisMonth)), next: () => go(nextMonth(first)), backLabel: short(previousMonth(month)), homeLabel: month === thisMonth ? 'Today' : 'This month', nextLabel: short(nextMonth(first)), atHome: false }} />
     <ThisMonth {ctx} {month} />
     <ScrollArea>
-      <MonthStory bind:this={story} {weeks} selected={picked}
+      <MonthStory bind:this={story} {weeks} selected={picked} review={(w) => weekReview(ctx.page(weekPlace(w)))}
         onselect={(d) => (picked = picked === d ? undefined : d)}
         onopen={(d) => ctx.openFull('day', d)}
         onunpick={(d, id) => void ctx.run('month.pick', { date: d, id, on: false })}>

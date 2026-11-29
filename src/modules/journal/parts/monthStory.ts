@@ -9,6 +9,7 @@ import { addDays, dateOf } from '../../../core/rules/time';
 import type { Pick } from '../../../core/format/onMonth';
 import { isDue, parseRhythm } from '../rules/routines';
 import { tickedIn } from '../lists';
+import { weekId } from '../rules/week';
 
 export interface MonthDay {
   date: string;
@@ -21,7 +22,8 @@ export interface MonthDay {
   /** After today. */
   ahead: boolean;
 }
-export interface MonthWeek { label: string; days: MonthDay[] }
+/** `id`: the ISO week ("2026-W48"), for its review (Close the week). */
+export interface MonthWeek { label: string; id: string; days: MonthDay[] }
 
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -48,7 +50,7 @@ export function monthStory(month: string, today: string, picks: Pick[], day: (da
   }
   const weeks: MonthWeek[] = [];
   for (const d of days) {
-    if (!weeks.length || dateOf(d.date).getDay() === 1) weeks.push({ label: '', days: [] });
+    if (!weeks.length || dateOf(d.date).getDay() === 1) weeks.push({ label: '', id: weekId(d.date), days: [] });
     weeks.at(-1)!.days.push(d);
   }
   for (const w of weeks) {
