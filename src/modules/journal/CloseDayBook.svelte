@@ -19,7 +19,9 @@
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
   import { closeSide } from './closeSide.svelte';
   import { isPicked } from '../../core/format/onMonth';
-  import { monthPlace } from '../../core/places';
+  import { monthPlace, weekPlace } from '../../core/places';
+  import { getMeta } from '../../core/format/doc';
+  import { closableWeek, weekName } from './rules/week';
   import type { Entry } from '../../core/model';
 
   let { ctx, date: given }: RitualProps = $props();
@@ -32,6 +34,16 @@
   onDestroy(() => (closeSide.summary = null));
 
   const day = $derived(shortDate(d.date).replace(/ \w+$/, ''));
+  // Sunday evening (until Wednesday): Close the day can go straight on to Close the week (1.4.0, synergy gap 5).
+  const week = $derived(d.date === ctx.today ? closableWeek(ctx.today, ctx.now.getHours()) : null);
+  $effect(() => { if (week) void ctx.ensurePage(weekPlace(week)); });
+  const weekDue = $derived(!!week && !(() => { const doc = ctx.page(weekPlace(week)); return doc && getMeta(doc, 'closed'); })());
+  let thenWeek = $state(true);
+  async function finish() {
+    const go = weekDue && thenWeek;
+    await d.finish();
+    if (go) ctx.openFull('month', ctx.today, 'weekClose');
+  }
   const tomorrowName = $derived(longDate(d.tomorrow));
   const noted = $derived(d.noted.slice(0, 5));
   const timeOf = (e: { time?: string; endTime?: string }) => (e.time ? (e.endTime ? `${showTime(e.time)}–${showTime(e.endTime)}` : showTime(e.time)) : '');
@@ -128,9 +140,12 @@
     </div>
     </div>
 
+    {#if weekDue}
+      <button class="then" class:on={thenWeek} aria-pressed={thenWeek} onclick={() => (thenWeek = !thenWeek)}><i></i>Then close {weekName(week!)}</button>
+    {/if}
     <div class="keys">
       <span class="later"><Diamond size={70} keycap tone="glass" label="Later" below title="Later: back to the day, nothing is lost" onclick={() => ctx.close()}><Icon name="clock" size={20} weight="bold" /></Diamond></span>
-      <span class="close"><Diamond size={124} keycap tone="purple" below label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={d.finish}><Icon name="check" size={28} weight="bold" /></Diamond></span>
+      <span class="close"><Diamond size={124} keycap tone="purple" below label={d.yesterday ? 'Close yesterday' : 'Close the day'} onclick={finish}><Icon name="check" size={28} weight="bold" /></Diamond></span>
     </div>
   </div>
 </div>
@@ -200,4 +215,8 @@
   /* The two diamonds at the bottom right of the spread: the same place as Close the day on the Day page. */
   .keys { position: absolute; right: 30px; bottom: 44px; display: flex; align-items: flex-end; gap: 12px; }
   .later { margin-bottom: 6px; }
+  .then { position: absolute; right: 250px; bottom: 60px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .then i { width: 12px; height: 12px; border: 1.5px solid var(--line-default); border-radius: 3px; }
+  .then.on { border-color: var(--tone); color: var(--deep); }
+  .then.on i { border-color: var(--tone); background: var(--tone); }
 </style>

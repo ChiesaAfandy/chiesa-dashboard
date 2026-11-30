@@ -26,7 +26,11 @@
   import { closableWeek, daysAhead, mondayOf, mondayOfWeek, weekId, weekDays, weekName, weekRange } from './rules/week';
   import { parseRhythm } from './rules/routines';
   import { type OpenChoice, type TargetPace } from './commands/week';
-  import { monthTargets, routines, tickState } from './lists';
+  import { monthTargets, repeating, routines, tickState } from './lists';
+  import { sectionEntries } from '../../core/format/doc';
+  import { LOG, TOP3 } from '../../core/format/day';
+  import { occurrences, taskId } from './rules/repeat';
+  import { showTime } from '../../core/rules/showtime.svelte';
   import { weekSide } from './weekSide.svelte';
 
   let { ctx, date }: RitualProps = $props();
@@ -60,6 +64,21 @@
     });
   });
 
+  /**
+   * What's already on the week ahead, per day (1.4.0, synergy gap 4: plan only what you can do): events and
+   * open tasks in the day files, and repeating tasks not written yet (their month not started).
+   */
+  const planned = $derived.by(() => {
+    void ctx.version;
+    const reps = repeating(ctx.page('routines'));
+    return ahead.map((d) => {
+      const doc = ctx.day(d);
+      const lines = doc ? [...sectionEntries(doc, TOP3), ...sectionEntries(doc, LOG)].map((e) => e.entry).filter((e) => e.indent === 0 && e.text && (e.mark === 'event' || (e.mark === 'task' && e.state === 'open'))) : [];
+      const items = lines.map((e) => ({ text: e.text, time: e.time, repeat: !!e.id && reps.some((r) => e.id!.startsWith(`${r.id}-`)) }));
+      for (const r of reps) for (const o of occurrences(r.rep, d, d)) if (!lines.some((e) => e.id === taskId(r.id, o.key))) items.push({ text: r.text, time: undefined, repeat: true });
+      return { date: d, items: items.sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')) };
+    }).filter((p) => p.items.length);
+  });
   let toward = $state<string[]>([]);
   let away = $state<string[]>([]);
   let writing = $state({ toward: '', away: '' });
@@ -240,6 +259,13 @@
       {/if}
 
       <h3><b>{missed.length ? 6 : 5}</b> The week ahead <span>only what you can do, each on a day</span></h3>
+      {#if planned.length}
+        <div class="planned" aria-label="Already planned">
+          {#each planned as p (p.date)}
+            <p><b>{dayWord(p.date)}</b><span>{#each p.items.slice(0, 4) as it, i (i)}{#if i}<em>{' · '}</em>{/if}{#if it.time}<i class="tm">{showTime(it.time)}</i>{' '}{/if}{it.text}{#if it.repeat}{' '}<Icon name="arrows-clockwise" size={12} weight="bold" />{/if}{/each}{#if p.items.length > 4}<em>{` · +${p.items.length - 4} more`}</em>{/if}</span></p>
+          {/each}
+        </div>
+      {/if}
       <div class="tlist">
         {#each actions as a, i (i)}
           <p class="tline"><span class="mk task"></span>{a.text}<span class="from">{whereWord(a.day)}</span>
@@ -332,4 +358,10 @@
   .option:hover, .option.current { background: var(--ritual-soft); }
   .keys { position: absolute; right: 30px; bottom: 44px; display: flex; align-items: flex-end; gap: 12px; }
   .later { margin-bottom: 6px; }
+  .planned { display: grid; gap: 2px; margin: 0 0 8px; padding: 6px 10px; border-radius: var(--radius-row); background: var(--ritual-soft); }
+  .planned p { display: flex; gap: 10px; margin: 0; font: 500 13px/1.45 var(--font-text); color: var(--ink-primary); }
+  .planned b { width: 56px; flex: none; font: 700 12px/1.6 var(--font-text); color: var(--deep); }
+  .planned em { font-style: normal; color: var(--ink-secondary); white-space: pre; }
+  .planned .tm { font-style: normal; font-weight: 700; color: var(--deep); }
+  .planned :global(svg) { vertical-align: -1px; color: var(--deep); }
 </style>

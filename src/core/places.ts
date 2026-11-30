@@ -6,7 +6,7 @@
 //   "month:2026-11"  a month plan  Journal/Months/2026-11.md    ## Top 3 · ## Also this month
 //   "future"         Future log    Journal/Future.md            ## 2026-12 · ## 2027-01 …
 //   "someday"        Someday       Journal/Someday.md           ## Ideas
-//   "routines"       Routines      Journal/Routines.md          ## Reminders · ## Routines (habits) · ## Paused · ## Archived
+//   "routines"       Routines      Journal/Routines.md          ## Reminders · ## Routines (habits) · ## Repeating · ## Paused · ## Archived
 //   "week:2026-W48"  a week review Journal/Weeks/2026-W48.md     ## Toward · ## Away · ## Targets · ## Next week (Close the week, 1.3.0)
 
 import type { Storage } from '../platform/storage';
@@ -26,6 +26,8 @@ export const TARGETS = 'Targets';
 export const REMINDERS = 'Reminders';
 export const IDEAS = 'Ideas';
 export const ROUTINES = 'Routines';
+/** Routines.md: duties that come back (staff wages, the motorcycle service): written as tasks on their days (1.4.0). */
+export const REPEATING = 'Repeating';
 export const PAUSED = 'Paused';
 export const ARCHIVED = 'Archived';
 
@@ -88,7 +90,7 @@ export function newPlaceText(place: Place): string {
       return ['---', `month: ${monthOf(place)}`, 'focus:', 'started:', '---', `## ${TARGETS}`, '', `## ${TOP3}`, '', `## ${ALSO}`, ''].join('\n');
     case 'future': return '# Future\n';
     case 'someday': return `# Someday\n\n## ${IDEAS}\n`;
-    case 'routines': return `# Routines\n\n## ${REMINDERS}\n\n## ${ROUTINES}\n\n## ${PAUSED}\n\n## ${ARCHIVED}\n`;
+    case 'routines': return `# Routines\n\n## ${REMINDERS}\n\n## ${ROUTINES}\n\n## ${REPEATING}\n\n## ${PAUSED}\n\n## ${ARCHIVED}\n`;
     case 'week': return ['---', `week: ${place.slice(5)}`, 'from:', 'to:', 'closed:', '---', `## ${TOWARD}`, '', `## ${AWAY}`, '', `## ${TARGETS}`, '', `## ${NEXT_WEEK}`, ''].join('\n');
   }
 }

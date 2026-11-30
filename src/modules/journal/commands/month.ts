@@ -7,6 +7,7 @@
 //   2 Future log: this month's items → this month · its target · a day · not yet (next month)
 //   3 This month: the focus (one of the intentions), new targets, routines to pause
 
+import { writeRepeats } from './routine';
 import { entryLine, putInSection, setMeta, takeEntry, updateEntry } from '../../../core/format/doc';
 import { parseDraft } from '../../../core/format/draft';
 import { newId } from '../../../core/format/ids';
@@ -41,6 +42,8 @@ export interface MonthStartParams {
   focus?: string;
   /** New targets written in the ritual. */
   newTargets?: string[];
+  /** The month's repeating tasks as placed in the ritual (1.4.0): each time on a day, or the month's list (date null). Skipped ones are left out. */
+  repeats?: Array<{ id: string; text: string; tag?: string; key: string; date: string | null; month: string }>;
   /** Older name of `focus` (before 1.2.6). */
   intention?: string;
 }
@@ -111,6 +114,7 @@ const start: Command<MonthStartParams> = {
           }
         });
       }
+      if (params.repeats?.length) await writeRepeats(files, params.repeats);
       const now = ctx.now();
       const focus = (params.focus ?? params.intention)?.trim();
       await editPlace(files, place, (doc) => {

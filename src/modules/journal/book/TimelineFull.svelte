@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ensureRitualPages, ritualsToday } from '../rituals';
+  $effect(() => ensureRitualPages(ctx));
   import { openReminderTimes } from '../lists';
   // Timeline · Full page (option A, tried 28 Nov; reports 22.23, 22.25, 22.51). The same story as the
   // Timeline panel, with more detail, and the open tasks beside it:
@@ -25,7 +27,7 @@
   const isToday = $derived(date === ctx.today);
   $effect(() => void ctx.ensureDay(date));
   const doc = $derived(ctx.day(date));
-  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: isToday, closed: doc ? isClosed(doc) : false, reminders: openReminderTimes(ctx.page('routines'), doc, ctx.today) }));
+  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: isToday, closed: doc ? isClosed(doc) : false, reminders: openReminderTimes(ctx.page('routines'), doc, ctx.today), rituals: ritualsToday(ctx) }));
   const next = $derived(story.coming.find((i) => i.soon));
   const slots = $derived(doc ? top3Slots(doc) : []);
   /** Today: the open tasks without a time. Another day: what was left open that day. */

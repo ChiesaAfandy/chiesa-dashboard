@@ -23,7 +23,7 @@
   import Row from '../parts/Row.svelte';
   import Section from '../parts/Section.svelte';
   import ScrollArea from '../../../ui/ScrollArea.svelte';
-  import { monthStory } from '../parts/monthStory';
+  import { moodCounts, monthStory } from '../parts/monthStory';
   import { futureMonth, monthAlso, monthTop3, routines } from '../lists';
 
   let { ctx, date: shown }: PageProps = $props();
@@ -71,6 +71,8 @@
     return [...by.keys()].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)).map((key) => ({ key, name: name(key), entries: by.get(key)! }));
   });
 
+  /** How the month felt: each day's mood from Close the day, counted (1.4.0). */
+  const moods = $derived(moodCounts(weeks));
   let picked = $state<string | undefined>();
   $effect(() => {
     // Today is picked when the page opens on this month (its add line ready); none on another month.
@@ -138,6 +140,11 @@
           <span><b>{onMonth}</b>on the month</span>
           <span><b>{routineDays}</b>habit days</span>
         </div>
+        {#if moods.some((m) => m.n)}
+          <div class="moods" aria-label="How the month felt">
+            {#each moods as m (m.mood)}<span class:none={!m.n}><i style:--c="var(--mood-{m.mood})"></i><b>{m.n}</b>{m.mood}</span>{/each}
+          </div>
+        {/if}
       {/snippet}
     </ScrollArea>
     <MonthKey {ctx} {month} />
@@ -155,4 +162,9 @@
   .waiting { position: relative; }
   .waiting :global(.row) { color: var(--ink-placeholder); }
   .waiting button { position: absolute; right: 8px; top: 11px; padding: 0; border: none; background: none; cursor: pointer; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
+  .moods { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; }
+  .moods span { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .moods span.none { opacity: 0.5; }
+  .moods b { font: 700 13px var(--font-text); color: var(--ink-primary); }
+  .moods i { width: 9px; height: 9px; transform: rotate(45deg); border-radius: 1.5px; background: var(--c); }
 </style>

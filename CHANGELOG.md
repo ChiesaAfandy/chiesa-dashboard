@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 · 30 Nov 2026 (repeating tasks, and the Journal working together)
+- **Repeating tasks** (Routines, beside Reminders and Habits): duties that come back, like staff wages on the 25th, the motorcycle service once a month, a deep clean every 2 weeks, laundry 3× every 2 weeks, a yearly tax. Set each one as a sentence: **Every** n day / week / month / year · **On** a date, "the last Friday", set weekdays, or **any day × n** (spread over the period) · **Heads-up** none · 1 day · 3 days · 1 week · **Starts / Ends** · **Next:** the coming dates. **Edit** and **Pause** like the others.
+- They become **real tasks**: **Start the month** has a new step, **Repeating in December**, each time on its day (**Change day…** or **Skip this time**); once a month, any day goes on the month's list. Added mid-month, **Also this month** writes this month's times too. From then on they tick, move and show on the Calendar like any task; months not started yet show them on the Calendar ahead.
+- **Coming:** from the heads-up day, a gold chip on the Day page and the Routines widget ("Pay staff wages · Fri 25 · in 3 days").
+- **The Journal works together** (the 30 Nov synergy check):
+  - Close the week (Sundays 18.00, still due Monday–Wednesday) and Start the month (the month's last day) show on the **Timeline** (weekly / monthly ritual) and the **Calendar**.
+  - **Search** finds month targets, the month's focus, your week reviews and repeating tasks.
+  - **Start the month** shows last month's week reviews (toward / away) in step 1.
+  - **Close the week's** "The week ahead" shows what's already planned on each day (events, open tasks, repeating tasks), so you plan only what fits.
+  - **Sunday's Close the day** can go straight on: **Then close Week 48** (on by default).
+- **Mood on the Month page:** each day's mood as a small diamond before its date, and the month's moods counted under "The month in numbers".
+
 ## 1.3.1 · 30 Nov 2026 (sizes and the line panel)
 - **The line panel is simpler (option D).** Two rows of quiet buttons: ✓ · **Priority** · **When** · **Move to…** · **Month**, then **Task** · # · ✎ · ↑ · ↓ · **Indent** · ✕. A word only where the icon could mean several things; hover names the others ("Done · Space"), right-click lists everything. The mixed word buttons and labelled diamonds are gone.
 - **Everything you click is at least 32 px tall** across the Journal and its pickers, and the small buttons in heads (‹ Smaller and others). Small-looking things (the tag on a line, "Routines ›", "Shuffle") keep their look with a 32 px area around them.

@@ -3,8 +3,10 @@
 import { TICKS } from './commands/routine';
 import { top3 } from '../../core/format/day';
 import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
-import { ALSO, IDEAS, PAUSED, REMINDERS, ROUTINES, TARGETS } from '../../core/places';
+import { ALSO, IDEAS, PAUSED, REMINDERS, REPEATING, ROUTINES, TARGETS } from '../../core/places';
 import { isDue, slotId, splitRhythm, type TickState } from './rules/routines';
+import { headsUps, isRepeat, parseRepeat, taskId } from './rules/repeat';
+import { LOG } from '../../core/format/day';
 import type { Entry } from '../../core/model';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);
@@ -63,6 +65,8 @@ export function tickState(day: Doc | undefined, id: string): TickState {
   return e.state === 'done' ? 'done' : e.state === 'open' ? 'planned' : e.state === 'cancelled' ? 'skipped' : 'moved';
 }
 /** The reminders (Routines.md "## Reminders"). */
+/** Repeating tasks (1.4.0): each with its rule. */
+export const repeating = (doc?: Doc) => (doc ? top(sectionEntries(doc, REPEATING)).map(({ entry }) => entry).filter((e) => e.id && isRepeat(e.rhythm)).map((e) => ({ entry: e, id: e.id!, text: e.text, rep: parseRepeat(e.rhythm!) })) : []);
 export const reminders = (doc?: Doc) => (doc ? top(sectionEntries(doc, REMINDERS)).map(({ entry }) => entry) : []);
 
 /** Today's reminder times not ticked yet, for the Timeline's Still to come (1.2.9). */
@@ -74,4 +78,16 @@ export function openReminderTimes(list: Doc | undefined, day: Doc | undefined, d
     for (const t of times) if (!tickedIn(day, slotId(r.id, t))) out.push({ time: t, text: r.text });
   }
   return out;
+}
+
+/**
+ * Heads-ups for today (1.4.0): repeating times within their "ahead" days. Once the month has started the
+ * time is a real task, so it shows only while that task is still open on its day (skipped or done: no chip).
+ */
+export function coming(list: Doc | undefined, today: string, day: (date: string) => Doc | undefined, started: (month: string) => boolean) {
+  return headsUps(repeating(list).map((r) => ({ id: r.id, text: r.text, rep: r.rep })), today).filter((h) => {
+    if (!started(h.date.slice(0, 7))) return true;
+    const doc = day(h.date);
+    return !!doc && sectionEntries(doc, LOG).some(({ entry }) => entry.id === taskId(h.id, h.date) && entry.state === 'open');
+  });
 }

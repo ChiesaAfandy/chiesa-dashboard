@@ -66,7 +66,7 @@
       {#if day.lines.length}
         {#each day.lines as line, i (line.id)}
           <div class="line {mark(line)}" class:cancelled={line.state === 'cancelled'}>
-            <span class="time">{i === 0 ? day.label : ''}</span>
+            <span class="time">{#if i === 0 && day.mood}<i class="md" style:--c="var(--mood-{day.mood})" title={day.mood}></i>{/if}{i === 0 ? day.label : ''}</span>
             <span class="glyph"><Mark mark={mark(line)} size={12} /></span>
             <span class="text">{line.text}</span>
             {#if line.tag && line.tag !== 'me'}<Tag tag={line.tag} faint />{/if}
@@ -79,7 +79,7 @@
         {/each}
       {:else}
         <div class="line">
-          <span class="time">{day.label}</span>
+          <span class="time">{#if day.mood}<i class="md" style:--c="var(--mood-{day.mood})" title={day.mood}></i>{/if}{day.label}</span>
           <span class="glyph"></span>
           <span class="text"></span>
           {#if day.routines && selected !== day.date}<span class="count">{day.routines.done} of {day.routines.due} habits</span>{/if}
@@ -133,4 +133,6 @@
   .small { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .small:hover { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
   .small.open { justify-self: start; color: var(--accent-sky-deep); }
+  /* The day's mood (1.4.0): a small filled diamond before the date. */
+  .md { display: inline-block; width: 8px; height: 8px; margin-right: 6px; transform: translateY(-1px) rotate(45deg); border-radius: 1.5px; background: var(--c); }
 </style>

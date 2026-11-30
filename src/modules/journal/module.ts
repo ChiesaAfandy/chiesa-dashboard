@@ -9,6 +9,8 @@
 
 import { dayDoc, dayFileSource, dayFilesBetween } from '../../core/dates';
 import { getMeta } from '../../core/format/doc';
+import { monthPlace, readPlace, weekPlace } from '../../core/places';
+import { addDays, nextMonth } from '../../core/rules/time';
 import { dayLines, isClosed, log, top3, top3Slots } from '../../core/format/day';
 import { defineModule, type DateItem, type PageContext } from '../../core/modules';
 import type { FocusTask } from '../../core/rules/focus';
@@ -28,7 +30,7 @@ import TimelineWidget from './widgets/TimelineWidget.svelte';
 import DockReminder from './home/DockReminder.svelte';
 import JournalPeek from './home/JournalPeek.svelte';
 import JournalSettings from './home/JournalSettings.svelte';
-import { reminders, tickedIn } from './lists';
+import { reminders, repeating, tickedIn } from './lists';
 import { isDue, slotId, splitRhythm } from './rules/routines';
 import TodayCard from './home/TodayCard.svelte';
 import CatchUp from './CatchUp.svelte';
@@ -43,6 +45,9 @@ import CloseWeek from './CloseWeek.svelte';
 import CloseWeekBook from './CloseWeekBook.svelte';
 import CloseWeekSide from './CloseWeekSide.svelte';
 import { weekCommands } from './commands/week';
+import { dueRituals } from './rituals';
+import { occurrences, taskId } from './rules/repeat';
+import { weekId } from './rules/week';
 import RoutinesPanel from './RoutinesPanel.svelte';
 import SomedayPanel from './SomedayPanel.svelte';
 import TimelinePanel from './TimelinePanel.svelte';
@@ -103,6 +108,28 @@ export default defineModule({
       const doc = ctx.day(ctx.today);
       if (ctx.today >= from && ctx.today <= to && !(doc && isClosed(doc))) {
         items.push({ date: ctx.today, time: ctx.clock.closeFrom.replace(':', '.'), title: 'Close the day', kind: 'info', module: 'journal', ritual: true });
+      }
+      // Close the week (Sundays 18.00) and Start the month (the month's last day) until done (1.4.0).
+      const files = api.vault;
+      const closedWeeks = new Map<string, boolean>();
+      const startedMonths = new Map<string, boolean>();
+      const weeks = new Set<string>(); const months = new Set<string>();
+      for (let d = from; d <= to; d = addDays(d, 1)) { weeks.add(weekId(d)); months.add(nextMonth(`${d.slice(0, 7)}-01`)); }
+      if (ctx.today >= from && ctx.today <= to) weeks.add(weekId(addDays(ctx.today, -7)));
+      for (const w of weeks) closedWeeks.set(w, !!getMeta(await readPlace(files, weekPlace(w)), 'closed'));
+      for (const m of months) startedMonths.set(m, !!getMeta(await readPlace(files, monthPlace(m)), 'started'));
+      for (const r of dueRituals(from, to, { today: ctx.today, hour: ctx.now.getHours(), closeFrom: ctx.clock.closeFrom, closed: (w) => !!closedWeeks.get(w), started: (m) => !!startedMonths.get(m) })) {
+        items.push({ date: r.date, time: r.time, title: r.text, kind: 'info', module: 'journal', ritual: true });
+      }
+      // Repeating tasks in months not started yet (1.4.0): the Calendar shows them ahead; once the month is
+      // started they are real tasks in the day files (read above) and come from there.
+      const list = await readPlace(files, 'routines');
+      for (const r of repeating(list)) {
+        for (const o of occurrences(r.rep, from, to)) {
+          const started = startedMonths.has(o.month) ? startedMonths.get(o.month) : !!getMeta(await readPlace(files, monthPlace(o.month)), 'started');
+          startedMonths.set(o.month, !!started);
+          if (o.date && !started) items.push({ date: o.date, title: r.text, kind: 'task', module: 'journal', tag: r.entry.tag, id: taskId(r.id, o.key) });
+        }
       }
       // Today's reminders at their times, until ticked (R9 §11): the clock's next-up chip and a notification.
       if (ctx.today >= from && ctx.today <= to) {

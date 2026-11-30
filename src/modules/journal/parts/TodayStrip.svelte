@@ -7,7 +7,9 @@
   import type { Entry } from '../../../core/model';
   import { addDays, dateOf, minutesOf, shortDate } from '../../../core/rules/time';
   import { isDue, missedDays, parseRhythm, slotId, splitRhythm } from '../rules/routines';
-  import { reminders, routines, tickLine, tickState, tickedIn } from '../lists';
+  import { coming as comingOf, reminders, routines, tickLine, tickState, tickedIn } from '../lists';
+  import { getMeta } from '../../../core/format/doc';
+  import { monthPlace } from '../../../core/places';
 
   /** `bare`: no frame (inside a widget or a panel). */
   let { ctx, date, bare = false, empty }: { ctx: PageContext; date: string; bare?: boolean; empty?: string } = $props();
@@ -15,7 +17,9 @@
   $effect(() => {
     void ctx.ensurePage('routines');
     for (let back = 1; back <= 7; back++) void ctx.ensureDay(addDays(date, -back));
-    for (let ahead = 1; ahead <= 2; ahead++) void ctx.ensureDay(addDays(date, ahead));
+    for (let ahead = 1; ahead <= 7; ahead++) void ctx.ensureDay(addDays(date, ahead));
+    void ctx.ensurePage(monthPlace(date.slice(0, 7)));
+    void ctx.ensurePage(monthPlace(addDays(date, 7).slice(0, 7)));
   });
   const doc = $derived(ctx.day(date));
   const list = $derived(ctx.page('routines'));
@@ -63,11 +67,26 @@
     });
   });
   const choices = $derived([date, addDays(date, 1), addDays(date, 2)]);
+  /** Repeating tasks coming soon (their heads-up), only on today (1.4.0). */
+  const soon = $derived.by(() => {
+    if (!isToday) return [];
+    void ctx.version;
+    return comingOf(list, date, (d) => ctx.day(d), (m) => { const doc = ctx.page(monthPlace(m)); return !!doc && !!getMeta(doc, 'started'); });
+  });
+  const inDays = (n: number) => (n === 1 ? 'tomorrow' : `in ${n} days`);
   const dayWord = (d: string) => (d === ctx.today ? 'Today' : `${dateOf(d).toLocaleDateString('en-GB', { weekday: 'short' })} ${Number(d.slice(8))}`);
 </script>
 
-{#if chips.length || habits.length || missed.length}
+{#if chips.length || habits.length || missed.length || soon.length}
   <div class="strip" class:bare>
+    {#if soon.length}
+      <div class="row">
+        <span class="what coming">Coming</span>
+        {#each soon as s (s.id + s.date)}
+          <button class="chip soon" title="Open {dayWord(s.date)}" onclick={() => ctx.open('journal', 'day', s.date)}><i></i>{s.text} · {dayWord(s.date)} · {inDays(s.days)}</button>
+        {/each}
+      </div>
+    {/if}
     {#if chips.length}
       <div class="row">
         <span class="what">Reminders</span>
@@ -119,4 +138,7 @@
   .md button { height: 32px; padding: 0 9px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .md button:hover { border-color: var(--accent-sky); }
   .md button.quiet { color: var(--ink-secondary); }
+  .what.coming { color: var(--ink-primary); }
+  .chip.soon i { border-color: var(--special-gold); }
+  .chip.soon { border-color: var(--special-gold); background: color-mix(in srgb, var(--special-gold) 14%, transparent); }
 </style>

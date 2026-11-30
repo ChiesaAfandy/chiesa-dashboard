@@ -10,6 +10,8 @@ export interface MonthSummary {
   focus: string;
   newTargets: number;
   paused: string[];
+  /** Repeating task times written into the month (1.4.0). */
+  repeats: number;
 }
 
 export const monthSide = $state({ summary: null as MonthSummary | null });

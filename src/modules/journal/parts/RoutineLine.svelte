@@ -8,14 +8,26 @@
   import { isDue, isOnTrack, missedDays, rhythmLabel, slotId, splitRhythm, weekCount } from '../rules/routines';
   import { tickState, tickedIn } from '../lists';
   import RhythmPicker from './RhythmPicker.svelte';
+  import RepeatBuilder from './RepeatBuilder.svelte';
+  import { isRepeat, nextDates, parseRepeat, repeatLabel } from '../rules/repeat';
+  import { dateOf } from '../../../core/rules/time';
   import TimesPicker from './TimesPicker.svelte';
 
   let { routine, ctx, resting = false, editing, onedit }: { routine: Entry; ctx: PageContext; resting?: boolean; editing: boolean; onedit: (on: boolean) => void } = $props();
 
-  const parts = $derived(splitRhythm(routine.rhythm));
+  const repeat = $derived(isRepeat(routine.rhythm));
+  const rep = $derived(repeat ? parseRepeat(routine.rhythm!, ctx.today) : null);
+  const parts = $derived(splitRhythm(repeat ? 'daily' : routine.rhythm));
   const reminder = $derived(parts.reminder);
   const ticked = (d: string) => tickedIn(ctx.day(d), routine.id!);
   const status = $derived.by(() => {
+    if (rep) {
+      if (resting) return null;
+      const n = nextDates(rep, ctx.today, 1)[0];
+      if (!n) return { text: 'ended', tone: '' };
+      const when = n.date ? `next ${dateOf(n.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : `${dateOf(`${n.month}-01`).toLocaleDateString('en-GB', { month: 'long' })}, any day`;
+      return { text: rep.ahead ? `${when} · heads-up ${rep.ahead === 7 ? '1 week' : rep.ahead === 1 ? '1 day' : `${rep.ahead} days`}` : when, tone: '' };
+    }
     if (resting || reminder || parts.rhythm.kind === 'whenever') return null;
     const missed = missedDays(parts.rhythm, ctx.today, (d) => tickState(ctx.day(d), routine.id!));
     if (missed.length) return { text: `missed ${shortDate(missed[0])}`, tone: 'warn' };
@@ -25,7 +37,7 @@
     return { text: `${count.done} of ${count.target}${on ? ' · on track' : ' · behind'}`, tone: on ? 'ok' : 'warn' };
   });
   const dueToday = $derived(isDue(parts.rhythm, ctx.today, () => false));
-  const label = $derived(rhythmLabel(parts.rhythm).replace('Every day', 'every day').replace('Whenever', 'whenever'));
+  const label = $derived(rep ? repeatLabel(rep) : rhythmLabel(parts.rhythm).replace('Every day', 'every day').replace('Whenever', 'whenever'));
 
   let name = $state('');
   $effect(() => { if (editing) name = routine.text; });
@@ -39,7 +51,11 @@
   <div class="edit">
     <!-- svelte-ignore a11y_autofocus -->
     <input bind:value={name} autofocus aria-label="Name" onkeydown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { e.stopPropagation(); onedit(false); } }} />
-    <RhythmPicker value={parts.base} onchange={(v) => ctx.run('routine.setRhythm', { id: routine.id, rhythm: v })} />
+    {#if repeat}
+      <RepeatBuilder value={routine.rhythm!} today={ctx.today} onchange={(v) => ctx.run('routine.setRhythm', { id: routine.id, rhythm: v })} />
+    {:else}
+      <RhythmPicker value={parts.base} onchange={(v) => ctx.run('routine.setRhythm', { id: routine.id, rhythm: v })} />
+    {/if}
     {#if reminder}<TimesPicker times={parts.times} onchange={(times) => ctx.run('routine.setTimes', { id: routine.id, times })} />{/if}
     <div class="buttons">
       <button class="main" onclick={save}>Done</button>
@@ -49,13 +65,13 @@
 {:else}
   <div class="row" class:resting data-row role="listitem">
     <span class="sign" class:round={reminder}></span>
-    <span class="name">{routine.text}</span>
+    <span class="name">{routine.text}{#if rep && status}<small>{status.text}</small>{/if}</span>
     {#if reminder && !resting && dueToday && parts.times.length}
       <span class="slots">{#each parts.times as t (t)}<span class="slot" class:on={tickedIn(ctx.day(ctx.today), slotId(routine.id!, t))}>{t}<i></i></span>{/each}</span>
     {:else if reminder && parts.times.length}
       <span class="slots">{#each parts.times as t (t)}<span class="slot">{t}</span>{/each}</span>
     {/if}
-    {#if status}<span class="status {status.tone}">{status.text}</span>{/if}
+    {#if status && !rep}<span class="status {status.tone}">{status.text}</span>{/if}
     <span class="rhythm">{label}</span>
     {#if resting}
       <button class="key" onclick={() => ctx.run('routine.pause', { id: routine.id })}>Start again</button>
@@ -87,4 +103,5 @@
   .buttons { display: flex; gap: 6px; }
   .buttons button { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-secondary); }
   .buttons button.main { border-color: var(--accent-sky); color: var(--accent-sky-deep); }
+  .name small { display: block; font: 600 12px/1.4 var(--font-text); color: var(--ink-secondary); }
 </style>

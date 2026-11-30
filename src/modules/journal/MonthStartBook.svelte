@@ -4,7 +4,9 @@
   //   Left   1 Last month in one look: the numbers, each open target (reached · carry · drop)
   //          2 Still open: each month task (December · a later month · Someday · drop)
   //   Right  3 The month from the Future log: on the month · its target · a day · not yet
+  //          3b Repeating tasks this month, each time on its day (Change day… · Skip) (1.4.0)
   //          4 The month: the focus (one of your intentions), its targets, each habit: Keep · Change… · Rest
+  // Step 1 also shows last month's week reviews (toward / away), the monthly reflection's raw material.
   // Nothing is written until the purple diamond; one command, one Undo. Later goes back.
   import { onDestroy } from 'svelte';
   import type { RitualProps } from '../../core/modules';
@@ -22,7 +24,12 @@
   import RhythmPicker from './parts/RhythmPicker.svelte';
   import { parseRhythm, rhythmLabel } from './rules/routines';
   import { previousMonth, type CarryChoice, type FutureChoice, type TargetChoice } from './commands/month';
-  import { futureMonth, monthAlso, monthTargets, monthTop3, routines, somedaySince, staleIdeas } from './lists';
+  import { futureMonth, monthAlso, monthTargets, monthTop3, repeating, routines, somedaySince, staleIdeas } from './lists';
+  import { occurrences } from './rules/repeat';
+  import { mondayOf, weekId, weekName } from './rules/week';
+  import { weekReview } from './parts/weekLook';
+  import { weekPlace } from '../../core/places';
+  import { addDays } from '../../core/rules/time';
   import { monthSide } from './monthSide.svelte';
 
   let { ctx, date }: RitualProps = $props();
@@ -34,7 +41,19 @@
     void ctx.ensurePage('future');
     void ctx.ensurePage('routines');
     void ctx.ensurePage('someday');
+    for (const w of lastWeeks) void ctx.ensurePage(weekPlace(w));
   });
+  /** Last month's weeks (a week belongs to the month of its Thursday, ISO). */
+  const lastWeeks = $derived.by(() => {
+    const ids: string[] = [];
+    for (let d = `${last}-01`; d.startsWith(last); d = addDays(d, 1)) { const w = weekId(d); if (!ids.includes(w) && addDays(mondayOf(d), 3).startsWith(last)) ids.push(w); }
+    return ids;
+  });
+  const reviews = $derived(lastWeeks.map((w) => ({ week: w, ...weekReview(ctx.page(weekPlace(w))) })).filter((r) => r.closed));
+  /** This month's repeating tasks, each time placed (1.4.0). */
+  const repeats = $derived(repeating(ctx.page('routines')).map((r) => ({ ...r, times: occurrences(r.rep, `${month}-01`, `${month}-31`) })).filter((r) => r.times.length));
+  let placed = $state<Record<string, string>>({}); // "rid|key" → a day, or "skip"
+  const at = (rid: string, o: { key: string; date: string | null }) => placed[`${rid}|${o.key}`] ?? o.date ?? 'list';
   onDestroy(() => (monthSide.summary = null));
 
   const word = (m: string) => monthName(m, ctx.today).split(' ')[0];
@@ -89,6 +108,7 @@
     focus: chosenFocus,
     newTargets: newTargets.length + coming.filter((e) => f(e) === 'target').length + openTargets.filter((e) => t(e) === 'carry').length + already.length,
     paused: running.filter((r) => pause.includes(r.id!)).map((r) => r.text),
+    repeats: repeats.reduce((n, r) => n + r.times.filter((o) => at(r.id, o) !== 'skip').length, 0),
   });
   $effect(() => void (monthSide.summary = summary));
 
@@ -114,6 +134,7 @@
       rhythms: { ...rhythms },
       focus: chosenFocus,
       newTargets,
+      repeats: repeats.flatMap((r) => r.times.filter((o) => at(r.id, o) !== 'skip').map((o) => ({ id: r.id, text: r.text, tag: r.entry.tag, key: o.key, month, date: at(r.id, o) === 'list' ? null : at(r.id, o) }))),
     });
     ctx.close();
   }
@@ -128,6 +149,19 @@
       {#each numbers as item (item.word)}<span><b>{item.n}</b>{item.word}</span>{/each}
     </div>
     <div class="scroll">
+      {#if reviews.length}
+        <h4>Your weeks</h4>
+        {#each reviews as r (r.week)}
+          <div class="wk">
+            <span class="wn">{weekName(r.week)}</span>
+            <span class="wl">
+              {#each r.toward as text (text)}<span class="tw-up"><Icon name="arrow-up" size={12} weight="bold" />{text}</span>{/each}
+              {#each r.away as text (text)}<span class="tw-down"><Icon name="arrow-down" size={12} weight="bold" />{text}</span>{/each}
+              {#if !r.toward.length && !r.away.length}<span class="quiet">closed, nothing written</span>{/if}
+            </span>
+          </div>
+        {/each}
+      {/if}
       {#if openTargets.length}
         <h4>Targets</h4>
         {#each openTargets as entry (entry.id)}
@@ -202,6 +236,34 @@
       {:else}
         <p class="none">Nothing waiting for {word(month)}.</p>
       {/each}
+
+      {#if repeats.length}
+        <h3><b>3b</b> Repeating in {word(month)} <span>each time on its day</span></h3>
+        {#each repeats as r (r.id)}
+          <div class="rep">
+            <p class="line"><span class="mk task"></span><span class="t">{r.text}</span></p>
+            <div class="times">
+              {#each r.times as o (o.key)}
+                {@const where = at(r.id, o)}
+                <span class="anchor">
+                  <button class="time" class:skip={where === 'skip'} aria-label="{r.text}: {where === 'skip' ? 'skipped' : where === 'list' ? `${word(month)}'s list` : shortDate(where)}, change"
+                    onclick={() => (pop = pop === `r${r.id}${o.key}` ? null : `r${r.id}${o.key}`)}>{where === 'skip' ? 'skipped' : where === 'list' ? `${word(month)}'s list` : shortDate(where)}<Icon name="caret-down" size={12} weight="bold" /></button>
+                  {#if pop === `r${r.id}${o.key}`}
+                    <Popover title="{r.text}" width={330} onclose={() => (pop = null)}>
+                      <DateDiamonds {month} today={ctx.today} size={32} selected={where !== 'skip' && where !== 'list' ? where : undefined} onpick={(d) => { placed[`${r.id}|${o.key}`] = d; pop = null; }} />
+                      <div class="popkeys">
+                        {#if !o.date}<button class:on={where === 'list'} onclick={() => { placed[`${r.id}|${o.key}`] = 'list'; pop = null; }}>{word(month)}'s list</button>{/if}
+                        {#if where === 'skip'}<button onclick={() => { delete placed[`${r.id}|${o.key}`]; pop = null; }}>Bring back</button>
+                        {:else}<button onclick={() => { placed[`${r.id}|${o.key}`] = 'skip'; pop = null; }}>Skip this time</button>{/if}
+                      </div>
+                    </Popover>
+                  {/if}
+                </span>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      {/if}
 
       <h3><b>4</b> {word(month)} <span>focus and targets</span></h3>
       <div class="row">
@@ -311,4 +373,20 @@
   .option:hover, .option.current { background: var(--ritual-soft); }
   .keys { position: absolute; right: 30px; bottom: 44px; display: flex; align-items: flex-end; gap: 12px; }
   .later { margin-bottom: 6px; }
+  .wk { display: flex; gap: 10px; padding: 3px 0; }
+  .wn { width: 62px; flex: none; padding-top: 2px; font: 700 12px var(--font-text); color: var(--deep); }
+  .wl { flex: 1; min-width: 0; display: grid; gap: 2px; font: 500 14px/1.35 var(--font-text); color: var(--ink-primary); }
+  .wl span { display: flex; gap: 6px; align-items: baseline; }
+  .tw-up :global(svg) { flex: none; color: var(--done-text); }
+  .tw-down :global(svg) { flex: none; color: var(--signal-red); }
+  .wl .quiet { color: var(--ink-secondary); font-size: 13px; }
+  .rep { display: grid; gap: 4px; padding: 4px 0; }
+  .rep .line .t { flex: 1; min-width: 0; }
+  .times { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 28px; }
+  .time { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 16px; background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--deep); }
+  .time:hover { border-color: var(--tone); }
+  .time.skip { color: var(--ink-placeholder); text-decoration: line-through; }
+  .popkeys { display: flex; gap: 6px; margin-top: 8px; }
+  .popkeys button { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: var(--radius-chip); background: var(--bg-surface); cursor: pointer; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .popkeys button.on { border-color: var(--tone); color: var(--deep); }
 </style>

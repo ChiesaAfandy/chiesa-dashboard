@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ensureRitualPages, ritualsToday } from '../rituals';
+  $effect(() => ensureRitualPages(ctx));
   import { openReminderTimes } from '../lists';
   // The Timeline widget (Book, under the clock on the Day page; the widgets follow the page before in the
   // order Timeline · Day · Month · Future · Someday · Routines, decided 28 Nov): the rest of today at its
@@ -12,7 +14,7 @@
 
   let { ctx }: PageProps = $props();
   const doc = $derived(ctx.day(ctx.today));
-  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: true, closed: doc ? isClosed(doc) : false, reminders: openReminderTimes(ctx.page('routines'), doc, ctx.today) }));
+  const story = $derived(dayStory(doc, ctx.now, ctx.clock, { today: true, closed: doc ? isClosed(doc) : false, reminders: openReminderTimes(ctx.page('routines'), doc, ctx.today), rituals: ritualsToday(ctx) }));
   $effect(() => void ctx.ensurePage('routines'));
 </script>
 

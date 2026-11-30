@@ -31,7 +31,7 @@
         {#if detail && item.entry?.endTime}<span class="len">{length(item.time, item.entry.endTime)}</span>{/if}
         {#if detail && item.entry?.mark === 'task'}<span class="len">task</span>{/if}
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
-        {#if item.kind === 'ritual'}<span class="aside">evening ritual</span>{/if}
+        {#if item.kind === 'ritual'}<span class="aside">{item.text.startsWith('Start') ? 'monthly ritual' : item.text === 'Close the day' ? 'evening ritual' : 'weekly ritual'}</span>{/if}
         {#if item.kind === 'reminder'}<span class="aside">reminder</span>{/if}
         {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
       {/if}

@@ -90,13 +90,18 @@ const PART = (minutes: number): StoryGroup['name'] =>
   minutes >= 21 * 60 || minutes < 4 * 60 ? 'Night' : minutes >= 17 * 60 ? 'Evening' : minutes >= 12 * 60 ? 'Afternoon' : 'Morning';
 
 /** `reminders`: today's reminder times not ticked yet (Routines), shown in Still to come (1.2.9). */
-export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, options: { today: boolean; closed?: boolean; reminders?: Array<{ time: string; text: string }> }) {
+/** `rituals`: Close the week and Start the month when due today (1.4.0): in Still to come even when their time has passed. */
+export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, options: { today: boolean; closed?: boolean; reminders?: Array<{ time: string; text: string }>; rituals?: Array<{ time: string; text: string }> }) {
   const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowM = dayMinutes(nowTime, clock);
   const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
   if (options.today && options.reminders?.length) {
     for (const r of options.reminders) if (dayMinutes(r.time, clock) >= nowM) coming.push({ time: r.time, kind: 'reminder', text: r.text, past: false });
+    coming.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock));
+  }
+  if (options.today && options.rituals?.length) {
+    for (const r of options.rituals) coming.push({ time: dayMinutes(r.time, clock) < nowM ? nowTime : r.time, kind: 'ritual', text: r.text, past: false });
     coming.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock));
   }
   // Open tasks without a time: still to come, just not at an hour (report 28 Nov 22.51). Priorities first, by rank.

@@ -4,7 +4,11 @@
 
 import { headings, parseDoc, sectionEntries, type Doc } from '../../core/format/doc';
 import type { Entry } from '../../core/model';
-import { ALSO, ARCHIVED, IDEAS, monthPlace, PAUSED, ROUTINES, type Place } from '../../core/places';
+import { ALSO, ARCHIVED, AWAY, IDEAS, monthPlace, NEXT_WEEK, PAUSED, REMINDERS, REPEATING, ROUTINES, TARGETS, TOWARD, type Place } from '../../core/places';
+import { getMeta } from '../../core/format/doc';
+import { isRepeat, parseRepeat, repeatLabel } from './rules/repeat';
+import { mondayOfWeek, weekName } from './rules/week';
+import { addDays } from '../../core/rules/time';
 import { parseRhythm, rhythmLabel } from './rules/routines';
 import type { ModuleApi } from '../../core/modules';
 import { dayDoc, dayFilesBetween } from '../../core/dates';
@@ -47,7 +51,25 @@ export function journalSearchSource(files: ModuleApi['files']): SearchSource {
       const month = name.replace(/\.md$/, '');
       if (!/^\d{4}-\d{2}$/.test(month)) continue;
       const doc = await read(`Months/${name}`);
-      if (doc) add(lines(doc, TOP3, ALSO), { group: `Month · ${monthLabel(month)}`, order: 1, when: month, place: monthPlace(month) });
+      if (!doc) continue;
+      const group = `Month · ${monthLabel(month)}`;
+      add(lines(doc, TOP3, ALSO), { group, order: 1, when: month, place: monthPlace(month) });
+      // Its targets and its focus too (1.4.0, synergy gap 2).
+      for (const entry of lines(doc, TARGETS)) if (matches(query, entry.text, entry.tag)) hits.push({ group, order: 1, when: month, place: monthPlace(month), entry, note: 'target' });
+      const focus = getMeta(doc, 'focus');
+      if (focus && matches(query, focus)) hits.push({ group, order: 1, when: month, place: monthPlace(month), entry: { mark: 'note', state: 'open', text: focus, indent: 0 }, note: 'focus' });
+    }
+
+    // Week reviews (Close the week): found on the month the week belongs to, where "Open the review" shows it.
+    for (const name of await files.list('Weeks').catch(() => [] as string[])) {
+      const week = name.replace(/\.md$/, '');
+      if (!/^\d{4}-W\d{2}$/.test(week)) continue;
+      const doc = await read(`Weeks/${name}`);
+      if (!doc) continue;
+      const month = addDays(mondayOfWeek(week), 3).slice(0, 7);
+      for (const [section, word] of [[TOWARD, 'toward'], [AWAY, 'away'], [TARGETS, 'target'], [NEXT_WEEK, 'next week']] as const) {
+        for (const entry of lines(doc, section)) if (matches(query, entry.text, entry.tag)) hits.push({ group: `${weekName(week)} review`, order: 1, when: month, place: monthPlace(month), entry, note: word });
+      }
     }
 
     const future = await read('Future.md');
@@ -62,10 +84,10 @@ export function journalSearchSource(files: ModuleApi['files']): SearchSource {
 
     const routines = await read('Routines.md');
     if (routines) {
-      for (const [section, word] of [[ROUTINES, ''], [PAUSED, 'paused']] as const) {
+      for (const [section, word] of [[REMINDERS, ''], [ROUTINES, ''], [REPEATING, ''], [PAUSED, 'paused']] as const) {
         for (const entry of lines(routines, section)) {
           if (!matches(query, entry.text, entry.tag)) continue;
-          const rhythm = rhythmLabel(parseRhythm(entry.rhythm)).toLowerCase();
+          const rhythm = isRepeat(entry.rhythm) ? repeatLabel(parseRepeat(entry.rhythm!)) : rhythmLabel(parseRhythm(entry.rhythm)).toLowerCase();
           hits.push({ group: 'Routines', order: 4, place: 'routines', entry, note: word || rhythm });
         }
       }

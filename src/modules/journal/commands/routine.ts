@@ -5,7 +5,10 @@
 import { entryLine, putInSection, sectionEntries, takeEntry, updateEntry } from '../../../core/format/doc';
 import { parseDraft } from '../../../core/format/draft';
 import { newId } from '../../../core/format/ids';
-import { PAUSED, REMINDERS, ROUTINES, editPlace } from '../../../core/places';
+import { ALSO, PAUSED, REMINDERS, REPEATING, ROUTINES, editPlace, monthPlace } from '../../../core/places';
+import { LOG } from '../../../core/format/day';
+import { isRepeat, occurrences, parseRepeat, taskId } from '../rules/repeat';
+import type { Entry } from '../../../core/model';
 import { joinRhythm, splitRhythm } from '../rules/routines';
 import { fileTime } from '../../../core/rules/time';
 import type { Command } from '../../../core/commands/registry';
@@ -20,19 +23,44 @@ function routineId(text: string): string {
   return `r-${word.slice(0, 12)}-${newId().slice(0, 4)}`;
 }
 
-/** A reminder (kind "reminder": times after "@") or a habit (the "## Routines" list). */
-const add: Command<{ text: string; rhythm: string; kind?: 'habit' | 'reminder'; times?: string[] }> = {
+/**
+ * Write a repeating task's times as real tasks (1.4.0): a dated time into its day's log, "once a month,
+ * any day" onto the month's list. The task id is the repeating task's id + the time's key, so a time
+ * already written (or moved on) is never written twice.
+ */
+type Files = Parameters<Parameters<typeof tracked>[1]>[0];
+export async function writeRepeats(files: Files, items: Array<{ id: string; text: string; tag?: string; key: string; date: string | null; month: string }>): Promise<void> {
+  for (const it of items) {
+    const id = taskId(it.id, it.key);
+    const line = (): Entry => ({ mark: 'task', state: 'open', text: it.text, tag: it.tag, indent: 0, id });
+    if (it.date) await editPlace(files, it.date, (doc) => { if (!sectionEntries(doc, LOG).some(({ entry }) => entry.id === id)) putInSection(doc, LOG, [entryLine(line())]); });
+    else await editPlace(files, monthPlace(it.month), (doc) => { if (!sectionEntries(doc, ALSO).some(({ entry }) => entry.id === id)) putInSection(doc, ALSO, [entryLine(line())]); });
+  }
+}
+
+/**
+ * A reminder (kind "reminder": times after "@"), a habit (the "## Routines" list) or a repeating task
+ * (kind "repeat": its rule in `rhythm`; `thisMonth` also writes this month's times from today on).
+ */
+const add: Command<{ text: string; rhythm: string; kind?: 'habit' | 'reminder' | 'repeat'; times?: string[]; thisMonth?: boolean }> = {
   name: 'routine.add',
-  title: 'Add a reminder or a habit',
-  async run(ctx, { text, rhythm, kind = 'habit', times = [] }) {
+  title: 'Add a reminder, a habit or a repeating task',
+  async run(ctx, { text, rhythm, kind = 'habit', times = [], thisMonth = false }) {
     const { entry } = parseDraft('note', text, '', { ignoreDate: true });
     if (!entry.text) return {};
     const reminder = kind === 'reminder';
-    entry.rhythm = reminder ? joinRhythm(splitRhythm(rhythm).base, times) : splitRhythm(rhythm).base;
+    const repeat = kind === 'repeat' && isRepeat(rhythm);
+    entry.rhythm = repeat ? rhythm : reminder ? joinRhythm(splitRhythm(rhythm).base, times) : splitRhythm(rhythm).base;
     entry.id = routineId(entry.text);
     delete entry.loggedAt;
+    const today = ctx.today();
     const undo = await tracked(ctx, async (files) => {
-      await editPlace(files, 'routines', (doc) => putInSection(doc, reminder ? REMINDERS : ROUTINES, [entryLine(entry)]));
+      await editPlace(files, 'routines', (doc) => putInSection(doc, repeat ? REPEATING : reminder ? REMINDERS : ROUTINES, [entryLine(entry)]));
+      if (repeat && thisMonth) {
+        const end = `${today.slice(0, 7)}-31`;
+        const now = occurrences(parseRepeat(rhythm), today, end).filter((o) => o.date || o.month === today.slice(0, 7));
+        await writeRepeats(files, now.map((o) => ({ id: entry.id!, text: entry.text, tag: entry.tag, ...o })));
+      }
     });
     return { undo, log: { kind: 'added', item: entry.text, where: 'routines', tag: entry.tag, matters: true }, toast: `✓ Routine added · ${entry.text}` };
   },
@@ -107,8 +135,9 @@ const pause: Command<{ id: string }> = {
         const isPaused = sectionEntries(doc, PAUSED).some(({ entry }) => entry.id === id);
         const lines = takeEntry(doc, id);
         if (!lines) return;
-        const reminder = splitRhythm(lines[0].entry?.rhythm).reminder;
-        putInSection(doc, isPaused ? (reminder ? REMINDERS : ROUTINES) : PAUSED, lines);
+        const rhythm = lines[0].entry?.rhythm;
+        const home = isRepeat(rhythm) ? REPEATING : splitRhythm(rhythm).reminder ? REMINDERS : ROUTINES;
+        putInSection(doc, isPaused ? home : PAUSED, lines);
         paused = !isPaused;
       });
     });
@@ -128,7 +157,7 @@ const setRhythm: Command<{ id: string; rhythm: string }> = {
       // A reminder keeps its times.
       await editPlace(files, 'routines', (doc) => updateEntry(doc, id, (entry) => {
         const was = splitRhythm(entry.rhythm);
-        entry.rhythm = was.reminder ? joinRhythm(splitRhythm(rhythm).base, was.times) : splitRhythm(rhythm).base;
+        entry.rhythm = isRepeat(rhythm) ? rhythm : was.reminder ? joinRhythm(splitRhythm(rhythm).base, was.times) : splitRhythm(rhythm).base;
       }));
     });
     return { undo };

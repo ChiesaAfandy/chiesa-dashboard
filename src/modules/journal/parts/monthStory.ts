@@ -3,8 +3,8 @@
 // month" under their day (in the day file's order), and how many routines were done that day.
 // Days with nothing chosen stay blank, as on paper.
 
-import { findEntry, type Doc } from '../../../core/format/doc';
-import type { Entry } from '../../../core/model';
+import { findEntry, getMeta, type Doc } from '../../../core/format/doc';
+import { MOODS, type Entry, type Mood } from '../../../core/model';
 import { addDays, dateOf } from '../../../core/rules/time';
 import type { Pick } from '../../../core/format/onMonth';
 import { isDue, parseRhythm } from '../rules/routines';
@@ -18,6 +18,8 @@ export interface MonthDay {
   lines: Entry[];
   /** Routines done that day, and how many were asked for (only up to today, only when some were done). */
   routines?: { done: number; due: number };
+  /** The day's mood from Close the day (1.4.0: the month shows how it felt). */
+  mood?: Mood;
   today: boolean;
   /** After today. */
   ahead: boolean;
@@ -46,7 +48,8 @@ export function monthStory(month: string, today: string, picks: Pick[], day: (da
       const due = routines.filter((r) => r.id && r.rhythm !== 'whenever' && isDue(parseRhythm(r.rhythm), d, ticked(r.id))).length;
       if (done) counted = { done, due: Math.max(done, due) };
     }
-    days.push({ date: d, label: `${Number(d.slice(8))} ${DAY[dateOf(d).getDay()]}`, lines, routines: counted, today: d === today, ahead: d > today });
+    const mood = doc ? (getMeta(doc, 'mood') as Mood | undefined) : undefined;
+    days.push({ date: d, label: `${Number(d.slice(8))} ${DAY[dateOf(d).getDay()]}`, lines, routines: counted, mood: mood && (MOODS as readonly string[]).includes(mood) ? mood : undefined, today: d === today, ahead: d > today });
   }
   const weeks: MonthWeek[] = [];
   for (const d of days) {
@@ -60,4 +63,10 @@ export function monthStory(month: string, today: string, picks: Pick[], day: (da
     w.label = a === b ? `${a} ${m}` : `${a} – ${b} ${m}`;
   }
   return weeks;
+}
+
+/** The month's moods counted, worst to best (for the Month page's "Mood" line). */
+export function moodCounts(weeks: MonthWeek[]): Array<{ mood: Mood; n: number }> {
+  const all = weeks.flatMap((w) => w.days).map((d) => d.mood).filter((m): m is Mood => !!m);
+  return MOODS.map((mood) => ({ mood, n: all.filter((m) => m === mood).length }));
 }
