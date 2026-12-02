@@ -40,9 +40,14 @@ export function toFull(): void {
 /** Any press on the dashboard: in Compact that came from clicks behind, the way back to Full
  *  waits (it must never jump under the mouse while you use the menu or a page); the next click
  *  behind starts the countdown again. */
+let lastPress = 0;
 export function pressedDashboard(): void {
+  lastPress = Date.now();
   if (ui.autoCompact) clearTimeout(timer);
 }
+/** A press the dashboard took a moment ago: the "click behind" is that same click (Rust can see
+ *  it again once what it closed is gone and the button is still down). */
+const SAME_CLICK_MS = 400;
 
 /** A press on the dashboard closed something: the next click behind starts the count afresh. */
 export function forgetClickBehind(): void {
@@ -53,7 +58,7 @@ export function forgetClickBehind(): void {
  *  click closed something (a sheet, the menu, Compact's row). Such a click never counts: the
  *  count starts once nothing is open (Chiesa 2 Dec: panel closed, then one click went Compact). */
 export function onClickBehind(closed: boolean): void {
-  const busy = closed || !!ui.book || surfaces().some((s) => s.kind !== 'pinned');
+  const busy = closed || Date.now() - lastPress < SAME_CLICK_MS || !!ui.book || surfaces().some((s) => s.kind !== 'pinned');
   const { state, restart } = clickBehind(now(), Date.now(), device.fadeBehind, busy);
   apply(state, false);
   if (restart && device.fadeBehind > 0) {

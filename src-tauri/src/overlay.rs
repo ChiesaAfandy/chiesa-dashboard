@@ -146,9 +146,12 @@ pub fn start(app: AppHandle) {
             let y = cursor.y - origin.y as f64;
             let over_ui = state.rects.lock().unwrap().iter().any(|r| r.contains(x, y));
 
-            // A click on empty space, inside this window, went to the app behind.
+            // A click on empty space, inside this window, went to the app behind. Only when the
+            // window was already letting the mouse through as the button went down (`ignoring`,
+            // still last tick's answer here): a click that closed a sheet takes the cover away
+            // while the button is still held, and must not count a second time (Chiesa 2 Dec 23.58).
             let down = left_button_down();
-            if down && !was_down && !over_ui {
+            if down && !was_down && ignoring {
                 if let Ok(size) = window.inner_size() {
                     if x >= 0.0 && y >= 0.0 && x < size.width as f64 && y < size.height as f64 {
                         let _ = window.emit("clicked-through", ());
