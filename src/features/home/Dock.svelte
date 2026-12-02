@@ -101,9 +101,9 @@
 
 <nav class="dock" class:open class:compact aria-label="Dock" data-surface="menu shelf" style:--span="{span}px">
   <svg class="line" width={span * 2} height="160" aria-hidden="true"><polyline {points} /></svg>
-  {#each openRow.filter((i) => !compact || i.kind === 'home' || i.kind === 'module') as item (item.key)}
+  {#each openRow as item (item.key)}
     {@const p = where(item)}
-    <div class="slot {item.kind}" style:--x="{p.x}px" style:--cy="{p.cy}px" style:--lift="{p.lift}px" style:--order={p.order} class:hidden={item.kind === 'module' && !open}
+    <div class="slot {item.kind}" style:--x="{p.x}px" style:--cy="{p.cy}px" style:--lift="{p.lift}px" style:--order={p.order} class:hidden={item.kind !== 'home' && !open && (item.kind === 'module' || compact)}
 >
       {#if item.kind === 'reminder'}
         {@const Reminder = reminders[item.index ?? 0]}
@@ -161,7 +161,8 @@
   .dock.compact .ring { inset: 2.85px; }
   .slot > :global(button) { display: block; }
   /* Closed: the modules fold back into Home, slightly smaller, and stop being clickable once hidden. */
-  .slot.module.hidden {
+  /* Compact: the reminder key and Search fold into Home with the modules (they come back with the menu). */
+  .slot.hidden {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.9);
     pointer-events: none;
@@ -215,7 +216,7 @@
   .shelf::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 9px; transform: translateX(-50%); background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
   @media (prefers-reduced-motion: reduce) {
-    .slot, .slot.module.hidden { transition-property: opacity, visibility; }
+    .slot, .slot.hidden { transition-property: opacity, visibility; }
   }
-  :global(:root.reduce-motion) .slot, :global(:root.reduce-motion) .slot.module.hidden { transition-property: opacity, visibility; }
+  :global(:root.reduce-motion) .slot, :global(:root.reduce-motion) .slot.hidden { transition-property: opacity, visibility; }
 </style>
