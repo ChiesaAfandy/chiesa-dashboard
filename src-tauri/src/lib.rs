@@ -9,8 +9,13 @@ mod startup;
 mod tray;
 mod visibility;
 
-use tauri::Manager;
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri::{Emitter, Manager};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+
+/// Ctrl+Alt+C, from any app: Compact and Full (Chiesa 2 Dec). The page owns the view, so it is told.
+fn compact_shortcut() -> Shortcut {
+    Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyC)
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 /// Which global keys this app got (false = another program owns it).
@@ -92,6 +97,8 @@ pub fn run() {
                         visibility::toggle(app);
                     } else if *shortcut == placement::shortcut() {
                         placement::toggle(app);
+                    } else if *shortcut == compact_shortcut() {
+                        let _ = app.emit_to("main", "toggle-compact", ());
                     }
                 })
                 .build(),
@@ -163,6 +170,7 @@ pub fn run() {
                 ("report", report::shortcut()),
                 ("hide", visibility::shortcut()),
                 ("monitor", placement::shortcut()),
+                ("compact", compact_shortcut()),
             ];
             for (name, key) in keys {
                 let ok = app.global_shortcut().register(key).is_ok();

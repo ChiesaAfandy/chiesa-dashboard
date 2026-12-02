@@ -34,7 +34,7 @@ export function commands(): Command[] {
       run: () => ctx.open('tools', 'reports') },
     { id: 'help', name: 'Help and shortcuts', icon: 'question', keys: '?', group: 'On the dashboard', menu: 32, words: 'keys keyboard how',
       run: () => ctx.open('tools', 'keys') },
-    { id: 'compact', name: ui.view === 'compact' ? 'Full: show everything' : 'Compact: just the clock', icon: ui.view === 'compact' ? 'arrows-out-simple' : 'arrows-in-simple', group: 'On the dashboard', menu: 19, words: 'small clock quiet mini minimize cards full home tidy',
+    { id: 'compact', name: ui.view === 'compact' ? 'Full: show everything' : 'Compact: just the clock', icon: ui.view === 'compact' ? 'arrows-out-simple' : 'arrows-in-simple', keys: 'Ctrl+Alt+C', group: 'From any app', menu: 19, words: 'small clock quiet mini minimize cards full home tidy',
       run: () => toggleCompact() },
     { id: 'overlay', name: 'Overlay mode', icon: 'stack', group: 'On the dashboard', menu: 20, on: ui.overlay, words: 'float on top game click through',
       run: () => setOverlayMode(!ui.overlay) },

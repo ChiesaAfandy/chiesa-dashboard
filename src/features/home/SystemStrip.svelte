@@ -26,8 +26,8 @@
       : []),
     { id: 'overlay', label: 'Overlay', title: ui.overlay ? 'Overlay mode is on: turn it off' : 'Turn overlay mode on', icon: 'stack', run: () => setOverlayMode(!ui.overlay), pressed: ui.overlay },
     ui.view === 'compact' // on a full page from Compact (main monitor) the row is the full one, the key still says Full
-      ? { id: 'view', label: 'Full', title: 'Full: everything back', icon: 'arrows-out-simple', run: () => toggleCompact(), pressed: false }
-      : { id: 'view', label: 'Compact', title: 'Compact: just the clock', icon: 'arrows-in-simple', run: () => toggleCompact(), pressed: false },
+      ? { id: 'view', label: 'Full', title: 'Full: everything back · Ctrl+Alt+C', icon: 'arrows-out-simple', run: () => toggleCompact(), pressed: false }
+      : { id: 'view', label: 'Compact', title: 'Compact: just the clock · Ctrl+Alt+C', icon: 'arrows-in-simple', run: () => toggleCompact(), pressed: false },
     { id: 'hide', label: 'Hide', title: 'Hide the dashboard · Ctrl+Alt+H', icon: 'eye', run: () => void toggleHidden(), pressed: false },
     { id: 'settings', label: 'Settings', title: 'Settings', icon: 'gear-six', run: () => pageCtx.open('tools', 'settings'), pressed: false },
   ]);

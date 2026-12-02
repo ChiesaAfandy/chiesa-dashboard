@@ -11,6 +11,7 @@
 - In Compact a full page has no ‹ Smaller (it would only turn back into the full page). After two clicks behind, using the dashboard (the menu, a page) holds the return to Full, so the screen never jumps under the mouse; your next click behind starts the countdown again.
 - **The Focus card closes on a click outside the dashboard** (the app behind, or empty space), not on a press on the dashboard's own things. With overlay mode that click only closes it, like a sheet.
 - Hidden → Show comes back to the view you were in (Compact stays Compact). **The Show key is bottom right now**, where the other keys are.
+- **Ctrl+Alt+C from any app** switches Compact ⇄ Full (while Hidden it shows the dashboard first). Also in Settings → Shortcuts (it says if another program owns the key), Help, right-click and the keys' tooltips.
 - Settings → "Two clicks behind: Compact" (… · until I go back to Full).
 
 ## 1.5.0 · 2 Dec 2026 (Full, Quiet and Hidden: one ladder you control)

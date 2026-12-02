@@ -30,8 +30,8 @@ import { backupFolder, backupToday, deleteEverything, guarded, retryUnsaved, saf
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { undoReport } from './platform/reports';
-import { setHidden } from './state/fade.svelte';
-import { foldRow, onClickBehind } from './state/view.svelte';
+import { setHidden, toggleHidden } from './state/fade.svelte';
+import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
@@ -411,6 +411,8 @@ async function bootSteps(): Promise<void> {
     // Hidden (compass §11 rule 8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
     void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
     void listen('open-settings', () => pageCtx.open('tools', 'settings')); // tray → Settings…
+    // Ctrl+Alt+C from any app: Compact ⇄ Full. Hidden: it shows the dashboard first, as it was.
+    void listen('toggle-compact', () => (ui.hidden ? void toggleHidden() : toggleCompact()));
     // Overlay: a click went to the app behind (core/rules/view.ts): two of them step into Compact for a moment.
     void listen('clicked-through', () => {
       // Fold Compact's row and close what's open first: a click that closed something never counts.
