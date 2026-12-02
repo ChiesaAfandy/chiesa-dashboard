@@ -185,11 +185,18 @@
         onclick={() => prefs.setDevice({ overlay: !device.overlay })}></button>
     </div>
     <div class="row">
-      <span class="name">Two clicks behind: Quiet<small>Overlay mode: two clicks on the app behind show only the small clock, then everything comes back</small></span>
-      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Two clicks behind: Quiet">
-        <option value={0}>Off</option><option value={3}>back after 3 s</option><option value={5}>back after 5 s</option><option value={10}>back after 10 s</option><option value={30}>back after 30 s</option><option value={-1}>until I press Home</option>
+      <span class="name">Two clicks behind: Compact<small>Overlay mode: two clicks on the app behind show only the small clock, then everything comes back</small></span>
+      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Two clicks behind: Compact">
+        <option value={0}>Off</option><option value={3}>back after 3 s</option><option value={5}>back after 5 s</option><option value={10}>back after 10 s</option><option value={30}>back after 30 s</option><option value={-1}>until I go back to Full</option>
       </select>
     </div>
+    {#if ui.monitors > 1}
+      <div class="row">
+        <span class="name">Compact on the main monitor<small>At rest it shows only the small clock there, and goes back to how it was on the side monitor</small></span>
+        <button class="switch" class:on={device.compactOnMain !== false} role="switch" aria-checked={device.compactOnMain !== false} aria-label="Compact on the main monitor"
+          onclick={() => prefs.setDevice({ compactOnMain: device.compactOnMain === false })}></button>
+      </div>
+    {/if}
     <div class="row">
       <span class="name">Always on top</span>
       <button class="switch" class:on={device.alwaysOnTop} role="switch" aria-checked={device.alwaysOnTop} aria-label="Always on top"

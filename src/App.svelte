@@ -13,7 +13,7 @@
   import ToolHost from './features/shell/ToolHost.svelte';
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
-  import { toFull } from './state/view.svelte';
+  import { foldRow, forgetClickBehind, toFull } from './state/view.svelte';
   import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';
@@ -57,12 +57,12 @@
   });
   // A press outside an open sheet only closes it (overlay: it doesn't also reach the app behind).
   setScrimRule(pressWouldClose);
-  // Quiet (core/rules/view.ts): anything that opens (a sheet, a tool, a full page, a ritual)
-  // brings Full back. The Focus card doesn't: it is Quiet's small alarm clock.
+  // Compact (core/rules/view.ts): anything that opens (a sheet, a tool, a full page, a ritual)
+  // brings Full back. The Focus card doesn't: it is Compact's small alarm clock.
   $effect(() => {
     const opened = ui.book || ui.tool || ui.ritual || ui.adding || ui.welcome
       || ui.lanes.left.quick || ui.lanes.left.panel || ui.lanes.right.quick || ui.lanes.right.panel;
-    if (opened && ui.view === 'quiet') untrack(toFull);
+    if (opened && ui.view === 'compact') untrack(toFull);
   });
   $effect(() => {
     document.documentElement.classList.toggle('reduce-motion', device.reduceMotion);
@@ -82,6 +82,10 @@
   });
 
   function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && foldRow()) {
+      event.preventDefault(); // Compact's row of keys folds first
+      return;
+    }
     if (event.key === 'Escape') {
       // From a full page opened from a peek or panel, Esc steps back to them (shrinking into place).
       const stepBack = !!ui.book?.back && !ui.welcome && !ui.adding && !ui.ritual;
@@ -125,7 +129,13 @@
   function onpress(event: PointerEvent) {
     if (event.button !== 0) return;
     const target = event.target as Element | null;
-    if (!target?.closest || target.closest('[data-neutral]')) return;
+    if (!target?.closest) return;
+    // Compact's row of keys folds on a press anywhere but on it (the press still does its job).
+    const folded = !target.closest('.strip') && foldRow();
+    if (target.closest('[data-neutral]')) {
+      if (folded) forgetClickBehind();
+      return;
+    }
     const inside = new Set<string>();
     const modules = new Set<string>();
     const sides = new Set<'left' | 'right'>();
@@ -136,7 +146,8 @@
       const side = node.getAttribute('data-side');
       if (side === 'left' || side === 'right') sides.add(side);
     }
-    dismissPress(inside, modules, sides);
+    // A press that closed something resets the count of clicks behind (core/rules/view.ts).
+    if (dismissPress(inside, modules, sides) > 0 || folded) forgetClickBehind();
   }
 
   // One time format everywhere (audit R4c 7): the 12/24-hour setting reaches every list.

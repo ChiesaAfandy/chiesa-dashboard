@@ -27,10 +27,12 @@ const state = $state({
   starting: 'opening the journal folder',
   /** The Home menu (the dock unfolded). */
   menuOpen: false,
-  /** Full or Quiet (core/rules/view.ts; the Quiet key goes in, Home comes back; remembered per PC). */
-  view: (device.view ?? 'full') as 'full' | 'quiet',
-  /** Quiet that came from two clicks on the app behind: it returns to Full by itself. */
-  autoQuiet: false,
+  /** Full or Compact (core/rules/view.ts; the Compact key goes in, Home comes back; remembered per PC). */
+  view: (device.view === 'compact' || device.view === 'quiet' ? 'compact' : 'full') as 'full' | 'compact',
+  /** Compact that came from two clicks on the app behind: it returns to Full by itself. */
+  autoCompact: false,
+  /** Compact: the row of keys beside the More key is out (a click toggles it, 2 Dec). */
+  systemRow: false,
   /** Which module's pages are shown on the shelf. */
   shelf: null as string | null,
   /** The two lanes of Home: a peek ("module:page") or a panel in each. */
@@ -51,7 +53,7 @@ const state = $state({
   /** The Full page (the Book): which journal page, which day, a ritual shown as a whole spread,
    *  and a line to highlight (opened from Search). */
   book: null as null | { page: string; date?: string; ritual?: string; highlight?: string; module?: string; back?: Lanes },
-  /** An open ritual (Close the day, quiet days). */
+  /** An open ritual (Close the day, Quiet days). */
   ritual: null as null | { id: string; date?: string; dates?: string[] },
   /** The add line under the Today card. */
   adding: false,
@@ -159,13 +161,32 @@ function busySurfaces(): Set<SurfaceId> {
  * press ([data-surface]); `modules`: the cards under it ([data-module], they opened them);
  * `sides`: the Home column it landed in ([data-side]).
  */
-export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set()): void {
-  for (const id of pressCloses(surfaces(), inside, modules, sides, busySurfaces())) closeSurface(id);
+/** Closes what a press closes; says how many things it closed. */
+export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set()): number {
+  const closing = pressCloses(surfaces(), inside, modules, sides, busySurfaces());
+  for (const id of closing) closeSurface(id);
+  return closing.length;
+}
+
+/** The Compact key: closes everything open at once (sheets, tools, the full page, the menu),
+ *  except the Focus card (pinned: Compact keeps it) and anything finished-or-cancelled (modal).
+ *  Something you're writing in stays open: returns false then, and the view stays Full. */
+export function closeForCompact(): boolean {
+  if (surfaces().some((s) => s.kind === 'modal')) return false;
+  // A full page opened from a sheet gives the sheet back when it closes: go round again.
+  for (let round = 0; round < 3; round++) {
+    const busy = busySurfaces();
+    const closing = surfaces().filter((s) => (s.kind === 'light' || s.kind === 'page') && !busy.has(s.id));
+    if (!closing.length) break;
+    closing.forEach((s) => closeSurface(s.id));
+  }
+  return !surfaces().some((s) => s.kind === 'light' || s.kind === 'page');
 }
 
 /** Overlay mode: a press outside would close something now (so that press lands on the
  *  dashboard and only closes it, instead of also going to the app behind). */
 export function pressWouldClose(): boolean {
+  if (state.systemRow) return true; // Compact's row of keys folds away first, the same way
   return pressCloses(surfaces(), new Set(), new Set(), new Set(), busySurfaces()).length > 0;
 }
 

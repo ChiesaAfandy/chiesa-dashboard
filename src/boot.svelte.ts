@@ -31,7 +31,7 @@ import { device, intentionFor, loadSettings, setDevice, settings, updateSettings
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { undoReport } from './platform/reports';
 import { setHidden } from './state/fade.svelte';
-import { onClickBehind } from './state/view.svelte';
+import { foldRow, onClickBehind } from './state/view.svelte';
 import { tick } from 'svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
@@ -367,7 +367,7 @@ function onScreen(): string {
     ui.ritual && `ritual: ${ui.ritual.id}`,
     focusApi.state.phase !== 'idle' && `focus: ${focusApi.state.phase}`,
     ui.menuOpen && 'menu open',
-    ui.view === 'quiet' && (ui.autoQuiet ? 'quiet (from clicks behind)' : 'quiet'),
+    ui.view === 'compact' && (ui.autoCompact ? 'compact (from clicks behind)' : 'compact'),
     ui.overlay && 'overlay on',
   ];
   return parts.filter(Boolean).join(', ');
@@ -381,10 +381,11 @@ async function bootSteps(): Promise<void> {
     // Hidden (compass §11 rule 8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
     void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
     void listen('open-settings', () => pageCtx.open('tools', 'settings')); // tray → Settings…
-    // Overlay: a click went to the app behind (core/rules/view.ts): two of them step into Quiet for a moment.
+    // Overlay: a click went to the app behind (core/rules/view.ts): two of them step into Compact for a moment.
     void listen('clicked-through', () => {
-      dismissPress();
-      onClickBehind();
+      // Fold Compact's row and close what's open first: a click that closed something never counts.
+      const closed = foldRow() || dismissPress() > 0;
+      onClickBehind(closed);
     });
     // The small Capture window (Ctrl+Alt+.) only draws the box. It asks here
     // where a line would go (the modules decide), and sends it here to be

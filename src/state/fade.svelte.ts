@@ -1,6 +1,6 @@
 // Hidden (compass §4): a toggle, kept until you press Show again. Overlay mode leaves only
 // the Show key (bottom left); window mode minimises. The old "stepped back" fade is gone
-// (2 Dec 2026): clicks on the app behind now lead to Quiet instead (core/rules/view.ts).
+// (2 Dec 2026): clicks on the app behind now lead to Compact instead (core/rules/view.ts).
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { pauseHits } from '../platform/overlay';
 import { ui } from './ui.svelte';

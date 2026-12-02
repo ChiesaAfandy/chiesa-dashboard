@@ -55,9 +55,9 @@
   const covered = (side: 'left' | 'right') => panelSide(ui.lanes[side].panel) === side;
   // The Focus diamond by the clock belongs to Tools: there only while Tools is on.
   const hasFocus = $derived(!!focusCard);
-  // Quiet (core/rules/view.ts): no cards, a small clock with the Focus key beside it, the pill.
-  // The Focus card still opens (a small alarm clock is useful in Quiet too).
-  const quiet = $derived(ui.view === 'quiet');
+  // Compact (core/rules/view.ts): no cards, a small clock with the Focus key beside it, the pill.
+  // The Focus card still opens (a small alarm clock is useful in Compact too).
+  const compact = $derived(ui.view === 'compact');
   // The Focus card is a pinned surface: Esc (when it's on top) or ✕ closes it, a press outside doesn't.
   $effect(() => registerPinned('focus', { open: () => !!pageCtx.ask('focusCard')?.open, close: () => { const card = pageCtx.ask('focusCard'); if (card?.open) card.toggle(); } }));
 </script>
@@ -72,32 +72,32 @@
   {#if anchor(side) === 'top'}<div class="sheet top"><Peek {side} room={bottomOf(side) - TOP} /></div>{/if}
 {/snippet}
 
-{#if !quiet}
+{#if !compact}
 <div class="column" data-side="left" class:covered={covered('left')} class:raised={!!peekOf('left') && anchor('left') !== 'clock'} style:max-height="{LEFT_BOTTOM - TOP}px">
   {#if !widgets.some((w) => w.id === 'journal.today')}<Header />{/if}<!-- the Today card carries the date now; Header is the fallback with the Journal off -->
   {@render column('left', left)}
 </div>
 {/if}
-{#if docked.length && (!quiet || focusCard?.open)}
-  <div class="by-clock" class:quiet data-side="left" class:covered={covered('left')} class:raised={anchor('left') === 'clock'} bind:clientHeight={dockHeight}>
+{#if docked.length && (!compact || focusCard?.open)}
+  <div class="by-clock" class:compact data-side="left" class:covered={covered('left')} class:raised={anchor('left') === 'clock'} bind:clientHeight={dockHeight}>
     {#each docked as w (w.id)}<div class="card-slot" data-module={w.id.split('.')[0]}><w.component ctx={pageCtx} /></div>{/each}
     {#if anchor('left') === 'clock'}<div class="sheet above"><Peek side="left" room={roomAboveClock} /></div>{/if}
   </div>
 {/if}
-{#if !quiet && (right.length || ui.lanes.right.quick)}
+{#if !compact && (right.length || ui.lanes.right.quick)}
   <div class="column right" data-side="right" class:covered={covered('right')} class:raised={!!peekOf('right')}>
     {@render column('right', right)}
   </div>
 {/if}
 
-<!-- Quiet: the clock is just the time (only Home goes back to Full, Chiesa 2 Dec). -->
-<div class="clock" class:quiet><Clock size={quiet ? 144 : 240} compact={quiet} /></div>
+<!-- Compact: the clock is just the time (Home and the Full key go back to Full, Chiesa 2 Dec). -->
+<div class="clock" class:compact><Clock size={compact ? 144 : 240} compact={compact} /></div>
 {#if hasFocus}
-  <div class="focus" class:quiet>
-    <Diamond size={quiet ? 44 : 72} keycap label={quiet ? undefined : 'Focus'} title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={quiet ? 16 : 18} weight="bold" /></Diamond>
+  <div class="focus" class:compact>
+    <Diamond size={compact ? 44 : 72} keycap label={compact ? undefined : 'Focus'} title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={compact ? 16 : 18} weight="bold" /></Diamond>
   </div>
 {/if}
-<div class="next" class:quiet><NextChip /></div>
+<div class="next" class:compact><NextChip /></div>
 
 <Dock />
 <Welcome />
@@ -129,10 +129,10 @@
   .by-clock.covered { visibility: hidden; }
   .focus { position: absolute; left: 250px; top: 808px; }
   .next { position: absolute; left: 252px; top: 1016px; }
-  /* Quiet (Figma page 4, round 3): the small clock in the corner, Focus on its shoulder, the pill beside it. */
-  .clock.quiet { left: 24px; top: auto; bottom: 24px; pointer-events: none; }
-  .by-clock.quiet { bottom: 204px; } /* the Focus card, just above the small clock and its key */
-  .focus.quiet { left: 146px; top: auto; bottom: 140px; }
-  .next.quiet { left: 172px; top: auto; bottom: 24px; }
-  .next.quiet :global(.soon) { display: none; }
+  /* Compact (Figma page 4, round 3): the small clock in the corner, Focus on its shoulder, the pill beside it. */
+  .clock.compact { left: 24px; top: auto; bottom: 24px; pointer-events: none; }
+  .by-clock.compact { bottom: 204px; } /* the Focus card, just above the small clock and its key */
+  .focus.compact { left: 146px; top: auto; bottom: 140px; }
+  .next.compact { left: 172px; top: auto; bottom: 24px; }
+  .next.compact :global(.soon) { display: none; }
 </style>

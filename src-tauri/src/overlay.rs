@@ -161,9 +161,6 @@ pub fn start(app: AppHandle) {
             if over_ui == ignoring {
                 ignoring = !over_ui;
                 let _ = window.set_ignore_cursor_events(ignoring);
-                // The page can't see the mouse leave once the window ignores it: say so
-                // (the Settings key's row closes when the mouse has gone, 2 Dec).
-                let _ = window.emit("cursor-over-ui", over_ui);
             }
         }
     });

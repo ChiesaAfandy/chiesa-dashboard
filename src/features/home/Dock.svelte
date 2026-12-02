@@ -12,7 +12,7 @@
   //   at rest the Home key wears a sky ring ("press me"); on open the ring pulls
   //   into the key while the diamonds unfold outward from Home; closing reverses it.
   // Home is a menu button (WAI-ARIA): aria-expanded, and opening from the keyboard
-  // moves focus to the first module. In Quiet (2 Dec, core/rules/view.ts) Home stands
+  // moves focus to the first module. In Compact (2 Dec, core/rules/view.ts) Home stands
   // alone, smaller, and is the one way back to Full (Chiesa: "only use home to get out").
   import { tick } from 'svelte';
   import { toFull } from '../../state/view.svelte';
@@ -28,11 +28,11 @@
   /** A shelf: the entry's pages, then the pages of modules that join it. */
   const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages.filter((p) => !p.offShelf));
   const reminders = $derived(loaded.modules.flatMap((m) => m.dockReminders));
-  const quiet = $derived(ui.view === 'quiet');
-  const open = $derived(ui.menuOpen && !quiet);
+  const compact = $derived(ui.view === 'compact');
+  const open = $derived(ui.menuOpen && !compact);
   // One alert, one place: the key that knows what's late turns red (the Journal's reminder).
   // Home turns red only when nothing on the dock shows the alert itself.
-  const homeRed = $derived(ui.alert && !open && (quiet || reminders.length === 0));
+  const homeRed = $derived(ui.alert && !open && (compact || reminders.length === 0));
 
   // ── Layout (measured from Figma "R3 · Dock and menu", option B, at 1:1).
   // Every item has a centre (x, cy) relative to Home's centre, open and closed.
@@ -42,7 +42,7 @@
   type Item = { key: string; kind: 'reminder' | 'module' | 'home' | 'search'; index?: number };
   const SMALL = 60; // a dock key, corner to corner
   const HOME = 104;
-  const QUIET_HOME = 76;
+  const COMPACT_HOME = 76;
   const SHELF_KEY = 46;
   const LOW = -12; // centre heights, relative to Home's centre
   const HIGH = -46;
@@ -84,7 +84,7 @@
   const moduleOf = (id: string) => entries.find((m) => m.def.id === id)!;
 
   async function toggleMenu(event: MouseEvent) {
-    if (quiet) return toFull();
+    if (compact) return toFull();
     ui.menuOpen = !ui.menuOpen;
     ui.shelf = null;
     // Opened from the keyboard (Enter/Space has no pointer position): focus the first module.
@@ -99,9 +99,9 @@
   }
 </script>
 
-<nav class="dock" class:open class:quiet aria-label="Dock" data-surface="menu shelf" style:--span="{span}px">
+<nav class="dock" class:open class:compact aria-label="Dock" data-surface="menu shelf" style:--span="{span}px">
   <svg class="line" width={span * 2} height="160" aria-hidden="true"><polyline {points} /></svg>
-  {#each openRow.filter((i) => !quiet || i.kind === 'home' || i.kind === 'module') as item (item.key)}
+  {#each openRow.filter((i) => !compact || i.kind === 'home' || i.kind === 'module') as item (item.key)}
     {@const p = where(item)}
     <div class="slot {item.kind}" style:--x="{p.x}px" style:--cy="{p.cy}px" style:--lift="{p.lift}px" style:--order={p.order} class:hidden={item.kind === 'module' && !open}
 >
@@ -110,9 +110,9 @@
         <Reminder ctx={pageCtx} />
       {:else if item.kind === 'home'}
         <span class="ring" class:red={homeRed} aria-hidden="true"></span>
-        <Diamond size={quiet ? QUIET_HOME : HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={quiet ? undefined : open}
-          title={quiet ? 'Home: everything back' : undefined} onclick={toggleMenu}>
-          <Icon name={open ? 'close' : 'home'} size={quiet ? 18 : 22} weight="bold" />
+        <Diamond size={compact ? COMPACT_HOME : HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={compact ? undefined : open}
+          title={compact ? 'Home: everything back' : undefined} onclick={toggleMenu}>
+          <Icon name={open ? 'close' : 'home'} size={compact ? 18 : 22} weight="bold" />
         </Diamond>
       {:else if item.kind === 'search'}
         <Diamond size={SMALL} keycap below label="Search" title="Search (Ctrl+K)" onclick={() => pageCtx.open('tools', 'search')}>
@@ -157,9 +157,9 @@
     transition-delay: calc(var(--order) * 30ms);
   }
   .slot.home { z-index: 2; }
-  /* Quiet: Home alone, smaller and lower (its bottom corner 24 px above the edge). */
-  .dock.quiet { bottom: 68px; }
-  .dock.quiet .ring { inset: 2.85px; }
+  /* Compact: Home alone, smaller and lower (its bottom corner 24 px above the edge). */
+  .dock.compact { bottom: 68px; }
+  .dock.compact .ring { inset: 2.85px; }
   .slot > :global(button) { display: block; }
   /* Closed: the modules fold back into Home, slightly smaller, and stop being clickable once hidden. */
   .slot.module.hidden {
