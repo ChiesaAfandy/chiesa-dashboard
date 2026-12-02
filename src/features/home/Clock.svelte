@@ -31,17 +31,30 @@
 
   // The day so far, in sky colours, as short pieces.
   const gone = $derived(pieces(0, minutes, 15));
-  // Today's events as blocks (an hour when the line has no end), Close the day as a purple diamond.
+  // Today's events as blocks (an hour when the line has no end), Close the day as a purple diamond,
+  // a reminder's nudge as a dot: a moment, not an hour (report 30 Nov 23.57).
   const blocks = $derived(
     vault.items
-      .filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual)
+      .filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual && !i.nudge)
       .flatMap((i) => {
         const from = minutesOf(i.time!);
         const to = i.end ? minutesOf(i.end) : from + 60;
         return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, past: to <= minutes, title: `${showTime(i.time)} ${i.title}` }));
       }),
   );
+  const nudges = $derived(vault.items.filter((i) => i.time && i.nudge).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
+  /** What the pointer is on (report 30 Nov 23.56): named under the time instead of the date. */
+  let hint = $state<string | null>(null);
   const rituals = $derived(vault.items.filter((i) => i.time && i.ritual).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
+  /** Nudges and rituals at the same minute share one hover: "9.00 PM Close the day · Start December". */
+  const moments = $derived.by(() => {
+    const at = new Map<string, { x: number; y: number; title: string }>();
+    for (const i of vault.items.filter((i) => i.time && (i.nudge || i.ritual))) {
+      const had = at.get(i.time!);
+      at.set(i.time!, had ? { ...had, title: `${had.title} · ${i.title}` } : { ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` });
+    }
+    return [...at.values()];
+  });
   const sun = $derived(pointAt(minutes));
 
   // Seconds: the inner ring (a smaller diamond) drawn as a dash of the right length.
@@ -95,8 +108,12 @@
 
       <polygon class="track" points="120,12 228,120 120,228 12,120" />
       {#each gone as p}<line {...p} stroke={skyAt(p.at)} class="gone" />{/each}
-      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:past={b.past}><title>{b.title}</title></line>{/each}
-      {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})"><title>{r.title}</title></rect>{/each}
+      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:past={b.past} />{/each}
+      {#each nudges as n}<circle class="nudge" cx={n.x} cy={n.y} r="3.5" />{/each}
+      {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
+      <!-- Wide invisible areas over the marks, so a hover finds them and names them. -->
+      {#each blocks as b}<line role="presentation" x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="hit" onpointerenter={() => (hint = b.title)} onpointerleave={() => (hint = null)} />{/each}
+      {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = m.title)} onpointerleave={() => (hint = null)} />{/each}
       <circle class="now" cx={sun.x} cy={sun.y} r="7" />
 
       <polygon class="sec-track" points={innerPoints} />
@@ -110,7 +127,7 @@
       <span class="date">{reading.time}{reading.half ? ` ${reading.half}` : ''}</span>
     {:else}
       <span class="time" class:long={reading.time.length > 4}>{reading.time}<span class="side"><i>:{String(clock.second).padStart(2, '0')}</i>{#if reading.half}<small>{reading.half}</small>{/if}</span></span>
-      <span class="date">{date}</span>
+      <span class="date" class:hint={!!hint}>{hint ?? date}</span>
     {/if}
   </div>
 </button>
@@ -123,6 +140,9 @@
   .gone { stroke-width: 4; stroke-linecap: round; }
   .block { stroke: var(--ink-primary); stroke-width: 8; stroke-linecap: round; }
   .block.past { stroke: var(--line-strong); }
+  .nudge { fill: var(--bg-surface); stroke: var(--accent-sky); stroke-width: 2; }
+  .hit { fill: transparent; stroke: transparent; stroke-width: 18; pointer-events: all; }
+  .date.hint { max-width: calc(var(--k) * 150px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-sky-deep); }
   .ritual { fill: var(--ritual-purple); stroke: var(--bg-surface); stroke-width: 1.5; }
   .now { fill: var(--special-gold); stroke: var(--bg-surface); stroke-width: 2.5; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--shadow-tint) 30%, transparent)); }
   .night .now { fill: var(--ritual-200); }
@@ -136,7 +156,7 @@
   .horizon { stroke: var(--sand); stroke-width: 2; stroke-linecap: round; }
   .night .horizon { stroke: var(--ritual-250); }
 
-  .reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(var(--k) * 2px); padding-bottom: calc(var(--k) * 10px); }
+  .reading { position: absolute; inset: 0; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: calc(var(--k) * 2px); padding-bottom: calc(var(--k) * 10px); }
   .time { display: flex; align-items: center; font: 200 calc(var(--k) * 46px) / 1 var(--font-title); letter-spacing: 0.5px; margin-left: calc(var(--k) * 12px); }
   /* 10.00–12.59: four digits; smaller and centred so the seconds stay inside the frame (report 28 Nov 00.08). */
   .time.long { font-size: calc(var(--k) * 42px); margin-left: calc(var(--k) * 6px); }

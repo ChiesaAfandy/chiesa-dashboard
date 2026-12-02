@@ -239,6 +239,14 @@ describe('Close the day', () => {
     expect(file()).toBe(normal);
     expect(file(TOMORROW)).toBe(newDayText(TOMORROW));
   });
+  it('a line can be marked done without leaving Close the day (report 30 Nov 22.49)', async () => {
+    const { registry, file, doc } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });
+    const result = await registry.run('day.close', { date: DATE, choices: { v1tam1: 'done', a1b2c3: 'tomorrow' }, top3: [] });
+    expect(file()).toContain('- [x] Buy vitamins #me ^v1tam1');
+    expect(log(doc(TOMORROW)).some((e) => e.entry.id === 'v1tam1')).toBe(false);
+    await result.undo!();
+    expect(file()).toBe(normal);
+  });
   it('several lines on your mind stay list lines (27 Nov: the extra lines broke the file)', async () => {
     const { registry, file, doc } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });
     await registry.run('day.close', { date: DATE, moodLine: 'still sick\nsome tasks got done\n\nfeels fulfilling a bit', choices: {}, top3: [] });

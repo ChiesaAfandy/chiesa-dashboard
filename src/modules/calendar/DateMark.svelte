@@ -25,7 +25,7 @@
 
 <span class="mark shade-{shade}" class:today class:picked class:dim style:--s="{size}px">
   <span class="num">{num}</span>
-  {#if closed}<span class="check" title="Day closed"><Icon name="check" size={9} weight="bold" /></span>{/if}
+  {#if closed}<span class="check" title="Day closed"><Icon name="check" size={12} weight="bold" /></span>{/if}
 </span>
 
 <style>
@@ -50,12 +50,14 @@
   .shade-3::before { background: var(--heat-3); }
   .shade-4::before { background: var(--heat-4); border-color: var(--heat-4); }
   .shade-4 .num { color: var(--ink-on-fill); }
+  /* Beside the diamond, never over the number (report 30 Nov 10.57: it hid "26"). */
   .check {
     position: absolute;
-    right: -3px;
-    top: -3px;
-    width: 15px;
-    height: 15px;
+    left: calc(100% - 2px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
     display: grid;
     place-items: center;
     border-radius: 50%;

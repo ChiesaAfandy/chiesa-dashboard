@@ -323,6 +323,8 @@ export interface DateItem {
   id?: string;
   /** A ritual moment (Close the day): drawn in ritual purple. */
   ritual?: boolean;
+  /** A reminder's nudge (vitamins at 13.00): a moment, not an hour; for the clock and its chip only, never on the Calendar (decided 30 Nov, report 30 Nov 23.57). */
+  nudge?: boolean;
 }
 export type DateSource = (from: string, to: string) => Promise<DateItem[]>;
 

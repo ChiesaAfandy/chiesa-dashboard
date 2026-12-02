@@ -10,6 +10,8 @@ export interface CloseSummary {
   toTomorrow: Array<{ text: string; moved: number }>;
   toLater: string[];
   dropped: string[];
+  /** Open lines ticked done in the ritual. */
+  doneNow: string[];
   tomorrowCount: number;
   priorities: number;
   first: { time: string; text: string } | null;

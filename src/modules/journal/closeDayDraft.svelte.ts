@@ -57,6 +57,7 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
       toTomorrow: moved('tomorrow').map((e) => ({ text: e.text, moved: (e.moved ?? 0) + 1 })),
       toLater: [...moved('future'), ...moved('someday')].map((e) => e.text),
       dropped: moved('drop').map((e) => e.text),
+      doneNow: moved('done').map((e) => e.text),
       tomorrowCount: tomorrowLines.length,
       priorities: state.ranks.filter((id) => tomorrowLines.some(({ entry }) => entry.id === id)).length,
       first: first ? { time: first.entry.time!, text: first.entry.text } : null,
@@ -119,6 +120,7 @@ export type CloseDayDraft = ReturnType<typeof closeDayDraft>;
 
 /** Where a still-open line goes, as buttons (report 28 Nov: real buttons, not small underlined words). */
 export const CHOICES: Array<{ key: OpenChoice; name: string }> = [
+  { key: 'done', name: 'Done' },
   { key: 'tomorrow', name: 'Tomorrow' },
   { key: 'future', name: 'Next month' },
   { key: 'someday', name: 'Someday' },

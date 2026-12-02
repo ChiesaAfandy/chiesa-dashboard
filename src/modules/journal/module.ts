@@ -30,7 +30,7 @@ import TimelineWidget from './widgets/TimelineWidget.svelte';
 import DockReminder from './home/DockReminder.svelte';
 import JournalPeek from './home/JournalPeek.svelte';
 import JournalSettings from './home/JournalSettings.svelte';
-import { reminders, repeating, tickedIn } from './lists';
+import { reminders, tickedIn } from './lists';
 import { isDue, slotId, splitRhythm } from './rules/routines';
 import TodayCard from './home/TodayCard.svelte';
 import CatchUp from './CatchUp.svelte';
@@ -46,7 +46,6 @@ import CloseWeekBook from './CloseWeekBook.svelte';
 import CloseWeekSide from './CloseWeekSide.svelte';
 import { weekCommands } from './commands/week';
 import { dueRituals } from './rituals';
-import { occurrences, taskId } from './rules/repeat';
 import { weekId } from './rules/week';
 import RoutinesPanel from './RoutinesPanel.svelte';
 import SomedayPanel from './SomedayPanel.svelte';
@@ -121,16 +120,8 @@ export default defineModule({
       for (const r of dueRituals(from, to, { today: ctx.today, hour: ctx.now.getHours(), closeFrom: ctx.clock.closeFrom, closed: (w) => !!closedWeeks.get(w), started: (m) => !!startedMonths.get(m) })) {
         items.push({ date: r.date, time: r.time, title: r.text, kind: 'info', module: 'journal', ritual: true });
       }
-      // Repeating tasks in months not started yet (1.4.0): the Calendar shows them ahead; once the month is
-      // started they are real tasks in the day files (read above) and come from there.
-      const list = await readPlace(files, 'routines');
-      for (const r of repeating(list)) {
-        for (const o of occurrences(r.rep, from, to)) {
-          const started = startedMonths.has(o.month) ? startedMonths.get(o.month) : !!getMeta(await readPlace(files, monthPlace(o.month)), 'started');
-          startedMonths.set(o.month, !!started);
-          if (o.date && !started) items.push({ date: o.date, title: r.text, kind: 'task', module: 'journal', tag: r.entry.tag, id: taskId(r.id, o.key) });
-        }
-      }
+      // Repeating tasks show once their month is started (real tasks in the day files): no copies ahead, so
+      // Future and the Calendar aren't flooded by "every 3 days" (report 30 Nov 22.45).
       // Today's reminders at their times, until ticked (R9 §11): the clock's next-up chip and a notification.
       if (ctx.today >= from && ctx.today <= to) {
         await ctx.ensurePage('routines');
@@ -139,7 +130,7 @@ export default defineModule({
           if (!r.id || !isDue(rhythm, ctx.today, () => false)) continue;
           for (const time of times) {
             const id = slotId(r.id, time);
-            if (!tickedIn(doc, id)) items.push({ date: ctx.today, time, title: r.text, kind: 'task', module: 'journal', remind: 1, id });
+            if (!tickedIn(doc, id)) items.push({ date: ctx.today, time, title: r.text, kind: 'task', module: 'journal', remind: 1, id, nudge: true });
           }
         }
       }

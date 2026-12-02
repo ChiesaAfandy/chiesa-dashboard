@@ -97,7 +97,8 @@
     <h3 class="first"><b>3</b> Still open <span>where each one goes</span></h3>
     {#each d.open as entry (entry.id)}
       <div class="open">
-        <p class="line" title={entry.text}><span class="mk task"></span><span class="tw"><span class="t">{entry.text}</span>{#if entry.moved}<span class="moved" class:often={entry.moved >= 2}>moved {entry.moved}×{#if entry.moved >= 2 && d.choiceOf(entry.id!) === 'tomorrow'} · still worth it?{/if}</span>{/if}</span></p>
+        <p class="line" title={entry.text}><button class="mk task tick" class:ticked={d.choiceOf(entry.id!) === 'done'} aria-pressed={d.choiceOf(entry.id!) === 'done'} title={d.choiceOf(entry.id!) === 'done' ? 'Not done after all' : 'Done'}
+          onclick={() => (s.choices[entry.id!] = d.choiceOf(entry.id!) === 'done' ? 'tomorrow' : 'done')}></button><span class="tw"><span class="t">{entry.text}</span>{#if entry.moved}<span class="moved" class:often={entry.moved >= 2}>moved {entry.moved}×{#if entry.moved >= 2 && d.choiceOf(entry.id!) === 'tomorrow'} · still worth it?{/if}</span>{/if}</span></p>
         <div class="seg" role="radiogroup" aria-label="Where {entry.text} goes">
           {#each CHOICES as option (option.key)}
             <button role="radio" aria-checked={d.choiceOf(entry.id!) === option.key} class:on={d.choiceOf(entry.id!) === option.key} onclick={() => (s.choices[entry.id!] = option.key)}>{option.name}</button>
@@ -219,4 +220,9 @@
   .then i { width: 12px; height: 12px; border: 1.5px solid var(--line-default); border-radius: 3px; }
   .then.on { border-color: var(--tone); color: var(--deep); }
   .then.on i { border-color: var(--tone); background: var(--tone); }
+  /* The open line's sign ticks it (report 30 Nov 22.49), with a 32 px area. */
+  .mk.tick { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
+  .mk.tick::after { content: ''; position: absolute; inset: -8px; }
+  .mk.tick.ticked::before { background: var(--tone); border-color: var(--tone); }
+  .mk.tick:hover::before { border-color: var(--tone); }
 </style>

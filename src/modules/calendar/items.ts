@@ -26,7 +26,7 @@ export async function daysBetween(ctx: PageContext, from: string, to: string): P
   const [items, closed] = await Promise.all([itemsBetween(ctx, from, to), ctx.ask('closedDays')?.(from, to) ?? Promise.resolve([])]);
   const days: Record<string, DayInfo> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) days[d] = { date: d, items: [], closed: closed.includes(d) };
-  for (const item of items) days[item.date]?.items.push(item);
+  for (const item of items) if (!item.nudge) days[item.date]?.items.push(item); // reminders' nudges stay on the clock
   return days;
 }
 

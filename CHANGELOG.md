@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1 · 2 Dec 2026 (your reports of 30 Nov – 1 Dec)
+- **Future and the Calendar stay quiet:** repeating tasks show only once they are written (when you start the month); months ahead no longer fill up with every repeat ("Drink my medicine" every 3 days is gone from Future).
+- **Reminders are a dot, not a block:** on the Home clock a reminder is a small dot at its time (no longer a 1-hour block), and reminders no longer appear on the Calendar.
+- **Hover a mark on the clock** and it says what it is under the time ("9.00 AM Drink my medicine"; several at once are joined: "9.00 PM Close the day · Close Week 48").
+- **Close the day: mark done without leaving.** Still open has a **Done** choice first, and the line's sign is a checkbox you can tick (tick again to send it back to Tomorrow). The side panel counts "n lines marked done".
+- **Calendar:** the closed-day check sits beside the date, no longer over the number.
+- "Start Focus" capitalised on Home.
+
 ## 1.4.0 · 30 Nov 2026 (repeating tasks, and the Journal working together)
 - **Repeating tasks** (Routines, beside Reminders and Habits): duties that come back, like staff wages on the 25th, the motorcycle service once a month, a deep clean every 2 weeks, laundry 3× every 2 weeks, a yearly tax. Set each one as a sentence: **Every** n day / week / month / year · **On** a date, "the last Friday", set weekdays, or **any day × n** (spread over the period) · **Heads-up** none · 1 day · 3 days · 1 week · **Starts / Ends** · **Next:** the coming dates. **Edit** and **Pause** like the others.
 - They become **real tasks**: **Start the month** has a new step, **Repeating in December**, each time on its day (**Change day…** or **Skip this time**); once a month, any day goes on the month's list. Added mid-month, **Also this month** writes this month's times too. From then on they tick, move and show on the Calendar like any task; months not started yet show them on the Calendar ahead.

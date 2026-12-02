@@ -24,7 +24,8 @@ const setMood: Command<{ date: string; mood: Mood }> = {
 };
 
 /** What to do with a task that is still open when the day closes. */
-export type OpenChoice = 'tomorrow' | 'future' | 'someday' | 'drop';
+/** 'done': it got done after all (report 30 Nov 22.49: tick it without leaving Close the day). */
+export type OpenChoice = 'done' | 'tomorrow' | 'future' | 'someday' | 'drop';
 /** A pick for tomorrow's Top 3: a task that is (or will be) there, or a new one. */
 export type Top3Pick = { id: string } | { text: string };
 
@@ -69,7 +70,8 @@ const close: Command<CloseParams> = {
 
       // 2 · Still open: tomorrow, Future, Someday, or drop.
       for (const [id, choice] of Object.entries(choices)) {
-        if (choice === 'tomorrow') await moveLine(files, date, id, tomorrow, ctx.today());
+        if (choice === 'done') await editDay(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.state = 'done')));
+        else if (choice === 'tomorrow') await moveLine(files, date, id, tomorrow, ctx.today());
         else if (choice === 'future') await moveLine(files, date, id, nextMonth(date), ctx.today());
         else if (choice === 'someday') await moveLine(files, date, id, 'someday', ctx.today());
         else await editDay(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.state = 'cancelled')));
@@ -101,7 +103,7 @@ const close: Command<CloseParams> = {
     });
 
     const count = (c: OpenChoice) => Object.values(choices).filter((x) => x === c).length;
-    const said = [[count('tomorrow'), 'to tomorrow'], [count('future') + count('someday'), 'moved on'], [count('drop'), 'dropped']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
+    const said = [[count('done'), 'done'], [count('tomorrow'), 'to tomorrow'], [count('future') + count('someday'), 'moved on'], [count('drop'), 'dropped']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
     const log = { kind: 'closed' as const, detail: [params.mood, ...said].filter(Boolean).join(' · ') || undefined, where: date, matters: true };
     return { undo, log, toast: params.ranks ? '✓ Day closed · tomorrow is ready. Good night.' : "✓ Day closed · tomorrow's top 3 is ready. Good night." };
   },

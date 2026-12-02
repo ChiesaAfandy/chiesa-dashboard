@@ -3,7 +3,7 @@
 //
 //   an event still ahead today   "16.00 SingHealth meeting · in 3 h 51 min"  → Timeline peek
 //   Close the day is due         "Close the day · ready when you are"        → Close the day
-//   a Top 3 task still open      "Next: WO closing · start Focus"           → Focus, task picked
+//   a Top 3 task still open      "Next: WO closing · Start Focus"           → Focus, task picked
 //   nothing left                 "Nothing else today · rest well"            → Timeline peek
 //   (the Calendar suggests the coming week before this: modules/calendar/next.svelte.ts)
 //
@@ -78,7 +78,7 @@ function topTask(ctx: PageContext): NextUp | null {
       rank: RANK.nextTask,
       kind: 'task',
       text: `Next: ${task.text}`,
-      side: focus ? 'start Focus' : 'Top 3',
+      side: focus ? 'Start Focus' : 'Top 3',
       open: () => {
         if (!focus) return ctx.peek('journal', 'day');
         ctx.focus.pick({ date: today, id: task.id, text: task.text, tag: task.tag });

@@ -34,7 +34,7 @@
     void ctx.version;
     const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
     void ctx.between(ctx.today, addDays(ctx.today, 13)).then((items) => {
-      const timed = items.filter((i) => i.time && !i.ritual && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
+      const timed = items.filter((i) => i.time && !i.ritual && !i.nudge && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
       next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title } : null;
     });
   });

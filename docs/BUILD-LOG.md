@@ -3,6 +3,11 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 2 Dec · 1.4.1 (reports 30 Nov 10.57 – 1 Dec 09.44)
+- `core/modules` DateItem `nudge`; Journal dates provider: reminder slots are nudges, virtual repeating occurrences removed (report 30 Nov 22.45); Calendar `daysBetween` and WeekWidget skip nudges; Home `Clock`: nudge dots, invisible 18 px hit strokes, hover hint under the time (moments grouped by time), `.reading` pointer-events none; `next.ts` "Start Focus"; `day.close` choice `done` (+ toast count), closeDayDraft CHOICES `Done` first, CloseDaySide "marked done", CloseDayBook sign as a tick button; `DateMark` check beside the diamond.
+- Checked: `npm run check` (197 tests; new: Close the day done, Calendar leaves nudges out), flow audits 32/32 and 27/28 (the known one), `audit:layout` 0 problems, screenshots (clock dots + hover, Calendar month, Close the day ticked, Future).
+- Open: reports 1 Dec 21.34 (On my mind box) and 21.35 (misalign) wait on Chiesa's answer.
+
 ## 30 Nov · 1.4.0 (repeating tasks; synergy gaps 1–5; month moods; mock on Figma page 4)
 - `rules/repeat.ts` (the rule in `rhythm:` "1m:d25:a3:s2026-11-30": every / on (date · nth weekday · weekdays · any × n · year date) / ahead / start / end; `occurrences`, `nextDates`, `headsUps`, `taskId` = rid + key); Routines.md `## Repeating`; `routine.add` kind repeat (+ `thisMonth`), `writeRepeats` (dedupes by id), pause/resume and setRhythm know repeats; `month.start` `repeats`; `lists.repeating`, `lists.coming`; `parts/RepeatBuilder`, `parts/DayPick`; RoutinesFull section + builder + Also this month; RoutineLine repeat label / next / builder in Edit; MonthStartBook step 3b + "Your weeks" in step 1; TodayStrip "Coming".
 - `rituals.ts` (`dueRituals`, `ritualsToday`): Timeline (dayStory `rituals`), Calendar (dates provider, also repeating times of months not started); search: targets, focus, week reviews, reminders and repeating; CloseWeekBook "already planned"; CloseDayBook "Then close Week n"; monthStory `mood` + `moodCounts`, MonthStory diamonds, MonthFull mood counts.

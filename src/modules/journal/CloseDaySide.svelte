@@ -21,6 +21,9 @@
     <p class="sub">What the Close the day button will do, all with one Undo</p>
     <ul>
       <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{name(s.date)} {dayNum(s.date)} is closed<small>{[s.mood ? `mood ${s.mood[0].toUpperCase()}${s.mood.slice(1)}` : 'no mood picked', s.thoughts ? `what's on your mind is saved as ${plural(s.thoughts, '= line')}` : ''].filter(Boolean).join(' · ')}</small></span></li>
+      {#if s.doneNow.length}
+        <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{plural(s.doneNow.length, 'line')} marked done<small>{list(s.doneNow)}</small></span></li>
+      {/if}
       {#if s.toTomorrow.length}
         <li><span class="ic"><Icon name="arrow-right" size={16} weight="bold" /></span><span>{plural(s.toTomorrow.length, 'line')} {s.toTomorrow.length === 1 ? 'goes' : 'go'} to {name(s.tomorrow)} {dayNum(s.tomorrow)}<small>{list(s.toTomorrow.map((t) => `${t.text} (moved ${t.moved}×)`))}</small></span></li>
       {/if}
