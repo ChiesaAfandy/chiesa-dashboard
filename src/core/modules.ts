@@ -111,6 +111,8 @@ export interface ViewState {
   readonly ritual: null | { id: string; date?: string; dates?: string[] };
   readonly book: null | { page: string; date?: string; ritual?: string; highlight?: string; module?: string };
   readonly menuOpen: boolean;
+  /** Full or Quiet (core/rules/view.ts). */
+  readonly view: 'full' | 'quiet';
   readonly shelf: string | null;
   /** Something is overdue: the Home diamond turns red. */
   readonly alert: boolean;

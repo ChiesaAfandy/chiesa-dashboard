@@ -185,9 +185,9 @@
         onclick={() => prefs.setDevice({ overlay: !device.overlay })}></button>
     </div>
     <div class="row">
-      <span class="name">Step back while you use the app behind<small>Overlay mode: after a click on the app behind, the dashboard dims for a moment</small></span>
-      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Step back while you use the app behind">
-        <option value={0}>Never</option><option value={3}>for 3 s</option><option value={5}>for 5 s</option><option value={10}>for 10 s</option><option value={30}>for 30 s</option>
+      <span class="name">Two clicks behind: Quiet<small>Overlay mode: two clicks on the app behind show only the small clock, then everything comes back</small></span>
+      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Two clicks behind: Quiet">
+        <option value={0}>Off</option><option value={3}>back after 3 s</option><option value={5}>back after 5 s</option><option value={10}>back after 10 s</option><option value={30}>back after 30 s</option><option value={-1}>until I press Home</option>
       </select>
     </div>
     <div class="row">

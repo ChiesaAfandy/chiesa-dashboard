@@ -3,6 +3,11 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 2 Dec · 1.5.0 (Full / Quiet / Hidden; Figma page 4 "Hide · Quiet · Overlay", rounds 1–3)
+- `core/rules/view.ts` (clickBehind: one click nothing, a pair 0.5–10 s apart → automatic Quiet, countdown; pressHome; countdownEnds) + `state/view.svelte.ts` (toggleQuiet, toFull, onClickBehind, device `view`); `ui.view`/`ui.autoQuiet` replace `faded` (Home keeps its menu in Full; in Quiet it is the way back, Chiesa 21.17); `state/fade` keeps only Hidden; `platform/overlay` covers the whole window while a press outside would close something (`pressWouldClose`), Hidden zones only; Rust `cursor-over-ui` event; Home Quiet layout (Clock `compact`, Focus 44 icon-only, pill without "in …", by-clock card above the small clock); Dock: Home alone at 76 in Quiet → Full; SystemStrip = Settings + hover row Monitor · Overlay · Quiet · Hide; `ShowKey` bottom left; App: opening anything in Quiet → Full; Settings row "Two clicks behind: Quiet" (−1 = until Home); command "Quiet: just the clock".
+- Checked: `npm run check` (206 tests; new `tests/view.test.ts`), `cargo check`, flow audits, `audit:layout`, screenshots (Full, Full + Settings row, Quiet, Quiet + row, Quiet + Focus card, Quiet + Focus running, Hidden).
+- Chiesa on Windows: two clicks on the app behind → Quiet → back after 5 s; a click outside a sheet doesn't reach the app behind; the Settings row closes when the mouse leaves it (overlay mode); Hidden → Show key bottom left.
+
 ## 2 Dec · 1.4.2 (reports 1 Dec 21.34–35: the On my mind box)
 - Day page box titled Journal (file section stays "## On my mind", nothing in existing days changes); closeDayDraft `journal` (starts from the day file, `startJournal`), `day.close` `journal` (setSectionText, only when changed); CloseDayBook 2 Journal · 3 How it felt (MoodPicker + `.felt-in` one-line = line) · 4 Still open · 5 Tomorrow; CloseDaySide "Journal kept · how it felt as n = line".
 - Checked: `npm run check` (198 tests; new: the Journal stays text), flow audit 32/32 (closing check rewritten for the Journal) and 27/28, `audit:layout` 0 problems, screenshots (Day page Journal, Close the day with the same text).

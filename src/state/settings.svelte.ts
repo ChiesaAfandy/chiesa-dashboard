@@ -81,7 +81,7 @@ function loadDevice(): DevicePrefs {
     const old = localStorage.getItem('overlay') === 'on';
     const saved: DevicePrefs = { ...fallback, overlay: old, ...JSON.parse(localStorage.getItem(DEVICE_KEY) ?? '{}') };
     // 20 Nov: "until I come back" (600 s) became the Hidden toggle; stepping back is short now.
-    if (![0, 3, 5, 10, 30].includes(saved.fadeBehind)) saved.fadeBehind = 5;
+    if (![-1, 0, 3, 5, 10, 30].includes(saved.fadeBehind)) saved.fadeBehind = 5;
     if (!isThemeChoice(saved.theme)) saved.theme = 'daynight';
     return saved;
   } catch {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 · 2 Dec 2026 (Full, Quiet and Hidden: one ladder you control)
+- **No more fading.** A click on the app behind never dims the dashboard or makes you wait 5 seconds.
+- **A click outside a sheet only closes the sheet** (overlay mode too): that click no longer also goes to the app behind. Your next click does.
+- **Quiet:** a small clock in the corner, the Focus key beside it, the pill, Home alone and smaller, the Settings key; no cards. Go in with the new **Quiet** key (rest on Settings), right-click or Ctrl+K; come back with **Home**, the one way out. In Full, Home is the menu button it always was. The dashboard remembers which one you left it in.
+- **Focus works in Quiet:** the Focus key opens the Focus card just above the small clock; while it runs the small clock is the timer.
+- In Quiet the clock is just the time; anything that opens a page (the pill, Search, a ritual) shows Full so you can see it. Focus keeps you in Quiet.
+- **Two clicks behind:** two clicks on the app behind (a double-click counts as one) step into Quiet; a few seconds after your last click behind it comes back by itself. Settings → "Two clicks behind: Quiet": Off · back after 3 / 5 / 10 / 30 s · until I press Home. Quiet you chose with Home never comes back by itself.
+- **One Settings key**, bottom right. Rest the mouse on it and **Monitor · Overlay · Quiet · Hide** appear beside it (the one you use most next to it); click Settings itself for Settings. It opens after a short rest, stays while the mouse is anywhere over the row and closes half a second after it leaves.
+- **Hidden:** only one **Show** key stays, fully visible, bottom left (red when something is late).
+- Right-click and Ctrl+K have "Quiet: just the clock" / "Show everything".
+
 ## 1.4.2 · 2 Dec 2026 (Journal and how it felt, reports 1 Dec 21.34–35)
 - **Journal:** the box on the Day page is now called **Journal**, for writing as much as you like (paragraphs too). It stays as text in the day file and **never becomes a mood line**.
 - **Close the day uses the same Journal:** step 2 shows what you already wrote on the Day page, so you can keep writing there; it's one text, not two boxes doing different things.

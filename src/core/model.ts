@@ -100,8 +100,11 @@ export interface DevicePrefs {
   widgetSides: Record<string, 'left' | 'right'>;
   /** Where reports go (Ctrl+Alt+/). Empty = the project's feedback folder, or next to the vault. */
   reportsFolder: string;
-  /** Overlay mode: seconds the dashboard stays hidden after a click on the app behind (0 = never hides). */
+  /** Overlay mode: two clicks on the app behind step into Quiet for this many seconds after
+   *  the last one (0 = off, -1 = until you come back). */
   fadeBehind: number;
+  /** Full or Quiet, as last chosen with Home (core/rules/view.ts). */
+  view?: 'full' | 'quiet';
   /** Settings → Theme (core/rules/theme.ts). */
   theme: ThemeChoice;
 }

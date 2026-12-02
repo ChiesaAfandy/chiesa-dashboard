@@ -21,8 +21,8 @@ const CONTROLS = 'button, a[href], input, textarea, select, summary, [role="butt
 export async function reportHitRects(root: ParentNode = document): Promise<void> {
   if (!isTauri()) return;
   const scale = window.devicePixelRatio; // Rust works in physical pixels
-  // Stepped back: only the clock and the pill ([data-ambient]) can be clicked. Hidden: only the Show key.
-  const zones = paused === 'ambient' ? '[data-ambient]' : paused === 'hidden' ? '[data-show-key] [data-hit]' : '[data-hit]';
+  // Hidden: only the Show key can be clicked.
+  const zones = paused ? '[data-show-key] [data-hit]' : '[data-hit]';
   const elements = [...root.querySelectorAll<HTMLElement>(zones)];
   if (!paused) {
     for (const control of root.querySelectorAll<HTMLElement>(CONTROLS)) {
@@ -31,20 +31,27 @@ export async function reportHitRects(root: ParentNode = document): Promise<void>
       elements.push(control);
     }
   }
-  const rects = elements.flatMap((element) => {
+  // Something a press outside would close is open: the whole window takes that press, so it
+  // only closes it and doesn't also reach the app behind (Chiesa 2 Dec: "close the panel and still use it").
+  const cover = !paused && scrim() ? [{ x: 0, y: 0, w: window.innerWidth * scale, h: window.innerHeight * scale, diamond: false }] : [];
+  const rects = [...cover, ...elements.flatMap((element) => {
     const box = element.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) return [];
     return [{ x: box.x * scale, y: box.y * scale, w: box.width * scale, h: box.height * scale, diamond: element.dataset.hit === 'diamond' }];
-  });
+  })];
   await invoke('set_hit_rects', { rects });
 }
 
-let paused: false | 'ambient' | 'hidden' = false;
-/** Stepped back or Hidden (state/fade): only what stays visible can be clicked; every other click goes behind. */
-export function pauseHits(on: false | 'ambient' | 'hidden'): void {
+let paused = false;
+/** Hidden (state/fade): only the Show key can be clicked; every other click goes behind. */
+export function pauseHits(on: boolean): void {
   paused = on;
   void reportHitRects();
 }
+
+let scrim: () => boolean = () => false;
+/** App.svelte says when a press outside would close something (state/ui pressWouldClose). */
+export const setScrimRule = (rule: () => boolean) => void (scrim = rule);
 
 /** Keeps the rectangles up to date while the page lives. Returns a stop function. */
 export function watchHitRects(): () => void {
@@ -52,9 +59,11 @@ export function watchHitRects(): () => void {
   const observer = new MutationObserver(report);
   observer.observe(document.body, { subtree: true, childList: true, attributes: true });
   window.addEventListener('resize', report);
+  window.addEventListener('input', report); // typing in a sheet keeps it open, so the cover goes
   report();
   return () => {
     observer.disconnect();
     window.removeEventListener('resize', report);
+    window.removeEventListener('input', report);
   };
 }

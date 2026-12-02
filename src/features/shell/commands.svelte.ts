@@ -8,6 +8,7 @@ import { openReportBox } from '../../platform/reports';
 import { toggleHidden } from '../../state/fade.svelte';
 import { toggleMonitor } from '../../state/placement.svelte';
 import { setOverlayMode, ui, undoLast } from '../../state/ui.svelte';
+import { toggleQuiet } from '../../state/view.svelte';
 
 export function commands(): Command[] {
   const ctx = pageCtx;
@@ -33,6 +34,8 @@ export function commands(): Command[] {
       run: () => ctx.open('tools', 'reports') },
     { id: 'help', name: 'Help and shortcuts', icon: 'question', keys: '?', group: 'On the dashboard', menu: 32, words: 'keys keyboard how',
       run: () => ctx.open('tools', 'keys') },
+    { id: 'quiet', name: ui.view === 'quiet' ? 'Show everything' : 'Quiet: just the clock', icon: ui.view === 'quiet' ? 'house' : 'arrows-in-simple', group: 'On the dashboard', menu: 19, words: 'small clock compact cards full home tidy',
+      run: () => toggleQuiet() },
     { id: 'overlay', name: 'Overlay mode', icon: 'stack', group: 'On the dashboard', menu: 20, on: ui.overlay, words: 'float on top game click through',
       run: () => setOverlayMode(!ui.overlay) },
     { id: 'settings', name: 'Settings', icon: 'gear-six', group: 'On the dashboard', menu: 31, words: 'preferences options theme dark',

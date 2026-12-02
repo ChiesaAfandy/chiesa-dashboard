@@ -27,6 +27,10 @@ const state = $state({
   starting: 'opening the journal folder',
   /** The Home menu (the dock unfolded). */
   menuOpen: false,
+  /** Full or Quiet (core/rules/view.ts; the Quiet key goes in, Home comes back; remembered per PC). */
+  view: (device.view ?? 'full') as 'full' | 'quiet',
+  /** Quiet that came from two clicks on the app behind: it returns to Full by itself. */
+  autoQuiet: false,
   /** Which module's pages are shown on the shelf. */
   shelf: null as string | null,
   /** The two lanes of Home: a peek ("module:page") or a panel in each. */
@@ -58,8 +62,6 @@ const state = $state({
   alert: false,
   /** When the last change was made (ms): a natural break for a little reminder (NextChip). */
   lastChange: 0,
-  /** Overlay mode: faded away while you use the app behind (state/fade). */
-  faded: false,
   /** Hidden (a toggle; compass §11 rule 8): overlay mode keeps only the Show key. */
   hidden: false,
   /** On the main monitor for a while (state/placement.svelte.ts; Ctrl+Alt+M). */
@@ -159,6 +161,12 @@ function busySurfaces(): Set<SurfaceId> {
  */
 export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set()): void {
   for (const id of pressCloses(surfaces(), inside, modules, sides, busySurfaces())) closeSurface(id);
+}
+
+/** Overlay mode: a press outside would close something now (so that press lands on the
+ *  dashboard and only closes it, instead of also going to the app behind). */
+export function pressWouldClose(): boolean {
+  return pressCloses(surfaces(), new Set(), new Set(), new Set(), busySurfaces()).length > 0;
 }
 
 /** Both sides open: the linked day can apply. */

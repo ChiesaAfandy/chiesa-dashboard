@@ -20,7 +20,8 @@
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';
 
-  let { size = 240, onopen, title: label }: { size?: number; onopen?: () => void; title?: string } = $props();
+  // compact (Quiet, 2 Dec): just the time, a little heavier, nothing under 12 px.
+  let { size = 240, onopen, title: label, compact = false }: { size?: number; onopen?: () => void; title?: string; compact?: boolean } = $props();
   const scene = `clock-scene-${Math.random().toString(36).slice(2, 8)}`; // one clip per clock on screen
 
   const now = $derived(clock.now);
@@ -83,7 +84,7 @@
   const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : pageCtx.open('calendar', 'month'));
 </script>
 
-<button class="clock" class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
+<button class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
   style:--s="{size}px" style:--k={size / 240} onclick={open} title={timing ? 'Focus' : (label ?? 'Calendar')}>
   <svg viewBox="0 0 240 240" aria-hidden="true">
     <defs>
@@ -171,4 +172,7 @@
   .pausing .left { stroke: color-mix(in srgb, var(--accent-sky) 45%, var(--surface-card)); }
   .resting .left { stroke: var(--ritual-purple); }
   .resting .focusline { color: var(--ritual-purple); }
+  /* Quiet's small clock (2 Dec): the time only, so nothing shrinks under 12 px. */
+  .compact .date, .compact .side, .compact .focusline { display: none; }
+  .compact .time { font-weight: 300; font-size: calc(var(--k) * 58px); margin-left: 0; }
 </style>

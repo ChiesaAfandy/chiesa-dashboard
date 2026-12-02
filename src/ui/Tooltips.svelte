@@ -33,10 +33,10 @@
   function hide() {
     clearTimeout(timer);
     tip = null;
-  }  // A click on the app behind never reaches this page, so stepping back or hiding clears the tip
-  // (it stayed over the stepped-back dashboard, 22 Nov).
+  }  // A click on the app behind never reaches this page, so hiding clears the tip
+  // (it stayed over the dashboard, 22 Nov).
   $effect(() => {
-    if (ui.faded || ui.hidden) hide();
+    if (ui.hidden) hide();
   });
 
   const target = (event: Event) => (event.target as Element | null)?.closest?.('[title], [data-tip]') ?? null;

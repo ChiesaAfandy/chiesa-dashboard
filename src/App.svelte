@@ -12,15 +12,16 @@
   import PanelHost from './features/shell/PanelHost.svelte';
   import ToolHost from './features/shell/ToolHost.svelte';
   import RitualHost from './features/shell/RitualHost.svelte';
-  import { setOverlay, watchHitRects } from './platform/overlay';
-  import { comeBack } from './state/fade.svelte';
+  import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
+  import { toFull } from './state/view.svelte';
+  import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';
   import NotSaved from './features/shell/NotSaved.svelte';
   import { device, settings } from './state/settings.svelte';
   import { timeFormat } from './core/rules/showtime.svelte';
   import { clock } from './state/clock.svelte';
-  import { back, dismissPress, report, ui, undoLast } from './state/ui.svelte';
+  import { back, dismissPress, pressWouldClose, report, ui, undoLast } from './state/ui.svelte';
   import Problem from './ui/Problem.svelte';
   import Toast from './ui/Toast.svelte';
   import ContextMenu from './features/shell/ContextMenu.svelte';
@@ -53,7 +54,15 @@
 
   $effect(() => {
     void setOverlay(ui.overlay);
-    if (!ui.overlay) untrack(comeBack); // never stay hidden outside overlay mode
+  });
+  // A press outside an open sheet only closes it (overlay: it doesn't also reach the app behind).
+  setScrimRule(pressWouldClose);
+  // Quiet (core/rules/view.ts): anything that opens (a sheet, a tool, a full page, a ritual)
+  // brings Full back. The Focus card doesn't: it is Quiet's small alarm clock.
+  $effect(() => {
+    const opened = ui.book || ui.tool || ui.ritual || ui.adding || ui.welcome
+      || ui.lanes.left.quick || ui.lanes.left.panel || ui.lanes.right.quick || ui.lanes.right.panel;
+    if (opened && ui.view === 'quiet') untrack(toFull);
   });
   $effect(() => {
     document.documentElement.classList.toggle('reduce-motion', device.reduceMotion);
@@ -113,22 +122,8 @@
   // (a press on the card that opened a peek keeps it); toasts and menus that handle
   // themselves are data-neutral. The press then does its normal job.
   // In overlay mode a click on the app behind arrives as "clicked-through" (boot.svelte.ts).
-  // Ambient mode: the first press on the clock or the pill only brings the dashboard back.
-  let swallowClick = false;
-  function onclickcapture(event: MouseEvent) {
-    if (!swallowClick) return;
-    swallowClick = false;
-    event.preventDefault();
-    event.stopPropagation();
-  }
-
   function onpress(event: PointerEvent) {
     if (event.button !== 0) return;
-    if (ui.faded) {
-      comeBack();
-      swallowClick = true;
-      return;
-    }
     const target = event.target as Element | null;
     if (!target?.closest || target.closest('[data-neutral]')) return;
     const inside = new Set<string>();
@@ -161,9 +156,9 @@
   const stage = $derived({ w: Math.max(1920, viewport.w / fit), h: Math.max(1080, viewport.h / fit) });
 </script>
 
-<svelte:window {onkeydown} onpointerdowncapture={onpress} onclickcapture={onclickcapture} onresize={() => (viewport = { w: window.innerWidth, h: window.innerHeight })} />
+<svelte:window {onkeydown} onpointerdowncapture={onpress} onresize={() => (viewport = { w: window.innerWidth, h: window.innerHeight })} />
 
-<main class:overlay={ui.overlay} class:faded={ui.faded} class:hidden={ui.overlay && ui.hidden} style:zoom={fit} style:width="{stage.w}px" style:height="{stage.h}px" style:--stage-shift="{(stage.w - 1920) / 2}px">
+<main class:overlay={ui.overlay} class:hidden={ui.overlay && ui.hidden} style:zoom={fit} style:width="{stage.w}px" style:height="{stage.h}px" style:--stage-shift="{(stage.w - 1920) / 2}px">
   {#if ui.stage === null && slow}
     <p class="starting" data-hit>Still starting… waiting on {ui.starting}.</p>
   {/if}
@@ -181,6 +176,7 @@
         <ToolHost />
       {/if}
       <SystemStrip />
+      {#if ui.overlay && ui.hidden}<ShowKey />{/if}
       <RitualHost />
       <ReminderCard />
       <NotSaved />
@@ -208,20 +204,11 @@
     background: var(--surface-wash);
   }
   main.overlay { background: transparent; }
-  main > :global(*) { transition: opacity 400ms ease-out, scale 400ms ease-out; }
-  /* Stepped back (state/fade; Figma "R4c+ · App audit" Q2 B): after a click on the app behind
-     everything dims and shrinks a little, clicks go behind; the clock and the pill shrink
-     into their corner. Back after a few seconds or when you rest on the clock. */
-  main.faded > :global(*:not([data-ambient])) { opacity: 0.28; scale: 0.97; transition-duration: 200ms; pointer-events: none; }
-  main > :global([data-ambient]) { transition: opacity 400ms ease-out, transform 400ms ease-out; transform-origin: left bottom; }
-  main.faded > :global([data-ambient]) { opacity: 0.9; transform: scale(0.82); }
-  /* Hidden (Q2 A): only the Show key stays (the Hide key of the system strip). */
-  /* A page with its own frame (Settings, the Calendar and Focus sheets) sits in a display: contents
-     wrapper, which has no box, so opacity on it does nothing: fade its children instead (22 Nov). */
-  main.faded > :global([data-frame='own'] > *) { opacity: 0.28; scale: 0.97; transition-duration: 200ms; pointer-events: none; }
-  main.hidden > :global(*), main.hidden > :global([data-frame='own'] > *) { opacity: 0; pointer-events: none; transition-duration: 160ms; }
-  main.hidden > :global(.strip) { opacity: 0.75; pointer-events: auto; }
-  main.hidden :global(.strip .key:not([data-show-key])) { visibility: hidden; }
+  main > :global(*) { transition: opacity 160ms ease-out; }
+  /* Hidden (2 Dec, round 3): only the Show key stays, bottom left. A page with its own frame
+     (Settings, the Calendar and Focus sheets) sits in a display: contents wrapper, which has no
+     box, so opacity on it does nothing: hide its children instead (22 Nov). */
+  main.hidden > :global(*:not(.show-key)), main.hidden > :global([data-frame='own'] > *) { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { main > :global(*) { transition: none !important; } }
   .starting {
     position: absolute;
