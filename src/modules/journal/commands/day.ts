@@ -34,6 +34,8 @@ export interface CloseParams {
   mood?: Mood;
   /** "On your mind": saved as a = line. */
   moodLine?: string;
+  /** The day's Journal text ("## On my mind"), when it was changed in Close the day. */
+  journal?: string;
   choices: Record<string, OpenChoice>;
   /** Tomorrow's Top 3 in order. Empty = leave tomorrow as it is. (Before 1.2.0; `ranks` replaces it.) */
   top3?: Top3Pick[];
@@ -59,6 +61,7 @@ const close: Command<CloseParams> = {
       // 1 · On your mind and the mood.
       await editDay(files, date, (doc) => {
         if (params.mood) setMeta(doc, 'mood', params.mood);
+        if (params.journal !== undefined) setSectionText(doc, MIND, params.journal);
         // Several lines stay several lines: the first is the = line, the rest sit under it
         // (on 27 Nov the extra lines were written as loose text and broke the file).
         const [first, ...more] = (params.moodLine ?? '').split('\n').map((l) => l.trim()).filter(Boolean);

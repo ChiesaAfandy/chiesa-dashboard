@@ -132,8 +132,8 @@
       {/if}
     </div>
 
-    <Section title="On my mind" />
-    <textarea bind:value={mind} onblur={saveMind} placeholder="Anything that's on your mind. It's kept in this day's file." rows="4"></textarea>
+    <Section title="Journal" />
+    <textarea bind:value={mind} onblur={saveMind} placeholder="write as much as you like…" rows="4"></textarea>
 
     <Section title="Mood" />
     <MoodPicker value={(doc && (getMeta(doc, 'mood') as Mood)) || undefined} onpick={(mood) => ctx.run('day.setMood', { date, mood })} />

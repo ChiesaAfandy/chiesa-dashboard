@@ -247,6 +247,13 @@ describe('Close the day', () => {
     await result.undo!();
     expect(file()).toBe(normal);
   });
+  it('the Journal is kept as text, never a mood line (reports 1 Dec 21.34–35)', async () => {
+    const { registry, file } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });
+    await registry.run('day.close', { date: DATE, journal: 'A long day.\n\nThe venue said yes.', moodLine: 'relieved', choices: {}, top3: [] });
+    expect(file()).toMatch(/## On my mind\nA long day\.\n\nThe venue said yes\./);
+    expect(file()).toContain('- = relieved @18.45');
+    expect(file()).not.toContain('- = A long day');
+  });
   it('several lines on your mind stay list lines (27 Nov: the extra lines broke the file)', async () => {
     const { registry, file, doc } = setup({ [dayPath(DATE)]: normal, [dayPath(TOMORROW)]: newDayText(TOMORROW) });
     await registry.run('day.close', { date: DATE, moodLine: 'still sick\nsome tasks got done\n\nfeels fulfilling a bit', choices: {}, top3: [] });

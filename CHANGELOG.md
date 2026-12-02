@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 · 2 Dec 2026 (Journal and how it felt, reports 1 Dec 21.34–35)
+- **Journal:** the box on the Day page is now called **Journal**, for writing as much as you like (paragraphs too). It stays as text in the day file and **never becomes a mood line**.
+- **Close the day uses the same Journal:** step 2 shows what you already wrote on the Day page, so you can keep writing there; it's one text, not two boxes doing different things.
+- **How it felt** (step 3): the mood, plus an optional few words that are kept as a = line (the feeling line, as before). Still open and Tomorrow are now steps 4 and 5.
+
 ## 1.4.1 · 2 Dec 2026 (your reports of 30 Nov – 1 Dec)
 - **Future and the Calendar stay quiet:** repeating tasks show only once they are written (when you start the month); months ahead no longer fill up with every repeat ("Drink my medicine" every 3 days is gone from Future).
 - **Reminders are a dot, not a block:** on the Home clock a reminder is a small dot at its time (no longer a 1-hour block), and reminders no longer appear on the Calendar.

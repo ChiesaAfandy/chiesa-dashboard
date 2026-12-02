@@ -1,7 +1,7 @@
 <script lang="ts">
   // Close the day as one Book spread (1.2.0, R7, Figma page 4 "Close the day, rebuilt", decided 28 Nov).
-  // Left: 1 Today (Done · Happened · Noted and felt), 2 On my mind and the mood.
-  // Right: 3 Still open (where each one goes, as buttons), 4 Tomorrow (the add line, writing into
+  // Left: 1 Today (Done · Happened · Noted and felt), 2 Journal (the day file's "## On my mind", the same text as the Day page), 3 How it felt (mood and a = line).
+  // Right: 4 Still open (where each one goes, as buttons), 5 Tomorrow (the add line, writing into
   // tomorrow, and tomorrow's lines as they will start, each with a Priority rank).
   // The big purple diamond (bottom right, the same place as on the Day page) closes the day; Later goes back.
   // Beside the book, "When you close" says what the button will do (CloseDaySide).
@@ -29,7 +29,7 @@
   const s = d.state;
   $effect(() => d.load());
   $effect(() => {
-    if (d.doc) d.startRanks();
+    if (d.doc) { d.startRanks(); d.startJournal(); }
   });
   onDestroy(() => (closeSide.summary = null));
 
@@ -87,14 +87,16 @@
       {/if}
     </div>
 
-    <h3><b>2</b> On my mind</h3>
-    <textarea bind:value={s.moodLine} placeholder="a line or two about {d.yesterday ? day : 'today'}…" rows="3"></textarea>
-    <div class="mood"><span class="note">Mood</span><MoodPicker value={s.mood} onpick={(m) => (s.mood = m)} /></div>
+    <h3><b>2</b> Journal <span>the same page as on the Day</span></h3>
+    {#if s.journal !== null}<textarea bind:value={s.journal} placeholder="write as much as you like about {d.yesterday ? day : 'today'}…" rows="4"></textarea>{/if}
+    <h3><b>3</b> How it felt</h3>
+    <div class="mood"><MoodPicker value={s.mood} onpick={(m) => (s.mood = m)} /></div>
+    <input class="felt-in" bind:value={s.moodLine} placeholder="in a few words (kept as a = line)" />
   </div>
 
   <div class="right">
     <div class="rbody">
-    <h3 class="first"><b>3</b> Still open <span>where each one goes</span></h3>
+    <h3 class="first"><b>4</b> Still open <span>where each one goes</span></h3>
     {#each d.open as entry (entry.id)}
       <div class="open">
         <p class="line" title={entry.text}><button class="mk task tick" class:ticked={d.choiceOf(entry.id!) === 'done'} aria-pressed={d.choiceOf(entry.id!) === 'done'} title={d.choiceOf(entry.id!) === 'done' ? 'Not done after all' : 'Done'}
@@ -109,7 +111,7 @@
       <p class="none">Nothing left open. Clean page.</p>
     {/each}
 
-    <h3><b>4</b> Tomorrow <span>{tomorrowName} · {plural(d.tomorrowLines.length, 'line')}</span></h3>
+    <h3><b>5</b> Tomorrow <span>{tomorrowName} · {plural(d.tomorrowLines.length, 'line')}</span></h3>
     <OpenLine today={ctx.today} date={d.tomorrow} placeholder="write a line for tomorrow…"
       onsave={(mark, text, ignoreDate, day) => ctx.run('entry.add', { date: d.tomorrow, mark, text, ignoreDate, day })} />
     <div class="tomorrow">
@@ -175,7 +177,9 @@
   .note { margin: 8px 0 0; font: 500 12px/1.5 var(--font-text); color: var(--ink-secondary); }
   textarea { padding: 10px 14px; resize: none; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 15px/1.5 var(--font-text); color: var(--ink-primary); user-select: text; }
   textarea:focus-visible { border-color: var(--tone); outline: none; }
-  .mood { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .mood { display: flex; align-items: center; gap: 16px; }
+  .felt-in { height: 40px; margin-top: 8px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 15px var(--font-text); color: var(--ink-primary); user-select: text; }
+  .felt-in:focus-visible { border-color: var(--tone); outline: none; }
   .mood .note { margin: 0; }
   .mood :global(.moods) { flex: 1; max-width: 330px; }
 

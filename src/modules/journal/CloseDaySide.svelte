@@ -20,7 +20,7 @@
     <h2><i></i>When you close</h2>
     <p class="sub">What the Close the day button will do, all with one Undo</p>
     <ul>
-      <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{name(s.date)} {dayNum(s.date)} is closed<small>{[s.mood ? `mood ${s.mood[0].toUpperCase()}${s.mood.slice(1)}` : 'no mood picked', s.thoughts ? `what's on your mind is saved as ${plural(s.thoughts, '= line')}` : ''].filter(Boolean).join(' · ')}</small></span></li>
+      <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{name(s.date)} {dayNum(s.date)} is closed<small>{[s.mood ? `mood ${s.mood[0].toUpperCase()}${s.mood.slice(1)}` : 'no mood picked', s.journal ? 'Journal kept' : '', s.thoughts ? `how it felt as ${plural(s.thoughts, '= line')}` : ''].filter(Boolean).join(' · ')}</small></span></li>
       {#if s.doneNow.length}
         <li><span class="ic"><Icon name="check" size={16} weight="bold" /></span><span>{plural(s.doneNow.length, 'line')} marked done<small>{list(s.doneNow)}</small></span></li>
       {/if}

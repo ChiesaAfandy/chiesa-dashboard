@@ -5,6 +5,8 @@
 
 import type { OpenChoice } from './commands/day';
 import { dayLines, top3 } from '../../core/format/day';
+import { sectionText } from '../../core/format/doc';
+import { MIND } from './commands/day';
 import type { Entry, Mood } from '../../core/model';
 import type { PageContext } from '../../core/modules';
 import { dayPhase } from './rules/day';
@@ -28,6 +30,8 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
   const state = $state({
     mood: undefined as Mood | undefined,
     moodLine: '',
+    /** The day's Journal ("## On my mind" in the file): the same text as the Day page's box, never a mood line (reports 1 Dec 21.34–35). */
+    journal: null as string | null,
     choices: {} as Record<string, OpenChoice>,
     /** Tomorrow's priorities in rank order (ids). Set once both pages are loaded. */
     ranks: [] as string[],
@@ -53,6 +57,7 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
       date,
       tomorrow,
       mood: state.mood,
+      journal: !!state.journal?.trim(),
       thoughts: state.moodLine.trim().split('\n').filter((l) => l.trim()).length,
       toTomorrow: moved('tomorrow').map((e) => ({ text: e.text, moved: (e.moved ?? 0) + 1 })),
       toLater: [...moved('future'), ...moved('someday')].map((e) => e.text),
@@ -87,6 +92,10 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
       void ctx.ensureDay(date);
       void ctx.ensureDay(tomorrow);
     },
+    /** Start the Journal box from what the day file already holds (once). */
+    startJournal() {
+      if (state.journal === null && doc) state.journal = sectionText(doc, MIND);
+    },
     choiceOf,
     rankOf,
     /** Tomorrow's priorities start as what is ranked there, then today's priorities going there. */
@@ -108,6 +117,7 @@ export function closeDayDraft(ctx: PageContext, getDate: () => string) {
         date,
         mood: state.mood,
         moodLine: state.moodLine,
+        journal: state.journal === null || !doc || state.journal.trim() === sectionText(doc, MIND).trim() ? undefined : state.journal,
         choices: Object.fromEntries(open.map((e) => [e.id!, choiceOf(e.id!)])),
         ranks: state.ranks.filter((id) => tomorrowLines.some(({ entry }) => entry.id === id && entry.mark === 'task')),
       });

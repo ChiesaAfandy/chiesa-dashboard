@@ -5,7 +5,9 @@ export interface CloseSummary {
   date: string;
   tomorrow: string;
   mood?: Mood;
-  /** Lines written in On my mind. */
+  /** The Journal has text. */
+  journal: boolean;
+  /** Lines written as how the day felt (= lines). */
   thoughts: number;
   toTomorrow: Array<{ text: string; moved: number }>;
   toLater: string[];

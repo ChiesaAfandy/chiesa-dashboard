@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 2 Dec · 1.4.2 (reports 1 Dec 21.34–35: the On my mind box)
+- Day page box titled Journal (file section stays "## On my mind", nothing in existing days changes); closeDayDraft `journal` (starts from the day file, `startJournal`), `day.close` `journal` (setSectionText, only when changed); CloseDayBook 2 Journal · 3 How it felt (MoodPicker + `.felt-in` one-line = line) · 4 Still open · 5 Tomorrow; CloseDaySide "Journal kept · how it felt as n = line".
+- Checked: `npm run check` (198 tests; new: the Journal stays text), flow audit 32/32 (closing check rewritten for the Journal) and 27/28, `audit:layout` 0 problems, screenshots (Day page Journal, Close the day with the same text).
+
 ## 2 Dec · 1.4.1 (reports 30 Nov 10.57 – 1 Dec 09.44)
 - `core/modules` DateItem `nudge`; Journal dates provider: reminder slots are nudges, virtual repeating occurrences removed (report 30 Nov 22.45); Calendar `daysBetween` and WeekWidget skip nudges; Home `Clock`: nudge dots, invisible 18 px hit strokes, hover hint under the time (moments grouped by time), `.reading` pointer-events none; `next.ts` "Start Focus"; `day.close` choice `done` (+ toast count), closeDayDraft CHOICES `Done` first, CloseDaySide "marked done", CloseDayBook sign as a tick button; `DateMark` check beside the diamond.
 - Checked: `npm run check` (197 tests; new: Close the day done, Calendar leaves nudges out), flow audits 32/32 and 27/28 (the known one), `audit:layout` 0 problems, screenshots (clock dots + hover, Calendar month, Close the day ticked, Future).
