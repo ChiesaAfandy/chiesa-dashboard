@@ -37,6 +37,13 @@ export function toFull(): void {
   if (ui.view === 'compact') apply({ view: 'full', auto: false, first: null }, true);
 }
 
+/** Any press on the dashboard: in Compact that came from clicks behind, the way back to Full
+ *  waits (it must never jump under the mouse while you use the menu or a page); the next click
+ *  behind starts the countdown again. */
+export function pressedDashboard(): void {
+  if (ui.autoCompact) clearTimeout(timer);
+}
+
 /** A press on the dashboard closed something: the next click behind starts the count afresh. */
 export function forgetClickBehind(): void {
   first = null;

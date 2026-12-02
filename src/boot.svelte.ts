@@ -239,7 +239,8 @@ export const pageCtx: PageContext = {
     get current() {
       return ui.book ? 3 : ui.panel ? 2 : ui.quick ? 1 : 0;
     },
-    can: (level, of) => !!levelTarget(level, of),
+    // Compact opens pages full only (sheets would turn straight back into the full page), so no ‹ Smaller there.
+    can: (level, of) => !(ui.view === 'compact' && level < 3) && !!levelTarget(level, of),
     go(level, of) {
       const target = levelTarget(level, of);
       if (!target) return;

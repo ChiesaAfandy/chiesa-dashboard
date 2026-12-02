@@ -13,7 +13,7 @@
   import ToolHost from './features/shell/ToolHost.svelte';
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
-  import { foldRow, forgetClickBehind, toFull } from './state/view.svelte';
+  import { foldRow, forgetClickBehind, pressedDashboard, toFull } from './state/view.svelte';
   import { sheetToFull } from './boot.svelte';
   import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
@@ -137,6 +137,7 @@
     if (event.button !== 0) return;
     const target = event.target as Element | null;
     if (!target?.closest) return;
+    pressedDashboard();
     // Compact's row of keys folds on a press anywhere but on it (the press still does its job).
     const folded = !target.closest('.strip') && foldRow();
     if (target.closest('[data-neutral]')) {
