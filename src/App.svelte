@@ -14,6 +14,7 @@
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
   import { foldRow, forgetClickBehind, toFull } from './state/view.svelte';
+  import { sheetToFull } from './boot.svelte';
   import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';
@@ -57,12 +58,18 @@
   });
   // A press outside an open sheet only closes it (overlay: it doesn't also reach the app behind).
   setScrimRule(pressWouldClose);
-  // Compact (core/rules/view.ts): anything that opens (a sheet, a tool, a full page, a ritual)
-  // brings Full back. The Focus card doesn't: it is Compact's small alarm clock.
+  // Compact (core/rules/view.ts; Chiesa 2 Dec 22.44–49): only the small clock and the Full key
+  // bring Full back. A sheet that opens shows as its full page (closing it comes back to Compact);
+  // tools (Search, Capture), Settings, rituals, full pages and the Focus card open over Compact. Only the
+  // add line and Welcome, which live on Full's cards, still need Full.
   $effect(() => {
-    const opened = ui.book || ui.tool || ui.ritual || ui.adding || ui.welcome
-      || ui.lanes.left.quick || ui.lanes.left.panel || ui.lanes.right.quick || ui.lanes.right.panel;
-    if (opened && ui.view === 'compact') untrack(toFull);
+    if (ui.view !== 'compact') return;
+    const sheet = ui.lanes.left.quick || ui.lanes.left.panel || ui.lanes.right.quick || ui.lanes.right.panel;
+    // A panel with no full page (Settings, Reports) opens over Compact as it is; a small sheet
+    // with none needs its card, so Full.
+    const peek = ui.lanes.left.quick || ui.lanes.right.quick;
+    if (sheet) untrack(() => { if (!sheetToFull() && peek) toFull(); });
+    else if (ui.adding || ui.welcome) untrack(toFull);
   });
   $effect(() => {
     document.documentElement.classList.toggle('reduce-motion', device.reduceMotion);
@@ -146,8 +153,11 @@
       const side = node.getAttribute('data-side');
       if (side === 'left' || side === 'right') sides.add(side);
     }
+    // Empty space (nothing of the dashboard under the press; in overlay mode the cover catches
+    // the click meant for the app behind): the Focus card closes too.
+    const bare = !target.closest('[data-hit], [data-surface], [data-module], button, a, input, textarea, select, label, [role], [tabindex]');
     // A press that closed something resets the count of clicks behind (core/rules/view.ts).
-    if (dismissPress(inside, modules, sides) > 0 || folded) forgetClickBehind();
+    if (dismissPress(inside, modules, sides, bare) > 0 || folded) forgetClickBehind();
   }
 
   // One time format everywhere (audit R4c 7): the 12/24-hour setting reaches every list.

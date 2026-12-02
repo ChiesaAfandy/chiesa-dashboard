@@ -1,6 +1,6 @@
 <script lang="ts">
   // Hidden in overlay mode (2 Dec 2026, Figma page 4 round 3): the one thing left on screen,
-  // fully visible, bottom left, so showing the dashboard again is one quick click. Red when
+  // fully visible, bottom right where the keys are (Chiesa 2 Dec 22.50), so showing the dashboard again is one quick click. Red when
   // something is late. Also the tray and Ctrl+Alt+H.
   import { toggleHidden } from '../../state/fade.svelte';
   import { ui } from '../../state/ui.svelte';
@@ -15,5 +15,5 @@
 </div>
 
 <style>
-  .show-key { position: absolute; left: 24px; bottom: 24px; padding-bottom: 26px; }
+  .show-key { position: absolute; right: var(--zone-strip-right); bottom: var(--zone-strip-bottom); padding-bottom: 26px; }
 </style>

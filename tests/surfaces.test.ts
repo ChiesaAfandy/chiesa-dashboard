@@ -91,6 +91,16 @@ describe('surfaces', () => {
     s.tool = { module: 'tools', page: 'search' };
     expect(escModule(openSurfaces(s))).toBe(null);
   });
+  it('a pinned card closes on a click on empty space or the app behind, not on the dashboard\'s own things', () => {
+    const s = { ...empty(), pinned: ['focus'] };
+    expect(pressCloses(openSurfaces(s), new Set())).toEqual([]);
+    expect(pressCloses(openSurfaces(s), new Set(), new Set(), new Set(), new Set(), true)).toEqual(['card:focus']);
+    expect(pressCloses(openSurfaces(s), new Set(['card:focus']), new Set(), new Set(), new Set(), true)).toEqual([]);
+    expect(pressCloses(openSurfaces(s), new Set(), new Set(), new Set(), new Set(['card:focus']), true)).toEqual([]);
+    const tool = { ...empty(), tool: { module: 'tools', page: 'settings' } };
+    expect(pressCloses(openSurfaces(tool, () => 'pinned'), new Set(), new Set(), new Set(), new Set(), true)).toEqual([]); // pinned tools stay
+  });
+
   it('a pinned card (the Focus card) closes on Esc when on top, never on a press outside', () => {
     const s = { ...empty(), pinned: ['focus'], lanes: { left: { quick: 'focus:today', panel: null }, right: { quick: null, panel: null } } };
     const open = openSurfaces(s);

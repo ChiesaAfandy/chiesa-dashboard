@@ -88,6 +88,9 @@
     if (s.mode === 'timer') return `ends at ${at(Date.now() + focus.shown)}`;
     return `started ${at(s.since)}`;
   });
+  // Compact (Chiesa 2 Dec 22.45): Open › goes straight to the Focus full page, and closing it
+  // comes back to Compact. In Full it opens the sheet, like every Home card.
+  const openFocus = () => (ctx.view.view === 'compact' ? ctx.openFull('focus', undefined, undefined, 'focus') : ctx.peek('focus'));
   const nudges = $derived(ctx.prefs.shared.reminders.nudges.filter((n) => n.trim()));
   const breakLine = $derived(ctx.prefs.shared.focus.breakNudges && nudges.length ? nudges[s.session % nudges.length] : `then round ${(s.session % SESSIONS) + 1} of ${SESSIONS}`);
 </script>
@@ -95,7 +98,7 @@
 <!-- Like every Home card (R4b, audit E1): clicking the card (not a control) or Open › opens its sheet; the title is a label. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <section class="card" data-hit data-skin="focus" aria-label="Focus"
-  onclick={(event) => { if (!(event.target as HTMLElement).closest('button, input, select, textarea, label, .menu')) ctx.peek('focus'); }}>
+  onclick={(event) => { if (!(event.target as HTMLElement).closest('button, input, select, textarea, label, .menu')) openFocus(); }}>
   <div class="row">
     <span class="head-tag"><TitleTag text="Focus" mark="clock" /></span>
 
@@ -172,7 +175,7 @@
     {:else if phase === 'running' || phase === 'paused'}
       <span class="meta label-s">{runLine}</span>
     {/if}
-    <button class="btn small quiet open" onclick={() => ctx.peek('focus')}>Open ›</button>
+    <button class="btn small quiet open" onclick={openFocus}>Open ›</button>
     <button class="btn small quiet x" onclick={close} aria-label="Close Focus" title="Close (the timer keeps running in the clock)"><Icon name="x" size={13} weight="bold" /></button>
   </div>
 </section>

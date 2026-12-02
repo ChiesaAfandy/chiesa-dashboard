@@ -162,8 +162,8 @@ function busySurfaces(): Set<SurfaceId> {
  * `sides`: the Home column it landed in ([data-side]).
  */
 /** Closes what a press closes; says how many things it closed. */
-export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set()): number {
-  const closing = pressCloses(surfaces(), inside, modules, sides, busySurfaces());
+export function dismissPress(inside: Set<SurfaceId> = new Set(), modules: Set<string> = new Set(), sides: Set<Side> = new Set(), bare = false): number {
+  const closing = pressCloses(surfaces(), inside, modules, sides, busySurfaces(), bare);
   for (const id of closing) closeSurface(id);
   return closing.length;
 }
@@ -187,7 +187,7 @@ export function closeForCompact(): boolean {
  *  dashboard and only closes it, instead of also going to the app behind). */
 export function pressWouldClose(): boolean {
   if (state.systemRow) return true; // Compact's row of keys folds away first, the same way
-  return pressCloses(surfaces(), new Set(), new Set(), new Set(), busySurfaces()).length > 0;
+  return pressCloses(surfaces(), new Set(), new Set(), new Set(), busySurfaces(), true).length > 0;
 }
 
 /** Both sides open: the linked day can apply. */

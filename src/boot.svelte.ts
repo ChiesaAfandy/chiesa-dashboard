@@ -119,6 +119,35 @@ function levelTarget(level: 1 | 2 | 3, of?: string): { level: 1 | 2 | 3; module:
   return full && { level, module: module.def.id, page: full.id, date: at.date };
 }
 
+/** Opens a module page straight on its full page (Compact on the main monitor: the menu goes to
+ *  full pages, Chiesa 2 Dec). False when the page has none (it then opens as usual). */
+export function openFullPage(moduleId: string, pageId: string): boolean {
+  const module = loaded.modules.find((m) => m.pages.some((p) => p.id === pageId) && (m.def.id === moduleId || m.def.menu === moduleId));
+  const page = module?.pages.find((p) => p.id === pageId);
+  if (!module || !page) return false;
+  const full = page.full ? page : module.pages.find((p) => p.id === page.fullPage && p.full);
+  if (!full) return false;
+  pageCtx.openFull(full.id, undefined, undefined, module.def.id);
+  return true;
+}
+
+/** Compact (Chiesa 2 Dec 22.49): a sheet that opens (from the pill, Search, a card) shows as
+ *  its full page instead, and closing that comes back to Compact (no sheet to step back to).
+ *  False when the sheet's page has no full page. */
+export function sheetToFull(): boolean {
+  for (const side of [ui.recent, ui.recent === 'left' ? 'right' : 'left'] as const) {
+    const lane = ui.lanes[side];
+    const module = lane.panel?.module ?? lane.quick?.split(':')[0];
+    if (!module) continue;
+    const target = levelTarget(3, module);
+    if (!target) return false;
+    pageCtx.openFull(target.page, target.date, undefined, target.module);
+    if (ui.book) ui.book = { ...ui.book, back: undefined };
+    return true;
+  }
+  return false;
+}
+
 /**
  * Moving between levels (peek ⇄ panel ⇄ full page): the open frame grows or
  * shrinks into the next one (a view transition; frames of one module share the
@@ -384,7 +413,7 @@ async function bootSteps(): Promise<void> {
     // Overlay: a click went to the app behind (core/rules/view.ts): two of them step into Compact for a moment.
     void listen('clicked-through', () => {
       // Fold Compact's row and close what's open first: a click that closed something never counts.
-      const closed = foldRow() || dismissPress() > 0;
+      const closed = foldRow() || dismissPress(undefined, undefined, undefined, true) > 0; // the app behind: the Focus card closes too
       onClickBehind(closed);
     });
     // The small Capture window (Ctrl+Alt+.) only draws the box. It asks here

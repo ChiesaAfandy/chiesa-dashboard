@@ -7,7 +7,9 @@
 //           Capture, Shortcuts), the add line, the menu. While you are typing in one
 //           (a field with text in it, or [data-draft]) it is kept, so nothing typed is lost.
 //   pinned  stays until closed on purpose (✕, or Esc when on top). The Focus card (since
-//           22 Nov: before that only its ✕ closed it); later a movable sheet.
+//           22 Nov: before that only its ✕ closed it); later a movable sheet. A pinned card
+//           (the Focus card) also closes on a click on the app behind or on empty space
+//           (Chiesa 2 Dec 22.47), never on a press on the dashboard's own things.
 //   modal   above everything until finished or cancelled. Rituals, Welcome.
 //   page    the full page; Esc goes back to what was open before.
 //
@@ -66,9 +68,15 @@ export function openSurfaces(s: Screen, toolKind: (tool: { module: string; page:
  * - The menu (dock shelf) closes on any press outside the dock.
  * - A press on a card closes the light things on that card's side (it is about to replace
  *   them); the other side stays. A press on empty space or on the app behind closes every light thing.
+ * - `bare`: the press landed on empty space or the app behind: pinned cards close too.
  */
-export function pressCloses(open: Surface[], inside: Set<SurfaceId>, modules: Set<string> = new Set(), sides: Set<Side> = new Set(), busy: Set<SurfaceId> = new Set()): SurfaceId[] {
+export function pressCloses(open: Surface[], inside: Set<SurfaceId>, modules: Set<string> = new Set(), sides: Set<Side> = new Set(), busy: Set<SurfaceId> = new Set(), bare = false): SurfaceId[] {
   if (open.some((s) => s.kind === 'modal')) return [];
+  const cards = bare ? open.filter((s) => s.kind === 'pinned' && s.id.startsWith('card:') && !inside.has(s.id) && !busy.has(s.id)).map((s) => s.id) : [];
+  return [...pressClosesLight(open, inside, modules, sides, busy), ...cards];
+}
+
+function pressClosesLight(open: Surface[], inside: Set<SurfaceId>, modules: Set<string>, sides: Set<Side>, busy: Set<SurfaceId>): SurfaceId[] {
   const isSide = (id: SurfaceId) => id.startsWith('peek:') || id.startsWith('panel:');
   const hit = open.findIndex((s) => inside.has(s.id));
   const hitSide = hit !== -1 && isSide(open[hit].id);

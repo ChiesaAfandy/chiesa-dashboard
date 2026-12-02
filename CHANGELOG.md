@@ -3,11 +3,13 @@
 ## 1.5.1 · 2 Dec 2026 (Compact, and keys you can see)
 - **Quiet is now called Compact** (and Full stays Full). Right-click and Ctrl+K say "Compact: just the clock" / "Full: show everything"; a Compact you chose before stays Compact.
 - **No hover row any more.** In Full the keys are all there, as before 1.5.0: **Monitor · Overlay · Compact · Hide · Settings**, with the old small gap.
-- **In Compact, one More key** (bottom right). Click it and **Monitor · Overlay · Full · Hide · Settings** slide out beside it; Full sits where Compact is in Full. It folds when you click it again (it says Close), use a key, press Esc or click anywhere else. Home still brings Full back too, and so does **a click on the small clock** (while Focus runs it opens the Focus card, as in Full).
+- **In Compact, one More key** (bottom right). Click it and **Monitor · Overlay · Full · Hide · Settings** slide out beside it; Full sits where Compact is in Full. It folds when you click it again (it says Close), use a key, press Esc or click anywhere else. **A click on the small clock** brings Full back too (while Focus runs it opens the Focus card, as in Full).
 - **Compact in one press:** with a sheet, a tool or a full page open, the Compact key closes it all and goes Compact at once (the Focus card stays). If you're writing something in a sheet, it stays open and the view stays Full ("Still writing there: Compact waits").
 - **The click that closes a sheet never counts as a click behind.** Before, sheet open → click outside (closed it) → one more click went Compact. Now the count starts once nothing is open; folding Compact's row works the same way.
 - **Compact on the main monitor** (Settings, on unless you turn it off): moving the dashboard to the main monitor with nothing open makes it Compact; moving it back brings back the view it had. With something open it stays as it is (you moved it to work in that).
-- Hidden → Show comes back to the view you were in (Compact stays Compact).
+- **Compact is a reading room** (side and main monitor alike): **Home keeps its menu**. A page on a module's shelf opens as its **full page**, and so does anything that would open a sheet (the pill, a Search result, the Focus card's Open ›). Closing the full page brings you back to Compact. Settings and Search open over Compact. **Only the small clock and the Full key** (in the More row) bring Full back.
+- **The Focus card closes on a click outside the dashboard** (the app behind, or empty space), not on a press on the dashboard's own things. With overlay mode that click only closes it, like a sheet.
+- Hidden → Show comes back to the view you were in (Compact stays Compact). **The Show key is bottom right now**, where the other keys are.
 - Settings → "Two clicks behind: Compact" (… · until I go back to Full).
 
 ## 1.5.0 · 2 Dec 2026 (Full, Quiet and Hidden: one ladder you control)

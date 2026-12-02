@@ -25,7 +25,7 @@
       ? [{ id: 'monitor', label: ui.onMain ? 'Back' : 'Monitor', title: ui.onMain ? 'Back to the side monitor · Ctrl+Alt+M' : 'Move to the main monitor · Ctrl+Alt+M', icon: 'monitor-arrow-up', run: () => void toggleMonitor(), pressed: ui.onMain }]
       : []),
     { id: 'overlay', label: 'Overlay', title: ui.overlay ? 'Overlay mode is on: turn it off' : 'Turn overlay mode on', icon: 'stack', run: () => setOverlayMode(!ui.overlay), pressed: ui.overlay },
-    compact
+    ui.view === 'compact' // on a full page from Compact (main monitor) the row is the full one, the key still says Full
       ? { id: 'view', label: 'Full', title: 'Full: everything back', icon: 'arrows-out-simple', run: () => toggleCompact(), pressed: false }
       : { id: 'view', label: 'Compact', title: 'Compact: just the clock', icon: 'arrows-in-simple', run: () => toggleCompact(), pressed: false },
     { id: 'hide', label: 'Hide', title: 'Hide the dashboard · Ctrl+Alt+H', icon: 'eye', run: () => void toggleHidden(), pressed: false },

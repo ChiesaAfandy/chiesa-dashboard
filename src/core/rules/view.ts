@@ -4,8 +4,9 @@
 //   Full     the cards, the big clock, the dock unfolded around Home, the row of keys bottom right.
 //   Compact  a small clock (the Focus key beside it, the pill), Home alone in the middle, the
 //            More key. In with the Compact key (closing whatever is open), right-click, Ctrl+K,
-//            or the main monitor (Settings). Out with Home, the Full key or the small clock, or when something
-//            opens. Remembered.
+//            or the main monitor (Settings). Out only with the small clock or the Full key
+//            (Chiesa 2 Dec 22.49). Home keeps its menu; pages and sheets open as full pages and
+//            closing them comes back to Compact. Remembered.
 //   Hidden   a separate toggle (Hide, the tray, Ctrl+Alt+H): only a Show key, bottom left.
 //
 // Nothing changes by itself on a single click on the app behind (a missed click is safe).

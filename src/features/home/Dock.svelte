@@ -13,10 +13,11 @@
   //   into the key while the diamonds unfold outward from Home; closing reverses it.
   // Home is a menu button (WAI-ARIA): aria-expanded, and opening from the keyboard
   // moves focus to the first module. In Compact (2 Dec, core/rules/view.ts) Home stands
-  // alone, smaller, and is the one way back to Full (Chiesa: "only use home to get out").
+  // alone and smaller but keeps its menu (Chiesa 22.44–49: Compact is the place to read the
+  // journal and calendar fully): a page on a shelf opens as its full page, and closing it comes
+  // back to Compact. Only the small clock and the Full key bring Full back.
   import { tick } from 'svelte';
-  import { toFull } from '../../state/view.svelte';
-  import { loaded, pageCtx } from '../../boot.svelte';
+  import { loaded, openFullPage, pageCtx } from '../../boot.svelte';
   import { ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
@@ -29,7 +30,7 @@
   const shelfOf = (id: string) => loaded.modules.filter((m) => m.def.id === id || m.def.menu === id).flatMap((m) => m.pages.filter((p) => !p.offShelf));
   const reminders = $derived(loaded.modules.flatMap((m) => m.dockReminders));
   const compact = $derived(ui.view === 'compact');
-  const open = $derived(ui.menuOpen && !compact);
+  const open = $derived(ui.menuOpen);
   // One alert, one place: the key that knows what's late turns red (the Journal's reminder).
   // Home turns red only when nothing on the dock shows the alert itself.
   const homeRed = $derived(ui.alert && !open && (compact || reminders.length === 0));
@@ -84,14 +85,13 @@
   const moduleOf = (id: string) => entries.find((m) => m.def.id === id)!;
 
   async function toggleMenu(event: MouseEvent) {
-    if (compact) return toFull();
     ui.menuOpen = !ui.menuOpen;
     ui.shelf = null;
     // Opened from the keyboard (Enter/Space has no pointer position): focus the first module.
     if (ui.menuOpen && event.detail === 0) { await tick(); document.querySelector<HTMLButtonElement>('.dock .slot.module button')?.focus(); }
   }
   const openModule = (id: string) => (ui.shelf = ui.shelf === id ? null : id);
-  const openPage = (module: string, page: string) => pageCtx.open(module, page);
+  const openPage = (module: string, page: string) => (compact && openFullPage(module, page)) || pageCtx.open(module, page);
 
   // The shelf rises 8 px and fades in (160 ms); reversible, as Svelte transitions are.
   function rise(_: Element) {
@@ -110,8 +110,7 @@
         <Reminder ctx={pageCtx} />
       {:else if item.kind === 'home'}
         <span class="ring" class:red={homeRed} aria-hidden="true"></span>
-        <Diamond size={compact ? COMPACT_HOME : HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={compact ? undefined : open}
-          title={compact ? 'Home: everything back' : undefined} onclick={toggleMenu}>
+        <Diamond size={compact ? COMPACT_HOME : HOME} keycap tone={homeRed ? 'red' : 'sky'} label={open ? 'Close' : 'Home'} expanded={open} onclick={toggleMenu}>
           <Icon name={open ? 'close' : 'home'} size={compact ? 18 : 22} weight="bold" />
         </Diamond>
       {:else if item.kind === 'search'}
