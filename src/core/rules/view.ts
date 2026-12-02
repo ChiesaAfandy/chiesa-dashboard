@@ -4,7 +4,7 @@
 //   Full     the cards, the big clock, the dock unfolded around Home, the row of keys bottom right.
 //   Compact  a small clock (the Focus key beside it, the pill), Home alone in the middle, the
 //            More key. In with the Compact key (closing whatever is open), right-click, Ctrl+K,
-//            or the main monitor (Settings). Out with Home or the Full key, or when something
+//            or the main monitor (Settings). Out with Home, the Full key or the small clock, or when something
 //            opens. Remembered.
 //   Hidden   a separate toggle (Hide, the tray, Ctrl+Alt+H): only a Show key, bottom left.
 //

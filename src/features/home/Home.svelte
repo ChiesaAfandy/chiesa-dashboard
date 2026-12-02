@@ -16,6 +16,7 @@
   import Peek from './Peek.svelte';
   import Welcome from './Welcome.svelte';
   import { device } from '../../state/settings.svelte';
+  import { toFull } from '../../state/view.svelte';
   const widgets = $derived(
     loaded.modules.flatMap((m) => m.widgets.filter((w) => !w.shown || w.shown()).map((w) => ({ ...w, module: m.def.id, side: device.widgetSides[w.id] ?? w.side }))),
   );
@@ -90,8 +91,9 @@
   </div>
 {/if}
 
-<!-- Compact: the clock is just the time (Home and the Full key go back to Full, Chiesa 2 Dec). -->
-<div class="clock" class:compact><Clock size={compact ? 144 : 240} compact={compact} /></div>
+<!-- Compact: a click on the small clock brings Full back, like Home and the Full key (Chiesa 2 Dec 22.39).
+     While Focus runs it opens the Focus card, as in Full. -->
+<div class="clock" class:compact><Clock size={compact ? 144 : 240} {compact} onopen={compact ? toFull : undefined} title={compact ? 'Full: everything back' : undefined} /></div>
 {#if hasFocus}
   <div class="focus" class:compact>
     <Diamond size={compact ? 44 : 72} keycap label={compact ? undefined : 'Focus'} title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={compact ? 16 : 18} weight="bold" /></Diamond>
@@ -130,7 +132,7 @@
   .focus { position: absolute; left: 250px; top: 808px; }
   .next { position: absolute; left: 252px; top: 1016px; }
   /* Compact (Figma page 4, round 3): the small clock in the corner, Focus on its shoulder, the pill beside it. */
-  .clock.compact { left: 24px; top: auto; bottom: 24px; pointer-events: none; }
+  .clock.compact { left: 24px; top: auto; bottom: 24px; }
   .by-clock.compact { bottom: 204px; } /* the Focus card, just above the small clock and its key */
   .focus.compact { left: 146px; top: auto; bottom: 140px; }
   .next.compact { left: 172px; top: auto; bottom: 24px; }
