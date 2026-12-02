@@ -88,9 +88,9 @@
     if (s.mode === 'timer') return `ends at ${at(Date.now() + focus.shown)}`;
     return `started ${at(s.since)}`;
   });
-  // Compact (Chiesa 2 Dec 22.45): Open › goes straight to the Focus full page, and closing it
-  // comes back to Compact. In Full it opens the sheet, like every Home card.
-  const openFocus = () => (ctx.view.view === 'compact' ? ctx.openFull('focus', undefined, undefined, 'focus') : ctx.peek('focus'));
+  // Open › opens the sheet, in Compact too: a quick look at Focus is what Compact keeps it for
+  // (Chiesa 3 Dec 00.01; on 2 Dec 22.45 it went straight to the full page).
+  const openFocus = () => ctx.peek('focus');
   const nudges = $derived(ctx.prefs.shared.reminders.nudges.filter((n) => n.trim()));
   const breakLine = $derived(ctx.prefs.shared.focus.breakNudges && nudges.length ? nudges[s.session % nudges.length] : `then round ${(s.session % SESSIONS) + 1} of ${SESSIONS}`);
 </script>

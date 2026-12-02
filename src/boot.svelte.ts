@@ -138,7 +138,7 @@ export function sheetToFull(): boolean {
   for (const side of [ui.recent, ui.recent === 'left' ? 'right' : 'left'] as const) {
     const lane = ui.lanes[side];
     const module = lane.panel?.module ?? lane.quick?.split(':')[0];
-    if (!module) continue;
+    if (!module || module === 'focus') continue; // Focus keeps its sheet and panel in Compact
     const target = levelTarget(3, module);
     if (!target) return false;
     pageCtx.openFull(target.page, target.date, undefined, target.module);
@@ -240,7 +240,7 @@ export const pageCtx: PageContext = {
       return ui.book ? 3 : ui.panel ? 2 : ui.quick ? 1 : 0;
     },
     // Compact opens pages full only (sheets would turn straight back into the full page), so no ‹ Smaller there.
-    can: (level, of) => !(ui.view === 'compact' && level < 3) && !!levelTarget(level, of),
+    can: (level, of) => { const t = levelTarget(level, of); return !!t && !(ui.view === 'compact' && level < 3 && t.module !== 'focus'); }, // Focus keeps its smaller levels
     go(level, of) {
       const target = levelTarget(level, of);
       if (!target) return;

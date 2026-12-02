@@ -64,10 +64,13 @@
   // add line and Welcome, which live on Full's cards, still need Full.
   $effect(() => {
     if (ui.view !== 'compact') return;
-    const sheet = ui.lanes.left.quick || ui.lanes.left.panel || ui.lanes.right.quick || ui.lanes.right.panel;
+    // Focus keeps its sheet and panel in Compact (a quick look, Chiesa 3 Dec 00.01).
+    const notFocus = (id: string | null | undefined) => !!id && id.split(':')[0] !== 'focus';
+    const lanes = [ui.lanes.left, ui.lanes.right];
+    const sheet = lanes.some((l) => notFocus(l.quick) || notFocus(l.panel?.module));
     // A panel with no full page (Settings, Reports) opens over Compact as it is; a small sheet
     // with none needs its card, so Full.
-    const peek = ui.lanes.left.quick || ui.lanes.right.quick;
+    const peek = lanes.some((l) => notFocus(l.quick));
     if (sheet) untrack(() => { if (!sheetToFull() && peek) toFull(); });
     else if (ui.adding || ui.welcome) untrack(toFull);
   });
