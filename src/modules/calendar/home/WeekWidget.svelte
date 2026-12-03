@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPress } from '../../../ui/cardPress';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import TitleTag from '../../../ui/TitleTag.svelte';
   // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
@@ -56,7 +57,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="card" data-hit onclick={peek}>
+<div class="card" data-hit use:cardPress onclick={peek}>
   <div class="head">
     <TitleTag text="This week" />
     <span class="meta label-s">{range} · {planned} planned{closed ? ` · ${closed} ${closed === 1 ? 'day' : 'days'} closed` : ''}</span>
@@ -89,8 +90,6 @@
 
 <style>
   /* A clickable card answers the mouse (audit I8). */
-  .card { transition: box-shadow var(--motion-fast); }
-  .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */
   .card {
     padding: 18px 24px 14px;
     background: var(--surface-glass);

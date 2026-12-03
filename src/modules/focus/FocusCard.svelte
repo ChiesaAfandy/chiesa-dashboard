@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPress } from '../../ui/cardPress';
   import { showTime } from '../../core/rules/showtime.svelte';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
@@ -97,7 +98,7 @@
 
 <!-- Like every Home card (R4b, audit E1): clicking the card (not a control) or Open › opens its sheet; the title is a label. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<section class="card" data-hit data-skin="focus" aria-label="Focus"
+<section class="card" data-hit data-skin="focus" aria-label="Focus" use:cardPress
   onclick={(event) => { if (!(event.target as HTMLElement).closest('button, input, select, textarea, label, .menu')) openFocus(); }}>
   <div class="row">
     <span class="head-tag"><TitleTag text="Focus" mark="clock" /></span>
@@ -182,8 +183,6 @@
 
 <style>
   /* A clickable card answers the mouse (audit I8). */
-  .card { transition: box-shadow var(--motion-fast); }
-  .card:hover { box-shadow: var(--shadow-panel); } /* no transform: it would move fixed popovers inside the card */
   .head-tag { flex: none; display: inline-flex; margin-right: 8px; }
   .card { cursor: pointer; padding: 16px 20px 10px 24px; background: var(--journal-paper); border: 1px solid var(--journal-border); border-radius: 14px; box-shadow: var(--shadow-card); animation: rise var(--motion-base) ease-out; }
   .row { display: flex; align-items: center; gap: 8px; }

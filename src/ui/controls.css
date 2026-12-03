@@ -74,3 +74,14 @@ button.switch.on { background: var(--accent-sky); }
 button.switch.on::after { transform: translateX(20px); }
 button.switch:disabled { opacity: 0.45; cursor: default; }
 button.switch:focus-visible { box-shadow: var(--focus-ring); }
+
+/* Home cards that open their sheet (ui/cardPress.ts, 3 Dec). Hover over the card itself: a deeper
+   shadow and an edge in the card's colour; over something inside it, only that thing answers.
+   Press: it gives a little (a big card, so less than a key). No hover lift: a transform would move
+   the popovers that sit fixed inside a card. */
+[data-card] { transition: transform var(--press-out) var(--ease-press), box-shadow var(--motion-base) ease, border-color var(--motion-fast) ease; }
+[data-card]:hover:not(:has(button:hover, input:hover, a:hover, label:hover, .menu:hover)) {
+  box-shadow: var(--shadow-panel);
+  border-color: color-mix(in srgb, var(--action) 50%, var(--line-default));
+}
+[data-card][data-pressing] { transform: scale(0.985); transition-duration: var(--press-in); }
