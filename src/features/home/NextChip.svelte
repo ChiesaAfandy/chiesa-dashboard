@@ -58,12 +58,13 @@
 
   function onclick() {
     if (nudge) putAway = Math.max(nudge.until, minute + Math.max(30, settings.reminders.nudgeEvery));
+    else if (best?.isOpen?.()) best.close?.(); // a second click closes what the first opened (3 Dec)
     else best?.open();
   }
 </script>
 
 {#if shown}
-  <button class="chip label-m" data-hit {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
+  <button class="chip label-m" data-hit data-module={nudge ? undefined : best?.module} {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
     {#key shown.key}
       <span class="line" in:fly={{ y: 14, duration: roll }} out:fly={{ y: -14, duration: roll }}>
         <span class="dot {shown.kind}"></span>

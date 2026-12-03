@@ -16,16 +16,23 @@ import { lines } from '../../../core/dates';
 import { top3Slots } from '../../../core/format/day';
 import type { NextUp, PageContext } from '../../../core/modules';
 import { minutesOf } from '../../../core/rules/time';
+import { sheetOpen } from '../../../core/rules/sheets';
 import { currentEvening } from '../evening.svelte';
 
 // One place per suggestion: the rest of today is the Timeline peek (the next
 // event is marked there "in 21 min"). The Calendar's peek opens beside it by hand.
-const timeline = (ctx: PageContext) => () => ctx.peek('journal', 'timeline');
+// A second click on the pill closes it again (3 Dec).
+const timeline = (ctx: PageContext) => ({
+  open: () => ctx.peek('journal', 'timeline'),
+  isOpen: () => sheetOpen(ctx.view.lanes, 'journal', 'timeline'),
+  close: () => ctx.close('journal'),
+  module: 'journal',
+});
 
 export function journalNext(ctx: PageContext): NextUp | null {
   if (!ctx.today) return null;
   const all = [nextEvent(ctx), closeDay(ctx), topTask(ctx)].filter((s) => s !== null);
-  return all.sort((a, b) => a.rank - b.rank)[0] ?? { rank: RANK.quiet, kind: 'quiet', text: 'Nothing else today', side: 'rest well', open: timeline(ctx) };
+  return all.sort((a, b) => a.rank - b.rank)[0] ?? { rank: RANK.quiet, kind: 'quiet', text: 'Nothing else today', side: 'rest well', ...timeline(ctx) };
 }
 
 function nextEvent(ctx: PageContext): NextUp | null {
@@ -46,7 +53,7 @@ function nextEvent(ctx: PageContext): NextUp | null {
     const side = back
       ? `snoozed · back ${new Date(back).toTimeString().slice(0, 5)}`
       : wait === 0 ? 'now' : wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} h${wait % 60 ? ` ${wait % 60} min` : ''}`;
-    return { rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater, kind: 'event', time: event.time, text: event.text, side, muted: !!back, open: timeline(ctx) };
+    return { rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater, kind: 'event', time: event.time, text: event.text, side, muted: !!back, ...timeline(ctx) };
   }
   return null;
 }
@@ -84,6 +91,9 @@ function topTask(ctx: PageContext): NextUp | null {
         ctx.focus.pick({ date: today, id: task.id, text: task.text, tag: task.tag });
         ctx.ask('focusCard')?.show();
       },
+      isOpen: () => (focus ? !!ctx.ask('focusCard')?.open : sheetOpen(ctx.view.lanes, 'journal', 'day')),
+      close: () => (focus ? ctx.ask('focusCard')?.toggle() : ctx.close('journal')),
+      module: focus ? 'focus' : 'journal',
     };
   }
   return null;

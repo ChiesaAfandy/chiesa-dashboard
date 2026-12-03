@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 3 Dec · 1.5.6 (Chiesa 14.32: the pill)
+- NextUp gets `isOpen()`, `close()` and `module` (core/modules.ts); NextChip closes when `isOpen()`, and carries `data-module` so a press on it keeps that module's sheet for its click. `core/rules/sheets.ts` `sheetOpen(lanes, module, page?)` (tested) is shared by the cards, the clock and the pill.
+- Tested in the browser: event pill (Timeline) and task pill (Focus card; the test data holds tasks back behind an unclosed day, so checked with that condition lifted for the run only).
+
 ## 3 Dec · 1.5.5 (Chiesa 14.13–14.19: spam-clicking the Focus card; toggles)
 - Cause: during a view transition (morph, 240 ms) hit-testing lands on <html>; App's `bare` check took it as empty space and closed the pinned Focus card. `::view-transition { pointer-events: none }` didn't change it in Chromium. Fix: boot `pressDuringMorph()` skips the running transition, and App ignores a press whose target is <html> while one runs.
 - `ui/cardPress.ts` `toggleSheet(ctx, module)` (tested): a card click closes its own quick sheet or panel. The clock's slot carries data-module="calendar" in Full, so a press on it keeps the Calendar for its click to close.

@@ -31,3 +31,15 @@ describe('a Home card toggles its sheet (3 Dec)', () => {
     expect(calls).toEqual(['peek journal']);
   });
 });
+
+import { sheetOpen } from '../src/core/rules/sheets';
+describe('sheetOpen: is a module sheet open, on a page (the pill, 3 Dec)', () => {
+  const lanes = (quick: string | null, panel: { module: string; page?: string } | null = null) => ({ left: { quick, panel }, right: { quick: null, panel: null } });
+  it('matches the module, and the page when asked', () => {
+    expect(sheetOpen(lanes('journal:timeline'), 'journal')).toBe(true);
+    expect(sheetOpen(lanes('journal:timeline'), 'journal', 'timeline')).toBe(true);
+    expect(sheetOpen(lanes('journal:day'), 'journal', 'timeline')).toBe(false); // another page: the pill switches it
+    expect(sheetOpen(lanes(null, { module: 'calendar', page: 'coming' }), 'calendar', 'coming')).toBe(true);
+    expect(sheetOpen(lanes(null), 'calendar')).toBe(false);
+  });
+});

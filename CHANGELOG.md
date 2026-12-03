@@ -2,6 +2,9 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.5.6 · 3 Dec 2026 (the pill toggles)
+- **A second click on the pill closes what the first opened**, whatever it says: the next event and "Nothing else today" (the Timeline sheet), "Next: … · Start Focus" (the Focus card), the coming week (the Calendar's Coming sheet). Quick clicks alternate cleanly. If another page of the same sheet is open, the pill switches to its own page instead of closing. Close the day (the ritual covers the screen) and a little reminder (a click puts it away) work as before.
+
 ## 1.5.5 · 3 Dec 2026 (quick clicks, and cards that toggle)
 - **Quick clicks on the Focus card no longer close it.** While a sheet is still growing (a quarter of a second) the browser lays its picture over the whole page, so a quick second click hit "nothing", counted as a click on empty space, and closed the Focus card. A click in that moment now does nothing and lets the animation finish, so the next one lands.
 - **A card toggles its sheet:** click Today, This week or the Focus card once to open its sheet, again to close it. Open › still only opens.

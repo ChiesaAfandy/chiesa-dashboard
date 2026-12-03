@@ -16,6 +16,7 @@
   import { clockReading, CORNERS, pieces, pointAt, skyAt, sunHeight } from '../../core/rules/clockface';
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
   import { minutesOf } from '../../core/rules/time';
+  import { sheetOpen } from '../../core/rules/sheets';
   import { clock } from '../../state/clock.svelte';
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';
@@ -85,7 +86,7 @@
     return [word, what].filter(Boolean).join(' · ');
   });
   // In Full the clock toggles the Calendar (Chiesa 3 Dec 14.19, like the Home cards): a second click closes it.
-  const calendarOpen = () => Object.values(pageCtx.view.lanes).some((l) => l.quick?.split(':')[0] === 'calendar' || l.panel?.module === 'calendar');
+  const calendarOpen = () => sheetOpen(pageCtx.view.lanes, 'calendar');
   const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : calendarOpen() ? pageCtx.close('calendar') : pageCtx.open('calendar', 'month'));
 </script>
 

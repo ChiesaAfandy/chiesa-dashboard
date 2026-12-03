@@ -7,6 +7,7 @@
 // before the Journal's "Nothing else today" (90). The chip treats it as
 // something waiting, so little reminders only roll over it once in a while.
 
+import { sheetOpen } from '../../core/rules/sheets';
 import { RANK } from '../../core/rules/ranks';
 import type { DateItem, NextUp, PageContext } from '../../core/modules';
 import { addDays, shortDate } from '../../core/rules/time';
@@ -38,5 +39,8 @@ export function calendarNext(ctx: PageContext): NextUp | null {
     text: `${shortDate(item.date).replace(/ \w+$/, '')} · ${item.time ? `${item.time} ` : ''}${item.title}`,
     side: days === 1 ? 'tomorrow' : `in ${days} days`,
     open: () => ctx.peek('calendar', 'coming'),
+    isOpen: () => sheetOpen(ctx.view.lanes, 'calendar', 'coming'),
+    close: () => ctx.close('calendar'),
+    module: 'calendar',
   };
 }

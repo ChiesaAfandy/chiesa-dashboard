@@ -306,6 +306,11 @@ export interface NextUp {
   muted?: boolean;
   /** What a click opens. */
   open(): void;
+  /** A second click closes what the first opened (3 Dec): is it open now, and how to close it. */
+  isOpen?(): boolean;
+  close?(): void;
+  /** The module whose sheet it opens: a press on the pill keeps that sheet, so its click can close it. */
+  module?: string;
 }
 export type NextSource = (ctx: PageContext) => NextUp | null;
 
