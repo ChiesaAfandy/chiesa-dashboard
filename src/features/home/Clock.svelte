@@ -84,7 +84,9 @@
     const what = fs.phase === 'break' ? '' : fs.mode === 'timer' ? 'Timer' : fs.mode === 'stopwatch' ? 'Stopwatch' : 'Focus';
     return [word, what].filter(Boolean).join(' · ');
   });
-  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : pageCtx.open('calendar', 'month'));
+  // In Full the clock toggles the Calendar (Chiesa 3 Dec 14.19, like the Home cards): a second click closes it.
+  const calendarOpen = () => Object.values(pageCtx.view.lanes).some((l) => l.quick?.split(':')[0] === 'calendar' || l.panel?.module === 'calendar');
+  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : calendarOpen() ? pageCtx.close('calendar') : pageCtx.open('calendar', 'month'));
 </script>
 
 <button class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"

@@ -14,7 +14,7 @@
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
   import { foldRow, forgetClickBehind, pressedDashboard, toFull } from './state/view.svelte';
-  import { sheetToFull } from './boot.svelte';
+  import { pressDuringMorph, sheetToFull } from './boot.svelte';
   import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';
@@ -141,6 +141,9 @@
     const target = event.target as Element | null;
     if (!target?.closest) return;
     pressedDashboard();
+    // Pressed while a sheet was still growing: the press hit the animation, not the page. It does
+    // nothing (above all, it isn't a press on empty space); the animation ends so the next one lands.
+    if (target === document.documentElement && pressDuringMorph()) return;
     // Compact's row of keys folds on a press anywhere but on it (the press still does its job).
     const folded = !target.closest('.strip') && foldRow();
     if (target.closest('[data-neutral]')) {

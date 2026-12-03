@@ -3,6 +3,10 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 3 Dec · 1.5.5 (Chiesa 14.13–14.19: spam-clicking the Focus card; toggles)
+- Cause: during a view transition (morph, 240 ms) hit-testing lands on <html>; App's `bare` check took it as empty space and closed the pinned Focus card. `::view-transition { pointer-events: none }` didn't change it in Chromium. Fix: boot `pressDuringMorph()` skips the running transition, and App ignores a press whose target is <html> while one runs.
+- `ui/cardPress.ts` `toggleSheet(ctx, module)` (tested): a card click closes its own quick sheet or panel. The clock's slot carries data-module="calendar" in Full, so a press on it keeps the Calendar for its click to close.
+
 ## 3 Dec · version rule (Chiesa 13.53, option A)
 - Every delivery to the PC gets a new number; a delivered number is closed. Patch = fix or polish, minor = new feature or changed behaviour, major = big rethink or data format. Today's work after 1.5.1 renumbered 1.5.2–1.5.4; the app is at 1.5.4.
 

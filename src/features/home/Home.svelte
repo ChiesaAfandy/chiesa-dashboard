@@ -93,7 +93,8 @@
 
 <!-- Compact: a click on the small clock brings Full back, like Home and the Full key (Chiesa 2 Dec 22.39).
      While Focus runs it opens the Focus card, as in Full. -->
-<div class="clock" class:compact><Clock size={compact ? 144 : 240} {compact} onopen={compact ? toFull : undefined} title={compact ? 'Full: everything back' : undefined} /></div>
+<!-- In Full the clock is the Calendar's own key (data-module): a press on it keeps the Calendar open, so its click can close it. -->
+<div class="clock" class:compact data-module={compact ? undefined : 'calendar'}><Clock size={compact ? 144 : 240} {compact} onopen={compact ? toFull : undefined} title={compact ? 'Full: everything back' : undefined} /></div>
 {#if hasFocus}
   <div class="focus" class:compact>
     <Diamond size={compact ? 44 : 72} keycap label={compact ? undefined : 'Focus'} title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={compact ? 16 : 18} weight="bold" /></Diamond>

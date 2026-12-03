@@ -153,8 +153,20 @@ export function sheetToFull(): boolean {
  * shrinks into the next one (a view transition; frames of one module share the
  * name `level-<module>`). Off with Reduce motion, or where the browser has none.
  */
+let morphRunning: { skipTransition(): void } | null = null;
+/** A press while a level is still growing or shrinking lands on the page itself (the browser lays the
+ *  animation's picture over everything), not on what you see. It finishes the animation at once and
+ *  says so, so the press is not taken as a press on empty space (3 Dec: quick clicks closed the
+ *  Focus card). */
+export function pressDuringMorph(): boolean {
+  if (!morphRunning) return false;
+  morphRunning.skipTransition();
+  morphRunning = null;
+  return true;
+}
+
 export function morph(change: () => void): void {
-  type Transition = { ready: Promise<void>; finished: Promise<void> };
+  type Transition = { ready: Promise<void>; finished: Promise<void>; skipTransition(): void };
   const doc = document as Document & { startViewTransition?: (update: () => Promise<void>) => Transition };
   if (device.reduceMotion || !doc.startViewTransition) return change();
   const t = doc.startViewTransition(async () => {
@@ -164,7 +176,8 @@ export function morph(change: () => void): void {
   // A skipped animation (another one running, two frames briefly sharing a name) is not an
   // error: the change itself has happened, only the morph is left out.
   t.ready.catch(() => {});
-  t.finished.catch(() => {});
+  morphRunning = t;
+  t.finished.catch(() => {}).finally(() => { if (morphRunning === t) morphRunning = null; });
 }
 
 /** What pages and rituals get (see PageContext in core/modules.ts). */

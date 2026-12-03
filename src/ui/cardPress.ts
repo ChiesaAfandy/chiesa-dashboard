@@ -22,3 +22,11 @@ export function cardPress(node: HTMLElement) {
     },
   };
 }
+
+/** A click on a Home card toggles its sheet (Chiesa 3 Dec 14.16: the second click closes it, like a
+ *  toggle key). Open › inside the card only ever opens. */
+export function toggleSheet(ctx: { view: { lanes: Record<'left' | 'right', { quick: string | null; panel: null | { module: string } }> }; peek(module: string): void; close(module?: string): void }, module: string): void {
+  const open = Object.values(ctx.view.lanes).some((l) => l.quick?.split(':')[0] === module || l.panel?.module === module);
+  if (open) ctx.close(module);
+  else ctx.peek(module);
+}

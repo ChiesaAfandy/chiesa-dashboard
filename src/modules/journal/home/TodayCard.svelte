@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cardPress } from '../../../ui/cardPress';
+  import { cardPress, toggleSheet } from '../../../ui/cardPress';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
   import TitleTag from '../../../ui/TitleTag.svelte';
@@ -51,7 +51,7 @@
 
 <!-- Like every Home card (R4b, audit E1): the card or Open › opens its sheet (the page you saw last); the title is a label. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<section class="card" data-hit use:cardPress onclick={(event) => { if (!(event.target as HTMLElement).closest('button')) ctx.peek('journal'); }}>
+<section class="card" data-hit use:cardPress onclick={(event) => { if (!(event.target as HTMLElement).closest('button')) toggleSheet(ctx, 'journal'); }}>
   <div class="ribbon" aria-hidden="true"></div>
   <!-- The + is a Keycap diamond like every other key (audit R4c 10). -->
   <span class="add" data-surface="adding">
