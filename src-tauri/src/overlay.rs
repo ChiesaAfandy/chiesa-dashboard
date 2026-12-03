@@ -69,6 +69,7 @@ pub fn set_overlay(app: AppHandle, state: State<Overlay>, enabled: bool) {
         // for a moment (`set_typing`).
         let _ = window.set_focusable(!enabled);
     }
+    not_a_cover::set(&app, enabled);
 }
 
 /// Overlay mode, a text field got (or lost) the cursor: let the window take
@@ -110,6 +111,101 @@ fn left_button_down() -> bool {
     #[cfg(not(windows))]
     {
         false
+    }
+}
+
+/// Browsers (Chrome, Edge, and Teams or YouTube in them) pause a page's video when another
+/// window covers theirs completely (Chiesa 3 Dec: the meeting froze and flickered each time the
+/// mouse touched the dashboard). They don't count click-through windows, so the dashboard was
+/// fine at rest, but over a key the window takes the mouse, and to them it was a full-screen
+/// window on top. They don't count tool windows either, so in overlay mode the dashboard is one
+/// (WS_EX_TOOLWINDOW). tao rewrites the whole extended style on every change (the mouse loop
+/// changes it all the time), so the flag is added back in WM_STYLECHANGING, on every rewrite.
+mod not_a_cover {
+    use tauri::AppHandle;
+
+    #[cfg(windows)]
+    mod win {
+        use std::ffi::c_void;
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        type Hwnd = *mut c_void;
+        type SubProc = unsafe extern "system" fn(Hwnd, u32, usize, isize, usize, usize) -> isize;
+
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn GetWindowLongPtrW(hwnd: Hwnd, index: i32) -> isize;
+            fn SetWindowLongPtrW(hwnd: Hwnd, index: i32, value: isize) -> isize;
+            fn SetWindowPos(hwnd: Hwnd, after: Hwnd, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
+        }
+        #[link(name = "comctl32")]
+        unsafe extern "system" {
+            fn SetWindowSubclass(hwnd: Hwnd, proc: SubProc, id: usize, data: usize) -> i32;
+            fn DefSubclassProc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isize) -> isize;
+        }
+
+        const GWL_EXSTYLE: i32 = -20;
+        const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
+        const WM_STYLECHANGING: u32 = 0x007C;
+        const SWP_FLAGS: u32 = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020; // NOSIZE NOMOVE NOZORDER NOACTIVATE FRAMECHANGED
+        const SUBCLASS_ID: usize = 0x0D45_4B31;
+
+        static ON: AtomicBool = AtomicBool::new(false);
+        static HOOKED: AtomicBool = AtomicBool::new(false);
+
+        #[repr(C)]
+        struct StyleStruct {
+            old: u32,
+            new: u32,
+        }
+
+        unsafe extern "system" fn proc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isize, _: usize, _: usize) -> isize {
+            if msg == WM_STYLECHANGING && wparam as i32 == GWL_EXSTYLE && lparam != 0 {
+                // SAFETY: for WM_STYLECHANGING, lparam points to the STYLESTRUCT Windows is about to apply.
+                let style = unsafe { &mut *(lparam as *mut StyleStruct) };
+                if ON.load(Ordering::Relaxed) {
+                    style.new |= WS_EX_TOOLWINDOW;
+                } else {
+                    style.new &= !WS_EX_TOOLWINDOW;
+                }
+            }
+            // SAFETY: hands the message on to the next window procedure, as every subclass must.
+            unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+        }
+
+        /// On the window's own thread (SetWindowSubclass needs it).
+        pub fn apply(hwnd: Hwnd, on: bool) {
+            ON.store(on, Ordering::Relaxed);
+            // SAFETY: plain Win32 calls on our own live window handle, from its thread.
+            unsafe {
+                if !HOOKED.swap(true, Ordering::Relaxed) && SetWindowSubclass(hwnd, proc, SUBCLASS_ID, 0) == 0 {
+                    HOOKED.store(false, Ordering::Relaxed);
+                }
+                let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+                let next = if on { ex | WS_EX_TOOLWINDOW } else { ex & !WS_EX_TOOLWINDOW };
+                if next != ex {
+                    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, next as isize);
+                    SetWindowPos(hwnd, std::ptr::null_mut(), 0, 0, 0, 0, SWP_FLAGS);
+                }
+            }
+        }
+    }
+
+    pub fn set(app: &AppHandle, on: bool) {
+        #[cfg(windows)]
+        {
+            use tauri::Manager;
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                if let Some(window) = handle.get_webview_window("main") {
+                    if let Ok(hwnd) = window.hwnd() {
+                        win::apply(hwnd.0 as *mut std::ffi::c_void, on);
+                    }
+                }
+            });
+        }
+        #[cfg(not(windows))]
+        let _ = (app, on);
     }
 }
 
