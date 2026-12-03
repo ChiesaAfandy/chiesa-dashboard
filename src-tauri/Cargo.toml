@@ -1,6 +1,6 @@
 [package]
 name = "chiesa-dashboard"
-version = "1.5.1"
+version = "1.5.4"
 description = "Chiesa Dashboard"
 authors = ["Chiesa"]
 license = ""

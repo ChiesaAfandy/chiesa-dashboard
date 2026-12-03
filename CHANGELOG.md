@@ -1,15 +1,23 @@
 # Changelog
 
-## 1.5.1 · 2 Dec 2026 (Compact, and keys you can see)
-- **Clicks you can feel** (3 Dec). One set of effects: a press snaps in fast and settles back, hover changes colour and shadow but never moves things.
+Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
+
+## 1.5.4 · 3 Dec 2026 (the Home cards answer)
+- **The Home cards** (Today, This week, Focus): over the card itself, a sky edge (violet on Focus) and a deeper shadow; a press on it makes it give a little. Over a line, a day or a button inside, only that answers.
+
+## 1.5.3 · 3 Dec 2026 (clicks you can feel)
+- **Clicks you can feel**. One set of effects: a press snaps in fast and settles back, hover changes colour and shadow but never moves things.
   - **Keys:** the face sinks onto its edge with the icon and word (before, only the word moved: the hover lift was winning over the press).
   - **The clock:** hover gives the frame a sky tint and a deeper shadow; a press makes it give a little. **A mark on the ring under the pointer** (an event, Close the day, a nudge) lights up: thicker and sky, with a halo.
   - **The pill:** hover gives it a sky edge and a faint sky wash; a press makes it give a little.
   - **Ticking a task done:** the mark sinks as you press, then pops (a small overshoot), the tick draws in and a faint outline spreads and fades. On the Today card the ticked line stays a moment so you see it, then folds away while the next one slides up. A done mark, or a numbered Top 3 mark, no longer turns pale under the pointer (a fresh tick looked empty).
-  - **The Home cards** (Today, This week, Focus): over the card itself, a sky edge (violet on Focus) and a deeper shadow; a press on it makes it give a little. Over a line, a day or a button inside, only that answers.
   - Also: the small row keys, the action buttons, date diamonds, list rows, the week's days, the right-click menu and the Focus card's pickers answer a press.
   - With Reduce motion on, nothing moves; only the colours change.
-- **Videos behind the dashboard keep playing** (3 Dec). In overlay mode, touching the dashboard froze a meeting or video in Chrome or Edge behind it, so it flickered: the browser saw a full-screen window on top and paused the page. In overlay mode the dashboard is now a "tool window", which browsers don't count as covering them. While overlay mode is on, Windows may leave it out of the taskbar and Alt+Tab; the tray and Ctrl+Alt shortcuts still reach it.
+
+## 1.5.2 · 3 Dec 2026 (videos behind keep playing)
+- **Videos behind the dashboard keep playing**. In overlay mode, touching the dashboard froze a meeting or video in Chrome or Edge behind it, so it flickered: the browser saw a full-screen window on top and paused the page. In overlay mode the dashboard is now a "tool window", which browsers don't count as covering them. It stays in the taskbar and Alt+Tab (checked on your PC).
+
+## 1.5.1 · 2 Dec 2026 (Compact, and keys you can see)
 - **Quiet is now called Compact** (and Full stays Full). Right-click and Ctrl+K say "Compact: just the clock" / "Full: show everything"; a Compact you chose before stays Compact.
 - **No hover row any more.** In Full the keys are all there, as before 1.5.0: **Monitor · Overlay · Compact · Hide · Settings**, with the old small gap.
 - **In Compact, one More key** (bottom right). Click it and **Monitor · Overlay · Full · Hide · Settings** slide out beside it; Full sits where Compact is in Full. It folds when you click it again (it says Close), use a key, press Esc or click anywhere else. **A click on the small clock** brings Full back too (while Focus runs it opens the Focus card, as in Full).
