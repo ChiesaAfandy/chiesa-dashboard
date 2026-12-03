@@ -87,11 +87,13 @@
   });
   // In Full the clock toggles the Calendar (Chiesa 3 Dec 14.19, like the Home cards): a second click closes it.
   const calendarOpen = () => sheetOpen(pageCtx.view.lanes, 'calendar');
-  const open = () => (timing ? pageCtx.ask('focusCard')?.show() : onopen ? onopen() : calendarOpen() ? pageCtx.close('calendar') : pageCtx.open('calendar', 'month'));
+  // Compact: the clock is the way back to Full, always (the Focus key does Focus there).
+  // Full: during a session it opens and closes the Focus card, otherwise the Calendar.
+  const open = () => (onopen ? onopen() : timing ? pageCtx.ask('focusCard')?.toggle() : calendarOpen() ? pageCtx.close('calendar') : pageCtx.open('calendar', 'month'));
 </script>
 
 <button class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
-  style:--s="{size}px" style:--k={size / 240} onclick={open} title={timing ? 'Focus' : (label ?? 'Calendar')}>
+  style:--s="{size}px" style:--k={size / 240} onclick={open} title={label ?? (timing ? 'Focus' : 'Calendar')}>
   <svg viewBox="0 0 240 240" aria-hidden="true">
     <defs>
       <clipPath id={scene}><rect x="90" y="150" width="60" height="47" /></clipPath>

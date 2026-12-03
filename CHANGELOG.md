@@ -2,6 +2,10 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.5.7 · 4 Dec 2026 (the clock toggles Focus)
+- **During a Focus session the clock toggles the Focus card:** click once to show it, again to put it away (before, it only showed it).
+- **In Compact the clock always brings Full back**, during a session too (before, a session made it show the Focus card instead). The Focus key still does Focus there.
+
 ## 1.5.6 · 3 Dec 2026 (the pill toggles)
 - **A second click on the pill closes what the first opened**, whatever it says: the next event and "Nothing else today" (the Timeline sheet), "Next: … · Start Focus" (the Focus card), the coming week (the Calendar's Coming sheet). Quick clicks alternate cleanly. If another page of the same sheet is open, the pill switches to its own page instead of closing. Close the day (the ritual covers the screen) and a little reminder (a click puts it away) work as before.
 

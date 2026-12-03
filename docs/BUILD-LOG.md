@@ -3,6 +3,11 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 4 Dec · 1.5.7 (Chiesa 02.31: the clock toggles Focus; Compact stays "back to Full")
+- Clock.svelte `open`: `onopen` (Compact → Full) first, then `focusCard.toggle()` while timing, then the Calendar toggle. Title follows: Compact keeps its own. The pinned Focus card closes only on a bare press, so the clock (a button) needs no data-module for it.
+- Tested in the browser: session started, clock clicks card → closed → card → closed; in Compact one click returns to Full.
+- Chiesa 4 Dec: 1.5.2–1.5.6 tested on Windows, fine. The "fighting the interactions" report is closed. See-through Compact and Lock in Compact dropped. Finance later.
+
 ## 3 Dec · 1.5.6 (Chiesa 14.32: the pill)
 - NextUp gets `isOpen()`, `close()` and `module` (core/modules.ts); NextChip closes when `isOpen()`, and carries `data-module` so a press on it keeps that module's sheet for its click. `core/rules/sheets.ts` `sheetOpen(lanes, module, page?)` (tested) is shared by the cards, the clock and the pill.
 - Tested in the browser: event pill (Timeline) and task pill (Focus card; the test data holds tasks back behind an unclosed day, so checked with that condition lifted for the run only).
