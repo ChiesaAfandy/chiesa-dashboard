@@ -74,6 +74,7 @@
   .compact { min-height: 28px; font-size: 13px; }
   .clickable { cursor: pointer; transition: background var(--motion-fast); }
   .clickable:hover, .selected { background: var(--action-soft); }
+  .clickable:active { background: color-mix(in srgb, var(--action) 18%, var(--action-soft)); }
   .clickable:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   .lead { flex: none; width: 20px; display: grid; place-items: center; color: var(--text-muted); }
   .book .lead { width: 28px; }

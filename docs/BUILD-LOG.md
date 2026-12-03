@@ -3,6 +3,11 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+## 3 Dec · 1.5.1 (Chiesa 13.23: click effects)
+- Research: Emil Kowalski's animation standards (press 0.95–0.98 scale, 100–160 ms ease-out, hover without motion, no ease-in), Material state layers. Tokens: --ease-press cubic-bezier(0.23,1,0.32,1), --press-scale 0.97, with --press-in 80 / --press-out 160.
+- Bugs found: `.diamond:hover::before` (same specificity, later) beat `.keycap:active::before`, so the face never sank; `button.mark:hover .shape` beat `.done`/`.ranked` fills.
+- The done pop runs only on open → done in a living row (not on opening a page of done lines). TodayCard holds a ticked id 700 ms, then slide/flip.
+
 ## 3 Dec · 1.5.1 (Chiesa 12.29: the meeting behind flickers)
 - Cause: Chromium's window-occlusion check pauses a page's video when a window covers it fully. It skips WS_EX_TRANSPARENT windows (the dashboard at rest) and WS_EX_TOOLWINDOW ones. Over a key the dashboard drops WS_EX_TRANSPARENT, so it counted as a full-screen cover.
 - Fix (overlay.rs `not_a_cover`): WS_EX_TOOLWINDOW while overlay mode is on. tao rewrites GWL_EXSTYLE on every flag change, so a window subclass adds the bit back in WM_STYLECHANGING. Linux cargo check passes; the Windows module was type-checked alone (no Windows toolchain here). To test on Windows.

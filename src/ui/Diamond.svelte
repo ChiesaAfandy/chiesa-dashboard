@@ -74,6 +74,7 @@
     cursor: pointer;
     color: var(--ink-primary);
     flex: none;
+    transition: transform var(--press-out) var(--ease-press);
   }
   /* The turned square. Its side is size ÷ √2 so the corners touch the box. */
   .diamond::before {
@@ -126,9 +127,10 @@
   .keycap.purple::after { background: var(--ritual-250); }
   .keycap.purple::before { box-shadow: 0 10px 26px color-mix(in srgb, var(--ritual-purple) 38%, transparent); }
   .purple .under { color: var(--ritual-deep); font-weight: 700; }
-  .keycap::before { transition: transform var(--press-out) ease-out, box-shadow var(--motion-fast), background var(--motion-fast); }
-  .keycap .content { transition: transform var(--press-out) ease-out; }
-  .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); transition-duration: var(--press-in); }
+  .keycap::before { transition: transform var(--press-out) var(--ease-press), box-shadow var(--press-out) var(--ease-press), background var(--motion-fast); }
+  .keycap .content { transition: transform var(--press-out) var(--ease-press); }
+  /* Pressed: the face sinks onto its edge and its shadow tucks in, the icon and word go with it. */
+  .keycap:active:not(:disabled)::before { transform: translateY(var(--edge)) rotate(45deg); box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-tint) 18%, transparent); transition-duration: var(--press-in); }
   .keycap:active:not(:disabled) .content { transform: translateY(var(--edge)); transition-duration: var(--press-in); }
   .keycap.sky:active:not(:disabled)::before { background: var(--accent-sky); }
   /* A label under the key: 6 px below the face's bottom corner (3 px under the edge), 12 px semibold. */
@@ -137,8 +139,13 @@
   .red .under { color: var(--attention); font-weight: 700; }
   .keycap.red::before { box-shadow: 0 4px 14px color-mix(in srgb, var(--attention) 40%, transparent); }
 
-  .diamond:hover:not(:disabled)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
-  .diamond:active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }
+  /* Hover lifts the face a hair; never while pressed (3 Dec: the hover lift was winning over the
+     press, so only the words moved down). */
+  .diamond:hover:not(:disabled):not(:active)::before { box-shadow: var(--shadow-glow); transform: rotate(45deg) translate(-1px, -1px); }
+  .keycap:hover:not(:disabled):not(:active) .content { transform: translateY(-1px); }
+  /* A flat diamond (no edge to sink onto) shrinks a little instead. */
+  .diamond:not(.keycap):active:not(:disabled) { transform: scale(0.94); transition-duration: var(--press-in); }
+  .diamond:not(.keycap):active:not(:disabled)::before { background: var(--accent-sky); border-color: var(--accent-sky-deep); }
   .diamond:focus-visible { box-shadow: none; }
   /* Keyboard focus (compass §11 rule 13): a ring with a gap, so it shows on sky keys too, and
      specific enough that a keycap's own shadow can't hide it (run-through, 21 Nov). */

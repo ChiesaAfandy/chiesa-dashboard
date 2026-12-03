@@ -133,6 +133,7 @@
   .empty { margin: 8px 4px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
   .dayrow { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border: none; border-radius: var(--radius-row); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .dayrow:hover { background: var(--accent-sky-soft); }
+  .dayrow:active { background: color-mix(in srgb, var(--accent-sky) 18%, var(--accent-sky-soft)); }
   .dname { width: 64px; font: 700 14px var(--font-text); }
   .facts { display: flex; gap: 12px; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .facts i { font-style: normal; }

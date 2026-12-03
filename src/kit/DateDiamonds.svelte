@@ -64,8 +64,9 @@
     border-radius: 4px;
     background: var(--bg-surface);
     border: 1px solid var(--line-soft);
-    transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
+    transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--press-out) var(--ease-press);
   }
+  .date:active .shape { transform: rotate(45deg) scale(0.9); transition-duration: var(--press-in); }
   .number { position: relative; font: 600 calc(var(--size) * 0.36)/1 var(--font-text); color: var(--ink-primary); font-variant-numeric: tabular-nums; }
   .past .number { color: var(--ink-secondary); }
   .past .shape { background: color-mix(in srgb, var(--line-soft) 55%, transparent); }

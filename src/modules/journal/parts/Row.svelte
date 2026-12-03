@@ -4,7 +4,7 @@
   // One journal line: mark, time, text, where it went, tag. Used everywhere a
   // line is shown (Today card, Quick view, Day page). Clicking a task's mark
   // ticks it; clicking the text calls `onopen` when given.
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import type { Entry } from '../../../core/model';
   import { monthName, shortDate } from '../../../core/rules/time';
   import Tag from '../../../ui/Tag.svelte';
@@ -45,6 +45,20 @@
   // Events can be ticked too (report 27 Nov): it happened. Their mark stays a circle.
   const canToggle = $derived((isTask || isEvent) && (entry.state === 'open' || entry.state === 'done'));
   const muted = $derived(entry.state === 'done' || entry.state === 'moved' || entry.state === 'scheduled');
+  // Ticked just now (not on opening a page full of done lines): the mark pops once (3 Dec).
+  let was = untrack(() => entry.state);
+  let pop = $state(false);
+  let popTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    const now = entry.state;
+    if (now === 'done' && was === 'open') {
+      pop = true;
+      clearTimeout(popTimer);
+      popTimer = setTimeout(() => (pop = false), 520);
+    } else if (now !== 'done') pop = false;
+    was = now;
+    return () => clearTimeout(popTimer);
+  });
   const wentTo = $derived.by(() => {
     if (wentLabel) return wentLabel;
     const link = entry.link;
@@ -65,7 +79,7 @@
   class:focusline={entry.mark === 'focus'}
 >
   {#if canToggle}
-    <button class="mark" class:done={entry.state === 'done'} class:ranked={rank} onclick={ontoggle}
+    <button class="mark" class:done={entry.state === 'done'} class:pop class:ranked={rank} class:event={isEvent} onclick={ontoggle}
       aria-label="{entry.state === 'done' ? 'Mark not done' : 'Mark done'}: {entry.text}" tabindex={rank ? 0 : -1}>
       <span class="shape" class:circle={isEvent}></span>
       {#if rank}<span class="number">{rank}</span>{/if}
@@ -118,8 +132,11 @@
   .tagbtn { position: relative; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: var(--radius-chip); cursor: pointer; }
   /* A 32 px area around the small tag (30 Nov). */
   .tagbtn::after { content: ''; position: absolute; inset: -6px -4px; }
+  .tagbtn { transition: transform var(--press-out) var(--ease-press); }
   .tagbtn:hover { box-shadow: 0 0 0 2px var(--accent-sky); }
+  .tagbtn:active { transform: scale(0.94); transition-duration: var(--press-in); }
   button.text { padding: 0; border: none; background: none; font: inherit; cursor: pointer; }
+  .text { transition: color var(--motion-base) ease; }
   .muted .text { color: var(--ink-placeholder); }
   /* Done reads at a glance (report 26 Nov): struck through, and a tick in a filled diamond. */
   /* As in the Bullet Journal (report 27 Nov): done changes only the mark, the words stay readable;
@@ -155,12 +172,32 @@
     transform: rotate(45deg);
     border: 1.5px solid var(--ink-primary);
     border-radius: 2px;
-    transition: background var(--motion-fast), border-color var(--motion-fast);
+    transition: background var(--motion-fast), border-color var(--motion-fast), transform var(--press-out) var(--ease-press);
   }
+  /* Press: the mark sinks a little. Ticked: it pops (a small overshoot), the tick draws in and a
+     faint outline of the shape spreads out and fades, once (3 Dec: "felt a bit meh"). */
+  button.mark:active .shape { transform: rotate(45deg) scale(0.78); transition-duration: var(--press-in); }
+  button.mark.event:active .shape { transform: scale(0.78); }
+  .pop .shape { animation: pop 340ms var(--ease-press); }
+  .pop.event .shape { animation-name: pop-round; }
+  .pop .shape::after { animation: tick 260ms var(--ease-press) 90ms backwards; }
+  .pop::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border: 1.5px solid var(--accent-sky); border-radius: 3px; transform: rotate(45deg); opacity: 0; pointer-events: none;
+    animation: spread 460ms var(--ease-press);
+  }
+  .pop.event::before { border-radius: 50%; animation-name: spread-round; }
+  @keyframes pop { 0% { transform: rotate(45deg) scale(0.6); } 55% { transform: rotate(45deg) scale(1.18); } 100% { transform: rotate(45deg) scale(1); } }
+  @keyframes pop-round { 0% { transform: scale(0.6); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  @keyframes tick { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes spread { 0% { opacity: 0.7; transform: rotate(45deg) scale(0.8); } 100% { opacity: 0; transform: rotate(45deg) scale(2.3); } }
+  @keyframes spread-round { 0% { opacity: 0.7; transform: scale(0.8); } 100% { opacity: 0; transform: scale(2.3); } }
   .shape.circle { width: 11px; height: 11px; transform: none; border-radius: 50%; }
   .done .shape.circle { width: 15px; height: 15px; border-radius: 50%; }
   .done .shape.circle::after { transform: rotate(45deg); margin: -5px 0 0 -1.5px; }
-  button.mark:hover .shape { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
+  button.mark:not(.done):not(.ranked):hover .shape { border-color: var(--accent-sky); background: var(--accent-sky-soft); }
+  /* A done mark under the pointer stays filled (it was turning pale, so a fresh tick looked empty), a shade deeper. */
+  button.mark.done:hover .shape { background: var(--accent-sky-deep); border-color: var(--accent-sky-deep); }
   .done .shape { width: 14px; height: 14px; background: var(--accent-sky); border-color: var(--accent-sky); border-radius: 3px; }
   .done .shape::after {
     content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 7px; margin: -5px 0 0 -2px;
@@ -172,6 +209,8 @@
   .ranked .shape { width: 16px; height: 16px; border: 0; background: var(--accent-sky); border-radius: 3px; }
   .ranked.done .shape { background: var(--accent-sky); border-color: var(--accent-sky); }
   .ranked.done .number { display: none; }
+  /* A numbered Top 3 mark under the pointer stays filled, a shade deeper, so the number still reads. */
+  button.mark.ranked:hover .shape { background: var(--accent-sky-deep); }
   .number { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-on-fill); font: 700 12px/1 var(--font-text); font-variant-numeric: tabular-nums; }
 
   .time { flex: none; min-width: 44px; white-space: nowrap; text-align: center; padding: 2px 6px; font-size: 12px; color: var(--accent-sky-deep); background: var(--accent-sky-soft); border-radius: var(--radius-chip); font-weight: 700; }

@@ -120,6 +120,7 @@
     font: 400 14px var(--font-text); color: var(--ink-primary); white-space: nowrap;
   }
   button:hover, button:focus-visible, button:focus { background: var(--bg-canvas); color: var(--accent-sky); outline: none; }
+  button:active { background: var(--accent-sky-soft); }
   .menu { min-width: 230px; }
   .label { flex: 1; text-align: left; }
   kbd, .state { font: 600 12px var(--font-text); color: var(--ink-placeholder); }

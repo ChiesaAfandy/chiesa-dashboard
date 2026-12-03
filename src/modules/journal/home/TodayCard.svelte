@@ -12,6 +12,8 @@
   import { dateOf, greeting } from '../../../core/rules/time';
   import { ADD_LINE } from './addLine';
   import Row from '../parts/Row.svelte';
+  import { flip } from 'svelte/animate';
+  import { slide } from 'svelte/transition';
 
   let { ctx }: SlotProps = $props();
 
@@ -19,7 +21,23 @@
   // The next three open priorities by rank; done ones fold into "✓ n done" (decided 27 Nov, report 11.39:
   // "get the 4 inside after some of the task is done").
   const all = $derived(doc ? top3Slots(doc) : []);
-  const rows = $derived(all.filter(({ entry }) => entry.state === 'open').slice(0, 3));
+  // A line ticked here stays a moment so its tick is seen (3 Dec), then folds away and the next slides up.
+  let held = $state<string[]>([]);
+  const rows = $derived.by(() => {
+    let open = 0;
+    return all.filter(({ entry }) => {
+      if (entry.id && held.includes(entry.id)) return true;
+      return entry.state === 'open' && ++open <= 3;
+    });
+  });
+  function tick(entry: { id?: string; state: string }) {
+    const id = entry.id;
+    if (id && entry.state === 'open') {
+      held = [...held, id];
+      setTimeout(() => (held = held.filter((h) => h !== id)), 700);
+    }
+    void ctx.run('entry.done', { date: ctx.today, id });
+  }
   const doneCount = $derived(all.filter(({ entry }) => entry.state === 'done').length);
   const slots = $derived(doc ? top3Slots(doc).map(({ entry }) => entry.id) : []);
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
@@ -54,8 +72,10 @@
     <div class="rows">
       {#each rows as { entry }, index (entry.id ?? index)}
         {@const rank = slots.indexOf(entry.id) + 1}
-        <Row entry={{ ...entry, tag: undefined }} rank={rank || undefined} today={ctx.today} focused={focusedLabel(focusedUnder(ctx.day(ctx.today), entry.id))}
-          ontoggle={() => ctx.run('entry.done', { date: ctx.today, id: entry.id })} />
+        <div class="slot" animate:flip={{ duration: 220 }} in:slide={{ duration: 220 }} out:slide={{ duration: 200 }}>
+          <Row entry={{ ...entry, tag: undefined }} rank={rank || undefined} today={ctx.today} focused={focusedLabel(focusedUnder(ctx.day(ctx.today), entry.id))}
+            ontoggle={() => tick(entry)} />
+        </div>
       {/each}
       {#if doneCount}<p class="folded label-s"><Icon name="check" size={12} weight="bold" />{doneCount} done{rows.length ? '' : ' · every priority done'}</p>{/if}
     </div>

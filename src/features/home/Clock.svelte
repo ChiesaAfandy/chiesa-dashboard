@@ -49,13 +49,16 @@
   const rituals = $derived(vault.items.filter((i) => i.time && i.ritual).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
   /** Nudges and rituals at the same minute share one hover: "9.00 PM Close the day · Start December". */
   const moments = $derived.by(() => {
-    const at = new Map<string, { x: number; y: number; title: string }>();
+    const at = new Map<string, { x: number; y: number; title: string; ritual: boolean }>();
     for (const i of vault.items.filter((i) => i.time && (i.nudge || i.ritual))) {
       const had = at.get(i.time!);
-      at.set(i.time!, had ? { ...had, title: `${had.title} · ${i.title}` } : { ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` });
+      at.set(i.time!, had ? { ...had, title: `${had.title} · ${i.title}`, ritual: had.ritual || !!i.ritual } : { ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}`, ritual: !!i.ritual });
     }
     return [...at.values()];
   });
+  /** The mark the pointer is on, lit up (3 Dec: hovering a mark showed nothing on the mark itself). */
+  let hot = $state<string | null>(null);
+  const hotMoment = $derived(moments.find((m) => m.title === hot) ?? null);
   const sun = $derived(pointAt(minutes));
 
   // Seconds: the inner ring (a smaller diamond) drawn as a dash of the right length.
@@ -109,12 +112,13 @@
 
       <polygon class="track" points="120,12 228,120 120,228 12,120" />
       {#each gone as p}<line {...p} stroke={skyAt(p.at)} class="gone" />{/each}
-      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:past={b.past} />{/each}
+      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:past={b.past} class:hot={hot === b.title} />{/each}
+      {#if hotMoment}<circle class="halo" class:ritual-halo={hotMoment.ritual} cx={hotMoment.x} cy={hotMoment.y} r="11" />{/if}
       {#each nudges as n}<circle class="nudge" cx={n.x} cy={n.y} r="3.5" />{/each}
       {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
       <!-- Wide invisible areas over the marks, so a hover finds them and names them. -->
-      {#each blocks as b}<line role="presentation" x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="hit" onpointerenter={() => (hint = b.title)} onpointerleave={() => (hint = null)} />{/each}
-      {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = m.title)} onpointerleave={() => (hint = null)} />{/each}
+      {#each blocks as b}<line role="presentation" x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="hit" onpointerenter={() => (hint = hot = b.title)} onpointerleave={() => (hint = hot = null)} />{/each}
+      {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = hot = m.title)} onpointerleave={() => (hint = hot = null)} />{/each}
       <circle class="now" cx={sun.x} cy={sun.y} r="7" />
 
       <polygon class="sec-track" points={innerPoints} />
@@ -134,9 +138,20 @@
 </button>
 
 <style>
-  .clock { position: relative; width: var(--s); height: var(--s); padding: 0; border: none; background: none; cursor: pointer; color: inherit; }
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--shadow-tint) 14%, transparent)); }
-  .face { fill: var(--bg-surface); stroke: var(--line-soft); stroke-linejoin: round; stroke-width: 6; }
+  .clock { position: relative; width: var(--s); height: var(--s); padding: 0; border: none; background: none; cursor: pointer; color: inherit; transition: transform var(--press-out) var(--ease-press); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--shadow-tint) 14%, transparent)); transition: filter var(--motion-base) ease; }
+  .face { fill: var(--bg-surface); stroke: var(--line-soft); stroke-linejoin: round; stroke-width: 6; transition: stroke var(--motion-base) ease; }
+  /* Hover (3 Dec): the frame takes a sky tint and the shadow deepens, nothing moves (you may be
+     aiming at a mark on the ring). Press: the whole clock gives a little. */
+  .clock:hover svg { filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--shadow-tint) 24%, transparent)); }
+  .clock:hover .face { stroke: color-mix(in srgb, var(--accent-sky) 45%, var(--line-soft)); }
+  .clock:active { transform: scale(var(--press-scale)); transition-duration: var(--press-in); }
+  /* A mark under the pointer (an event, Close the day, a nudge) answers: thicker and sky, with a halo. */
+  .block { transition: stroke var(--motion-fast) ease, stroke-width var(--motion-fast) var(--ease-press); }
+  .block.hot { stroke: var(--accent-sky-deep); stroke-width: 12; }
+  .halo { fill: color-mix(in srgb, var(--accent-sky) 22%, transparent); stroke: var(--accent-sky); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: halo var(--motion-base) var(--ease-press); }
+  .halo.ritual-halo { fill: color-mix(in srgb, var(--ritual-purple) 22%, transparent); stroke: var(--ritual-purple); }
+  @keyframes halo { from { transform: scale(0.5); opacity: 0; } }
   .track { fill: none; stroke: var(--surface-sunken); stroke-width: 4; stroke-linejoin: round; }
   .gone { stroke-width: 4; stroke-linecap: round; }
   .block { stroke: var(--ink-primary); stroke-width: 8; stroke-linecap: round; }

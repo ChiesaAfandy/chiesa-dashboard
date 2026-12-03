@@ -23,8 +23,9 @@
     background: var(--bg-surface);
     border: 1px solid var(--line-default);
     border-radius: 3px;
-    transition: background var(--motion-fast), border-color var(--motion-fast);
+    transition: background var(--motion-fast), border-color var(--motion-fast), transform var(--press-out) var(--ease-press);
   }
+  .act:active .d::before { transform: rotate(45deg) scale(0.86); transition-duration: var(--press-in); }
   .d > span { position: relative; display: grid; place-items: center; height: 100%; }
   .act:hover .d::before, .active .d::before { background: var(--accent-sky-soft); border-color: var(--accent-sky); }
   .act:hover, .active { color: var(--accent-sky-deep); }

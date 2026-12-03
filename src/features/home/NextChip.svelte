@@ -93,8 +93,11 @@
     cursor: pointer;
     font: inherit;
     color: var(--ink-primary);
+    transition: transform var(--press-out) var(--ease-press), border-color var(--motion-fast) ease, box-shadow var(--motion-base) ease, background var(--motion-fast) ease;
   }
-  .chip:hover { border-color: var(--accent-sky); }
+  /* Hover: sky edge, a faint sky wash and a deeper shadow. Press: it gives a little (3 Dec). */
+  .chip:hover { border-color: var(--accent-sky); background: color-mix(in srgb, var(--accent-sky-soft) 45%, var(--bg-surface)); box-shadow: var(--shadow-glow); }
+  .chip:active { transform: scale(var(--press-scale)); transition-duration: var(--press-in); }
   /* Old and new line share one cell, so one rolls up as the other comes in. */
   .line { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
   .dot { flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: var(--accent-sky); border-radius: 2px; }

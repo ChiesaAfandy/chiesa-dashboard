@@ -169,6 +169,11 @@
   /* motion character: press is instant, release settles (Keycap, docs/00 §6) */
   --press-in: 80ms;
   --press-out: 160ms;
+  /* Interaction feel (3 Dec, after research: Emil Kowalski's animation standards, Material states):
+     a press snaps in (80 ms) and settles out (160 ms) on a strong ease-out; things shrink a little
+     (0.97) or sink onto their edge; hover changes colour and shadow only, never position. */
+  --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-scale: 0.97;
 }
 
 /* Module skins (decided 20 Nov: A · Light touch = accent + motif only).

@@ -192,7 +192,9 @@
 
   .pick, .option { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); cursor: pointer; font: 600 13px var(--font-text); color: var(--ink-primary); white-space: nowrap; }
   .pick:hover { border-color: var(--action); }
-  .pick { display: inline-flex; align-items: center; gap: 6px; }
+  .pick { display: inline-flex; align-items: center; gap: 6px; transition: transform var(--press-out) var(--ease-press), border-color var(--motion-fast); }
+  .pick:active { transform: scale(var(--press-scale)); transition-duration: var(--press-in); }
+  .option:active { background: color-mix(in srgb, var(--action) 18%, var(--action-soft)); }
   .pick.task { flex: 1; min-width: 0; border: 1.5px solid var(--action); background: var(--action-soft); }
   .pick.task.none { border-color: var(--line-default); background: var(--bg-surface); color: var(--ink-secondary); }
   .pick b { font: 700 12px var(--font-text); color: var(--action-strong); }

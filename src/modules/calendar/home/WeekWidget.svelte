@@ -105,7 +105,9 @@
   .week { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
   .col { display: grid; justify-items: center; gap: 4px; padding: 0 0 8px; border: none; border-left: 1px solid var(--line-soft); background: none; cursor: pointer; font: inherit; color: inherit; }
   .col:first-child { border-left: none; }
+  .col { transition: background var(--motion-fast) ease; }
   .col:hover { background: var(--accent-sky-soft); }
+  .col:active { background: color-mix(in srgb, var(--accent-sky) 18%, var(--accent-sky-soft)); }
   .col.weekend { background: var(--day-weekend); }
   .col.today { background: var(--accent-sky-soft); }
   .name { justify-self: stretch; padding: 5px 0; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
