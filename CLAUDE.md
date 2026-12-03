@@ -1,6 +1,6 @@
 # Chiesa Dashboard: read first
 
-Read **`../docs/00-compass.md`** (the rules and how to work) and **`../docs/07-status-and-next.md`** (where it stands) before changing anything. Open reports: `../feedback/REPORTS.md`.
+Read **`../docs/00-compass.md`** (the rules and how to work) and **`../docs/07-status-and-next.md`** (where it stands) before changing anything. Open reports: `../feedback/REPORTS.md`. What's built is in git (`git log`, `CHANGELOG.md`); when memory or a summary disagrees, git wins. Docs rules: compass §12, `node ../tools/doc-check.cjs`.
 
 In one breath:
 - Surfaces have four kinds (light, pinned, modal, page): `src/core/rules/surfaces.ts`. A new surface picks a kind and gets a test.
