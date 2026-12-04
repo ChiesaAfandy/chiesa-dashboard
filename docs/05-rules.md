@@ -94,6 +94,7 @@ _Since 19 Nov the surface kinds in `00-compass.md` §3 decide closing and Esc; t
 | A6 | Peek heights 300 / 330 / 500 (Calendar 500) | 330, more only if needed | parked (peeks shrink to fit anyway) |
 | B1 | ~318 raw font declarations, ~206 raw radii, hex values in 18 files | tokens only | parked: fix per module during its next redesign |
 | B2–B5 | Title tag copied in 5 files; 6 local close-button styles; Journal panel top bar differs; 12 local button styles | `TitleTag`, `CloseButton`, `PanelFrame`, `Button` | switch over whenever a file is touched anyway; the Journal top bar needs Figma first |
+| X5 | "Delete all data" has a red edge and a red button (Settings → Start over) | red only means late (audit X4) | **accepted 22 Nov:** the one destructive action; red there means "this can't be taken back" |
 | B6 | "Open full page ›" in the Journal panel head | the words table (03 §8) | with B4 |
 
 Decision (17 Nov evening): **do the checks and A1 + A5 first** (about half a day). Everything else is done "as we go" or parked. A full sweep isn't worth the risk now.

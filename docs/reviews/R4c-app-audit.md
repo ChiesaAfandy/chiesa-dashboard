@@ -65,7 +65,7 @@ Three visibility states. Each has one look and one rule:
 
 ## Findings
 
-Impact: **H** high · **M** medium · **L** low. "R4c n" points back to `10-r4c-review.md`.
+Impact: **H** high · **M** medium · **L** low. "R4c n" points back to `reviews/R4c-review.md`.
 
 ### S · The app shell (Windows, Tauri)
 | # | Finding | Research | Fix | Impact |

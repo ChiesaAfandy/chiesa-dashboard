@@ -1,4 +1,4 @@
-# 04 · Architecture (how it's built, 18 Nov 2026)
+# 04 · Architecture (how it's built, 26 Nov 2026, version 1.1.2)
 
 _What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `12-architecture.md` (16 Nov); where this page differs, this page is right._
 
@@ -7,12 +7,12 @@ _What the code is, today. The rules for adding to it are in 05. The reasoning be
 |---|---|
 | Desktop shell | **Tauri 2** (Rust): window, overlay click-through, tray, global shortcut, capture window, notifications, autostart, file access, zip backups |
 | UI | **Svelte 5** + **TypeScript** + **Vite** (no SvelteKit), plain CSS with tokens |
-| Tests | **Vitest** (99 tests) + `svelte-check`; Playwright scripts for screen checks; `npm run audit:layout` |
+| Tests | **Vitest** (137 tests) + `svelte-check`; `npm run audit:layout`; `npm run visual` (Playwright screenshots of 26 screens) |
 | Data | Markdown files (truth) + a JSONL action log + `settings.json` |
-| Installer | NSIS, per-user, version 1.0.0, identifier `com.chiesa.dashboard` |
+| Installer | NSIS, per-user, version 1.1.0, identifier `com.chiesa.dashboard` |
 | Repo | `app/` on GitHub `ChiesaAfandy/chiesa-dashboard` (code only) |
 
-**Commands:** `npm run tauri dev` (the app, live reload) · `npm run dev` (UI only, in a browser; `?off=journal` starts with a module off) · `npm test` · `npm run check` · `npm run audit:layout` · `npm run tauri build` (installer).
+**Commands:** `npm run tauri dev` (the app, live reload) · `npm run dev` (UI only, in a browser; `?off=journal` starts with a module off) · `npm test` · `npm run check` · `npm run audit:layout` · `npm run visual [-- --theme dark] [-- --only a,b] [-- --css draft.css]` · `npm run tauri build` (installer).
 
 ## 2. Folders (`app/src`)
 ```
@@ -27,15 +27,20 @@ core/                   no UI: the rules and contracts
   places.ts             every journal page as a "place" (a day, month:2026-11, future, someday, routines)
   search.ts, files.ts
   format/               the line-by-line Markdown reader/writer (never breaks a hand-edited file)
-  commands/             command registry, entry/move/tag commands, the history writer
-  rules/                pure rules: time (day clock), layout (Home zones), clockface, focus, reminders…
+  commandList.ts        the one list of commands for the doors (quick menu, Ctrl+K palette, Help): type, matching, clashes, reference keys
+  commands/             data commands (entry/move/tag…, with Undo) and the history writer
+  rules/                pure rules: time (day clock), layout (Home zones), surfaces, ranks, clockface, focus, reminders,
+                        showtime (one 12/24 h format), theme (Day and night · Follow Windows · Light · Dark)
 state/                  live app state (Svelte runes): ui (lanes, levels), vault, settings, clock, focus, reminders, safety
-ui/                     shared look: tokens.css, fonts, CloseButton, LevelBar, Tag, Diamond, Toast, ToolPanel, RitualPanel…
+ui/                     shared look: tokens.css (light + dark), controls.css (keycaps), Icon (Phosphor), Mark, Diamond, Tabs, TitleTag,
+                        ListRow, Tooltips, Tag, Toast, Problem, ToolPanel, RitualPanel, CloseButton, LevelBar; stage.ts (zoom); theme.svelte.ts
 kit/                    shared parts with behaviour: Popover, CaptureBox, DateDiamonds
-features/               core screens: home/ (Home, Clock, Peek, NextChip, Dock…), book/ (the full page), shell/ (PanelHost, ToolHost…), tools/ (Search, Capture, Settings), capture/
+features/               core screens: home/ (Home, Clock, Peek, NextChip, Dock, SystemStrip…), book/ (the full page), shell/ (PanelHost, ToolHost,
+                        ContextMenu, commands.svelte.ts = the command list), tools/ (Search/palette, Capture, Settings, Help), capture/
 modules/                journal/, calendar/, focus/ (+ index.ts: the module list)
 platform/               storage (Tauri files, or memory + sample data in the browser), overlay, native calls
-src-tauri/src/          lib.rs, files.rs, overlay.rs, capture.rs, notify.rs, safety.rs, startup.rs, tray.rs
+src-tauri/src/          lib.rs, files.rs, overlay.rs, visibility.rs (Hidden), capture.rs, report.rs, notify.rs, safety.rs, startup.rs, tray.rs
+src-tauri/capabilities/ main.json, capture.json, report.json: what each window may call (tests/capabilities.test.ts)
 ```
 
 ## 3. Modules
@@ -147,27 +152,20 @@ Free text, kept exactly.
 - **Layout numbers:** `core/rules/layout.ts` sets the CSS variables `--zone-…` at start.
 
 ## 8. The window (Rust)
-- **Placement:** borderless, transparent, always on top (a setting), filling the right monitor.
-- **Overlay:** a mouse loop switches click-through on and off depending on whether the cursor is over something clickable (`[data-hit]`; diamonds count only their shape). It never takes the keyboard unless a text field is clicked.
-- **Tray:** Show/Hide, Overlay on/off, Quit. Only one copy can run.
+- **Placement:** borderless, transparent, always on top (a setting), filling the right monitor; a watcher refills it when the monitor or its scaling changes. The UI is a 1920 × 1080 stage zoomed to fit.
+- **Overlay:** a mouse loop switches click-through on and off depending on whether the cursor is over something clickable: every `[data-hit]` box (a card, a sheet, a page) and every control on its own (`platform/overlay.ts`); diamonds count only their shape. It never takes the keyboard unless a text field is clicked.
+- **Visibility** (`visibility.rs`, compass §11): Shown · Stepped back (overlay only, after a click on the app behind) · Hidden (the Hide key, a tray left-click, Ctrl+Alt+H, or closing the window; in overlay mode only the Hide key stays, as a window it minimises).
+- **Tray:** left-click hides or shows; menu: Show dashboard, Capture, Overlay mode ✓, Hidden ✓, Settings…, Quit. Only one copy can run (starting it again shows it).
+- **Professional shell:** permissions per window (`capabilities/`), no browser behaviour in the installed app (`tauri-plugin-prevent-default`), a strict CSP and `freezePrototype`, a log file (`tauri-plugin-log`).
+- **Placement** (`placement.rs`): the window fills the side monitor's work area; Ctrl+Alt+M, the Monitor key and the tray move it to the main monitor and back.
 - **Capture window:** Ctrl+Alt+. (global), a small box on the active monitor.
-- **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` (from the right-click menu, `features/shell/ContextMenu.svelte`) / `report_save` (many files) / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `boot.svelte.ts`).
+- **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` / `report_save` / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `boot.svelte.ts`).
 - **Also:** Windows notifications, the autostart Run entry, zip backups, and the "Not saved" retry.
 
 ## 9. Tests and checks
-| Check | Command | Covers |
-|---|---|---|
-| Unit tests (99) | `npm test` | format round trips, every command + undo, moves, rituals, routines, the date spine, capture routing, search, Focus rules, the action log, clock face, the module rules |
-| Types | `npm run check` | TypeScript + Svelte |
-| Layout | `npm run audit:layout` (dev server on :5199) | ~50 Home combinations, overlaps and off-screen; must end "0 problem(s)" |
-| Screens | Playwright scripts (Claude's session) | screenshots at 1920 × 1080 with a fake clock, compared with Figma |
-| Windows-only | Chiesa's hand tests | overlay, global key, notifications, zip, autostart, installer |
+The check tiers and times are in `00-compass.md` §8: `npm run check` (types + 139 tests) for every change, `npm run check:all` (+ layout check + `cargo check`) when layout or Rust changed, `npm run visual` for anything visible, `08-release-check.md` on Windows.
+
+The tests cover format round trips, every command + undo, moves, rituals, routines, the date spine, capture routing, search, Focus, the action log, the clock face, surfaces, ranks, the module rules, window permissions, themes, time format, the command list, and design rules (no raw colours, no text under 12 px, no glyph icons, no hand-made tabs, no instruction lines).
 
 ## 10. Delivery (how code reaches the PC)
-- **Where Claude works:** in a cloud copy of `app/`.
-- **Each delivery:**
-  1. The changed files go into a `.tgz` in `tools/`.
-  2. They are copied into `app/` on the PC.
-  3. A checksum of `src/` and `tests/` must match on both sides.
-- **Deleted files:** they aren't removed on the PC; they go to `_to_delete/`, to be deleted by hand.
-- **Restarting:** after a delivery, restart the app (Settings → Modules → Restart now). Core state files force a full reload in dev.
+The steps are in `00-compass.md` §10. After a delivery, restart the app (Settings → Modules → Restart now).

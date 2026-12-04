@@ -4,7 +4,7 @@ _Some things only switch on in the installed app: the security policy, the block
 
 ## Build and install
 1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
-2. Quit the dev version (tray → Quit). Install `src-tauri\target\release\bundle\nsis\*-setup.exe` (or run `src-tauri\target\release\*.exe` directly).
+2. Quit the dev version (tray → Quit). Install `src-tauri\target\release\bundle\nsis\Chiesa Dashboard_1.1.1_x64-setup.exe` (the name carries the version) (or run `src-tauri\target\release\*.exe` directly).
 3. Start it. ☐ It fills the right monitor, with no white flash and no error card.
 
 ## The window
@@ -20,6 +20,9 @@ _Some things only switch on in the installed app: the security policy, the block
 11. ☐ **Right-click** the tray: Show dashboard, Capture, Overlay mode ✓, Hidden ✓, Settings…, Quit. Each one works, and the ticks match.
 12. ☐ Settings → Shortcuts: Capture, Report and Hide don't say "taken".
 
+## Main monitor and back
+12a. ☐ **Ctrl+Alt+M** (or the strip's **Monitor** key): the dashboard fills the main monitor and you can type straight away; the key now says **Back**. Again: it returns to the side monitor. The tray's ✓ On the main monitor matches.
+
 ## Overlay
 13. ☐ Overlay mode on, a game or video behind: clicking the game works, and the dashboard steps back for about 5 s, then comes back.
 14. ☐ Typing in the game never ends up in the dashboard unless you click a text field.
@@ -31,5 +34,8 @@ _Some things only switch on in the installed app: the security policy, the block
 
 ## Scaling
 18. ☐ Windows Settings → Display → Scale 125 %, then back to 100 %: the dashboard refits each time without a restart; popovers and the right-click menu appear where you clicked.
+
+## Delete all data (only when you mean it)
+19. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard backups` has `before-delete-….zip`; `D:\Dashboard data` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard data`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into a fix batch before dark mode lands.

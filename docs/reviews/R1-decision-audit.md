@@ -43,7 +43,7 @@ _Each decision Chiesa made since 9 Nov, checked against established research and
 | # | Decision | Verdict | Research / reason | Better by | When |
 |---|---|---|---|---|---|
 | D1 | Figma first, then build | **Keep** | Design before building avoids rework | Every design round ends with a pick, and the build matches it | always |
-| D2 | Requests built screen by screen | **Rethink** | Root cause of the drift (`08-review.md`) | The intake steps in `00-compass.md` §1, including checking this page | done |
+| D2 | Requests built screen by screen | **Rethink** | Root cause of the drift (`reviews/R0-review-after-first-use.md`) | The intake steps in `00-compass.md` §1, including checking this page | done |
 | D3 | Feedback through Report (Ctrl+Alt+/) and batches | **Keep** | Friction logs from real use beat guesses | Triage file per batch; tick reports when fixed | as is |
 | D4 | No pushing from Claude's side | **Fact** | The session blocks pushes to `main` | Claude commits on the PC; Chiesa runs `git push` | always |
 

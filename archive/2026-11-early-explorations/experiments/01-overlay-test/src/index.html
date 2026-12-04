@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Overlay test</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#eef2ff;user-select:none}
+  .ui{position:absolute}
+  .glass{background:rgba(18,22,40,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #top{left:32px;top:32px;padding:14px 18px;min-width:280px}
+  #top h1{margin:0 0 8px;font-size:13px;letter-spacing:.12em;opacity:.7;font-weight:600}
+  .item{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;font-size:16px}
+  .box{width:18px;height:18px;border:2px solid #9fb4ff;border-radius:5px;display:grid;place-items:center;transition:transform .15s}
+  .item.done .box{background:#7c9bff;transform:scale(1.15)}
+  .item.done span{opacity:.5;text-decoration:line-through}
+  #nav{left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:26px}
+  .dia{width:62px;height:62px;transform:rotate(45deg);display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  .dia:hover{transform:rotate(45deg) scale(1.12)}
+  .dia b{transform:rotate(-45deg);font-size:12px;font-weight:600}
+  #panel{right:40px;top:120px;width:380px;padding:18px 20px;opacity:0;transform:translateX(40px) scale(.96);pointer-events:none;transition:all .28s cubic-bezier(.3,1.4,.5,1)}
+  #panel.open{opacity:1;transform:none;pointer-events:auto}
+  #panel h2{margin:0 0 10px;font-size:18px}
+  #panel li{margin:6px 0;font-size:14px;line-height:1.4}
+  input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:14px;outline:none}
+  button{background:rgba(124,155,255,.25);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;margin-right:6px;margin-top:8px}
+  #stats{right:24px;bottom:20px;padding:8px 12px;font:12px/1.5 Consolas,monospace;opacity:.85}
+  .spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#bcd0ff;pointer-events:none;animation:sp .6s ease-out forwards}
+  @keyframes sp{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+</style></head><body>
+<div id="top" class="ui glass">
+  <h1>TODAY · TOP ITEMS (fake)</h1>
+  <div class="item"><div class="box"></div><span>Click me: does it check off?</span></div>
+  <div class="item"><div class="box"></div><span>Click the empty space: does Chill with You get it?</span></div>
+  <div class="item"><div class="box"></div><span>Does this stay on top of the game?</span></div>
+</div>
+<div id="nav" class="ui">
+  <div class="dia glass" data-act="today"><b>Today</b></div>
+  <div class="dia glass" data-act="month"><b>Month</b></div>
+  <div class="dia glass" data-act="close"><b>Close</b></div>
+</div>
+<div id="panel" class="ui glass">
+  <h2 id="ptitle">Today</h2>
+  <input id="dump" placeholder="Brain dump: type here, does the keyboard work?">
+  <ul>
+    <li>Panel slid in with a little bounce?</li>
+    <li>Text behind is blurred (frosted glass)?</li>
+    <li>Animation smooth while the game runs?</li>
+  </ul>
+  <button id="next">Move to next monitor</button><button id="quit">Quit test</button>
+</div>
+<div id="stats" class="ui glass">FPS: <span id="fps">-</span><br><span id="disp">-</span><br>Ctrl+Alt+Space hide/show · Ctrl+Alt+Q quit</div>
+<script>
+  // click-through: only capture mouse when over our UI
+  let over=false;
+  addEventListener('mousemove',e=>{
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    const now=!!(el && el.closest('.ui') && !(el.closest('#panel') && !document.getElementById('panel').classList.contains('open')));
+    if(now!==over){over=now;ov.mouse(over);}
+  });
+  document.querySelectorAll('.item').forEach(it=>it.onclick=e=>{it.classList.toggle('done');if(it.classList.contains('done'))burst(e.clientX,e.clientY)});
+  const panel=document.getElementById('panel');
+  document.querySelectorAll('.dia').forEach(d=>d.onclick=e=>{
+    const t={today:'Today',month:'Month',close:'Evening close'}[d.dataset.act];
+    const same=document.getElementById('ptitle').textContent===t&&panel.classList.contains('open');
+    document.getElementById('ptitle').textContent=t; panel.classList.toggle('open',!same); burst(e.clientX,e.clientY);
+    if(!same) setTimeout(()=>document.getElementById('dump').focus(),150);
+  });
+  document.getElementById('next').onclick=()=>ov.nextDisplay();
+  document.getElementById('quit').onclick=()=>ov.quit();
+  function burst(x,y){for(let i=0;i<10;i++){const s=document.createElement('div');s.className='spark';const a=Math.random()*6.28,r=30+Math.random()*30;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),700)}}
+  let f=0,t0=performance.now();(function loop(t){f++;if(t-t0>1000){document.getElementById('fps').textContent=f;f=0;t0=t}requestAnimationFrame(loop)})(t0);
+  ov.onDisplay(d=>document.getElementById('disp').textContent=`Monitor ${d.index+1}/${d.total} · ${d.w}x${d.h} @${d.scale}x`);
+</script></body></html>

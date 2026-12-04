@@ -79,7 +79,8 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
   - `--shadow-key` / `--shadow-key-sky`: keycap diamonds (white / sky).
   - Cards show a shadow on hover; they never move (a transform would carry popovers inside them away).
 - **Borders:** hairline 1 px; controls 1 px line/default; selected 1.5 px sky; the keyboard focus ring is 3 px sky on everything.
-- **Targets:** at least 28 × 28 px. Rows are 40 px tall.
+- **Targets (30 Nov):** at least **32 × 32 px** (an invisible area where the look is smaller). Controls 32 px tall, big ones 40 px. Rows are 40 px tall.
+- **Icon sizes:** 12 beside text · 16 in controls · 20 on keys. Nothing else.
 - **Motion:**
   - **Speeds:** fast 120 ms (hover, press) · base 200 ms (open/close: fade + 8 px rise) · slow 320 ms (page change, toast in).
   - **Easing:** ease-out when something appears, ease-in when it leaves.
@@ -176,16 +177,16 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally. One word means one action everywhere (compass §11).
 
 ## 9. Icons
-Phosphor only (MIT), through `ui/Icon`: regular by default, bold for small keys, fill for an "on" state. Journal marks are drawn by `ui/Mark`. Text glyphs as icons (◷ ⤢ ✕ ⇄ ☾ ✎ ▾ …) are not allowed in markup; `tests/design.test.ts` checks it. Arrows inside words (Open ›, ‹ Smaller) stay text.
+Phosphor only (MIT), through `ui/Icon` at 12 · 16 · 20 px. Icon alone only when it can't be misread, otherwise icon + word (compass R-clear). Regular by default, bold for small keys, fill for an "on" state. Journal marks are drawn by `ui/Mark`. Text glyphs as icons (◷ ⤢ ✕ ⇄ ☾ ✎ ▾ …) are not allowed in markup; `tests/design.test.ts` checks it. Arrows inside words (Open ›, ‹ Smaller) stay text.
 
-## 10. Figma map ("Chiesa Dashboard Design", tidied 20 Nov)
+## 10. Figma map ("Chiesa Dashboard Design", tidied 21 Nov)
 | Page | Holds |
 |---|---|
 | 0 · Cover | where things are |
 | 1 · Foundations | colours, type, spacing, layout rules |
 | 2 · Components | shared parts |
-| 3 · Screens · decided | every picked board, each with a status chip |
-| 4 · Decide | open option boards (R4c review, R4c+ app audit) |
+| 3 · Screens · decided | the v1 flow and Calendar/Focus v2; every picked decision board, newest first, each with a status chip (R2, R3, R4c, R4c+, dark mode) |
+| 4 · Decide | open questions only (none on 21 Nov) |
 | 5 · Flows | flows between screens |
 | 6 · References | moodboard, game references, sketches |
 | 9 · Archive | replaced drafts, each with the reason |
@@ -193,3 +194,61 @@ Phosphor only (MIT), through `ui/Icon`: regular by default, bold for small keys,
 PNG copies of page 1 are in `design/screens/` (index: `design/INDEX.md`).
 
 **Working with the file:** Claude edits it through the Figma bridge. Figma has to be in front (it pauses drawing in the background), and the file key changes each session.
+
+## 11. Figma rules (how designs are organised and shown to Chiesa)
+_Moved here from the compass on 26 Nov._
+_From Chiesa's own requests (real screens, concrete examples, a clear pick, never a rearranged version that leaves you guessing what changed, keep the file organised) and from established practice (file structure, recommendation-first presentation, at most three options)._
+
+**File structure**
+- **Pages in a fixed, numbered order:**
+  - **Cover:** what's decided and what's open, with links.
+  - **Foundations:** tokens and module skins.
+  - **Components:** every part, with all its states.
+  - **Screens · decided:** by module, then by flow.
+  - **Decide:** open decision boards.
+  - **Flows.**
+  - **Archive:** rejected work, kept with the date and the reason.
+  - The existing pages 0–9 map onto this; nothing is deleted when they're reorganised.
+- **Names:** `R2 · Buttons · B Soft pill`. Screens keep their running numbers (135, 136…).
+- **Status:** every frame gets a status chip: Exploring · Picked · Built · Rejected. "Built" means the app matches it.
+- **After a decision:** the winner is copied to "Screens · decided"; the other options move to the Archive with the reason. Never deleted.
+
+**A decision board** (one per question, read left to right):
+1. **The question and what matters:** one line of question, and 2–4 things the answer is judged on (for example "readable at a glance · feels clickable · calm at rest").
+2. **Today:** the current screen, labelled "Today", always first. You compare against what you know.
+3. **Options A, B, C, at most three:**
+   - Each is a real screen at the same size, with the same day's data at the same moment, so the only difference is the idea.
+   - Each has a short name for its direction ("Strip", "Compact", "Quick start").
+   - Each change from Today is marked with a numbered callout, so you never have to spot the difference yourself.
+4. **My pick:** which one, why (against the criteria), and what you give up by picking it.
+5. **Your decision:** an empty box, filled with the answer and the date.
+
+**Flows and states**
+- **A flow** is frames left to right, with arrows labelled by what you do ("click the card", "Esc", "click outside"), starting from the frame before the action.
+- **A component** shows its states in one row, in the same order every time: normal · hover · pressed · focus · disabled · selected.
+
+**Before showing anything:**
+- check it against this compass (behaviour, words, limits);
+- look at a screenshot of the board as a whole;
+- in the chat, say where it is (page and board name) and what to decide.
+
+## 12. Module skins
+_Moved here from the compass on 26 Nov._
+
+- **Module skins (how modules look different but feel like one app).** This is the three-layer token idea from themeable design systems (Brad Frost): a shared core, and themes that change only the visual layer. Persona 3 Reload and Persona 5 are the game version: the same studio grammar, a different world each, and Reload's menu "is" its world (water, bubbles).
+  - **Shared by every module, never changed by a skin:** layout and positions, component shapes and states, sizes, type scale, spacing, words, behaviour, motion *timing*.
+  - **A skin sets only five things:**
+    1. accent colour;
+    2. material (paper, glass, board…);
+    3. one motif (a small repeated ornament);
+    4. one hero element (the thing only this module has);
+    5. a motion *character* (the feel of its easing, never the timing).
+  - **Decided 20 Nov: A · Light touch.** A skin uses **accent colour and one motif** (plus the hero element the module already has). Every module keeps the shared white/cream card material, so Home and every level stay calm. Full materials (paper, board, night glass) are not used for now. The table below lists accents and motifs; the material column is for a later revisit only.
+
+    | Module | Material | Accent | Motif | Hero element | Motion character |
+    |---|---|---|---|---|---|
+    | Journal | warm paper, dotted grid | ink navy and sky | ribbon bookmark, handwriting | the open book | page-turn: a soft slide with a slight settle |
+    | Calendar | crisp white check-in board | sky and day colours | date diamonds, a stamp or check | the month board | snap: quick, lands exactly |
+    | Focus | night glass | violet | the ring, a breathing pulse | the timer ring | breathe: slow in and out while running, instant on press |
+    | Core and tools | neutral glass | sky | — | the clock | neutral |
+  - **Rule of thumb:** someone glancing at a screen should know *which module* from the material and accent alone, and *how to use it* from the shared parts alone.
