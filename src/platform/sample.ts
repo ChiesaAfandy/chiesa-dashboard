@@ -16,6 +16,7 @@ closed:
 ## Log
 - (o) 23.30 Kelas bahasa Jepang #me remind:15m ^e19abc
 - [ ] 11.00 Send the venue the guest count #wo ^t6late
+- [ ] 13.30–15.00 Fitting with Rina #wo ^t7rina
 - [ ] Finish Glow Up Boutique phase 2 #fx ^t4glow
   - ◷ 25 min focus 18.20–18.45
 - [ ] Request reimbursement #me moved:3 ^t5c0ra

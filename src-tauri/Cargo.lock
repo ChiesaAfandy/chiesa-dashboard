@@ -624,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "chiesa-dashboard"
-version = "1.5.8"
+version = "1.6.0"
 dependencies = [
  "base64 0.22.1",
  "log",

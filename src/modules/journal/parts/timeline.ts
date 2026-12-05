@@ -9,7 +9,7 @@ import { sectionEntries, type Doc } from '../../../core/format/doc';
 import type { Entry } from '../../../core/model';
 import { minutesOf, type DayClock } from '../../../core/rules/time';
 
-export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights' | 'reminder';
+export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights' | 'reminder' | 'end';
 
 export interface TimelineItem {
   time: string;
@@ -21,7 +21,7 @@ export interface TimelineItem {
   /** The lines written under it (shown on the full page). */
   children?: Entry[];
   past: boolean;
-  /** An open task whose time has passed: still to do, so it stays in what's still to come (report 5 Dec 10.12). */
+  /** Its time has passed but it stays in "Rest of today": an open task not ticked yet, or a range still going on (1.5.8, 1.6.0). */
   waiting?: boolean;
 }
 
@@ -56,12 +56,18 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
   if (!options.closed) items.push({ time: dotted(clock.closeFrom), kind: 'ritual', text: 'Close the day', past: false });
   items.push({ time: dotted(clock.lightsOut), kind: 'lights', text: 'Lights out', past: false });
 
-  const order: Record<TimelineKind, number> = { now: 0, event: 1, ritual: 2, done: 3, note: 3, mood: 3, moved: 3, lights: 4, reminder: 1 };
+  // A range going on now (1.6.0, the Timeline as a schedule): its start above now, a quiet "ends" row below.
+  for (const item of [...items]) {
+    const end = item.entry?.endTime;
+    if (item.kind === 'event' && end && item.entry?.state !== 'done' && dayMinutes(item.time, clock) <= nowMinutes && dayMinutes(end, clock) > nowMinutes)
+      items.push({ time: end, kind: 'end', text: item.text, entry: item.entry, past: false });
+  }
+  const order: Record<TimelineKind, number> = { now: 0, event: 1, end: 1, ritual: 2, done: 3, note: 3, mood: 3, moved: 3, lights: 4, reminder: 1 };
   items.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock) || order[a.kind] - order[b.kind]);
   for (const item of items) {
     item.past = item.kind !== 'now' && dayMinutes(item.time, clock) < nowMinutes;
     // Rule (5 Dec): an open task stays on the timeline until it's ticked, moved or dropped; its time passing doesn't hide it.
-    if (item.past && item.entry?.mark === 'task' && item.entry.state === 'open') item.waiting = true;
+    if (item.past && item.kind === 'event' && item.entry?.state !== 'done' && (item.entry?.mark === 'task' || (item.entry?.endTime && dayMinutes(item.entry.endTime, clock) > nowMinutes))) item.waiting = true;
   }
 
   const next = items.find((i) => i.kind === 'event' && !i.past);
@@ -101,7 +107,7 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
   const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowM = dayMinutes(nowTime, clock);
-  const coming = options.today ? all.filter((i) => (!i.past || i.waiting) && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
+  const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
   if (options.today && options.reminders?.length) {
     for (const r of options.reminders) if (dayMinutes(r.time, clock) >= nowM) coming.push({ time: r.time, kind: 'reminder', text: r.text, past: false });
     coming.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock));
@@ -123,8 +129,9 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
   for (const entry of rows) {
     if (entry.indent > 0) { placed.at(-1)?.children.push(entry); continue; }
     const timed = (entry.mark === 'event' || entry.mark === 'task') && entry.time;
+    // A line with a When sits at its time, ticked or not (1.6.0); untimed open tasks stay in Anytime.
     const shown = entry.mark === 'event' || entry.mark === 'note' || entry.mark === 'mood' || (entry.mark === 'task' && (entry.state === 'done' || entry.state === 'moved'));
-    if (!shown && !(timed && entry.state === 'done')) { placed.push({ entry, minutes: -1, time: '', at: 'written', children: [] }); continue; }
+    if (!shown && !(timed && (entry.state === 'done' || entry.state === 'open'))) { placed.push({ entry, minutes: -1, time: '', at: 'written', children: [] }); continue; }
     const time = timed ? entry.time! : entry.loggedAt ?? '';
     const minutes = time ? dayMinutes(time, clock) : null;
     // Today, a line that happens later belongs above now, not in the log.

@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.6.0 · 5 Dec 2026 (the Timeline as a schedule)
+- **A line with a When sits at its time, ticked or not.** Log "Japanese class 08.00–10.00" at 10.10 without ticking it: on the Timeline page it's in the day so far at 08.00 with its open mark (before, 1.5.8 put it under now in Still to come). Ticking changes the mark, not the place.
+- **Something going on right now shows its start above now and a quiet "ends" row below** ("3.00 PM · Fitting with Rina · ends"), on Home's Rest of today, the Timeline sheet and page, and the Book's Rest of today box.
+- On Home, an unticked task whose time has passed still stays above now until you tick it.
+
 ## 1.5.8 · 5 Dec 2026 (a late task stays on the Timeline)
 - **An open task whose time has passed stays on the Timeline** until you tick it, move it or let it go. Write "09.00 Japanese class" at 10.11 and it shows at 09.00 in Rest of today (Home), and at the top of Still to come on the Timeline sheet, its full page and the Book's Rest of today box. Before, it showed nowhere. It isn't greyed out like the past, and there's no red: it's still to do, nothing more.
 

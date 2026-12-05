@@ -33,6 +33,7 @@
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">{item.text.startsWith('Start') ? 'monthly ritual' : item.text === 'Close the day' ? 'evening ritual' : 'weekly ritual'}</span>{/if}
         {#if item.kind === 'reminder'}<span class="aside">reminder</span>{/if}
+        {#if item.kind === 'end'}<span class="aside ends">ends</span>{/if}
         {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past && !item.waiting} />{/if}
       {/if}
     </li>
@@ -60,6 +61,9 @@
   .now .node i { width: 10px; height: 10px; background: var(--accent-sky); }
   .ritual .node i { width: 10px; height: 10px; background: var(--ritual-purple); }
   .mood .node i { background: var(--journal-mood); }
+  .end .node i { width: 8px; height: 1.5px; border-radius: 0; background: var(--line-strong); }
+  .end .text, .aside.ends { color: var(--ink-secondary); }
+  .end { font-size: 14px; }
   .lights .node i { background: var(--bg-surface); border: 1.5px solid var(--line-default); }
   .text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
   .words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

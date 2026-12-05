@@ -4,6 +4,15 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 5 Dec · 1.6.0 (Chiesa 18.37: "fix that so it works like a schedule timeline… japanese class start --- now --- japanese class end")
+- Spec: `docs/specs/2026-12-05-timeline-schedule.md` (no Figma board, Chiesa 18.49).
+- `parts/timeline.ts`: kind `end`; a range going on (start ≤ now < end, not ticked) gets an "ends" item at its end and stays above now; `dayStory` puts open tasks with a When into the day so far at their time; Still to come is only what's ahead again (1.5.8's waiting rows go back to the day so far).
+- `parts/TimelineList.svelte`: the "ends" row (grey, dash node, "ends"). `parts/DayStory.svelte`: an open task keeps its open mark in the day so far (it showed ◆ for every task).
+- `src/platform/sample.ts`: "13.30–15.00 Fitting with Rina" open, for the in-progress case.
+- `tests/timeline-waiting.test.ts`: 7 tests (1.5.8's page test updated; a range after it ends, while it goes on, ticked).
+- Checked: `npm run check` → 28 files, 219 tests passed; `npm run flows` → All flows pass; `npm run visual -- --only journal-sheet,timeline-full`, both looked at.
+- Test on Windows: write "08.00–10.00 something" after 10.00 without ticking → the Timeline page shows it at 08.00 in the day so far, Home's Rest of today above now. Write a range around now → start above now, "ends" below.
+
 ## 5 Dec · tools on 1.5.8, no new number (Chiesa 18.45: make chats cheaper)
 - Usage of the 1.5.8 chat: two thirds were the fixed setup re-read on each of 50 steps; a tenth was copying ten docs to the Claude project (refused writes pasted whole docs back into the chat).
 - Compass §2 rule 6 (few, big steps), §2.3 (a report is restated in one line, and asked about if it has two readings, before any code), §1 and §12 (the Claude project copies only the compass and `07`); README and the `06` decision log to match.

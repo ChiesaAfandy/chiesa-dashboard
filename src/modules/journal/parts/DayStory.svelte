@@ -29,7 +29,8 @@
   $effect(() => {
     if (nowBar && !placed) { placed = true; requestAnimationFrame(() => scrollToNow(false)); }
   });
-  const mark = (e: { mark: string; state: string }) => (e.mark === 'task' ? (e.state === 'moved' ? 'moved' : 'done') : e.mark) as 'event' | 'note' | 'mood' | 'done' | 'moved';
+  // An open task with a When sits here too once its time has passed (1.6.0): it keeps its open mark.
+  const mark = (e: { mark: string; state: string }) => (e.mark === 'task' ? (e.state === 'moved' ? 'moved' : e.state === 'open' ? 'task' : 'done') : e.mark) as 'event' | 'note' | 'mood' | 'done' | 'moved' | 'task';
 </script>
 
 {#each groups as group (group.name)}
