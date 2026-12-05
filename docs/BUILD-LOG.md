@@ -3,6 +3,13 @@
 Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, what Chiesa tests on Windows. Older entries (v1.0 to 1.1.0): `build-log/2026-11-16-to-21.md`.
 
 
+
+## 5 Dec · tools on 1.5.7, no new number (Chiesa 17.49: streamline the way of working, "all picks")
+- `tools/flows/` (`npm run flows`): the click-through checks moved from Claude's temporary workspace into the repo: `interactions.cjs` (new, 10 checks: cards, clock and pill toggle, ten quick clicks keep the Focus card, the clock during a session, Compact's clock), `journal.cjs` (32), `older.cjs` (28; the version check now reads Help and package.json). `run.cjs` starts the dev server on 5199 if needed and exits 1 on any FAIL.
+- `tools/deliver.cjs`: bump (all five files), refuse without CHANGELOG/BUILD-LOG entries or with stray files, check + flows, commit, pack app files and changed docs since `refs/delivered`, manifest with the checksum (`tools/delivery-sum.cjs`, shared with the PC's `land`).
+- Checked: `npm run flows` → 10/10, 32/32, 28/28; `deliver --dry`, then the real delivery landed with `land` on the PC.
+- CLAUDE.md shortened to commands and gotchas (the steps are in the "dashboard" skill).
+
 ## 4 Dec · 1.5.7 (Chiesa 02.31: the clock toggles Focus; Compact stays "back to Full")
 - Clock.svelte `open`: `onopen` (Compact → Full) first, then `focusCard.toggle()` while timing, then the Calendar toggle. Title follows: Compact keeps its own. The pinned Focus card closes only on a bare press, so the clock (a button) needs no data-module for it.
 - Tested in the browser: session started, clock clicks card → closed → card → closed; in Compact one click returns to Full.
