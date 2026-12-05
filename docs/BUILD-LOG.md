@@ -4,6 +4,12 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 5 Dec · tools on 1.5.8, no new number (Chiesa 18.45: make chats cheaper)
+- Usage of the 1.5.8 chat: two thirds were the fixed setup re-read on each of 50 steps; a tenth was copying ten docs to the Claude project (refused writes pasted whole docs back into the chat).
+- Compass §2 rule 6 (few, big steps), §2.3 (a report is restated in one line, and asked about if it has two readings, before any code), §1 and §12 (the Claude project copies only the compass and `07`); README and the `06` decision log to match.
+- `tools/deliver.cjs`: lists only the compass and `07` for the Claude project.
+- Checked: `node -c tools/deliver.cjs`; deliver runs check and flows.
+
 ## 5 Dec · 1.5.8 (report 10.12: "when i wrote the task a bit late it didnt show up on the timeline")
 - Cause: an open task with a time before now was left out of every Timeline view: "Rest of today" and Still to come keep only what's ahead, the day so far keeps only done or moved tasks, Anytime keeps only tasks without a time.
 - Rule (5 Dec): an open task stays on the Timeline until it's ticked, moved or dropped; its time passing doesn't hide it.

@@ -124,7 +124,7 @@ execSync(`tar czf "${out}" -C "${work}" .`);
 
 console.log(`${dry ? '(dry run, nothing committed) ' : ''}✓ ${name}: ${appFiles.length} app file(s), ${appDeleted.length} removed, ${docFiles.length} doc(s) · checksum ${manifest.sum}`);
 console.log(`  package: ${out}`);
-if (docFiles.length) console.log(`  docs for the Claude project: ${docFiles.filter((f) => !f.startsWith('tools/')).join(', ')}`);
+if (docFiles.some((f) => /00-compass|07-status/.test(f))) console.log(`  for the Claude project (only these two, compass §12): ${docFiles.filter((f) => /00-compass|07-status/.test(f)).join(', ')}`);
 if (!dry) {
   sh('git update-ref refs/delivered HEAD');
   fs.writeFileSync(docState, JSON.stringify(nowDocs, null, 1));
