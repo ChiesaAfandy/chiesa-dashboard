@@ -2,6 +2,9 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.5.8 · 5 Dec 2026 (a late task stays on the Timeline)
+- **An open task whose time has passed stays on the Timeline** until you tick it, move it or let it go. Write "09.00 Japanese class" at 10.11 and it shows at 09.00 in Rest of today (Home), and at the top of Still to come on the Timeline sheet, its full page and the Book's Rest of today box. Before, it showed nowhere. It isn't greyed out like the past, and there's no red: it's still to do, nothing more.
+
 ## 1.5.7 · 4 Dec 2026 (the clock toggles Focus)
 - **During a Focus session the clock toggles the Focus card:** click once to show it, again to put it away (before, it only showed it).
 - **In Compact the clock always brings Full back**, during a session too (before, a session made it show the Focus card instead). The Focus key still does Focus there.

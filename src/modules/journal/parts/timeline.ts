@@ -21,6 +21,8 @@ export interface TimelineItem {
   /** The lines written under it (shown on the full page). */
   children?: Entry[];
   past: boolean;
+  /** An open task whose time has passed: still to do, so it stays in what's still to come (report 5 Dec 10.12). */
+  waiting?: boolean;
 }
 
 /** Minutes on the journal day's own scale (01.30 comes after 23.30). */
@@ -56,14 +58,18 @@ export function buildTimeline(doc: Doc | undefined, now: Date, clock: DayClock, 
 
   const order: Record<TimelineKind, number> = { now: 0, event: 1, ritual: 2, done: 3, note: 3, mood: 3, moved: 3, lights: 4, reminder: 1 };
   items.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock) || order[a.kind] - order[b.kind]);
-  for (const item of items) item.past = item.kind !== 'now' && dayMinutes(item.time, clock) < nowMinutes;
+  for (const item of items) {
+    item.past = item.kind !== 'now' && dayMinutes(item.time, clock) < nowMinutes;
+    // Rule (5 Dec): an open task stays on the timeline until it's ticked, moved or dropped; its time passing doesn't hide it.
+    if (item.past && item.entry?.mark === 'task' && item.entry.state === 'open') item.waiting = true;
+  }
 
   const next = items.find((i) => i.kind === 'event' && !i.past);
   if (next) {
     const wait = dayMinutes(next.time, clock) - nowMinutes;
     next.soon = wait === 0 ? 'now' : wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} h${wait % 60 ? ` ${wait % 60} min` : ''}`;
   }
-  return options.from === 'now' ? items.filter((i) => !i.past) : items;
+  return options.from === 'now' ? items.filter((i) => !i.past || i.waiting) : items;
 }
 
 // ---- The Timeline page, split at now (decided 28 Nov, report 22.23 / 22.25, option C) ----
@@ -95,7 +101,7 @@ export function dayStory(doc: Doc | undefined, now: Date, clock: DayClock, optio
   const all = doc ? buildTimeline(doc, now, clock, { closed: options.closed }) : [];
   const nowTime = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   const nowM = dayMinutes(nowTime, clock);
-  const coming = options.today ? all.filter((i) => !i.past && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
+  const coming = options.today ? all.filter((i) => (!i.past || i.waiting) && i.kind !== 'now' && i.kind !== 'done' && i.kind !== 'note' && i.kind !== 'mood' && i.kind !== 'moved' && i.entry?.state !== 'done') : [];
   if (options.today && options.reminders?.length) {
     for (const r of options.reminders) if (dayMinutes(r.time, clock) >= nowM) coming.push({ time: r.time, kind: 'reminder', text: r.text, past: false });
     coming.sort((a, b) => dayMinutes(a.time, clock) - dayMinutes(b.time, clock));

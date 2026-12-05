@@ -19,7 +19,7 @@
 
 <ol class="timeline" class:compact>
   {#each items as item, i (i)}
-    <li class="{item.kind}" class:past={item.past} class:next={!!item.soon} class:detail>
+    <li class="{item.kind}" class:past={item.past} class:waiting={item.waiting} class:next={!!item.soon} class:detail>
       <span class="time">{showTime(item.time)}{#if detail && item.entry?.endTime}<small>to {showTime(item.entry.endTime)}</small>{/if}</span>
       <span class="node"><i></i></span>
       {#if item.kind === 'now'}
@@ -33,7 +33,7 @@
         {#if item.soon}<span class="soon">{item.soon}</span>{/if}
         {#if item.kind === 'ritual'}<span class="aside">{item.text.startsWith('Start') ? 'monthly ritual' : item.text === 'Close the day' ? 'evening ritual' : 'weekly ritual'}</span>{/if}
         {#if item.kind === 'reminder'}<span class="aside">reminder</span>{/if}
-        {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past} />{/if}
+        {#if item.entry?.tag && item.entry.tag !== 'me' && !compact}<Tag tag={item.entry.tag} faint={item.past && !item.waiting} />{/if}
       {/if}
     </li>
     {#if detail && item.children?.length}
@@ -67,7 +67,7 @@
   .mood .text { color: var(--journal-mood); }
   .done .text, .moved .text { color: var(--ink-placeholder); }
   .ritual .text { color: var(--ritual-deep); }
-  .past.event .text { color: var(--ink-secondary); }
+  .past.event:not(.waiting) .text { color: var(--ink-secondary); }
   .now .time { color: var(--accent-sky-deep); font-weight: 700; }
   .nowline { flex: 1; height: 1.5px; background: var(--accent-sky); }
   .soon { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }

@@ -4,6 +4,16 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 5 Dec · 1.5.8 (report 10.12: "when i wrote the task a bit late it didnt show up on the timeline")
+- Cause: an open task with a time before now was left out of every Timeline view: "Rest of today" and Still to come keep only what's ahead, the day so far keeps only done or moved tasks, Anytime keeps only tasks without a time.
+- Rule (5 Dec): an open task stays on the Timeline until it's ticked, moved or dropped; its time passing doesn't hide it.
+- `src/modules/journal/parts/timeline.ts`: `TimelineItem.waiting` (past + open task); `buildTimeline({ from: 'now' })` and `dayStory().coming` keep waiting items. It's never the "next" one (no "in … min").
+- `src/modules/journal/parts/TimelineList.svelte`: a waiting line isn't greyed and its tag isn't faint.
+- `src/platform/sample.ts`: the sample day has "11.00 Send the venue the guest count" open, so the scenes show this case.
+- `tests/timeline-waiting.test.ts` (4 tests): peek order (09.00 task, now, 14.00), not the next one, done tasks and past events still leave, top of Still to come and not in the day so far, other days unchanged.
+- Checked: `npm run check` → 28 files, 216 tests passed; `npm run flows` → 10/10, 32/32, 28/28, All flows pass; `npm run visual -- --only home,journal-sheet,timeline-panel,timeline-full` (+ timeline-full dark), each looked at.
+- Test on Windows: at some time after 09.00, add "09.00 something" as a task. It shows in Rest of today on Home (above now) and at the top of Still to come on the Timeline page. Tick it: it moves to the day so far.
+
 ## 5 Dec · tools on 1.5.7, no new number (Chiesa 17.49: streamline the way of working, "all picks")
 - `tools/flows/` (`npm run flows`): the click-through checks moved from Claude's temporary workspace into the repo: `interactions.cjs` (new, 10 checks: cards, clock and pill toggle, ten quick clicks keep the Focus card, the clock during a session, Compact's clock), `journal.cjs` (32), `older.cjs` (28; the version check now reads Help and package.json). `run.cjs` starts the dev server on 5199 if needed and exits 1 on any FAIL.
 - `tools/deliver.cjs`: bump (all five files), refuse without CHANGELOG/BUILD-LOG entries or with stray files, check + flows, commit, pack app files and changed docs since `refs/delivered`, manifest with the checksum (`tools/delivery-sum.cjs`, shared with the PC's `land`).
