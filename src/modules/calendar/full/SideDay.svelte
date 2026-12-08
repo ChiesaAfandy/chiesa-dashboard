@@ -7,6 +7,7 @@
   import type { PageContext } from '../../../core/modules';
   import { dateOf, longDate } from '../../../core/rules/time';
   import ItemLine from '../ItemLine.svelte';
+  import { brackets } from '../../../core/rules/overlap';
   import WeekWidget from '../home/WeekWidget.svelte';
   import { daysBetween, itemsBetween, type CalendarItem, type DayInfo } from '../items';
 
@@ -24,7 +25,7 @@
   const items = $derived(info?.items ?? []);
   const journal = $derived(ctx.has('journal', 'day'));
   const weekday = $derived(dateOf(day).toLocaleDateString('en-GB', { weekday: 'long' }));
-  const openDay = () => journal && ctx.open('journal', 'day', day);
+  const openDay = () => journal && ctx.openDay(day);
 </script>
 
 <section class="picked" data-hit>
@@ -41,8 +42,8 @@
     </div>
   </div>
   <div class="lines">
-    {#each items as item (item.title + (item.time ?? ''))}
-      <ItemLine {item} size={15} onopen={openDay} />
+    {#each items as item, i (item.title + (item.time ?? ''))}
+      <ItemLine {item} size={15} clash={brackets(items)[i]} onopen={openDay} />
     {:else}
       <p class="free">Nothing planned. A free day.</p>
     {/each}

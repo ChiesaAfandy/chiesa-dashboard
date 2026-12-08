@@ -22,7 +22,7 @@
 
   const go = (d: string) => ctx.open('calendar', 'week', d);
   const nav = $derived({ back: () => go(addDays(monday, -7)), today: () => ctx.open('calendar', 'week'), next: () => go(addDays(monday, 7)), atToday: dates.includes(ctx.today) });
-  const open = (d: string) => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : ctx.openFull('week', d, undefined, 'calendar'));
+  const open = (d: string) => ctx.openDay(d);
 </script>
 
 <CalendarFrame {ctx} view="week" title={weekTitle(dates[0], dates[6])} {date} {nav}>

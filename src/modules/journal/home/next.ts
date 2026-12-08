@@ -16,6 +16,7 @@ import { lines } from '../../../core/dates';
 import { top3Slots } from '../../../core/format/day';
 import type { NextUp, PageContext } from '../../../core/modules';
 import { minutesOf } from '../../../core/rules/time';
+import { clashing } from '../../../core/rules/overlap';
 import { sheetOpen } from '../../../core/rules/sheets';
 import { currentEvening } from '../evening.svelte';
 
@@ -44,8 +45,9 @@ function nextEvent(ctx: PageContext): NextUp | null {
   const onDay = (m: number) => m + (m < start ? 24 * 60 : 0);
   const now = onDay(ctx.now.getHours() * 60 + ctx.now.getMinutes());
 
-  const event = (doc ? lines(doc) : [])
-    .filter((e) => (e.mark === 'event' || (e.mark === 'task' && e.state === 'open')) && e.time && onDay(minutesOf(e.time)) >= now)
+  const timed = (doc ? lines(doc) : []).filter((e) => (e.mark === 'event' || (e.mark === 'task' && e.state === 'open')) && e.time);
+  const event = timed
+    .filter((e) => onDay(minutesOf(e.time!)) >= now)
     .sort((a, b) => onDay(minutesOf(a.time!)) - onDay(minutesOf(b.time!)))[0];
   if (event) {
     const wait = onDay(minutesOf(event.time!)) - now;
@@ -53,7 +55,10 @@ function nextEvent(ctx: PageContext): NextUp | null {
     const side = back
       ? `snoozed · back ${new Date(back).toTimeString().slice(0, 5)}`
       : wait === 0 ? 'now' : wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} h${wait % 60 ? ` ${wait % 60} min` : ''}`;
-    return { rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater, kind: 'event', time: event.time, text: event.text, side, muted: !!back, ...timeline(ctx) };
+    // Others at the same time (R12 D16): "+1", and the Timeline lists them all.
+    const span = (e: { time?: string; endTime?: string }) => ({ time: e.time, end: e.endTime });
+    const also = clashing(span(event), timed.filter((e) => e !== event).map(span)).length;
+    return { rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater, kind: 'event', time: event.time, end: event.endTime, text: event.text, also, side, muted: !!back, ...timeline(ctx) };
   }
   return null;
 }

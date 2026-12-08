@@ -54,7 +54,7 @@
       </div>
       <div class="scroll">
         <ActivityLog {actions} dates={[day]} today={ctx.today} dayStartsAt={ctx.clock.dayStartsAt} {closed} {everything} compact
-          onopen={(_, d) => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : undefined)} />
+          onopen={(_, d) => ctx.openDay(d)} />
       </div>
     </div>
   </div>

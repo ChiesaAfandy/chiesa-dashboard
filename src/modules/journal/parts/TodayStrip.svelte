@@ -83,7 +83,7 @@
       <div class="row">
         <span class="what coming">Coming</span>
         {#each soon as s (s.id + s.date)}
-          <button class="chip soon" title="Open {dayWord(s.date)}" onclick={() => ctx.open('journal', 'day', s.date)}><i></i>{s.text} · {dayWord(s.date)} · {inDays(s.days)}</button>
+          <button class="chip soon" title="Open {dayWord(s.date)}" onclick={() => ctx.openDay(s.date)}><i></i>{s.text} · {dayWord(s.date)} · {inDays(s.days)}</button>
         {/each}
       </div>
     {/if}

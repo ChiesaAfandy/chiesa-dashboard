@@ -7,6 +7,7 @@
   import { addDays, shortDate } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';
+  import { brackets } from '../../core/rules/overlap';
   import { mondayOf, type DayInfo } from './items';
 
   let { ctx, days, byWeek = false, size = 14, onopen }: { ctx: PageContext; days: DayInfo[]; byWeek?: boolean; size?: number; onopen: (date: string) => void } = $props();
@@ -30,14 +31,15 @@
 </script>
 
 {#snippet day(d: DayInfo)}
+  {@const clash = brackets(d.items)}
   <section class="day">
     <button class="band" class:today={d.date === ctx.today} onclick={() => onopen(d.date)}>
       <DateMark num={Number(d.date.slice(8))} size={24} today={d.date === ctx.today} closed={d.closed} />
       <b>{shortDate(d.date).replace(/ \w+$/, '')}</b>
       <span>{when(d.date)}</span>
     </button>
-    {#each d.items as item (item.title + (item.time ?? ''))}
-      <ItemLine {item} {size} onopen={() => onopen(d.date)} />
+    {#each d.items as item, i (item.title + (item.time ?? ''))}
+      <ItemLine {item} {size} clash={clash[i]} onopen={() => onopen(d.date)} />
     {/each}
   </section>
 {/snippet}

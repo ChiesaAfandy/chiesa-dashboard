@@ -240,6 +240,11 @@ export const pageCtx: PageContext = {
   },
   between: (from, to) => between(loaded.modules.flatMap((m) => m.dateSources), from, to),
   loggedDays: (from, to) => loggedDays(storage, from, to),
+  openDay(date) {
+    if (pageCtx.linked.pick(date)) return;
+    if (pageCtx.has('journal', 'day')) pageCtx.open('journal', 'day', date);
+    else if (pageCtx.has('calendar', 'month')) pageCtx.open('calendar', 'month', date);
+  },
   openFull(page, date, ritual, module) {
     ui.tool = null;
     const back = ui.book?.back ?? clearLanes(); // Esc on the full page brings these back

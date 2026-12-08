@@ -129,7 +129,7 @@ const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png` });
   await shot(p, '05-close');
   const left = await p.locator('.book-page .left').first().innerText().catch(() => '');
   const all = await p.locator('.spread').innerText();
-  check('Close the day: Today split into Done / Happened / Noted and felt', /Done · 1/.test(all) && /Happened · 1/.test(all) && /Noted and felt/.test(all));
+  check('Close the day: Today split into Done / Happened / Noted and felt', /Done · 1/.test(all) && /Happened · 2/.test(all) /* the sample's two events at 13.30 and 14.00 (9 Dec: a clash to look at) */ && /Noted and felt/.test(all));
   check('Close the day: no intention field', !/Your intention/.test(all));
   check('Close the day: Still open has Tomorrow · Next month · Someday · Drop buttons', (await p.locator('.seg').first().innerText()).replace(/\s+/g, ' ').includes('Tomorrow Next month Someday Drop'));
   check('"When you close" card beside the book', (await p.locator('section.card[aria-label="When you close"]').count()) === 1, (await p.locator('section.card').innerText().catch(() => '')).split('\n').slice(0, 3).join(' | '));

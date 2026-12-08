@@ -18,7 +18,7 @@
   });
   const busy = $derived(all.filter((d) => d.items.length));
   const free = $derived(all.filter((d) => !d.items.length).slice(0, 3).map((d) => shortDate(d.date).replace(/ \w+$/, '')));
-  const open = (d: string) => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : ctx.openFull('agenda', d, undefined, 'calendar'));
+  const open = (d: string) => ctx.openDay(d);
 </script>
 
 <CalendarFrame {ctx} view="agenda" title={from === ctx.today ? 'Agenda · from today' : `Agenda · from ${shortDate(from).replace(/ \w+$/, '')}`} date={from}

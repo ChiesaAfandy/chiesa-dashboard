@@ -16,6 +16,7 @@
   import { addDays, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
   import ItemLine from '../ItemLine.svelte';
+  import { brackets } from '../../../core/rules/overlap';
   import { daysBetween, lastOfMonth, mondayOf, monthCells, type DayInfo } from '../items';
 
   let { ctx, id }: { ctx: PageContext; id: string } = $props();
@@ -35,11 +36,7 @@
     }
   });
 
-  const openDay = (date: string) => {
-    if (ctx.linked.pick(date)) return;
-    if (ctx.has('journal', 'day')) ctx.open('journal', 'day', date);
-    else ctx.open('calendar', 'month', date);
-  };
+  const openDay = (date: string) => ctx.openDay(date); // A4: one way to open a day
   const picked = $derived(ctx.linked.day ?? ctx.view.sheetDay.calendar ?? null); // linked, or the day clicked on the card
   const choose = (date: string, otherwise: () => void) => void (ctx.linked.pick(date) || otherwise());
   const when = (date: string) => {
@@ -69,8 +66,9 @@
         <DateMark num={Number(day.date.slice(8))} today={day.date === today} size={22} />
         <b>{shortDate(day.date).replace(/ \w+$/, '')}</b><span>{when(day.date)}</span>
       </button>
-      {#each day.items as item (item.title + (item.time ?? ''))}
-        <ItemLine {item} size={14} onopen={() => openDay(item.date)} />
+      {@const clash = brackets(day.items)}
+      {#each day.items as item, i (item.title + (item.time ?? ''))}
+        <ItemLine {item} size={14} clash={clash[i]} onopen={() => openDay(item.date)} />
       {/each}
     {:else}
       <p class="empty">Nothing planned this week. Add things in the Journal or with Capture.</p>

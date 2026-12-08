@@ -136,7 +136,7 @@
     <h2>{monthName(today.slice(0, 7), today)} · coming up <span>{coming.length} planned</span></h2>
     <div class="rows">
       {#each coming.slice(0, MAX) as item (item.date + item.title + (item.id ?? ''))}
-        <DateRow {item} onopen={() => ctx.linked.pick(item.date) || ctx.open('journal', 'day', item.date)} />
+        <DateRow {item} onopen={() => ctx.openDay(item.date)} />
       {:else}
         <p class="nothing">Nothing planned on a date for the rest of the month.</p>
       {/each}

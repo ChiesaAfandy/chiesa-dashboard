@@ -4,6 +4,16 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 9 Dec · 1.6.1 (Chiesa 01.46: "what if something overlap… should it cycle?"; R12 D16–D19, D23, all picks taken 01.55)
+- `src/core/rules/overlap.ts`: one rule (no end = an hour; back to back isn't a clash): `lanes` (greedy columns, Google style), `brackets` (runs of clashing rows), `clashing` (the pill's +n). `tests/overlap.test.ts`: 5 tests.
+- `modules/calendar/WeekHours.svelte`: blocks by lane, up to 3 then "+n", height = duration, narrow blocks show the title only; the now line without its label (it covered blocks).
+- `features/home/Clock.svelte`: a clashing block on an inner band (0.925, 5 px). `features/home/NextChip.svelte` + `NextUp.end/also`: "+n", no cycling; across modules a click opens the Calendar's Month sheet. `modules/journal/home/next.ts`: counts the Journal's own clashes.
+- `modules/calendar/ItemLine.svelte`: the [ bracket; used in AgendaDays, SideDay, CalendarPeek.
+- A4: `ctx.openDay(date)` in `core/modules.ts` and `boot.svelte.ts`; 12 places switched; `tests/open-day.test.ts` keeps it the only way.
+- `src/platform/sample.ts`: "14.00 Call with the florist" clashes with the fitting (a clash to look at); the Close the day flow expects Happened · 2. `tools/visual-pass.cjs`: scenes `home-clash` (13.10) and `calendar-week-hours`.
+- Checked: `npm run check` → 30 files, 225 tests passed; `npm run flows` → All flows pass; `npm run visual -- --only home-clash,calendar-week-hours,calendar-full`, all looked at (pill +1, side-by-side blocks, ring inner band, list bracket). The `settings` scene times out at its first click before and after this change (not caused by it).
+- Test on Windows: write "14.00 Call" next to a 13.30–15.00 line → the pill says +1, Week → Show hours shows them side by side, the clock ring has a thin inner block.
+
 ## 5 Dec · 1.6.0 (Chiesa 18.37: "fix that so it works like a schedule timeline… japanese class start --- now --- japanese class end")
 - Spec: `docs/specs/2026-12-05-timeline-schedule.md` (no Figma board, Chiesa 18.49).
 - `parts/timeline.ts`: kind `end`; a range going on (start ≤ now < end, not ticked) gets an "ends" item at its end and stays above now; `dayStory` puts open tasks with a When into the day so far at their time; Still to come is only what's ahead again (1.5.8's waiting rows go back to the day so far).

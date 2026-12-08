@@ -69,7 +69,7 @@
     await navigator.clipboard.writeText(lines.join('\n')).catch(() => {});
     note = `Copied ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} from ${day.slice(8)}/${day.slice(5, 7)}`;
   }
-  const openDay = (_: Action, d: string) => (ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : undefined);
+  const openDay = (_: Action, d: string) => ctx.openDay(d);
 </script>
 
 <FullHead {ctx} title={monthName} faint={month.slice(0, 4)} sub="Your log: everything you did in the app, kept day by day" active="activity" date={month === ctx.today.slice(0, 7) ? ctx.today : `${month}-01`}

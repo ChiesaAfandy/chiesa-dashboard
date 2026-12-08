@@ -4,6 +4,7 @@
   // in their tag's colour, things without a time in the "to do" row on top,
   // the now line in today's column. The hour height follows the space given.
   import type { PageContext } from '../../core/modules';
+  import { lanes, overlaps, spanOf } from '../../core/rules/overlap';
   import { minutesOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
   import type { CalendarItem, DayInfo } from './items';
@@ -18,7 +19,21 @@
   const colour = (item: CalendarItem) => (item.ritual ? 'var(--ritual-purple)' : (ctx.tags.find((t) => t.key === item.tag)?.color ?? 'var(--ink-secondary)'));
   // Times after midnight (01.30) belong to the late evening of the same journal day: show them at the bottom.
   const timed = (list: CalendarItem[]) => list.filter((i) => i.time && minutesOf(i.time) >= START * 60);
-</script>
+  // Things at the same time sit side by side (R12 D17, the Google way), up to three; a fourth and
+  // more show as "+n" on the third. A block is as tall as it lasts (an hour without an end).
+  const MAX = 3;
+  const placed = (list: CalendarItem[]) => {
+    const items = timed(list);
+    const at = lanes(items);
+    return items
+      .map((item, i) => {
+        const lane = at[i]!;
+        const span = spanOf(item)!;
+        const hidden = lane.lane === MAX - 1 ? items.filter((o, j) => at[j]!.lane >= MAX && overlaps(item, o)).length : 0;
+        return { item, lane: lane.lane, of: Math.min(lane.of, MAX), hidden, height: Math.max(30, ((Math.min(span.end, END * 60) - span.start) / 60) * hour) };
+      })
+      .filter((p) => p.lane < MAX);
+  };</script>
 
 <div class="hours" style:--hour="{hour}px">
   <span class="corner"></span>
@@ -43,12 +58,13 @@
   {#each dates as date, i (date)}
     <div class="day" class:today={date === ctx.today} class:weekend={i >= 5}>
       {#each { length: (END - START) / 2 - 1 } as _, n}<i class="rule" style:top="{(n + 1) * 2 * hour}px"></i>{/each}
-      {#each timed(days[date]?.items ?? []) as item (item.title + item.time)}
-        <button class="block" class:ritual={item.ritual} style:top="{top(item.time!)}px" style:--c={colour(item)} onclick={() => onopen(date)}>
-          <b>{showTime(item.time)}</b><span>{item.title}</span>
+      {#each placed(days[date]?.items ?? []) as p (p.item.title + p.item.time)}
+        <button class="block" class:ritual={p.item.ritual} class:narrow={p.of > 1} style:top="{top(p.item.time!)}px" style:height="{p.height}px"
+          style:--lane={p.lane} style:--of={p.of} style:--c={colour(p.item)} onclick={() => onopen(date)} title="{showTime(p.item.time)} {p.item.title}">
+          {#if p.of === 1}<b>{showTime(p.item.time)}</b>{/if}<span>{#if p.hidden}<em class="more">+{p.hidden}</em>{/if}{p.item.title}</span>
         </button>
       {/each}
-      {#if date === ctx.today && nowTop > 0 && nowTop < (END - START) * hour}<i class="now" style:top="{nowTop}px"><em>now</em></i>{/if}
+      {#if date === ctx.today && nowTop > 0 && nowTop < (END - START) * hour}<i class="now" style:top="{nowTop}px" title="now"></i>{/if}
     </div>
   {/each}
 </div>
@@ -70,12 +86,16 @@
   .scale span:first-child { transform: none; }
   .day { position: relative; border-left: 1px solid var(--line-soft); }
   .rule { position: absolute; left: 0; right: 0; height: 1px; background: var(--surface-sunken); }
-  .block { position: absolute; left: 4px; right: 4px; min-height: 30px; height: var(--hour); display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, var(--surface-card)); cursor: pointer; text-align: left; overflow: hidden; }
+  .block { position: absolute; left: calc(4px + (100% - 8px) * var(--lane) / var(--of)); width: calc((100% - 8px) / var(--of) - 2px); min-height: 30px; display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, var(--surface-card)); cursor: pointer; text-align: left; overflow: hidden; }
   .block::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--c); }
-  .block b { font: 800 12px var(--font-text); color: var(--ink-primary); }
+  .block b { font: 800 12px var(--font-text); color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .block span { font: 600 12px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* Side by side, the place says the time (Google's way): the title alone, up to two lines. */
+  .block.narrow { padding: 3px 2px 3px 7px; }
+  .block.narrow span { white-space: normal; overflow-wrap: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+  .block .more { margin-right: 4px; font: 800 12px var(--font-text); font-style: normal; color: var(--ink-secondary); }
   .block.ritual b, .block.ritual span { color: var(--ritual-deep); }
   .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent-sky); }
   .now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-sky); }
-  .now em { position: absolute; right: 4px; top: -15px; font: 800 12px var(--font-text); font-style: normal; color: var(--accent-sky-deep); }
+  .now { z-index: 1; }
 </style>

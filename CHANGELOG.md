@@ -2,6 +2,14 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.6.1 · 9 Dec 2026 (things at the same time)
+- **Two things at the same time no longer hide each other.** In the Calendar's Week → Show hours they sit side by side (up to three, then "+n"), each as tall as it lasts; side by side they show just the title, the place says the time.
+- **The pill says "+1"** when something else happens at the same time ("1.30 PM Fitting with Rina +1 · in 20 min"). It doesn't cycle. A click opens the Timeline, which lists both.
+- **On the clock ring** the second one sits on a thinner inner band instead of covering the first.
+- **In the Calendar's lists** (Agenda, the day beside the Month page, the sheets) a thin sky bracket joins things that happen at the same time: a group, not a warning.
+- The hour grid's now line is a plain line with its dot (the "now" label covered the blocks).
+- Opening a day works the same from everywhere (the other side follows when linked, otherwise the Journal's day).
+
 ## 1.6.0 · 5 Dec 2026 (the Timeline as a schedule)
 - **A line with a When sits at its time, ticked or not.** Log "Japanese class 08.00–10.00" at 10.10 without ticking it: on the Timeline page it's in the day so far at 08.00 with its open mark (before, 1.5.8 put it under now in Still to come). Ticking changes the mark, not the place.
 - **Something going on right now shows its start above now and a quiet "ends" row below** ("3.00 PM · Fitting with Rina · ends"), on Home's Rest of today, the Timeline sheet and page, and the Book's Rest of today box.

@@ -17,18 +17,26 @@
   import { clock } from '../../state/clock.svelte';
   import { device, settings } from '../../state/settings.svelte';
   import { NUDGE_ABOVE, RANK } from '../../core/rules/ranks';
+  import { overlaps } from '../../core/rules/overlap';
+  import { sheetOpen } from '../../core/rules/sheets';
   import { ui } from '../../state/ui.svelte';
 
   // With no module suggesting anything (the Journal off), the chip still says
   // something, so putting a reminder away never leaves it empty.
   const ALL_CLEAR: NextUp = { rank: RANK.allClear, kind: 'quiet', text: 'All clear', side: 'nothing waiting', open: () => {} };
-  const best = $derived(
+  const offered = $derived(
     loaded.modules
       .flatMap((m) => m.nextSources)
       .map((suggest) => suggest(pageCtx))
       .filter((s) => s !== null)
-      .sort((a, b) => a.rank - b.rank)[0] ?? ALL_CLEAR,
+      .sort((a, b) => a.rank - b.rank),
   );
+  const best = $derived(offered[0] ?? ALL_CLEAR);
+  // Things at the same time (R12 D16): no cycling. The first one and "+n"; another module's
+  // event at that time counts too, and then a click opens the Calendar's day, which lists them all.
+  const elsewhere = $derived(best.kind === 'event' && best.time ? offered.filter((o) => o !== best && o.kind === 'event' && o.module !== best.module && overlaps(best, o)).length : 0);
+  const more = $derived((best.also ?? 0) + elsewhere);
+  const together = $derived(elsewhere > 0 && pageCtx.has('calendar', 'month'));
 
   const nudges = $derived(settings.reminders.nudges.map((n) => n.trim()).filter(Boolean));
   const minute = $derived(Math.floor(clock.now.getTime() / 60_000));
@@ -53,18 +61,19 @@
     return null;
   });
 
-  const shown = $derived(nudge ? { key: `n:${nudge.text}`, kind: 'nudge' as const } : best ? { key: `${best.kind}:${best.text}`, kind: best.kind } : null);
+  const shown = $derived(nudge ? { key: `n:${nudge.text}`, kind: 'nudge' as const } : best ? { key: `${best.kind}:${best.text}:${more}`, kind: best.kind } : null);
   const roll = $derived(device.reduceMotion ? 0 : 260);
 
   function onclick() {
     if (nudge) putAway = Math.max(nudge.until, minute + Math.max(30, settings.reminders.nudgeEvery));
+    else if (together) sheetOpen(pageCtx.view.lanes, 'calendar', 'glance') ? pageCtx.close('calendar') : pageCtx.peek('calendar', 'glance');
     else if (best?.isOpen?.()) best.close?.(); // a second click closes what the first opened (3 Dec)
     else best?.open();
   }
 </script>
 
 {#if shown}
-  <button class="chip label-m" data-hit data-module={nudge ? undefined : best?.module} {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
+  <button class="chip label-m" data-hit data-module={nudge ? undefined : together ? 'calendar' : best?.module} {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
     {#key shown.key}
       <span class="line" in:fly={{ y: 14, duration: roll }} out:fly={{ y: -14, duration: roll }}>
         <span class="dot {shown.kind}"></span>
@@ -74,6 +83,7 @@
         {:else if best}
           {#if best.time}<b>{showTime(best.time)}</b>{/if}
           <span class="text">{best.text}</span>
+          {#if more}<span class="more label-s" title="{more} more at the same time">+{more}</span>{/if}
           {#if best.side}<span class="soon label-s" class:muted={best.muted}>{best.side}</span>{/if}
         {/if}
       </span>
@@ -109,5 +119,6 @@
   .dot.nudge { transform: none; border-radius: 50%; background: var(--accent-sky-soft); border: 1.5px solid var(--accent-sky); }
   .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .soon { color: var(--accent-sky-deep); white-space: nowrap; }
+  .more { flex: none; padding: 1px 7px; border-radius: var(--radius-chip); background: var(--accent-sky-soft); color: var(--accent-sky-deep); font-weight: 800; }
   .soon.muted, .soon.nudge { color: var(--ink-secondary); }
 </style>

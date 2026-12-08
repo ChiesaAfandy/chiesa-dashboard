@@ -51,6 +51,8 @@ const SCENES = {
   'timeline-full': { time: '2026-11-20T19:40:00', steps: [openSheet('left'), expand('left'), (p) => p.locator('[role="tab"]').filter({ hasText: 'Timeline' }).first().click(), (p) => p.getByText('Full page ›').first().click()] },
   'journal-full-month': { steps: [openSheet('left'), expand('left'), fullPage, (p) => p.getByRole('button', { name: 'Month' }).first().click()] },
   'calendar-full': { steps: [openSheet('right'), expand('right'), fullPage] },
+  'calendar-week-hours': { steps: [openSheet('right'), expand('right'), tab('Week'), (p) => p.getByText('Show hours').first().click()] },
+  'home-clash': { time: '2026-11-20T13:10:00' },
   'calendar-full-activity': { steps: [openSheet('right'), expand('right'), fullPage, tab('Activity')] },
   'add-line': { steps: [(p) => p.locator('.add button').first().click(), type('Call the venue tmr 15.00 #work')] },
   'search': { steps: [key('Control+k'), type('w')] },

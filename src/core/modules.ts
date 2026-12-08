@@ -34,6 +34,12 @@ export interface PageContext {
   has(module: string, page: string): boolean;
   /** Opens a page (of any module) in the Panel. Does nothing when its module is off. */
   open(module: string, page: string, date?: string): void;
+  /**
+   * "Open a day" (05 §4, A4: one way everywhere): the other side follows it when both are
+   * open and linked; otherwise the Journal's Day panel on that date; with the Journal off,
+   * the Calendar's Month on that date.
+   */
+  openDay(date: string): void;
   /** Closes the Panel or ritual. */
   /** Closes the panel (that module's, when named: with two open, the right one), or the ritual. */
   close(module?: string): void;
@@ -299,7 +305,11 @@ export interface NextUp {
   kind: 'event' | 'ritual' | 'task' | 'upcoming' | 'quiet';
   /** "16.00", shown bold first. */
   time?: string;
+  /** When it ends (an event): two suggestions whose times overlap are one clash (R12 D16). */
+  end?: string;
   text: string;
+  /** How many more of the module's own things happen at the same time: the pill says "+1". */
+  also?: number;
   /** The small coloured words on the right: "in 3 h 51 min". */
   side?: string;
   /** Faint side words (snoozed). */

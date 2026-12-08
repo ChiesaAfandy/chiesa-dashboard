@@ -21,7 +21,7 @@
   const busy = $derived(all.filter((d) => d.items.length));
   let picked = $state<string | undefined>();
   const day = $derived(picked ?? (shown && shown >= ctx.today ? shown : ctx.today));
-  const pick = (d: string) => (d === day && ctx.has('journal', 'day') ? ctx.open('journal', 'day', d) : (picked = d));
+  const pick = (d: string) => (d === day && ctx.has('journal', 'day') ? ctx.openDay(d) : (picked = d));
 </script>
 
 <FullHead {ctx} title="Agenda" faint="from today" active="agenda" date={day}

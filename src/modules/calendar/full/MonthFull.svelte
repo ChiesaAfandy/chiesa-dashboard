@@ -37,7 +37,7 @@
   const journal = $derived(ctx.has('journal', 'day'));
   function pick(d: string) {
     if (d.slice(0, 7) !== month) return ctx.openFull('month', d, undefined, 'calendar');
-    if (d === day && journal) ctx.open('journal', 'day', d);
+    if (d === day && journal) ctx.openDay(d);
     else picked = d;
   }
 </script>
