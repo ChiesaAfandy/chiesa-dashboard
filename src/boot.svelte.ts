@@ -238,7 +238,7 @@ export const pageCtx: PageContext = {
   async ensurePage(place) {
     if (!vault.pages[place]) await loadPage(storage, place);
   },
-  between: (from, to) => between(loaded.modules.flatMap((m) => m.dateSources), from, to),
+  between: (from, to, options = {}) => between(loaded.modules.flatMap((m) => m.dateSources), from, to).then((all) => (options.outside ? all : all.filter((i) => !i.outside))),
   loggedDays: (from, to) => loggedDays(storage, from, to),
   openDay(date) {
     if (pageCtx.linked.pick(date)) return;
@@ -549,7 +549,8 @@ async function runBackground(): Promise<void> {
       report(error); // an extra: say so, keep the app running
     }
   }
-  if (vault.today) vault.items = await pageCtx.between(vault.today, vault.today).catch(() => []);
+  // Outside calendars' events too (the clock ring draws those shown on Home); reminders skip them.
+  if (vault.today) vault.items = await pageCtx.between(vault.today, vault.today, { outside: true }).catch(() => []);
 }
 
 /** After a command: reload the journal files it touched that are on screen. */

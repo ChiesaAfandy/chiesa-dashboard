@@ -53,7 +53,7 @@ export function checkReminders(now = Date.now()): void {
       if (now < due.starts + 10 * 60_000) show(due, now);
     }
   }
-  for (const due of dueNow(date, vault.items, now, settings.reminders.before, settings.clock, fired(date))) {
+  for (const due of dueNow(date, vault.items.filter((i) => !i.outside), now, settings.reminders.before, settings.clock, fired(date))) {
     remember(date, due.key);
     show(due, now);
   }

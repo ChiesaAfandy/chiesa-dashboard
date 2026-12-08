@@ -31,6 +31,7 @@
   import { LOG, TOP3 } from '../../core/format/day';
   import { occurrences, taskId } from './rules/repeat';
   import { showTime } from '../../core/rules/showtime.svelte';
+  import { actionDay } from '../../core/activity';
   import { weekSide } from './weekSide.svelte';
 
   let { ctx, date }: RitualProps = $props();
@@ -120,10 +121,28 @@
   });
   $effect(() => void (weekSide.summary = summary));
 
+  // The week in numbers (R12 D22): Focus time from the action log and the meetings on outside
+  // calendars join the journal's own numbers, only when there are some (no zeros).
+  let focusMin = $state(0);
+  let meetings = $state(0);
+  $effect(() => {
+    const dates = look.days.map((d) => d.date);
+    if (!dates.length) return;
+    const from = dates[0];
+    const to = dates[dates.length - 1];
+    const months = [...new Set([from.slice(0, 7), to.slice(0, 7)])];
+    void Promise.all(months.map((m) => ctx.actions(m).catch(() => []))).then((all) => {
+      focusMin = all.flat().filter((a) => a.kind === 'focus' && actionDay(a, ctx.clock.dayStartsAt) >= from && actionDay(a, ctx.clock.dayStartsAt) <= to)
+        .reduce((n, a) => n + (Number(/^(\d+)/.exec(a.detail ?? '')?.[1]) || 0), 0);
+    });
+    void ctx.between(from, to, { outside: true }).then((items) => (meetings = items.filter((i) => i.outside && i.time && !i.outside.free).length)).catch(() => {});
+  });
   const numbers = $derived([
     { n: look.done, word: 'done' },
     { n: look.closedDays, word: 'of 7 days closed' },
     { n: look.open.length, word: 'left open' },
+    ...(focusMin ? [focusMin >= 60 ? { n: Math.round(focusMin / 30) / 2, word: 'h focus' } : { n: focusMin, word: 'min focus' }] : []),
+    ...(meetings ? [{ n: meetings, word: meetings === 1 ? 'meeting' : 'meetings' }] : []),
   ]);
 
   async function finish() {

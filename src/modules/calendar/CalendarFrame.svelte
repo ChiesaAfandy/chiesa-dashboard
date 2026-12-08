@@ -9,6 +9,7 @@
   import type { Snippet } from 'svelte';
   import type { PageContext } from '../../core/modules';
   import LevelBar from '../../ui/LevelBar.svelte';
+  import CalendarChips from './outside/CalendarChips.svelte';
 
   let {
     ctx,
@@ -39,6 +40,7 @@
 <section class="calendar" class:right={side === 'right'} data-hit aria-label="Calendar · {view}" style:view-transition-name="level-calendar">
   <div class="top">
     <LevelBar {ctx} level={2} module="calendar" />
+    {#if view !== 'activity'}<span class="chips"><CalendarChips /></span>{/if}
     <CloseButton {ctx} module="calendar" onclick={() => ctx.close('calendar')} />
   </div>
   <header>
@@ -76,6 +78,7 @@
   .calendar.right { left: auto; right: var(--zone-edge); }
   .top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--journal-divider); }
   header { flex: none; display: flex; align-items: center; gap: 4px; height: 56px; }
+  .chips { margin-left: auto; margin-right: 12px; }
   .navs { display: flex; gap: 4px; margin-left: 14px; }
   .icon { width: 14px; height: 14px; margin: 0 8px 0 4px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 2px; }
   h2 { margin: 0; font: 500 21px/1 var(--font-title); white-space: nowrap; }

@@ -7,6 +7,7 @@
   import type { PageContext } from '../../core/modules';
   import { dateOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
+  import { offerWrite } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';
 
   let { ctx, dates, days, onopen }: { ctx: PageContext; dates: string[]; days: Record<string, DayInfo>; onopen: (date: string) => void } = $props();
@@ -31,8 +32,9 @@
       <div class="cards">
         {#each list as item, n (item.title + (item.time ?? '') + n)}
           {#if today && n === cut}<p class="now">now {now}</p>{/if}
-          <button class="card" class:ritual={item.ritual} style:--c={colour(item)} onclick={() => onopen(date)}>
-            <span class="t" class:todo={!item.time}>{item.time ? showTime(item.time) : 'to do'}</span>
+          <button class="card" class:ritual={item.ritual} class:outside={!!item.outside} class:free={item.outside?.free} style:--c={item.outside?.colour ?? colour(item)} onclick={() => onopen(date)} oncontextmenu={() => offerWrite(item)}
+            title={item.outside ? `${item.title} · ${item.outside.name}${item.place ? ` · ${item.place}` : ''}` : undefined}>
+            <span class="t" class:todo={!item.time}>{#if item.outside}<i class="om">{item.outside.mark}</i>{/if}{item.time ? showTime(item.time) : item.outside ? 'all day' : 'to do'}</span>
             <span class="n">{item.title}</span>
           </button>
         {:else}
@@ -61,6 +63,12 @@
   .card::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--c); }
   .card:hover { border-color: var(--accent-sky); }
   .card.ritual { background: var(--ritual-soft); border-color: var(--ritual-200); }
+  /* Outside calendars (R12 D10): hollow, outlined in the calendar's colour, its letter by the time. */
+  .card.outside { background: transparent; border: 1.5px solid color-mix(in srgb, color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)) 70%, transparent); padding-left: 8px; }
+  .card.outside::before { display: none; }
+  .card.outside .t { color: var(--ink-secondary); }
+  .card.free { border-style: dashed; }
+  .om { display: inline-block; margin-right: 5px; font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
   .t { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .t.todo { color: var(--ink-placeholder); }
   .ritual .t, .ritual .n { color: var(--ritual-deep); }

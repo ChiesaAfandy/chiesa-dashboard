@@ -1,3 +1,4 @@
+mod calendars;
 mod capture;
 mod files;
 mod notify;
@@ -154,7 +155,14 @@ pub fn run() {
             report::report_files,
             report::report_write,
             report::report_shot,
-            report::report_discard
+            report::report_discard,
+            calendars::calendars_list,
+            calendars::calendars_save,
+            calendars::calendar_set_link,
+            calendars::calendar_has_link,
+            calendars::calendar_forget,
+            calendars::calendar_cached,
+            calendars::calendar_fetch
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {

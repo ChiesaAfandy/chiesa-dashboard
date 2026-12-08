@@ -5,7 +5,7 @@
   import type { PageProps } from '../../../core/modules';
   import { addDays } from '../../../core/rules/time';
   import AgendaDays from '../AgendaDays.svelte';
-  import { daysBetween, mondayOf, type DayInfo } from '../items';
+  import { daysBetween, mondayOf, type DayInfo, mine } from '../items';
   import FullHead from './FullHead.svelte';
   import SideDay from './SideDay.svelte';
 
@@ -25,7 +25,7 @@
 </script>
 
 <FullHead {ctx} title="Agenda" faint="from today" active="agenda" date={day}
-  sub="The next weeks · {busy.reduce((n, d) => n + d.items.length, 0)} planned · days with nothing are skipped" />
+  sub="The next weeks · {busy.reduce((n, d) => n + mine(d.items).length, 0)} planned · days with nothing are skipped" />
 
 <section class="card" data-hit>
   <AgendaDays {ctx} days={busy} byWeek size={15} onopen={pick} />

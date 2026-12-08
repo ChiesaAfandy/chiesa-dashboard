@@ -8,7 +8,7 @@
   import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';
   import MonthTable from './MonthTable.svelte';
-  import { daysBetween, monthCells, type DayInfo } from './items';
+  import { daysBetween, monthCells, type DayInfo, mine, doneByDay } from './items';
 
   let { ctx, date: shown }: PageProps = $props();
 
@@ -23,7 +23,9 @@
     void ctx.version;
     const cells = monthCells(month);
     void daysBetween(ctx, cells[0], cells[41]).then((found) => (days = found));
+    void doneByDay(ctx, month).then((found) => (done = found));
   });
+  let done = $state<Record<string, number>>({});
   const items = $derived(days[day]?.items ?? []);
 
   function pick(d: string) {
@@ -45,15 +47,15 @@
 <CalendarFrame {ctx} view="month" {title} {date}
   nav={{ back: () => go(prev), today: () => ctx.open('calendar', 'month'), next: () => go(nextMonth(first)), atToday: month === ctx.today.slice(0, 7) }}>
   <div class="wrap">
-    <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={0} onpick={pick} />
+    <MonthTable {month} today={ctx.today} {days} {done} picked={day} rowHeight={0} onpick={pick} />
     <div class="strip">
       <DateMark num={Number(day.slice(8))} picked size={28} closed={days[day]?.closed} />
       <div class="what">
-        <p class="head"><b>{longDate(day).replace(/ \d{4}$/, '')}</b><span>· {items.length ? `${items.length} planned` : 'nothing planned'}{day === ctx.today ? ' · today' : ''}</span>
+        <p class="head"><b>{longDate(day).replace(/ \d{4}$/, '')}</b><span>· {mine(items).length ? `${mine(items).length} planned` : 'nothing planned'}{day === ctx.today ? ' · today' : ''}</span>
           <button class="link" onclick={() => (ctx.has('journal', 'day') ? ctx.openDay(day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {ctx.has('journal', 'day') ? 'in the Journal' : 'full page'} ›</button>
         </p>
         <div class="items">
-          {#each items.slice(0, 4) as item (item.title + (item.time ?? ''))}
+          {#each items.slice(0, 4) as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
             <ItemLine {item} size={14} onopen={() => pick(day)} />
           {/each}
         </div>

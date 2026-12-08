@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../../../ui/Icon.svelte';
   import Tabs from '../../../ui/Tabs.svelte';
+  import CalendarChips from '../outside/CalendarChips.svelte';
   // The Calendar's full page header (Figma 120/125/126): the big title, a line
   // under it, one tab bar (every page has a full page), ‹ Today ›.
   import type { PageContext } from '../../../core/modules';
@@ -48,6 +49,7 @@
       <button class="btn" onclick={nav.next} aria-label="After"><Icon name="caret-right" size={14} weight="bold" /></button>
     </div>
   {/if}
+  {#if active !== 'activity'}<div class="chips"><CalendarChips large /></div>{/if}
 </header>
 
 <style>
@@ -58,4 +60,5 @@
   p { margin: 4px 2px 0; font: 500 14px var(--font-text); color: var(--ink-secondary); }
   .tabs { margin-top: 22px; }
   .nav { display: flex; gap: 4px; margin-top: 29px; }
+  .chips { margin-top: 29px; }
 </style>

@@ -7,6 +7,7 @@
   import { lanes, overlaps, spanOf } from '../../core/rules/overlap';
   import { minutesOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
+  import { offerWrite } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';
 
   let { ctx, dates, days, hour = 34, onopen }: { ctx: PageContext; dates: string[]; days: Record<string, DayInfo>; hour?: number; onopen: (date: string) => void } = $props();
@@ -46,8 +47,10 @@
 
   <span class="label todo-label">to do</span>
   {#each dates as date, i (date)}
-    {@const todos = (days[date]?.items ?? []).filter((x) => !x.time)}
+    {@const todos = (days[date]?.items ?? []).filter((x) => !x.time && !x.outside)}
+    {@const allDay = (days[date]?.items ?? []).filter((x) => !x.time && x.outside)}
     <div class="todo" class:today={date === ctx.today} class:weekend={i >= 5}>
+      {#each allDay.slice(0, 1) as a (a.title)}<button class="chip outside" style:--c={a.outside!.colour} onclick={() => onopen(date)} title="{a.title} · {a.outside!.name}">{a.title}</button>{/each}
       {#if todos.length}<button class="chip" onclick={() => onopen(date)}>{todos.length === 1 ? todos[0].title : `${todos.length} to do`}</button>{/if}
     </div>
   {/each}
@@ -58,9 +61,9 @@
   {#each dates as date, i (date)}
     <div class="day" class:today={date === ctx.today} class:weekend={i >= 5}>
       {#each { length: (END - START) / 2 - 1 } as _, n}<i class="rule" style:top="{(n + 1) * 2 * hour}px"></i>{/each}
-      {#each placed(days[date]?.items ?? []) as p (p.item.title + p.item.time)}
-        <button class="block" class:ritual={p.item.ritual} class:narrow={p.of > 1} style:top="{top(p.item.time!)}px" style:height="{p.height}px"
-          style:--lane={p.lane} style:--of={p.of} style:--c={colour(p.item)} onclick={() => onopen(date)} title="{showTime(p.item.time)} {p.item.title}">
+      {#each placed(days[date]?.items ?? []) as p, i (`${p.item.outside?.id ?? p.item.module}:${p.item.title}:${p.item.time}:${i}`)}
+        <button class="block" class:ritual={p.item.ritual} class:outside={!!p.item.outside} class:free={p.item.outside?.free} class:narrow={p.of > 1} style:top="{top(p.item.time!)}px" style:height="{p.height}px"
+          style:--lane={p.lane} style:--of={p.of} style:--c={p.item.outside?.colour ?? colour(p.item)} onclick={() => onopen(date)} oncontextmenu={() => offerWrite(p.item)} title="{showTime(p.item.time)} {p.item.title}{p.item.outside ? ` · ${p.item.outside.name}` : ''}">
           {#if p.of === 1}<b>{showTime(p.item.time)}</b>{/if}<span>{#if p.hidden}<em class="more">+{p.hidden}</em>{/if}{p.item.title}</span>
         </button>
       {/each}
@@ -70,7 +73,7 @@
 </div>
 
 <style>
-  .hours { display: grid; grid-template-columns: 44px repeat(7, 1fr); grid-template-rows: 50px 40px calc(var(--hour) * 16); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
+  .hours { display: grid; grid-template-columns: 44px repeat(7, 1fr); grid-template-rows: 50px minmax(40px, auto) calc(var(--hour) * 16); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
   .corner { border-bottom: 1px solid var(--line-soft); background: var(--day-head); }
   .band { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .band.weekend { background: var(--day-weekend-head); }
@@ -81,6 +84,8 @@
   .todo.weekend, .day.weekend { background: var(--day-weekend); }
   .todo.today, .day.today { background: var(--accent-sky-soft); }
   .chip { width: 100%; height: 24px; padding: 0 6px; border: none; border-radius: 6px; background: var(--surface-sunken); cursor: pointer; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px var(--font-text); color: var(--ink-secondary); }
+  .todo { display: grid; gap: 3px; align-content: start; }
+  .chip.outside { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); color: var(--ink-primary); }
   .scale { position: relative; }
   .scale span { position: absolute; left: 4px; transform: translateY(-50%); font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .scale span:first-child { transform: none; }
@@ -92,6 +97,10 @@
   .block span { font: 600 12px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* Side by side, the place says the time (Google's way): the title alone, up to two lines. */
   .block.narrow { padding: 3px 2px 3px 7px; }
+  /* Outside calendars (R12 D10): hollow, outlined in the calendar's colour. */
+  .block.outside { background: color-mix(in srgb, var(--bg-surface) 70%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
+  .block.outside::before { display: none; }
+  .block.free { box-shadow: none; outline: 1.5px dashed color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); outline-offset: -1.5px; }
   .block.narrow span { white-space: normal; overflow-wrap: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
   .block .more { margin-right: 4px; font: 800 12px var(--font-text); font-style: normal; color: var(--ink-secondary); }
   .block.ritual b, .block.ritual span { color: var(--ritual-deep); }

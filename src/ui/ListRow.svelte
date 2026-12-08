@@ -24,6 +24,7 @@
     density = 'sheet',
     selected = false,
     muted = false,
+    outline,
     title,
     role,
     onclick,
@@ -47,6 +48,8 @@
     density?: 'book' | 'sheet' | 'compact';
     selected?: boolean;
     muted?: boolean;
+    /** An outside calendar's colour (R12 D10): the time chip outlined instead of filled, so it never reads as a journal line. */
+    outline?: string;
     title?: string;
     role?: string;
     onclick?: (event?: MouseEvent) => void;
@@ -57,7 +60,7 @@
   } = $props();
 </script>
 
-<svelte:element this={onclick ? 'button' : 'div'} class="list-row {density} {tone ?? ''}" class:selected class:muted class:clickable={!!onclick}
+<svelte:element this={onclick ? 'button' : 'div'} class="list-row {density} {tone ?? ''}" class:selected class:muted class:outline={!!outline} style:--c={outline} class:clickable={!!onclick}
   {title} {role} aria-selected={role === 'option' ? selected : undefined} {onclick} {onmouseenter}>
   {#if lead}<span class="lead wide">{@render lead()}</span>{:else if mark || icon}<span class="lead">{#if mark}<Mark {mark} size={density === 'book' ? 15 : 13} />{:else}<Icon name={icon!} size={density === 'book' ? 18 : 15} />{/if}</span>{/if}
   {#if time}<span class="time">{showTime(time)}</span>{:else if todo}<span class="todo">to do</span>{/if}
@@ -88,4 +91,6 @@
   .ritual .time { background: var(--ritual-soft); color: var(--ritual-deep); }
   .mood .text, .mood .lead { color: var(--journal-mood); }
   .accent .lead { color: var(--accent-sky-deep); }
+  .outline .time { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); color: var(--ink-primary); }
+  .outline .todo { color: var(--ink-secondary); }
 </style>

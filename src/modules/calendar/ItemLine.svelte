@@ -2,16 +2,28 @@
   // One line in the Calendar: its mark (○ event, ◇ task, purple ◆ ritual), the time chip,
   // the title and the tag. Drawn by the shared list row (ui/ListRow, audit R4c 6).
   // Things at the same time are joined by a thin bracket on the left (R12 D18): a group, not a warning.
+  // An outside calendar's event (1.7.0): its letter instead of the mark, the time chip outlined in
+  // its colour, the place where a tag would be; free time is faint.
   import type { Bracket } from '../../core/rules/overlap';
   import ListRow from '../../ui/ListRow.svelte';
   import type { CalendarItem } from './items';
+  import OutsideMark from './OutsideMark.svelte';
+  import { offerWrite } from './outside/write';
 
   let { item, onopen, size = 15, clash }: { item: CalendarItem; onopen: () => void; size?: number; clash?: Bracket } = $props();
 </script>
 
-<div class="line {clash ?? ''}" title={clash ? 'At the same time as the line next to it' : undefined}>
-  <ListRow mark={item.ritual ? 'done' : item.kind === 'event' ? 'event' : 'task'} time={item.time} todo={!item.time} text={item.title}
-    tag={item.ritual ? undefined : item.tag} tone={item.ritual ? 'ritual' : undefined} density={size >= 15 ? 'sheet' : 'compact'} onclick={onopen} />
+<div class="line {clash ?? ''}" title={clash ? 'At the same time as the line next to it' : undefined} data-outside={item.outside ? item.outside.id : undefined}
+  role="presentation" oncontextmenu={() => offerWrite(item)}>
+  {#if item.outside}
+    <ListRow time={item.time} todo={!item.time} text={item.title} meta={item.place} outline={item.outside.colour} muted={item.outside.free}
+      density={size >= 15 ? 'sheet' : 'compact'} onclick={onopen} title="{item.title} · {item.outside.name}{item.place ? ` · ${item.place}` : ''}">
+      {#snippet lead()}<OutsideMark {item} size={size >= 15 ? 20 : 18} />{/snippet}
+    </ListRow>
+  {:else}
+    <ListRow mark={item.ritual ? 'done' : item.kind === 'event' ? 'event' : 'task'} time={item.time} todo={!item.time} text={item.title}
+      tag={item.ritual ? undefined : item.tag} tone={item.ritual ? 'ritual' : undefined} density={size >= 15 ? 'sheet' : 'compact'} onclick={onopen} />
+  {/if}
 </div>
 
 <style>

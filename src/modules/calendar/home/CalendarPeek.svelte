@@ -17,7 +17,7 @@
   import DateMark from '../DateMark.svelte';
   import ItemLine from '../ItemLine.svelte';
   import { brackets } from '../../../core/rules/overlap';
-  import { daysBetween, lastOfMonth, mondayOf, monthCells, type DayInfo } from '../items';
+  import { daysBetween, lastOfMonth, mondayOf, monthCells, type DayInfo, mine } from '../items';
 
   let { ctx, id }: { ctx: PageContext; id: string } = $props();
 
@@ -59,7 +59,7 @@
 </script>
 
 {#if id === 'coming'}
-  <p class="title"><span>Coming up</span><small>from tomorrow · 7 days · {coming.reduce((n, d) => n + d.items.length, 0)} planned</small></p>
+  <p class="title"><span>Coming up</span><small>from tomorrow · 7 days · {coming.reduce((n, d) => n + mine(d.items).length, 0)} planned</small></p>
   <div class="list">
     {#each coming as day (day.date)}
       <button class="band pick" class:today={day.date === today} class:picked={day.date === picked} onclick={() => openDay(day.date)}>
@@ -67,7 +67,7 @@
         <b>{shortDate(day.date).replace(/ \w+$/, '')}</b><span>{when(day.date)}</span>
       </button>
       {@const clash = brackets(day.items)}
-      {#each day.items as item, i (item.title + (item.time ?? ''))}
+      {#each day.items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
         <ItemLine {item} size={14} clash={clash[i]} onopen={() => openDay(item.date)} />
       {/each}
     {:else}
@@ -75,7 +75,7 @@
     {/each}
   </div>
 {:else if id === 'week'}
-  <p class="title"><span>This week</span><small>{shortDate(mondayOf(today)).replace(/^\w+ /, '')} – {shortDate(addDays(mondayOf(today), 6)).replace(/^\w+ /, '')} · {Object.values(days).reduce((n, d) => n + d.items.length, 0)} planned</small></p>
+  <p class="title"><span>This week</span><small>{shortDate(mondayOf(today)).replace(/^\w+ /, '')} – {shortDate(addDays(mondayOf(today), 6)).replace(/^\w+ /, '')} · {Object.values(days).reduce((n, d) => n + mine(d.items).length, 0)} planned</small></p>
   <div class="list">
     {#each Object.values(days).sort((a, b) => a.date.localeCompare(b.date)) as d (d.date)}
       <ListRow selected={d.date === picked || d.date === today} muted={d.date < today} text={d.items.map((i) => (i.time ? `${showTime(i.time)} ${i.title}` : i.title)).join(' · ')}

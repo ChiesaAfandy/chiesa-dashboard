@@ -6,6 +6,7 @@
 //   full     every page, its own layout (no Book)                Figma 120–121, 125–126
 //   The level control (‹ Peek ◆◆◇ Full page ›) moves between them, same page.
 // It never writes journal lines: things are added in the Journal or with Capture.
+// Outside calendars (Outlook, Google, holidays: outside/) are read the same way, never written.
 // It asks the Journal (if on) which days were closed.
 
 import { defineModule } from '../../core/modules';
@@ -20,6 +21,10 @@ import CalendarPeek from './home/CalendarPeek.svelte';
 import WeekWidget from './home/WeekWidget.svelte';
 import { calendarNext } from './next.svelte';
 import MonthView from './MonthView.svelte';
+import { load, outsideItems, refreshDue } from './outside/feeds.svelte';
+import { outsideNext } from './outside/next';
+import OutsideSettings from './outside/OutsideSettings.svelte';
+import { setWriter } from './outside/write';
 import WeekView from './WeekView.svelte';
 
 export default defineModule({
@@ -35,6 +40,13 @@ export default defineModule({
     api.pages.add({ id: 'activity', name: 'Activity', icon: 'list', panel: ActivityView, frame: 'own', full: ActivityFull, fullFrame: 'own' });
 
     api.home.next(calendarNext); // the chip: the first thing in the coming week, once today is done
+    // Outside calendars (R12, 1.7.0): read-only events on the date spine, the pill, Settings.
+    void load();
+    setWriter(api.ctx);
+    api.dates.provide((from, to) => outsideItems(from, to));
+    api.home.next(outsideNext);
+    api.settings.section(OutsideSettings);
+    api.background(() => void refreshDue()); // not awaited: a slow link never holds up the Journal's jobs
     api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });
     // The peek pages in the same order as the tabs; the widget opens Agenda (3 of 4).
     api.peek.add({ id: 'glance', name: 'Month', panel: 'month', component: CalendarPeek, height: 500 });

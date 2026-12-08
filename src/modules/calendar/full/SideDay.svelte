@@ -9,7 +9,7 @@
   import ItemLine from '../ItemLine.svelte';
   import { brackets } from '../../../core/rules/overlap';
   import WeekWidget from '../home/WeekWidget.svelte';
-  import { daysBetween, itemsBetween, type CalendarItem, type DayInfo } from '../items';
+  import { daysBetween, itemsBetween, type CalendarItem, type DayInfo, mine } from '../items';
 
   let { ctx, day }: { ctx: PageContext; day: string } = $props();
 
@@ -35,14 +35,14 @@
       <p class="wd">{weekday}</p>
       <p class="sub">{longDate(day).replace(/^\w+ \d+ /, '')}{day === ctx.today ? ' · today' : ''}</p>
       <p class="chips">
-        <span class="chip">{items.filter((i) => !i.ritual).length} planned</span>
+        <span class="chip">{mine(items).filter((i) => !i.ritual).length} planned</span>
         {#if items.some((i) => i.ritual)}<span class="chip ritual">{items.filter((i) => i.ritual).length} ritual</span>{/if}
         {#if info?.closed}<span class="chip ritual"><Icon name="check" size={11} weight="bold" /> closed</span>{/if}
       </p>
     </div>
   </div>
   <div class="lines">
-    {#each items as item, i (item.title + (item.time ?? ''))}
+    {#each items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
       <ItemLine {item} size={15} clash={brackets(items)[i]} onopen={openDay} />
     {:else}
       <p class="free">Nothing planned. A free day.</p>

@@ -1,0 +1,88 @@
+// Click-through checks for 1.7.0 outside calendars (R12): the browser preview's two sample
+// calendars (Work, Holidays; outside/sample.ts) on the Calendar's pages, the chips that hide
+// one, Show on Home, the pill, Settings → Calendar, and right-click → Write in today's log.
+const { chromium } = require('playwright');
+const URL = process.env.FLOWS_URL || 'http://localhost:5199';
+const results = [];
+const check = (name, ok, seen = '') => { results.push({ name, ok: !!ok, seen }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${seen ? `  · ${String(seen).slice(0, 160)}` : ''}`); };
+
+async function open(b, time) {
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.clock.install({ time: new Date(time) });
+  await p.addInitScript(() => { localStorage.setItem('welcomed', 'yes'); localStorage.setItem('device', JSON.stringify({ theme: 'light' })); });
+  await p.goto(URL); await p.waitForTimeout(1500);
+  await p.getByText('Got it').click({ timeout: 400 }).catch(() => {});
+  return { p, errors };
+}
+const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path).catch(() => null);
+
+(async () => {
+  const b = await chromium.launch();
+  // Friday 20 Nov 14.20, in work hours: the Work calendar shows on Home.
+  let { p, errors } = await open(b, '2026-11-20T14:20:00');
+
+  const pill = await p.locator('.chip.label-m').first().innerText();
+  check('Pill: the next outside event, with its calendar ("· Work")', /Design review with FXMedia/.test(pill) && /Work/.test(pill), pill.replace(/\s+/g, ' '));
+
+  await p.locator('.column.right').getByText('Open ›').first().click(); await p.waitForTimeout(400);
+  await p.locator('[data-surface="peek:right"] button[title="Expand"], [data-surface="peek:right"] button[data-tip="Expand"]').first().click(); await p.waitForTimeout(600);
+  const marks = await p.locator('.table .om').count();
+  check('Month: timed outside events are a letter beside the date (not a chip per event)', marks >= 10, `${marks} marks`);
+  check('Month: an all-day outside event (a holiday) says its name', (await p.locator('.table .oc').filter({ hasText: 'Public holiday' }).count()) === 1);
+  const planned = await p.locator('.strip .head span').first().innerText();
+  check('"n planned" counts only the journal', /11 planned/.test(planned), planned);
+
+  await p.locator('.chips .chip').filter({ hasText: 'Work' }).click(); await p.waitForTimeout(500);
+  const hidden = await p.locator('.table .om').count();
+  check('The Work chip hides Work on the Calendar', hidden === 0, `${hidden} marks left`);
+  await p.locator('.chips .chip').filter({ hasText: 'Work' }).click(); await p.waitForTimeout(500);
+  check('A second click shows it again', (await p.locator('.table .om').count()) === marks);
+
+  await p.getByRole('tab', { name: 'Week', exact: true }).first().click(); await p.waitForTimeout(400);
+  await p.getByText('Show hours').first().click(); await p.waitForTimeout(400);
+  const outsideBlocks = await p.locator('.hours .block.outside').count();
+  check('Week hours: outside events are outlined blocks', outsideBlocks >= 5, `${outsideBlocks}`);
+  const lanes = await p.locator('.hours .day.today .block.narrow').count();
+  check('Week hours: things at the same time sit side by side', lanes >= 2, `${lanes} narrow blocks today`);
+
+  // Right-click an outside event → Write in today's log → a normal line in today's file.
+  await p.getByRole('tab', { name: 'Month', exact: true }).first().click(); await p.waitForTimeout(400);
+  const row = p.locator('.strip [data-outside]').first();
+  await row.click({ button: 'right' }); await p.waitForTimeout(300);
+  const offer = p.getByText("Write in today's log");
+  check('Right-click on an outside event offers "Write in today\'s log"', (await offer.count()) > 0);
+  await offer.first().click().catch(() => {}); await p.waitForTimeout(800);
+  const f = (await file(p, 'Days/2026/2026-11-20.md')) || '';
+  check('It becomes your own normal journal line in today\'s log', /- \(o\) 09\.00–09\.30 Team standup/.test(f), (f.match(/.*Team standup.*/) || ['(none)'])[0]);
+  // The journal copy and the outside event now share a title and a time: every list must still draw (review 9 Dec).
+  await p.getByRole('tab', { name: 'Week', exact: true }).first().click(); await p.waitForTimeout(400);
+  await p.getByText('Show hours').first().click().catch(() => {}); await p.waitForTimeout(400);
+  await p.getByRole('tab', { name: 'Agenda', exact: true }).first().click(); await p.waitForTimeout(400);
+  await p.getByRole('tab', { name: 'Month', exact: true }).first().click(); await p.waitForTimeout(400);
+  check('Same title and time in the journal and a calendar: every page still draws, no errors', errors.length === 0, errors.join(' | '));
+
+  // Saturday: Work (work hours only) leaves Home; Holidays (always) stays.
+  await p.close();
+  ({ p, errors } = await open(b, '2026-11-21T10:00:00'));
+  const pill2 = await p.locator('.chip.label-m').first().innerText();
+  check('Out of work hours, Work events leave the pill', !/· Work/.test(pill2), pill2.replace(/\s+/g, ' '));
+
+  // Settings → Calendar
+  await p.getByRole('button', { name: 'Settings', exact: true }).last().click(); await p.waitForTimeout(400);
+  await p.locator('.rail button').filter({ hasText: 'Calendar' }).first().click(); await p.waitForTimeout(300);
+  const card = await p.locator('[data-group="Calendar"], .card').filter({ hasText: 'Outside calendars' }).first().innerText();
+  check('Settings → Calendar lists Work and Holidays with Updated …', /Work/.test(card) && /Holidays/.test(card) && /Updated/.test(card), card.replace(/\s+/g, ' ').slice(0, 160));
+  await p.getByText('+ Add a calendar').click(); await p.waitForTimeout(200);
+  await p.locator('.add input').first().fill('Family');
+  await p.locator('.add input[type="password"]').fill('not a link');
+  await p.locator('.add .btn.main').click(); await p.waitForTimeout(300);
+  check('A wrong link says what to do, in plain words', /should start with https:\/\/ or webcal:\/\//.test(await p.locator('.add .error').innerText().catch(() => '')));
+
+  check('No errors on the page', errors.length === 0, errors.join(' | '));
+  await b.close();
+  const passed = results.filter((r) => r.ok).length;
+  console.log(`calendar: ${passed}/${results.length} passed`);
+  process.exitCode = passed === results.length ? 0 : 1;
+})();

@@ -2,9 +2,10 @@
 // tasks planned for a day, the Journal's Close the day, and whatever other
 // modules provide), and which days were closed. The Calendar only reads.
 
-import type { ActionKind } from '../../core/activity';
+import { actionDay, type ActionKind } from '../../core/activity';
 import type { DateItem, PageContext } from '../../core/modules';
 import { addDays, dateOf, isoDate } from '../../core/rules/time';
+import { hiddenOnPages } from './outside/feeds.svelte';
 
 export type CalendarItem = DateItem;
 
@@ -17,8 +18,9 @@ export interface DayInfo {
 /** Timed things in time order first, then things without a time. */
 const byTime = (a: CalendarItem, b: CalendarItem) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99');
 
+/** With outside calendars' events (R12 D11), except a calendar hidden with its chip (D14). */
 export async function itemsBetween(ctx: PageContext, from: string, to: string): Promise<CalendarItem[]> {
-  return (await ctx.between(from, to)).sort(byTime);
+  return (await ctx.between(from, to, { outside: true })).filter((i) => !hiddenOnPages(i)).sort(byTime);
 }
 
 /** Every day from `from` to `to`, with its items and whether it was closed (asked from the Journal, if it is on). */
@@ -28,6 +30,23 @@ export async function daysBetween(ctx: PageContext, from: string, to: string): P
   for (let d = from; d <= to; d = addDays(d, 1)) days[d] = { date: d, items: [], closed: closed.includes(d) };
   for (const item of items) if (!item.nudge) days[item.date]?.items.push(item); // reminders' nudges stay on the clock
   return days;
+}
+
+/** The journal's own things ("n planned" counts only these; outside calendars are reference, R12). */
+export const mine = (items: CalendarItem[]) => items.filter((i) => !i.outside);
+
+/**
+ * What you did, per day of a month (R12 D20): the things you finished (done and routine ticks)
+ * from the action log. Days with nothing are left out (no zeros, no failure state).
+ */
+export async function doneByDay(ctx: PageContext, month: string): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const a of await ctx.actions(month).catch(() => [])) {
+    if (!a.matters || (a.kind !== 'done' && a.kind !== 'routine')) continue;
+    const day = actionDay(a, ctx.clock.dayStartsAt);
+    if (day.startsWith(month)) counts[day] = (counts[day] ?? 0) + 1;
+  }
+  return counts;
 }
 
 /** Monday of the week a date is in. */

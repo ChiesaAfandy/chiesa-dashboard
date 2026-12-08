@@ -12,6 +12,7 @@
     month,
     today,
     days,
+    done = {},
     picked,
     rowHeight = 90,
     lines = 2,
@@ -20,6 +21,8 @@
     month: string;
     today: string;
     days: Record<string, DayInfo>;
+    /** Things finished per past day (R12 D20): a quiet "12 done". */
+    done?: Record<string, number>;
     picked?: string;
     /** 0 = the six weeks share the height there is (the panel: the last week was cut off, report 30 Nov 01.19). */
     rowHeight?: number;
@@ -28,6 +31,23 @@
   } = $props();
 
   const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  // Outside calendars stay quiet on the month (R12 D10, tried 9 Dec: a "1 Work" chip on every weekday
+  // was noise): timed events are the calendar's letter beside the date (W, W 2); an all-day
+  // event (a holiday) says its name under the journal's lines. Today's cell leaves them out: the day
+  // list under the month shows today's events, and TODAY needs the room.
+  const outsideGroups = (items: DayInfo['items']) => {
+    const groups = new Map<string, { id: string; colour: string; name: string; mark: string; list: DayInfo['items'] }>();
+    for (const i of items.filter((x) => x.outside)) {
+      const g = groups.get(i.outside!.id) ?? { id: i.outside!.id, colour: i.outside!.colour, name: i.outside!.name, mark: i.outside!.mark, list: [] };
+      g.list.push(i);
+      groups.set(g.id, g);
+    }
+    return [...groups.values()].map((g) => ({
+      ...g,
+      label: g.list.length === 1 && !g.list[0].time ? g.list[0].title : `${g.list.length} ${g.name}`,
+      titles: `${g.name}: ${g.list.map((i) => `${i.time ? `${showTime(i.time)} ` : ''}${i.title}`).join(' · ')}`,
+    }));
+  };
 </script>
 
 <div class="table" class:fill={!rowHeight} style:--row="{rowHeight}px" role="grid" aria-label="Month">
@@ -38,16 +58,29 @@
     {@const other = date.slice(0, 7) !== month}
     <button class="cell" class:other class:weekend={i % 7 >= 5} class:today={date === today} class:picked={date === picked} onclick={() => onpick(date)} title={shortDate(date)}>
       <span class="top">
-        <DateMark num={Number(date.slice(8))} today={date === today && !other} closed={!other && day?.closed} dim={other || date < today} size={26} />
+        <span class="when" class:closed={!other && day?.closed}>
+          <DateMark num={Number(date.slice(8))} today={date === today && !other} closed={!other && day?.closed} dim={other || date < today} size={26} />
+          {#if !other && date !== today}
+            {#each outsideGroups(items.filter((i) => i.time)) as g (g.id)}<i class="om" style:--c={g.colour} title={g.titles}>{g.mark}{#if g.list.length > 1}<small>{g.list.length}</small>{/if}</i>{/each}
+          {/if}
+        </span>
         {#if date === today && !other}<span class="chip">TODAY</span>{/if}
       </span>
       {#if !other}
-        {#each items.slice(0, lines) as item (item.title + (item.time ?? ''))}
+        {@const mine = items.filter((i) => !i.outside)}
+        {#each mine.slice(0, lines) as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
           <span class="line" class:ritual={item.ritual}>
             {#if item.time}<b>{showTime(item.time)}</b>{:else}<i class="task"></i>{/if}<span>{item.time ? item.title : shortLine(item)}</span>
           </span>
         {/each}
-        {#if items.length > lines}<span class="more">+{items.length - lines} more</span>{/if}
+        {#if mine.length > lines}<span class="more">+{mine.length - lines} more</span>{/if}
+        {@const allDay = items.filter((i) => i.outside && !i.time)}
+        {#if allDay.length || (done[date] && date <= today)}
+          <span class="foot">
+            {#each allDay.slice(0, 1) as d (d.title)}<i class="oc" style:--c={d.outside!.colour} title="{d.title} · {d.outside!.name}">{d.title}</i>{/each}
+            {#if done[date] && date <= today}<span class="did" title="Finished that day (the Activity log)">{done[date]} done</span>{/if}
+          </span>
+        {/if}
       {/if}
     </button>
   {/each}
@@ -77,4 +110,11 @@
   .line.ritual, .line.ritual b { color: var(--ritual-deep); }
   .task { flex: none; width: 6px; height: 6px; margin: 0 2px; transform: rotate(45deg); border: 1.3px solid var(--ink-secondary); border-radius: 1px; }
   .more { font: 700 12px var(--font-text); color: var(--ink-placeholder); }
+  .when { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  .when.closed .om:first-of-type { margin-left: 18px; } /* past the closed ✓ beside the date */
+  .om { display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 4px; border-radius: var(--radius-chip); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); font: 800 12px/1 var(--font-text); font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
+  .om small { font: 700 12px/1 var(--font-text); color: var(--ink-secondary); }
+  .foot { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 2px; min-width: 0; }
+  .did { margin-left: auto; flex: none; font: 600 12px var(--font-text); color: var(--ink-placeholder); white-space: nowrap; }
+  .oc { max-width: 100%; padding: 0 5px; border-radius: var(--radius-chip); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px/18px var(--font-text); font-style: normal; color: var(--ink-primary); }
 </style>

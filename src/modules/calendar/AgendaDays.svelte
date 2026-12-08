@@ -38,7 +38,7 @@
       <b>{shortDate(d.date).replace(/ \w+$/, '')}</b>
       <span>{when(d.date)}</span>
     </button>
-    {#each d.items as item, i (item.title + (item.time ?? ''))}
+    {#each d.items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
       <ItemLine {item} {size} clash={clash[i]} onopen={() => onopen(d.date)} />
     {/each}
   </section>

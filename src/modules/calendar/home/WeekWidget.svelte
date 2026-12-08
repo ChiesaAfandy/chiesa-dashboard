@@ -13,34 +13,43 @@
   import { addDays, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
   import { daysBetween, mondayOf, type DayInfo } from '../items';
+  import { shownOnHome } from '../outside/feeds.svelte';
 
   let { ctx }: SlotProps = $props();
 
   const monday = $derived(mondayOf(ctx.today));
   const dates = $derived(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
-  let days = $state<Record<string, DayInfo>>({});
+  let fetched = $state<Record<string, DayInfo>>({});
+  // Home: outside calendars only while Show on Home lets them (R12 D13), checked against the clock as it's drawn.
+  const days = $derived(Object.fromEntries(Object.entries(fetched).map(([k, d]) => [k, { ...d, items: d.items.filter((i) => shownOnHome(i, ctx.now)) }])) as Record<string, DayInfo>);
   $effect(() => {
     void ctx.version;
-    void daysBetween(ctx, dates[0], dates[6]).then((found) => (days = found));
+    void daysBetween(ctx, dates[0], dates[6]).then((found) => (fetched = found));
   });
 
   const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const planned = $derived(Object.values(days).reduce((n, d) => n + d.items.length, 0));
+  const planned = $derived(Object.values(days).reduce((n, d) => n + d.items.filter((i) => !i.outside).length, 0));
   const closed = $derived(Object.values(days).filter((d) => d.closed).length);
   const range = $derived(`${Number(dates[0].slice(8))} – ${shortDate(dates[6]).replace(/^\w+ /, '')}`);
 
   // The next timed thing from now on, this week or later.
-  let next = $state<{ date: string; time: string; title: string } | null>(null);
+  let next = $state<{ date: string; time: string; title: string; from?: string } | null>(null);
   $effect(() => {
     void ctx.version;
     const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
-    void ctx.between(ctx.today, addDays(ctx.today, 13)).then((items) => {
-      const timed = items.filter((i) => i.time && !i.ritual && !i.nudge && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
-      next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title } : null;
+    void ctx.between(ctx.today, addDays(ctx.today, 13), { outside: true }).then((items) => {
+      const timed = items.filter((i) => i.time && !i.ritual && !i.nudge && shownOnHome(i, ctx.now) && !i.outside?.free && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
+      next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title, from: timed[0].outside?.name } : null;
     });
   });
 
-  const kinds = (d: DayInfo | undefined) => (d?.items ?? []).slice(0, 4).map((i) => (i.ritual ? 'ritual' : i.kind === 'task' ? 'task' : 'event'));
+  // Journal dots first, then an outlined dot per outside event in its calendar's colour (up to 5 in all).
+  const kinds = (d: DayInfo | undefined) => {
+    const items = d?.items ?? [];
+    const mine = items.filter((i) => !i.outside).slice(0, 4).map((i) => ({ k: i.ritual ? 'ritual' : i.kind === 'task' ? 'task' : 'event', c: undefined as string | undefined }));
+    const theirs = items.filter((i) => i.outside).slice(0, Math.max(1, 5 - mine.length)).map((i) => ({ k: 'outside', c: i.outside!.colour }));
+    return [...mine, ...theirs].slice(0, 5);
+  };
   const peek = () => ctx.peek('calendar');
   let focusDay = $state(Math.max(0, (new Date().getDay() + 6) % 7));
   function weekKeys(event: KeyboardEvent) {
@@ -71,8 +80,8 @@
       <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} tabindex={i === focusDay ? 0 : -1} onclick={(e) => openDay(date, e)} title="Open {shortDate(date)}">
         <span class="name" class:sun={i === 6}>{NAMES[i]}</span>
         <span class="date"><DateMark num={Number(date.slice(8))} today={date === ctx.today} closed={day?.closed} dim={date < ctx.today} size={30} /></span>
-        <span class="dots">{#each kinds(day) as k}<i class={k}></i>{/each}</span>
-        <span class="count">{n ? `${n} planned` : ''}</span>
+        <span class="dots">{#each kinds(day) as k}<i class={k.k} style:--c={k.c}></i>{/each}</span>
+        <span class="count">{n - (day?.items.filter((i) => i.outside).length ?? 0) ? `${n - (day?.items.filter((i) => i.outside).length ?? 0)} planned` : ''}</span>
       </button>
     {/each}
   </div>
@@ -80,7 +89,7 @@
   <div class="foot">
     {#if next}
       <span class="dot"></span><b>Next</b>
-      <span class="next">{next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} · {showTime(next.time)} {next.title}</span>
+      <span class="next">{next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} · {showTime(next.time)} {next.title}{#if next.from}<span class="from">&nbsp;· {next.from}</span>{/if}</span>
     {:else}
       <span class="next quiet">Nothing timed in the next two weeks</span>
     {/if}
@@ -119,6 +128,8 @@
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-sky); }
   .dots i.task { width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); background: none; border: 1.3px solid var(--ink-secondary); }
   .dots i.ritual { background: var(--ritual-purple); }
+  .dots i.outside { background: none; border: 1.5px solid color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
+  .from { color: var(--ink-secondary); }
   .count { font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .today .count { color: var(--accent-sky-deep); }
 

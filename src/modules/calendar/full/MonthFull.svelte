@@ -6,7 +6,7 @@
   import type { PageProps } from '../../../core/modules';
     import MonthTable from '../MonthTable.svelte';
   import SideDay from './SideDay.svelte';
-  import { daysBetween, lastOfMonth, monthCells, type DayInfo } from '../items';
+  import { daysBetween, lastOfMonth, monthCells, type DayInfo, mine, doneByDay } from '../items';
   import FullHead from './FullHead.svelte';
 
   let { ctx, date: shown }: PageProps = $props();
@@ -28,8 +28,10 @@
     void ctx.version;
     const cells = monthCells(month);
     void daysBetween(ctx, cells[0], cells[41]).then((found) => (days = found));
+    void doneByDay(ctx, month).then((found) => (done = found));
   });
-  const planned = $derived(Object.values(days).filter((d) => d.date.startsWith(month)).reduce((n, d) => n + d.items.length, 0));
+  let done = $state<Record<string, number>>({});
+  const planned = $derived(Object.values(days).filter((d) => d.date.startsWith(month)).reduce((n, d) => n + mine(d.items).length, 0));
   const closedSoFar = $derived(Object.values(days).filter((d) => d.date.startsWith(month) && d.closed).length);
   const daysSoFar = $derived(month === ctx.today.slice(0, 7) ? Number(ctx.today.slice(8)) - 1 : Number(lastOfMonth(month).slice(8)));
 
@@ -46,7 +48,7 @@
   nav={{ back: () => goMonth(-1), today: () => ctx.openFull('month', ctx.today, undefined, 'calendar'), next: () => goMonth(1), atToday: month === ctx.today.slice(0, 7) }} />
 
 <section class="table-card" data-hit>
-  <MonthTable {month} today={ctx.today} {days} picked={day} rowHeight={118} lines={3} onpick={pick} />
+  <MonthTable {month} today={ctx.today} {days} {done} picked={day} rowHeight={118} lines={3} onpick={pick} />
   <p class="legend">
     <span class="ev"></span>event <span class="task"></span>to do <span class="ok"><Icon name="check" size={11} weight="bold" /></span>day closed
   </p>

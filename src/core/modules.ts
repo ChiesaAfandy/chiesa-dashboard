@@ -50,8 +50,8 @@ export interface PageContext {
   /** Any journal page by place ("month:2026-11", "future", …; see core/places.ts), after `ensurePage`. */
   page(place: string): Doc | undefined;
   ensurePage(place: string): Promise<void>;
-  /** The date spine: everything every module has on these dates. */
-  between(from: string, to: string): Promise<DateItem[]>;
+  /** The date spine: everything every module has on these dates. Outside calendars' events only with `{ outside: true }` (the Calendar, the clock ring). */
+  between(from: string, to: string, options?: { outside?: boolean }): Promise<DateItem[]>;
   /** Lines written per day (calendar dots). */
   loggedDays(from: string, to: string): Promise<Record<string, number>>;
   /** Opens a page of the Journal as the Full page (the Book). */
@@ -342,6 +342,14 @@ export interface DateItem {
   ritual?: boolean;
   /** A reminder's nudge (vitamins at 13.00): a moment, not an hour; for the clock and its chip only, never on the Calendar (decided 30 Nov, report 30 Nov 23.57). */
   nudge?: boolean;
+  /**
+   * From an outside calendar (R12, 1.7.0): read-only, never a journal line. Drawn outlined in
+   * its calendar's colour with its mark. `home`: shown on Home right now (Settings → Calendar →
+   * Show on Home). `between` leaves these out unless asked ({ outside: true }), so the Journal stays pure.
+   */
+  outside?: { id: string; name: string; colour: string; mark: string; home: boolean; free?: boolean };
+  /** Where (an outside event's LOCATION). */
+  place?: string;
 }
 export type DateSource = (from: string, to: string) => Promise<DateItem[]>;
 

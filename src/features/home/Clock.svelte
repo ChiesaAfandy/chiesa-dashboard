@@ -40,13 +40,14 @@
   const INNER_BAND = 0.925;
   const inward = (p: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: 120 + (p.x1 - 120) * INNER_BAND, y1: 120 + (p.y1 - 120) * INNER_BAND, x2: 120 + (p.x2 - 120) * INNER_BAND, y2: 120 + (p.y2 - 120) * INNER_BAND });
   const blocks = $derived.by(() => {
-    const timed = vault.items.filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual && !i.nudge);
+    // Outside calendars (1.7.0): only those shown on Home now, drawn thin in their colour (R12 D10–D13).
+    const timed = vault.items.filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual && !i.nudge && (!i.outside || i.outside.home));
     const at = lanes(timed);
     return timed.flatMap((i, n) => {
       const from = minutesOf(i.time!);
       const to = i.end ? minutesOf(i.end) : from + 60;
       const inner = (at[n]?.lane ?? 0) > 0;
-      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), inner, past: to <= minutes, title: `${showTime(i.time)} ${i.title}` }));
+      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), inner, outside: i.outside?.colour, past: to <= minutes, title: `${showTime(i.time)} ${i.title}${i.outside ? ` · ${i.outside.name}` : ''}` }));
     });
   });
   const nudges = $derived(vault.items.filter((i) => i.time && i.nudge).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
@@ -122,7 +123,7 @@
 
       <polygon class="track" points="120,12 228,120 120,228 12,120" />
       {#each gone as p}<line {...p} stroke={skyAt(p.at)} class="gone" />{/each}
-      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:inner={b.inner} class:past={b.past} class:hot={hot === b.title} />{/each}
+      {#each blocks as b}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="block" class:inner={b.inner} class:outside={!!b.outside} style:--c={b.outside} class:past={b.past} class:hot={hot === b.title} />{/each}
       {#if hotMoment}<circle class="halo" class:ritual-halo={hotMoment.ritual} cx={hotMoment.x} cy={hotMoment.y} r="11" />{/if}
       {#each nudges as n}<circle class="nudge" cx={n.x} cy={n.y} r="3.5" />{/each}
       {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
@@ -167,6 +168,8 @@
   .block { stroke: var(--ink-primary); stroke-width: 8; stroke-linecap: round; }
   .block.past { stroke: var(--line-strong); }
   .block.inner { stroke-width: 5; }
+  .block.outside { stroke: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); stroke-width: 4; opacity: 0.75; }
+  .block.outside.past { stroke: var(--line-strong); }
   .block.inner.hot { stroke-width: 7; }
   .nudge { fill: var(--bg-surface); stroke: var(--accent-sky); stroke-width: 2; }
   .hit { fill: transparent; stroke: transparent; stroke-width: 18; pointer-events: all; }

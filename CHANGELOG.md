@@ -2,6 +2,17 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.7.0 · 9 Dec 2026 (outside calendars)
+- **Your Outlook and Google calendars in the Calendar, read-only.** Settings → Calendar → **+ Add a calendar**: a name, the calendar's iCal link and a colour. **+ Indonesian public holidays** adds the holidays in one click. The dashboard only reads them and never changes them. The link is kept in Windows Credential Manager, not in your journal folder.
+- **Never mixed into the journal.** Outside events are drawn outlined in their calendar's colour with its letter (W, H); journal things stay filled. They show on Month, Week and Agenda, on This week, faint on the clock ring and on the pill ("2.30 PM Design review · in 10 min · Work"), but never in Day, Timeline, Close the day or your files, and "n planned" counts only the journal.
+- **Calm Month:** a work meeting is a small "W" beside the date (W 2 for two), not a line; a holiday says its name.
+- **Show on Home: Always · Work hours · Never** per calendar. Work hours are Mon–Fri 08.00–17.00 (change them in Settings): after work, work meetings leave Home; the Calendar still shows them.
+- **A chip per calendar** in the Calendar's head hides it there, and shows it again.
+- **Up to date by itself:** every 30 minutes, when you open the Calendar, when the PC wakes, or with Refresh. Offline, it keeps the last copy and Settings says why ("Couldn't reach it (offline?) · showing the copy from 2.08 PM"). No pop-ups.
+- Something over midnight or over several days shows on each day it covers. Only https links are taken (the link is a secret), and only what the Calendar shows is kept: descriptions, people and meeting links aren't stored.
+- **Right-click an outside event → Write in today's log** makes your own journal line from it, with Undo. Nothing is copied by itself.
+- **What you did:** past days on the Month show a quiet "12 done". Close the week adds your Focus time and the week's meetings to "the week in one look".
+
 ## 1.6.1 · 9 Dec 2026 (things at the same time)
 - **Two things at the same time no longer hide each other.** In the Calendar's Week → Show hours they sit side by side (up to three, then "+n"), each as tall as it lasts; side by side they show just the title, the place says the time.
 - **The pill says "+1"** when something else happens at the same time ("1.30 PM Fitting with Rina +1 · in 20 min"). It doesn't cycle. A click opens the Timeline, which lists both.

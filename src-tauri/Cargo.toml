@@ -1,6 +1,6 @@
 [package]
 name = "chiesa-dashboard"
-version = "1.6.1"
+version = "1.7.0"
 description = "Chiesa Dashboard"
 authors = ["Chiesa"]
 license = ""
@@ -33,3 +33,12 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 xcap = "0.9"
 base64 = "0.22"
 tauri-plugin-prevent-default = "4"
+# Outside calendars (R12): a plain GET of the iCal link, and the link kept in Credential Manager.
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2"] }
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(not(windows))'.dependencies]
+# Elsewhere (the cloud checks) a stand-in store: links aren't kept between runs.
+keyring = "3"

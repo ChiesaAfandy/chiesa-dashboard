@@ -4,7 +4,7 @@
   import type { PageProps } from '../../../core/modules';
   import { addDays } from '../../../core/rules/time';
   import WeekHours from '../WeekHours.svelte';
-  import { daysBetween, mondayOf, weekTitle, type DayInfo } from '../items';
+  import { daysBetween, mondayOf, weekTitle, type DayInfo, mine } from '../items';
   import FullHead from './FullHead.svelte';
   import SideDay from './SideDay.svelte';
 
@@ -20,7 +20,7 @@
     void ctx.version;
     void daysBetween(ctx, dates[0], dates[6]).then((found) => (days = found));
   });
-  const planned = $derived(Object.values(days).reduce((n, d) => n + d.items.length, 0));
+  const planned = $derived(Object.values(days).reduce((n, d) => n + mine(d.items).length, 0));
   const closed = $derived(Object.values(days).filter((d) => d.closed).length);
   const weekNo = $derived.by(() => {
     const d = new Date(`${monday}T12:00:00`);
