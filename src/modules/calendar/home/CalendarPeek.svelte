@@ -110,7 +110,7 @@
     {#each monthCells(month) as date (date)}
       {#if date.slice(0, 7) === month}
         <button class="cell" class:picked={date === picked} onclick={() => choose(date, () => ctx.open('calendar', 'month', date))} title={shortDate(date)}>
-          <DateMark num={Number(date.slice(8))} today={date === today} closed={days[date]?.closed} shade={date === today ? 0 : shade(days[date]?.items.length ?? 0)} size={28} />
+          <DateMark num={Number(date.slice(8))} today={date === today} closed={days[date]?.closed} tight shade={date === today ? 0 : shade(days[date]?.items.length ?? 0)} size={28} />
         </button>
       {:else}<span></span>{/if}
     {/each}

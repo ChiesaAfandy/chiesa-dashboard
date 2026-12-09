@@ -4,6 +4,18 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 9 Dec · 1.7.1 (Chiesa 09.58: "lets start doing this" — the six gaps from 09.41, plus reports 09.44, 09.45, 09.47, 09.50)
+- **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
+- Reports 09.45 / 09.47 (the rule: a control you press again and again never moves): `full/FullHead.svelte` and `CalendarFrame.svelte` anchor calendars · ‹ Today › · tabs to the right, the title flexes (fixed widths were tried first; week titles like "28 September – 4 October 2026" don't fit any); a view without arrows keeps an invisible placeholder.
+- Report 09.44: `DateMark` `tight` (the ✓ on the corner) in the small months (`MonthGlance`, the sheet's month).
+- Report 09.50 (the rule: every dropdown is the app's own list): `kit/Select.svelte` (listbox, ✓ on the chosen, ↑ ↓ Home End Enter, Esc closes only it, closes on scroll; rendered at the top of the stage because a panel's transform shifted "fixed" — seen in the screenshot), used for all four Settings dropdowns; no native `<select>` left.
+- Gap 1: `tools/deliver.cjs` notices new libraries (package.json dependencies, Cargo.toml besides its version), refuses unless the BUILD-LOG entry says `npm install`, and marks the package; `land.cjs` prints "⚠ New libraries… run `npm install`".
+- Gap 3: the `outsideCalendars` offer; commands "Outside calendars…" (`features/tools/settingsJump.svelte.ts` opens Settings at Calendar) and "Refresh outside calendars"; four Help lines (the iCal-link steps moved there from the Add form; the Work hours row says what it is).
+- Gap 4: `ui/arrowGroup.ts` (one Tab stop, arrows inside) on the colours, the work days and the chips.
+- Gap 5: `readIcs(…, dayStart)` splits and dates timed events by the journal's day; the Calendar sorts by the day's order (after midnight last); the pill counts from the day's start.
+- Checked: `npm run check:all` → 239 tests passed, 63 layout combinations ✓, `cargo check` finished; `npm run flows` → All flows pass (calendar 21/21: the Select, Esc, one Tab stop, → moves, Ctrl+K finds both commands); `npm run visual` light and dark: every Calendar head (4 full pages, 3 sheets, stacked to compare), Activity's small month, Settings → Calendar with the list open, Home. (Gap 2: 1.7.0 shipped without check:all; the calendar-nudge test's stand-in lacked the day clock, found by it and fixed.)
+- Test on Windows: step months in the sheet and the full page without moving the mouse; Activity's small month; Settings → Calendar → Show on Home with mouse and keyboard; Ctrl+K "outside".
+
 ## 9 Dec · 1.7.0 (Chiesa 01.55: "Im oke picking you whole recomendation… make sure the design is ux ui friendly"; R12 D3–D15, D20–D22)
 - Rust `src-tauri/src/calendars.rs` (+ `reqwest` 0.13 rustls, `keyring` 3 windows-native): list/save, set/has/forget link (Credential Manager), cached, fetch (GET only, 25 s, 15 MB, must be a VCALENDAR; plain-words errors; the last copy kept). Unit tests for links and ids.
 - `modules/calendar/outside/`: `ics.ts` (ical.js: RRULE, EXDATE, RECURRENCE-ID, cancelled, free, all-day spans, UTC, file VTIMEZONEs), `zones.ts` (Windows → IANA, Intl offsets), `feeds.svelte.ts` (list, copies, refresh rhythm, Show on Home + work hours, marks, date source, memo), `native.ts` + `sample.ts` (browser stand-in: Work, Holidays), `next.ts` (pill), `write.ts` (right-click → the Journal's capture route), `OutsideSettings.svelte`, `CalendarChips.svelte`.

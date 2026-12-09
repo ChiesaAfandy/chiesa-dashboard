@@ -66,6 +66,17 @@ describe('outside calendars: reading .ics', () => {
     ]);
   });
 
+  it('with the journal day starting at 04.00, after midnight belongs to the evening before (item 5)', () => {
+    const days = readIcs(google, '2026-11-21', '2026-11-22', 240).filter((e) => e.title === 'Late call');
+    expect(days.map((e) => [e.date, e.time, e.end])).toEqual([['2026-11-21', '23.30', '00.30']]);
+    const ics = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:n', 'SUMMARY:Night flight', 'DTSTART:20261121T190000Z', 'DTEND:20261121T200000Z', 'END:VEVENT',
+      'BEGIN:VEVENT', 'UID:e', 'SUMMARY:Dinner', 'DTSTART:20261121T130000Z', 'DTEND:20261121T140000Z', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    expect(readIcs(ics, '2026-11-21', '2026-11-21', 240).map((e) => [e.date, e.time, e.title])).toEqual([
+      ['2026-11-21', '20.00', 'Dinner'],
+      ['2026-11-21', '02.00', 'Night flight'], // 02.00 on the 22nd, still the 21st's evening, after dinner
+    ]);
+  });
+
   it('a broken file is nothing, not a crash', () => {
     expect(readIcs('not a calendar', '2026-11-01', '2026-11-30')).toEqual([]);
   });

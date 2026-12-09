@@ -74,12 +74,32 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   await p.locator('.rail button').filter({ hasText: 'Calendar' }).first().click(); await p.waitForTimeout(300);
   const card = await p.locator('[data-group="Calendar"], .card').filter({ hasText: 'Outside calendars' }).first().innerText();
   check('Settings → Calendar lists Work and Holidays with Updated …', /Work/.test(card) && /Holidays/.test(card) && /Updated/.test(card), card.replace(/\s+/g, ' ').slice(0, 160));
+  // 1.7.1: the app's own list (report 09.50), Esc closes only the list, one Tab stop per group (item 4)
+  await p.locator('.feed .select').first().click(); await p.waitForTimeout(200);
+  check('Show on Home opens the app\'s own list (three choices)', (await p.locator('.list[role="listbox"] [role="option"]').count()) === 3);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  check('Esc closes the list, Settings stays open', (await p.locator('.list[role="listbox"]').count()) === 0 && (await p.locator('.settings').count()) === 1);
+  await p.locator('.feed .select').first().click(); await p.waitForTimeout(200);
+  await p.locator('.list [role="option"]').filter({ hasText: 'Never' }).click(); await p.waitForTimeout(300);
+  check('Picking "Never" sets it', /Never/.test(await p.locator('.feed .select').first().innerText()) && (await p.locator('.settings').count()) === 1);
+  const stops = await p.locator('.feed').first().locator('.colours button[tabindex="0"]').count();
+  check('The colours are one Tab stop (arrows inside)', stops === 1, `${stops}`);
+  await p.locator('.feed').first().locator('.colours button[tabindex="0"]').focus();
+  await p.keyboard.press('ArrowRight');
+  const moved = await p.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  check('→ moves to the next colour', moved === 'Indigo', String(moved));
   await p.getByText('+ Add a calendar').click(); await p.waitForTimeout(200);
   await p.locator('.add input').first().fill('Family');
   await p.locator('.add input[type="password"]').fill('not a link');
   await p.locator('.add .btn.main').click(); await p.waitForTimeout(300);
   check('A wrong link says what to do, in plain words', /should start with https:\/\/ or webcal:\/\//.test(await p.locator('.add .error').innerText().catch(() => '')));
 
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(300);
+  await p.keyboard.type('outside'); await p.waitForTimeout(300);
+  const found = await p.locator('body').innerText();
+  check('Ctrl+K finds "Refresh outside calendars" and "Outside calendars…" (item 3)', /Refresh outside calendars/.test(found) && /Outside calendars…/.test(found));
   check('No errors on the page', errors.length === 0, errors.join(' | '));
   await b.close();
   const passed = results.filter((r) => r.ok).length;

@@ -52,8 +52,9 @@
         <button class="btn small" disabled={nav.atToday} onclick={nav.today}>Today</button>
         <button class="btn small" onclick={nav.next} aria-label="After"><Icon name="caret-right" size={13} weight="bold" /></button>
       </span>
+    {:else}
+      <span class="navs ghost" aria-hidden="true"><span class="btn small"><Icon name="caret-left" size={13} weight="bold" /></span><span class="btn small">Today</span><span class="btn small"><Icon name="caret-right" size={13} weight="bold" /></span></span>
     {/if}
-    <span class="grow"></span>
     <Tabs label="Calendar views" items={VIEWS} value={view} onselect={(id) => ctx.open('calendar', id, date)} />
   </header>
   <div class="body">{@render children()}</div>
@@ -79,9 +80,12 @@
   .top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--journal-divider); }
   header { flex: none; display: flex; align-items: center; gap: 4px; height: 56px; }
   .chips { margin-left: auto; margin-right: 12px; }
-  .navs { display: flex; gap: 4px; margin-left: 14px; }
+  .navs { flex: none; display: flex; gap: 4px; margin: 0 12px 0 14px; }
   .icon { width: 14px; height: 14px; margin: 0 8px 0 4px; transform: rotate(45deg); border: 1.5px solid var(--ink-primary); border-radius: 2px; }
-  h2 { margin: 0; font: 500 21px/1 var(--font-title); white-space: nowrap; }
+  /* ‹ Today › and the tabs are anchored to the right and the title takes the rest (report 9 Dec 09.47):
+     stepping months or weeks never moves the arrows under the mouse; a view without them keeps their room. */
+  h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; font: 500 21px/1 var(--font-title); white-space: nowrap; }
+  .ghost { visibility: hidden; }
   .grow { flex: 1; }
   .body { flex: 1; min-height: 0; position: relative; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }

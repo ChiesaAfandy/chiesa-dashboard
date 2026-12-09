@@ -3,13 +3,14 @@
   // calendar here, another shows it again; remembered. Home follows Show on Home instead.
   import { change, markOf, outside, refreshOnOpen } from './feeds.svelte';
   import { onMount } from 'svelte';
+  import { arrowGroup } from '../../../ui/arrowGroup';
 
   let { large = false }: { large?: boolean } = $props();
   onMount(refreshOnOpen); // opening the Calendar fetches copies older than 5 minutes (D5)
 </script>
 
 {#if outside.feeds.length}
-  <span class="chips" class:large role="group" aria-label="Outside calendars">
+  <span class="chips" class:large use:arrowGroup role="group" aria-label="Outside calendars">
     {#each outside.feeds as feed (feed.id)}
       <button class="chip" class:off={feed.hidden} style:--c={feed.colour} aria-pressed={!feed.hidden}
         title="{feed.hidden ? 'Show' : 'Hide'} {feed.name} on the Calendar" onclick={() => void change(feed.id, { hidden: !feed.hidden }).catch(() => {})}>

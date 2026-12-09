@@ -8,15 +8,18 @@ import { clashing } from '../../../core/rules/overlap';
 import { RANK } from '../../../core/rules/ranks';
 import { sheetOpen } from '../../../core/rules/sheets';
 import { minutesOf } from '../../../core/rules/time';
-import { todayOutside } from './feeds.svelte';
+import { dayStartMinutes, todayOutside } from './feeds.svelte';
 
 export function outsideNext(ctx: PageContext): NextUp | null {
   if (!ctx.today) return null;
-  const now = ctx.now.getHours() * 60 + ctx.now.getMinutes();
+  // Minutes into the journal's day (after midnight comes last; it runs to the day's start time).
+  const start = dayStartMinutes();
+  const inDay = (m: number) => (m - start + 1440) % 1440;
+  const now = inDay(ctx.now.getHours() * 60 + ctx.now.getMinutes());
   const today = todayOutside(ctx.today, ctx.now).filter((e) => e.time && !e.free);
-  const next = today.filter((e) => minutesOf(e.time!) >= now).sort((a, b) => minutesOf(a.time!) - minutesOf(b.time!))[0];
+  const next = today.filter((e) => inDay(minutesOf(e.time!)) >= now).sort((a, b) => inDay(minutesOf(a.time!)) - inDay(minutesOf(b.time!)))[0];
   if (!next) return null;
-  const wait = minutesOf(next.time!) - now;
+  const wait = inDay(minutesOf(next.time!)) - now;
   const when = wait === 0 ? 'now' : wait < 60 ? `in ${wait} min` : `in ${Math.floor(wait / 60)} h${wait % 60 ? ` ${wait % 60} min` : ''}`;
   return {
     rank: wait <= 60 ? RANK.eventSoon : wait <= 180 ? RANK.eventToday : RANK.eventLater,

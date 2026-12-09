@@ -5,6 +5,7 @@
 //   Journal offers   tasks, noteUnder, editNote
 //   Focus asks for   tasks (to pick from), noteUnder ("◷ 25 min focus" under the task)
 //   Journal offers   closedDays: the Calendar marks them with a ✓
+//   Calendar offers  outsideCalendars: the command list's "Refresh outside calendars"
 //
 // Dated items (the date spine) and search results also travel between
 // modules; they have their own slots in ModuleApi (`dates`, `search`).
@@ -22,6 +23,8 @@ export interface Offers {
   closedDays(from: string, to: string): Promise<string[]>;
   /** The Focus card under the Today card (Focus's widget): open, close, is it open. */
   focusCard: { show(): void; toggle(): void; readonly open: boolean };
+  /** The Calendar's outside calendars (1.7.1): how many there are, and fetch them all now. */
+  outsideCalendars: { readonly count: number; refresh(): Promise<void> };
 }
 
 export type OfferName = keyof Offers;

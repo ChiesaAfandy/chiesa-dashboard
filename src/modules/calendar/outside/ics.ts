@@ -42,8 +42,13 @@ function instant(t: Time, tzid?: string | null): Date {
 
 const text = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 
-/** Every event between `from` and `to` (days, inclusive), sorted by day and time. */
-export function readIcs(source: string, from: string, to: string): OutsideEvent[] {
+/**
+ * Every event between `from` and `to` (days, inclusive), sorted by day and time. `dayStart` is
+ * when your journal's day begins (minutes, Settings → Days; 04.00 by default): a timed event
+ * belongs to the journal day it happens in, so 01.00 on Thursday night is Wednesday's, like a line
+ * you'd log then (1.7.1, item 5). All-day events keep their calendar dates.
+ */
+export function readIcs(source: string, from: string, to: string, dayStart = 0): OutsideEvent[] {
   let root: ICAL.Component;
   try {
     root = new ICAL.Component(ICAL.parse(source));
@@ -59,8 +64,18 @@ export function readIcs(source: string, from: string, to: string): OutsideEvent[
     }
   }
 
-  const start = new Date(`${from}T00:00:00`);
-  const stop = new Date(`${to}T23:59:59`);
+  const shift = dayStart * 60_000;
+  const DAY = 24 * 60 * 60_000;
+  /** When a journal day begins (that date at dayStart). */
+  const opens = (date: string) => new Date(new Date(`${date}T00:00:00`).getTime() + shift);
+  /** The journal day an instant belongs to. */
+  const dayFor = (at: Date) => dayOf(new Date(at.getTime() - shift));
+  const start = opens(from);
+  const stop = new Date(opens(to).getTime() + DAY - 1);
+  /** The last minute of a journal day ("03.59" with a 04.00 start, "23.59" with midnight). */
+  const lastMinute = timeOf(new Date(new Date('2000-01-01T00:00:00').getTime() + shift - 60_000));
+  const allDayStart = new Date(`${from}T00:00:00`);
+  const allDayStop = new Date(`${to}T23:59:59`);
   const out: OutsideEvent[] = [];
 
   const emit = (uid: string, item: ICAL.Event, s: Time, e: Time | null) => {
@@ -74,8 +89,8 @@ export function readIcs(source: string, from: string, to: string): OutsideEvent[
       // All day: on every day it covers (DTEND is the day after the last one).
       const first = instant(s);
       const last = e ? new Date(instant(e).getTime() - 1) : first;
-      for (let d = new Date(first); d <= last && d <= stop; d.setDate(d.getDate() + 1)) {
-        if (d >= start) out.push({ uid, date: dayOf(d), title, place, free });
+      for (let d = new Date(first); d <= last && d <= allDayStop; d.setDate(d.getDate() + 1)) {
+        if (d >= allDayStart) out.push({ uid, date: dayOf(d), title, place, free });
       }
       return;
     }
@@ -83,19 +98,19 @@ export function readIcs(source: string, from: string, to: string): OutsideEvent[
     const endTz = (comp.getFirstProperty('dtend')?.getParameter('tzid') as string | undefined) ?? tzid;
     const until = e ? instant(e, endTz) : null;
     if (!until || until <= at) {
-      if (at >= start && at <= stop) out.push({ uid, date: dayOf(at), time: timeOf(at), title, place, free });
+      if (at >= start && at <= stop) out.push({ uid, date: dayFor(at), time: timeOf(at), title, place, free });
       return;
     }
     if (until <= start || at > stop) return;
-    // A timed event over midnight or over several days (review 9 Dec): one piece per day it
-    // covers, so 23.00–01.00 is 23.00–23.59 and then 00.00–01.00 the next day.
-    for (let day = new Date(at.getFullYear(), at.getMonth(), at.getDate()); day < until && day <= stop; day.setDate(day.getDate() + 1)) {
-      const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-      const from = at > day ? at : day;
-      const to = until < next ? until : null; // null: runs past this day
-      if (to && to <= from) continue;
+    // A timed event over several journal days (review 9 Dec; item 5: split where your day starts,
+    // not at midnight): one piece per day it covers. With a 04.00 start, 23.30–00.30 stays whole.
+    for (let day = opens(dayFor(at)); day < until && day <= stop; day = new Date(day.getTime() + DAY)) {
+      const next = new Date(day.getTime() + DAY);
+      const begin = at > day ? at : day;
+      const end = until < next ? until : null; // null: runs past this day
+      if (end && end <= begin) continue;
       if (next <= start) continue;
-      out.push({ uid, date: dayOf(day), time: timeOf(from), end: to ? timeOf(to) : '23.59', title, place, free });
+      out.push({ uid, date: dayOf(day), time: timeOf(begin), end: end ? timeOf(end) : lastMinute, title, place, free });
     }
   };
 
@@ -143,5 +158,6 @@ export function readIcs(source: string, from: string, to: string): OutsideEvent[
     }
   }
 
-  return out.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
+  const inDay = (t?: string) => (t ? (Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) - dayStart + 1440) % 1440 : -1);
+  return out.sort((a, b) => a.date.localeCompare(b.date) || inDay(a.time) - inDay(b.time));
 }

@@ -31,7 +31,7 @@
   {#each monthCells(month) as date (date)}
     {#if date.slice(0, 7) === month}
       <button class="cell" class:later={date > today} onclick={() => onpick(date)} disabled={date > today}>
-        <DateMark num={Number(date.slice(8))} {size} picked={date === picked} closed={closed.includes(date)} shade={date > today ? 0 : shade(counts[date])} dim={date > today} />
+        <DateMark num={Number(date.slice(8))} {size} picked={date === picked} closed={closed.includes(date)} tight shade={date > today ? 0 : shade(counts[date])} dim={date > today} />
       </button>
     {:else}<span></span>{/if}
   {/each}

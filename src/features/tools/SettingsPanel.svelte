@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Select from '../../kit/Select.svelte';
+  import { settingsJump } from './settingsJump.svelte';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { toggleMonitor } from '../../state/placement.svelte';
   import { ui } from '../../state/ui.svelte';
@@ -135,6 +137,13 @@
     bodyEl.scrollTo({ top: card.offsetTop - bodyEl.offsetTop - 4, behavior: device.reduceMotion ? 'auto' : 'smooth' });
     current = name;
   }
+  // Asked to open at a section (the command list): go there once the cards are drawn.
+  $effect(() => {
+    if (!settingsJump.to || !bodyEl) return;
+    const to = settingsJump.to;
+    settingsJump.to = '';
+    requestAnimationFrame(() => jump(to));
+  });
   function spy() {
     if (!bodyEl) return;
     const top = bodyEl.getBoundingClientRect().top + 40;
@@ -187,9 +196,8 @@
     </div>
     <div class="row">
       <span class="name">Two clicks behind: Compact<small>Overlay mode: two clicks on the app behind show only the small clock, then everything comes back</small></span>
-      <select class="value" value={device.fadeBehind} onchange={(e) => prefs.setDevice({ fadeBehind: Number(e.currentTarget.value) })} aria-label="Two clicks behind: Compact">
-        <option value={0}>Off</option><option value={3}>back after 3 s</option><option value={5}>back after 5 s</option><option value={10}>back after 10 s</option><option value={30}>back after 30 s</option><option value={-1}>until I go back to Full</option>
-      </select>
+      <Select label="Two clicks behind: Compact" value={device.fadeBehind} onchange={(v) => prefs.setDevice({ fadeBehind: v })}
+        options={[{ value: 0, label: 'Off' }, { value: 3, label: 'back after 3 s' }, { value: 5, label: 'back after 5 s' }, { value: 10, label: 'back after 10 s' }, { value: 30, label: 'back after 30 s' }, { value: -1, label: 'until I go back to Full' }]} />
     </div>
     {#if ui.monitors > 1}
       <div class="row">
@@ -262,16 +270,14 @@
       <p class="group">Notifications</p>
     <div class="row">
       <span class="name">Event reminders<small>For lines with a time; a line's own "remind" wins</small></span>
-      <select class="value" value={shared.reminders.before} onchange={(e) => void prefs.update((s) => void (s.reminders.before = Number(e.currentTarget.value)))} aria-label="Event reminders">
-        {#each BEFORE as m}<option value={m}>{m ? `${m} min before` : 'Off'}</option>{/each}
-      </select>
+      <Select label="Event reminders" value={shared.reminders.before} onchange={(v) => void prefs.update((s) => void (s.reminders.before = v))}
+        options={BEFORE.map((m) => ({ value: m, label: m ? `${m} min before` : 'Off' }))} />
     </div>
 
     <div class="row">
       <span class="name">Little reminders<small>Only at natural breaks: Focus breaks, right after you finish something, and when nothing is waiting</small></span>
-      <select class="value" value={shared.reminders.nudgeEvery} onchange={(e) => void prefs.update((s) => void (s.reminders.nudgeEvery = Number(e.currentTarget.value)))} aria-label="How often little reminders roll out">
-        {#each EVERY as m}<option value={m}>{m ? `after you finish something, at most every ${m < 60 ? `${m} min` : `${m / 60} h`}` : 'only when nothing is waiting'}</option>{/each}
-      </select>
+      <Select label="How often little reminders roll out" value={shared.reminders.nudgeEvery} onchange={(v) => void prefs.update((s) => void (s.reminders.nudgeEvery = v))}
+        options={EVERY.map((m) => ({ value: m, label: m ? `after you finish something, at most every ${m < 60 ? `${m} min` : `${m / 60} h`}` : 'only when nothing is waiting' }))} />
     </div>
     <div class="row">
       <span class="name">Reminder lines<small>{shared.reminders.nudges.length ? shared.reminders.nudges.slice(0, 3).join(' · ') + (shared.reminders.nudges.length > 3 ? ' …' : '') : 'none: the chip just says what is next'}</small></span>
@@ -415,7 +421,6 @@
   .body :global(.value:not(.btn):hover:not(:disabled)) { text-decoration: underline; }
   .body :global(.value.plain) { cursor: default; }
   .body :global(.value.bad) { color: var(--signal-red); }
-  .body :global(select.value) { appearance: none; text-decoration: none; }
   .body :global(.time) { width: 64px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 13px var(--font-text); color: var(--accent-sky-deep); text-align: right; }
   .body :global(.time:hover), .body :global(.time:focus) { border-color: var(--line-default); background: var(--bg-surface); }
   .pills { display: flex; align-items: center; gap: 8px; }

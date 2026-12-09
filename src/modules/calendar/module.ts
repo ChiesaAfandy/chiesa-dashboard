@@ -21,7 +21,8 @@ import CalendarPeek from './home/CalendarPeek.svelte';
 import WeekWidget from './home/WeekWidget.svelte';
 import { calendarNext } from './next.svelte';
 import MonthView from './MonthView.svelte';
-import { load, outsideItems, refreshDue } from './outside/feeds.svelte';
+import { load, outside, outsideItems, refreshDue, setDayStart } from './outside/feeds.svelte';
+import { minutesOf } from '../../core/rules/time';
 import { outsideNext } from './outside/next';
 import OutsideSettings from './outside/OutsideSettings.svelte';
 import { setWriter } from './outside/write';
@@ -43,10 +44,12 @@ export default defineModule({
     // Outside calendars (R12, 1.7.0): read-only events on the date spine, the pill, Settings.
     void load();
     setWriter(api.ctx);
+    setDayStart(() => minutesOf(api.ctx.clock.dayStartsAt));
     api.dates.provide((from, to) => outsideItems(from, to));
     api.home.next(outsideNext);
     api.settings.section(OutsideSettings);
     api.background(() => void refreshDue()); // not awaited: a slow link never holds up the Journal's jobs
+    api.offer('outsideCalendars', { get count() { return outside.feeds.length; }, refresh: () => refreshDue(0) });
     api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });
     // The peek pages in the same order as the tabs; the widget opens Agenda (3 of 4).
     api.peek.add({ id: 'glance', name: 'Month', panel: 'month', component: CalendarPeek, height: 500 });

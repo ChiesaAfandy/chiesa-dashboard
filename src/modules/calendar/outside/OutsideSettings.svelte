@@ -6,6 +6,8 @@
   // or one click for Indonesian public holidays. Work hours decide "Show on Home:
   // work hours".
   import type { SlotProps } from '../../../core/modules';
+  import Select from '../../../kit/Select.svelte';
+  import { arrowGroup } from '../../../ui/arrowGroup';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import { HOLIDAYS_LINK, PALETTE, add, change, markOf, outside, refresh, remove, setWork, type HomeRule } from './feeds.svelte';
 
@@ -88,12 +90,11 @@
     </div>
     <div class="line2">
       <small class="state" class:bad={s.bad}>{s.text}</small>
-      <label class="home"><span>Show on Home</span>
-        <select class="value" value={feed.home} onchange={(e) => void change(feed.id, { home: e.currentTarget.value as HomeRule }).catch(fail)}>
-          {#each RULES as [rule, word] (rule)}<option value={rule}>{word}</option>{/each}
-        </select>
-      </label>
-      <span class="colours" role="radiogroup" aria-label="Colour of {feed.name}">
+      <span class="home"><span>Show on Home</span>
+        <Select label="Show {feed.name} on Home" value={feed.home} onchange={(v) => void change(feed.id, { home: v }).catch(fail)}
+          options={RULES.map(([rule, word]) => ({ value: rule, label: word }))} />
+      </span>
+      <span class="colours" use:arrowGroup role="radiogroup" aria-label="Colour of {feed.name}">
         {#each PALETTE as p (p.hex)}
           <button class="swatch" class:on={feed.colour === p.hex} style:--c={p.hex} role="radio" aria-checked={feed.colour === p.hex} title={p.name} aria-label={p.name} onclick={() => void change(feed.id, { colour: p.hex }).catch(fail)}></button>
         {/each}
@@ -108,7 +109,7 @@
   <div class="add">
     <label><span>Name</span><input class="field" bind:value={name} placeholder="Work" maxlength="30" /></label>
     <label class="wide"><span>iCal link</span><input class="field" type="password" bind:value={link} placeholder="https://… .ics" autocomplete="off" spellcheck="false" /></label>
-    <span class="colours" role="radiogroup" aria-label="Colour">
+    <span class="colours" use:arrowGroup role="radiogroup" aria-label="Colour">
       {#each PALETTE as p (p.hex)}
         <button class="swatch" class:on={colour === p.hex} style:--c={p.hex} role="radio" aria-checked={colour === p.hex} title={p.name} aria-label={p.name} onclick={() => (colour = p.hex)}></button>
       {/each}
@@ -118,11 +119,10 @@
       <button class="btn small main" disabled={saving} onclick={save}>{saving ? 'Adding…' : 'Add'}</button>
     </span>
     {#if error}<p class="error">{error}</p>{/if}
-    <p class="where"><b>Outlook:</b> Outlook on the web → Settings → Calendar → Shared calendars → Publish a calendar → ICS. <b>Google:</b> Settings → your calendar → Integrate calendar → Secret address in iCal format. The link is kept in Windows Credential Manager.</p>
   </div>
 {:else}
   <div class="row">
-    <span class="name">Add a calendar<small>Read-only: the dashboard never changes it</small></span>
+    <span class="name">Add a calendar<small>Outlook, Google or any iCal link · read-only</small></span>
     <span class="keys">
       {#if !hasHolidays}<button class="btn small quiet" onclick={addHolidays}>+ Indonesian public holidays</button>{/if}
       <button class="btn small" onclick={open}>+ Add a calendar</button>
@@ -132,9 +132,9 @@
 {/if}
 
 <div class="row work">
-  <span class="name">Work hours<small>"Show on Home: Work hours" calendars show on Home only then</small></span>
+  <span class="name">Work hours<small>When work calendars show on Home</small></span>
   <span class="keys">
-    <span class="days" role="group" aria-label="Work days">
+    <span class="days" use:arrowGroup role="group" aria-label="Work days">
       {#each DAYS as d, i (d)}<button class="day" class:on={outside.work.days.includes(i + 1)} aria-pressed={outside.work.days.includes(i + 1)} onclick={() => toggleDay(i + 1)}>{d.slice(0, 2)}</button>{/each}
     </span>
     <input class="time" value={outside.work.from} maxlength="5" aria-label="Work starts" onchange={(e) => setTime('from', e.currentTarget)} />
@@ -169,7 +169,6 @@
   .go { display: inline-flex; gap: 8px; justify-content: flex-end; }
   .error { grid-column: 1 / -1; margin: 0 4px; font: 600 13px var(--font-text); color: var(--ink-primary); }
   .error::before { content: '!'; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; background: var(--surface-sunken); font: 800 12px/1 var(--font-text); }
-  .where { grid-column: 1 / -1; margin: 0; font: 500 12px/1.5 var(--font-text); color: var(--ink-secondary); }
   .days { display: inline-flex; gap: 0; }
   .work .name { flex: 1; min-width: 0; }
   .day { min-width: 30px; padding: 0; height: 32px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-placeholder); }

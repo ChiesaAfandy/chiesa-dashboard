@@ -9,6 +9,7 @@ import { toggleHidden } from '../../state/fade.svelte';
 import { toggleMonitor } from '../../state/placement.svelte';
 import { setOverlayMode, ui, undoLast } from '../../state/ui.svelte';
 import { toggleCompact } from '../../state/view.svelte';
+import { settingsJump } from '../tools/settingsJump.svelte';
 
 export function commands(): Command[] {
   const ctx = pageCtx;
@@ -43,6 +44,13 @@ export function commands(): Command[] {
   ];
   if (focus) list.push({ id: 'focus', name: focus.open ? 'Hide the Focus card' : 'Focus', icon: 'timer', group: 'On the dashboard', menu: 12, words: 'pomodoro timer start',
     run: () => { ctx.close(); focus.toggle(); } });
+  const calendars = ctx.ask('outsideCalendars');
+  if (calendars) {
+    list.push({ id: 'calendars-settings', name: 'Outside calendars…', icon: 'calendar-dots', group: 'On the dashboard', words: 'outlook google ical ics holidays work add link settings',
+      run: () => { settingsJump.to = 'Calendar'; ctx.open('tools', 'settings'); } });
+    if (calendars.count) list.push({ id: 'calendars-refresh', name: 'Refresh outside calendars', icon: 'arrows-clockwise', group: 'On the dashboard', words: 'outlook google ical sync fetch update reload',
+      run: () => void calendars.refresh() });
+  }
   if (ctx.has('journal', 'day')) list.push({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', group: 'On the dashboard', words: 'evening ritual review',
     run: () => ctx.ritual('closeDay', { date: ctx.today }) });
 

@@ -170,15 +170,21 @@ export async function setWork(patch: Partial<WorkHours>): Promise<void> {
   await save();
 }
 
+/** When the journal's day starts, in minutes (set by the module from the day clock; item 5). */
+let dayStart = () => 0;
+export const setDayStart = (get: () => number) => void (dayStart = get);
+export const dayStartMinutes = () => dayStart();
+
 // Reading a calendar is the costly part: keep the last few answers.
 const memo = new Map<string, OutsideEvent[]>();
 function eventsOf(feed: Feed, from: string, to: string): OutsideEvent[] {
   const copy = outside.copies[feed.id];
   if (!copy?.text) return [];
-  const key = `${feed.id}:${copy.at}:${from}:${to}`;
+  const start = dayStart();
+  const key = `${feed.id}:${copy.at}:${from}:${to}:${start}`;
   let events = memo.get(key);
   if (!events) {
-    events = readIcs(copy.text, from, to);
+    events = readIcs(copy.text, from, to, start);
     memo.set(key, events);
     if (memo.size > 40) memo.delete(memo.keys().next().value!);
   }

@@ -46,6 +46,24 @@ if (version !== old) {
   if (!first.includes(version)) stop(`the newest BUILD-LOG entry ("${first.slice(3, 70)}") doesn't name ${version}.`);
 }
 
+// 2b. New libraries (9 Dec: 1.7.0 added ical.js and the build failed on the PC until `npm install`):
+// when package.json's dependencies or Cargo.toml (besides its version) changed since the last delivery,
+// the BUILD-LOG entry must say "npm install", and the package tells land to print it.
+const newLibraries = (() => {
+  try {
+    const b = sh('git rev-parse --verify -q refs/delivered');
+    const was = JSON.parse(sh(`git show ${b}:package.json`));
+    const deps = (p) => JSON.stringify([p.dependencies ?? {}, p.devDependencies ?? {}]);
+    const cargo = (t) => t.replace(/^version\s*=.*$/m, '');
+    return deps(was) !== deps(pkg) || cargo(sh(`git show ${b}:src-tauri/Cargo.toml`)) !== cargo(fs.readFileSync(path.join(app, 'src-tauri/Cargo.toml'), 'utf8'));
+  } catch { return false; }
+})();
+if (newLibraries) {
+  const log = fs.readFileSync(path.join(app, 'docs/BUILD-LOG.md'), 'utf8');
+  const entry = log.slice(log.indexOf('\n## ') + 1).split(/\n## /)[0];
+  if (!/npm install/.test(entry)) stop('new libraries since the last delivery: the newest BUILD-LOG entry must tell Chiesa to run `npm install` before building.');
+}
+
 // 3. Nothing stray: new files only in the app's own folders
 const allowed = /^(src|tests|tools|docs|public|vault-template|src-tauri\/(src|capabilities|icons))\/|^[^/]+\.(md|json|ts|js|cjs|html)$|^src-tauri\/[^/]+\.(json|toml|lock)$/;
 const untracked = sh('git ls-files --others --exclude-standard').split('\n').filter(Boolean);
@@ -116,7 +134,7 @@ const name = `${version !== old ? `v${version}` : 'tools'}-${stamp}`;
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'deliver-'));
 for (const f of appFiles) { fs.mkdirSync(path.dirname(path.join(work, 'app', f)), { recursive: true }); fs.copyFileSync(path.join(app, f), path.join(work, 'app', f)); }
 for (const f of docFiles) { fs.mkdirSync(path.dirname(path.join(work, f)), { recursive: true }); fs.copyFileSync(path.join(mirror, f), path.join(work, f)); }
-const manifest = { name, version, from: old, message, base, head: dry ? null : sh('git rev-parse HEAD'), sum: deliverySum(app), app: appFiles, deleted: appDeleted, docs: docFiles };
+const manifest = { name, version, from: old, message, base, head: dry ? null : sh('git rev-parse HEAD'), sum: deliverySum(app), app: appFiles, deleted: appDeleted, docs: docFiles, install: newLibraries };
 fs.writeFileSync(path.join(work, 'delivery.json'), JSON.stringify(manifest, null, 1));
 const outDir = fs.existsSync('/mnt/user-data/outputs') ? '/mnt/user-data/outputs' : os.tmpdir();
 const out = path.join(outDir, `${name}.tgz`);
@@ -124,6 +142,7 @@ execSync(`tar czf "${out}" -C "${work}" .`);
 
 console.log(`${dry ? '(dry run, nothing committed) ' : ''}✓ ${name}: ${appFiles.length} app file(s), ${appDeleted.length} removed, ${docFiles.length} doc(s) · checksum ${manifest.sum}`);
 console.log(`  package: ${out}`);
+if (newLibraries) console.log('  ⚠ new libraries: tell Chiesa to run `npm install` in app\\ before `npm run tauri build`');
 if (docFiles.some((f) => /00-compass|07-status/.test(f))) console.log(`  for the Claude project (only these two, compass §12): ${docFiles.filter((f) => /00-compass|07-status/.test(f)).join(', ')}`);
 if (!dry) {
   sh('git update-ref refs/delivered HEAD');

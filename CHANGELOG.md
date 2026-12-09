@@ -2,6 +2,14 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.7.1 · 9 Dec 2026 (things stay where your mouse is)
+- **The Calendar's arrows and tabs never move.** In the sheet and on the full page, ‹ Today › and Month · Week · Agenda · Activity sit at the right edge, in the same place on every page and every month; the title takes the rest. Stepping through months no longer needs a mouse move, and Agenda keeps their place empty. (Reports 09.45, 09.47)
+- **The small month in Activity is tidy:** a closed day's ✓ sits on its diamond's corner, not over the next day. (Report 09.44)
+- **Settings' choices open the app's own list** (Show on Home, event reminders, little reminders, two clicks behind): the chosen one ticked, arrows move, Enter picks, Esc closes only the list. (Report 09.50)
+- **Ctrl+K and right-click know outside calendars:** "Outside calendars…" opens Settings at them, "Refresh outside calendars" fetches them now. **?** Help explains them, including where to find your Outlook or Google link (that text left the Add form).
+- **Keyboard:** the calendar colours, the work days and the calendar chips are one Tab stop each, with arrows inside.
+- **After midnight belongs to the evening before,** like your journal: with your day starting at 04.00, a 23.30–00.30 call stays whole on its day, and a 02.00 flight shows at the end of the evening, not the next morning.
+
 ## 1.7.0 · 9 Dec 2026 (outside calendars)
 - **Your Outlook and Google calendars in the Calendar, read-only.** Settings → Calendar → **+ Add a calendar**: a name, the calendar's iCal link and a colour. **+ Indonesian public holidays** adds the holidays in one click. The dashboard only reads them and never changes them. The link is kept in Windows Credential Manager, not in your journal folder.
 - **Never mixed into the journal.** Outside events are drawn outlined in their calendar's colour with its letter (W, H); journal things stay filled. They show on Month, Week and Agenda, on This week, faint on the clock ring and on the pill ("2.30 PM Design review · in 10 min · Work"), but never in Day, Timeline, Close the day or your files, and "n planned" counts only the journal.

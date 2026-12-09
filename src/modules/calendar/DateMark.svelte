@@ -9,6 +9,7 @@
     today = false,
     picked = false,
     closed = false,
+    tight = false,
     dim = false,
     shade = 0,
   }: {
@@ -17,13 +18,15 @@
     today?: boolean;
     picked?: boolean;
     closed?: boolean;
+    /** In a grid of dates (the small months): the ✓ sits on the diamond's corner, never over the next day (report 9 Dec 09.44). */
+    tight?: boolean;
     dim?: boolean;
     /** Activity: 0 (none) … 4 (busy), the diamond gets deeper sky. */
     shade?: number;
   } = $props();
 </script>
 
-<span class="mark shade-{shade}" class:today class:picked class:dim style:--s="{size}px">
+<span class="mark shade-{shade}" class:today class:picked class:dim class:tight style:--s="{size}px">
   <span class="num">{num}</span>
   {#if closed}<span class="check" title="Day closed"><Icon name="check" size={12} weight="bold" /></span>{/if}
 </span>
@@ -65,4 +68,5 @@
     font: 900 12px/1 var(--font-text);
     color: var(--ink-on-fill);
   }
+  .tight .check { left: auto; right: -4px; top: -4px; transform: none; width: 15px; height: 15px; box-shadow: 0 0 0 2px var(--bg-surface); }
 </style>
