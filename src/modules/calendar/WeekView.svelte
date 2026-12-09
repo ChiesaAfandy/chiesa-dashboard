@@ -28,7 +28,7 @@
 <CalendarFrame {ctx} view="week" title={weekTitle(dates[0], dates[6])} {date} {nav}>
   <div class="wrap">
     <div class="body">
-      {#if hours}<WeekHours {ctx} {dates} {days} hour={33} onopen={open} />{:else}<WeekColumns {ctx} {dates} {days} onopen={open} />{/if}
+      {#if hours}<WeekHours {ctx} {dates} {days} hour={33} onopen={open} onlist={(d) => ctx.open('calendar', 'month', d)} />{:else}<WeekColumns {ctx} {dates} {days} onopen={open} />{/if}
     </div>
     <p class="foot">
       <button class="btn small quiet hours" onclick={() => (hours = !hours)}>{hours ? '‹ Back to the list' : 'Show hours ›'}</button>

@@ -18,19 +18,20 @@
   import { device, settings } from '../../state/settings.svelte';
   import { NUDGE_ABOVE, RANK } from '../../core/rules/ranks';
   import { overlaps } from '../../core/rules/overlap';
+  import { sameThing } from '../../core/rules/copies';
   import { sheetOpen } from '../../core/rules/sheets';
   import { ui } from '../../state/ui.svelte';
 
   // With no module suggesting anything (the Journal off), the chip still says
   // something, so putting a reminder away never leaves it empty.
   const ALL_CLEAR: NextUp = { rank: RANK.allClear, kind: 'quiet', text: 'All clear', side: 'nothing waiting', open: () => {} };
-  const offered = $derived(
-    loaded.modules
-      .flatMap((m) => m.nextSources)
-      .map((suggest) => suggest(pageCtx))
-      .filter((s) => s !== null)
-      .sort((a, b) => a.rank - b.rank),
-  );
+  const offered = $derived.by(() => {
+    const all = loaded.modules.flatMap((m) => m.nextSources).map((suggest) => suggest(pageCtx)).filter((s) => s !== null);
+    // The same event from two modules (written into the journal from a calendar) is one suggestion: the journal's (1.8.0).
+    return all
+      .filter((s) => !(s.kind === 'event' && s.module !== 'journal' && all.some((o) => o !== s && o.kind === 'event' && o.module === 'journal' && sameThing(o, s))))
+      .sort((a, b) => a.rank - b.rank);
+  });
   const best = $derived(offered[0] ?? ALL_CLEAR);
   // Things at the same time (R12 D16): no cycling. The first one and "+n"; another module's
   // event at that time counts too, and then a click opens the Calendar's day, which lists them all.

@@ -46,6 +46,10 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   check('Week hours: outside events are outlined blocks', outsideBlocks >= 5, `${outsideBlocks}`);
   const lanes = await p.locator('.hours .day.today .block.narrow').count();
   check('Week hours: things at the same time sit side by side', lanes >= 2, `${lanes} narrow blocks today`);
+  // The crowded hour grid: a block sharing its hour opens the day's list (Month on that day)
+  await p.locator('.hours .day.today .block.narrow').first().click(); await p.waitForTimeout(500);
+  check('1.8.0: a block sharing its hour opens that day\'s list', (await p.getByRole('tab', { name: 'Month', exact: true }).first().getAttribute('aria-selected')) === 'true');
+  await p.getByRole('tab', { name: 'Week', exact: true }).first().click(); await p.waitForTimeout(300);
 
   // Right-click an outside event → Write in today's log → a normal line in today's file.
   await p.getByRole('tab', { name: 'Month', exact: true }).first().click(); await p.waitForTimeout(400);
@@ -62,6 +66,8 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   await p.getByRole('tab', { name: 'Agenda', exact: true }).first().click(); await p.waitForTimeout(400);
   await p.getByRole('tab', { name: 'Month', exact: true }).first().click(); await p.waitForTimeout(400);
   check('Same title and time in the journal and a calendar: every page still draws, no errors', errors.length === 0, errors.join(' | '));
+  await p.waitForTimeout(400); const strip = await p.locator('.strip').first().innerText().catch((e) => 'ERR ' + e.message.slice(0, 80));
+  check('1.8.0: after writing it in, the day shows the standup once (the journal\'s line)', (strip.match(/Team standup/g) || []).length === 1, strip.replace(/\s+/g, ' ').slice(0, 160));
 
   // Saturday: Work (work hours only) leaves Home; Holidays (always) stays.
   await p.close();
@@ -84,6 +90,7 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   check('Picking "Never" sets it', /Never/.test(await p.locator('.feed .select').first().innerText()) && (await p.locator('.settings').count()) === 1);
   const stops = await p.locator('.feed').first().locator('.colours button[tabindex="0"]').count();
   check('The colours are one Tab stop (arrows inside)', stops === 1, `${stops}`);
+  check('1.8.0: Remind me (outside events) is there, Off by default', /Remind me/.test(await p.locator('.settings').innerText()) && (await p.getByRole('button', { name: /Remind me before outside events: Off/ }).count()) === 1);
   await p.locator('.feed').first().locator('.colours button[tabindex="0"]').focus();
   await p.keyboard.press('ArrowRight');
   const moved = await p.evaluate(() => document.activeElement?.getAttribute('aria-label'));
@@ -98,6 +105,11 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.keyboard.press('Control+k'); await p.waitForTimeout(300);
   await p.keyboard.type('outside'); await p.waitForTimeout(300);
+  const found0 = await p.locator('body').innerText();
+  await p.keyboard.press('Control+a'); await p.keyboard.type('design review'); await p.waitForTimeout(700);
+  const found1 = await p.locator('body').innerText();
+  check('1.8.0: Ctrl+K finds an outside event under "Outside · Work"', /Outside · Work/i.test(found1) && /Design review with FXMedia/.test(found1));
+  await p.keyboard.press('Control+a'); await p.keyboard.type('outside'); await p.waitForTimeout(300);
   const found = await p.locator('body').innerText();
   check('Ctrl+K finds "Refresh outside calendars" and "Outside calendars…" (item 3)', /Refresh outside calendars/.test(found) && /Outside calendars…/.test(found));
   check('No errors on the page', errors.length === 0, errors.join(' | '));

@@ -26,6 +26,7 @@ import { minutesOf } from '../../core/rules/time';
 import { outsideNext } from './outside/next';
 import OutsideSettings from './outside/OutsideSettings.svelte';
 import { setWriter } from './outside/write';
+import { outsideSearch } from './outside/search';
 import WeekView from './WeekView.svelte';
 
 export default defineModule({
@@ -48,6 +49,7 @@ export default defineModule({
     api.dates.provide((from, to) => outsideItems(from, to));
     api.home.next(outsideNext);
     api.settings.section(OutsideSettings);
+    api.search.provide(outsideSearch(api.ctx));
     api.background(() => void refreshDue()); // not awaited: a slow link never holds up the Journal's jobs
     api.offer('outsideCalendars', { get count() { return outside.feeds.length; }, refresh: () => refreshDue(0) });
     api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });

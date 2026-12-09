@@ -6,6 +6,7 @@ import { actionDay, type ActionKind } from '../../core/activity';
 import type { DateItem, PageContext } from '../../core/modules';
 import { addDays, dateOf, isoDate, minutesOf } from '../../core/rules/time';
 import { hiddenOnPages } from './outside/feeds.svelte';
+import { withoutCopies } from '../../core/rules/copies';
 
 export type CalendarItem = DateItem;
 
@@ -23,7 +24,7 @@ const byTime = (start: number) => (a: CalendarItem, b: CalendarItem) => {
 
 /** With outside calendars' events (R12 D11), except a calendar hidden with its chip (D14). */
 export async function itemsBetween(ctx: PageContext, from: string, to: string): Promise<CalendarItem[]> {
-  return (await ctx.between(from, to, { outside: true })).filter((i) => !hiddenOnPages(i)).sort(byTime(minutesOf(ctx.clock.dayStartsAt)));
+  return withoutCopies(await ctx.between(from, to, { outside: true })).filter((i) => !hiddenOnPages(i)).sort(byTime(minutesOf(ctx.clock.dayStartsAt)));
 }
 
 /** Every day from `from` to `to`, with its items and whether it was closed (asked from the Journal, if it is on). */

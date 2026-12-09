@@ -2,6 +2,12 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.8.0 · 9 Dec 2026 (the reference point, finished off)
+- **Once, not twice.** After you write an outside event into your log, the Calendar, This week, the clock ring and the pill show only your line, not your line and the meeting side by side.
+- **Ctrl+K finds outside events** by title, place or calendar name ("design" → "Design review with FXMedia", under "Outside · Work", "Fri 20 · 2.30 PM"), coming ones first. Enter opens the Calendar's Month on that day.
+- **A crowded hour opens the day's list.** In the Week's hour grid, a block that shares its hour with others (the narrow ones) opens the Month with that day picked, where every title reads in full.
+- **Remind me before outside events** (Settings → Calendar): Off · 5 · 10 · 15 min before. Off by default; only while that calendar shows on Home, so Work hours keeps meetings quiet in the evening.
+
 ## 1.7.1 · 9 Dec 2026 (things stay where your mouse is)
 - **The Calendar's arrows and tabs never move.** In the sheet and on the full page, ‹ Today › and Month · Week · Agenda · Activity sit at the right edge, in the same place on every page and every month; the title takes the rest. Stepping through months no longer needs a mouse move, and Agenda keeps their place empty. (Reports 09.45, 09.47)
 - **The small month in Activity is tidy:** a closed day's ✓ sits on its diamond's corner, not over the next day. (Report 09.44)

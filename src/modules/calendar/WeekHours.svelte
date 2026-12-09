@@ -10,7 +10,9 @@
   import { offerWrite } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';
 
-  let { ctx, dates, days, hour = 34, onopen }: { ctx: PageContext; dates: string[]; days: Record<string, DayInfo>; hour?: number; onopen: (date: string) => void } = $props();
+  // `onlist`: a block sharing its hour opens that day's whole list instead (1.8.0, item 9: three side by
+  // side are only a few letters wide). The full page already shows the picked day's list beside it.
+  let { ctx, dates, days, hour = 34, onopen, onlist }: { ctx: PageContext; dates: string[]; days: Record<string, DayInfo>; hour?: number; onopen: (date: string) => void; onlist?: (date: string) => void } = $props();
 
   const START = 8;
   const END = 24;
@@ -63,7 +65,7 @@
       {#each { length: (END - START) / 2 - 1 } as _, n}<i class="rule" style:top="{(n + 1) * 2 * hour}px"></i>{/each}
       {#each placed(days[date]?.items ?? []) as p, i (`${p.item.outside?.id ?? p.item.module}:${p.item.title}:${p.item.time}:${i}`)}
         <button class="block" class:ritual={p.item.ritual} class:outside={!!p.item.outside} class:free={p.item.outside?.free} class:narrow={p.of > 1} style:top="{top(p.item.time!)}px" style:height="{p.height}px"
-          style:--lane={p.lane} style:--of={p.of} style:--c={p.item.outside?.colour ?? colour(p.item)} onclick={() => onopen(date)} oncontextmenu={() => offerWrite(p.item)} title="{showTime(p.item.time)} {p.item.title}{p.item.outside ? ` · ${p.item.outside.name}` : ''}">
+          style:--lane={p.lane} style:--of={p.of} style:--c={p.item.outside?.colour ?? colour(p.item)} onclick={() => (p.of > 1 && onlist ? onlist(date) : onopen(date))} oncontextmenu={() => offerWrite(p.item)} title="{showTime(p.item.time)} {p.item.title}{p.item.outside ? ` · ${p.item.outside.name}` : ''}{p.of > 1 && onlist ? ' · opens the day’s list' : ''}">
           {#if p.of === 1}<b>{showTime(p.item.time)}</b>{/if}<span>{#if p.hidden}<em class="more">+{p.hidden}</em>{/if}{p.item.title}</span>
         </button>
       {/each}

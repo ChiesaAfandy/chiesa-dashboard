@@ -24,6 +24,10 @@ export interface SearchHit {
   note?: string;
   /** From the archive: shown faint, opens the page it came from. */
   archived?: boolean;
+  /** Opens it another way than its place (an outside calendar's event opens the Calendar's day, 1.8.0). */
+  open?: () => void;
+  /** Its place in its source's own order (outside events: coming ones nearest first), kept inside its group. */
+  rank?: number;
 }
 
 export interface SearchQuery {
@@ -53,7 +57,7 @@ export function matches(query: SearchQuery, text: string, tag?: string): boolean
 export async function searchAll(sources: SearchSource[], query: SearchQuery, limit = 60): Promise<SearchHit[]> {
   if (!query.words.length) return [];
   const all = (await Promise.all(sources.map((source) => source(query).catch(() => [])))).flat();
-  all.sort((a, b) => a.order - b.order || (b.when ?? '').localeCompare(a.when ?? ''));
+  all.sort((a, b) => a.order - b.order || (a.rank !== undefined && b.rank !== undefined ? a.rank - b.rank : (b.when ?? '').localeCompare(a.when ?? '')));
   return all.slice(0, limit);
 }
 

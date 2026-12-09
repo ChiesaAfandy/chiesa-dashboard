@@ -14,6 +14,7 @@
   import DateMark from '../DateMark.svelte';
   import { daysBetween, mondayOf, type DayInfo } from '../items';
   import { shownOnHome } from '../outside/feeds.svelte';
+  import { withoutCopies } from '../../../core/rules/copies';
 
   let { ctx }: SlotProps = $props();
 
@@ -37,8 +38,8 @@
   $effect(() => {
     void ctx.version;
     const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
-    void ctx.between(ctx.today, addDays(ctx.today, 13), { outside: true }).then((items) => {
-      const timed = items.filter((i) => i.time && !i.ritual && !i.nudge && shownOnHome(i, ctx.now) && !i.outside?.free && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
+    void ctx.between(ctx.today, addDays(ctx.today, 13), { outside: true }).then((all) => {
+      const timed = withoutCopies(all).filter((i) => i.time && !i.ritual && !i.nudge && shownOnHome(i, ctx.now) && !i.outside?.free && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
       next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title, from: timed[0].outside?.name } : null;
     });
   });

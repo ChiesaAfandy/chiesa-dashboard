@@ -9,7 +9,7 @@
   import Select from '../../../kit/Select.svelte';
   import { arrowGroup } from '../../../ui/arrowGroup';
   import { showTime } from '../../../core/rules/showtime.svelte';
-  import { HOLIDAYS_LINK, PALETTE, add, change, markOf, outside, refresh, remove, setWork, type HomeRule } from './feeds.svelte';
+  import { HOLIDAYS_LINK, PALETTE, add, change, markOf, outside, refresh, remove, setRemind, setWork, type HomeRule } from './feeds.svelte';
 
   let { ctx }: SlotProps = $props();
 
@@ -130,6 +130,12 @@
   </div>
   {#if error}<p class="error">{error}</p>{/if}
 {/if}
+
+<div class="row">
+  <span class="name">Remind me<small>A notification before an outside event, while its calendar shows on Home</small></span>
+  <Select label="Remind me before outside events" value={outside.remind} onchange={(v) => void setRemind(v).catch(fail)}
+    options={[{ value: 0, label: 'Off' }, { value: 5, label: '5 min before' }, { value: 10, label: '10 min before' }, { value: 15, label: '15 min before' }]} />
+</div>
 
 <div class="row work">
   <span class="name">Work hours<small>When work calendars show on Home</small></span>

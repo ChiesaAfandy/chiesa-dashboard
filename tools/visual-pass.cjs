@@ -61,6 +61,7 @@ const SCENES = {
   'settings-calendar-select': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click(), (p) => p.locator('.rail button').filter({ hasText: 'Calendar' }).first().click(), (p) => p.locator('.feed .select').last().scrollIntoViewIfNeeded(), (p) => p.waitForTimeout(500), (p) => p.locator('.feed .select').last().click()] },
   'add-line': { steps: [(p) => p.locator('.add button').first().click(), type('Call the venue tmr 15.00 #work')] },
   'search': { steps: [key('Control+k'), type('w')] },
+  'search-outside': { steps: [key('Control+k'), type('design')] },
   'palette': { steps: [key('Control+k'), type('mon')] },
   'type-to-capture': { steps: [(p) => p.mouse.click(960, 700), type('Call the venue tmr 15.00')] },
   'settings': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click()] },

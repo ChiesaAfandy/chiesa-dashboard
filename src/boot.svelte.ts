@@ -1,3 +1,4 @@
+import { withoutCopies } from './core/rules/copies';
 import { isTauri } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
 import { entryCommands } from './core/commands/entry';
@@ -287,6 +288,11 @@ export const pageCtx: PageContext = {
     return searchAll(loaded.modules.flatMap((m) => m.searchSources), queryOf(text, vault.today, options.archived));
   },
   openHit(hit, full = false) {
+    if (hit.open) {
+      ui.tool = null;
+      hit.open();
+      return;
+    }
     const kind = hit.place.startsWith('month:') ? 'month' : /^\d{4}-\d{2}-\d{2}$/.test(hit.place) ? 'day' : hit.place;
     const date = kind === 'day' ? hit.place : kind === 'month' ? `${hit.place.slice(6)}-01` : undefined;
     // The light way first (flow review S2): a day, Future or Someday opens in the Journal's
@@ -549,8 +555,9 @@ async function runBackground(): Promise<void> {
       report(error); // an extra: say so, keep the app running
     }
   }
-  // Outside calendars' events too (the clock ring draws those shown on Home); reminders skip them.
-  if (vault.today) vault.items = await pageCtx.between(vault.today, vault.today, { outside: true }).catch(() => []);
+  // Outside calendars' events too (the clock ring draws those shown on Home); reminders skip them unless
+  // Settings → Calendar → Remind me is on (1.8.0); a journal copy of one shows once (core/rules/copies).
+  if (vault.today) vault.items = withoutCopies(await pageCtx.between(vault.today, vault.today, { outside: true }).catch(() => []));
 }
 
 /** After a command: reload the journal files it touched that are on screen. */

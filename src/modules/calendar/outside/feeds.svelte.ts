@@ -53,6 +53,8 @@ const ON_OPEN = 5 * 60_000;
 export const outside = $state({
   feeds: [] as Feed[],
   work: { days: [1, 2, 3, 4, 5], from: '08.00', to: '17.00' } as WorkHours,
+  /** Minutes before an outside event to remind (1.8.0, item 10); 0 = off, the default. Only while its calendar shows on Home. */
+  remind: 0,
   copies: {} as Record<string, Copy>,
   busy: {} as Record<string, boolean>,
   /** When each calendar was last tried, worked or not: a failing link waits its turn too (review 9 Dec). */
@@ -86,6 +88,7 @@ export function load(): Promise<void> {
       const list = Array.isArray(raw) ? raw : raw.calendars ?? [];
       outside.feeds = list.map((f: Partial<Feed>) => ({ id: String(f.id), name: f.name ?? 'Calendar', colour: f.colour ?? PALETTE[0].hex, home: f.home ?? 'always', hidden: !!f.hidden, preset: f.preset }));
       if (!Array.isArray(raw) && raw.work) outside.work = { ...outside.work, ...raw.work };
+      if (!Array.isArray(raw) && typeof raw.remind === 'number') outside.remind = raw.remind;
     } catch {
       outside.feeds = [];
     }
@@ -102,7 +105,7 @@ export function load(): Promise<void> {
   return loading;
 }
 
-const save = () => native.save(JSON.stringify({ calendars: outside.feeds, work: outside.work }));
+const save = () => native.save(JSON.stringify({ calendars: outside.feeds, work: outside.work, remind: outside.remind }));
 
 export async function refresh(id: string): Promise<void> {
   if (outside.busy[id]) return;
@@ -164,6 +167,12 @@ export async function change(id: string, patch: Partial<Omit<Feed, 'id'>>): Prom
   await save();
 }
 
+export async function setRemind(minutes: number): Promise<void> {
+  outside.remind = minutes;
+  outside.version++;
+  await save();
+}
+
 export async function setWork(patch: Partial<WorkHours>): Promise<void> {
   outside.work = { ...outside.work, ...patch };
   outside.version++;
@@ -206,6 +215,8 @@ export async function outsideItems(from: string, to: string, now = new Date()): 
       kind: 'event' as const,
       module: 'calendar',
       place: e.place,
+      // A reminder only when asked, for a calendar shown on Home now, and never for free time.
+      remind: outside.remind && home && !e.free && e.time ? outside.remind : undefined,
       outside: { ...tag, free: e.free },
     }));
   });

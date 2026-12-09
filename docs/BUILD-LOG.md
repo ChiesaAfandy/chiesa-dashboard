@@ -4,6 +4,12 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 9 Dec · 1.8.0 (Chiesa 10.30: "lets do your suggestion too" — items 7–10 of the 1.7.0 look-back)
+- **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
+- **Built:** `core/rules/copies.ts` (`withoutCopies`, `sameThing`) used by `boot.svelte.ts` (today's items), `modules/calendar/items.ts`, `home/WeekWidget.svelte`, `features/home/NextChip.svelte`; `outside/search.ts` + `core/search.ts` (`SearchHit.open`, `rank`; `openHit` calls `open`); `WeekHours.svelte` `onlist` from `WeekView.svelte`; `outside/feeds.svelte.ts` `remind` + `setRemind`, `OutsideSettings.svelte` the Remind me row, `state/reminders.svelte.ts` lets outside items with `remind` through. Tests `tests/outside-more.test.ts`; flow checks in `tools/flows/calendar.cjs`; visual scene `search-outside`.
+- **Checked:** `npm run check` → Tests 242 passed (242); `npm run flows` → calendar 25/25, interactions 10/10, journal 32/32, older 28/28; screenshots settings-calendar, search-outside, calendar-week-hours.
+- **Test on Windows:** `08` → Outside calendars, steps 8–9.
+
 ## 9 Dec · 1.7.1 (Chiesa 09.58: "lets start doing this" — the six gaps from 09.41, plus reports 09.44, 09.45, 09.47, 09.50)
 - **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
 - Reports 09.45 / 09.47 (the rule: a control you press again and again never moves): `full/FullHead.svelte` and `CalendarFrame.svelte` anchor calendars · ‹ Today › · tabs to the right, the title flexes (fixed widths were tried first; week titles like "28 September – 4 October 2026" don't fit any); a view without arrows keeps an invisible placeholder.
