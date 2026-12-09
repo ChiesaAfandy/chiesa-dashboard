@@ -8,10 +8,11 @@ import { DEFAULT_CLOCK } from '../src/core/rules/time';
 import { queryOf } from '../src/core/search';
 
 const ICS = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:s', 'SUMMARY:Team standup', 'LOCATION:Meet', 'DTSTART:20261120T020000Z', 'DTEND:20261120T023000Z', 'RRULE:FREQ=DAILY;COUNT=5', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+const saved: string[] = vi.hoisted(() => []);
 vi.mock('../src/modules/calendar/outside/native', () => ({
   native: {
     list: async () => JSON.stringify({ calendars: [{ id: 'work-1', name: 'Work', colour: '#1F8A96', home: 'always', hidden: false }], remind: 10 }),
-    save: async () => {},
+    save: async (json: string) => { saved.push(json); },
     setLink: async () => {},
     forget: async () => {},
     cached: async () => ({ at: 1, text: ICS }),
@@ -47,5 +48,20 @@ describe('1.8.0', () => {
     hits[0].open!();
     expect(open).toHaveBeenCalledWith('calendar', 'month', '2026-11-22');
     expect(await outsideSearch({ open } as never)(queryOf('meet', '2026-11-22'))).toHaveLength(5); // the place counts too
+  });
+});
+
+describe('1.9.0 D: the Journal chip', () => {
+  it('hides the journal on the pages, never outside events, and is saved with the calendars', async () => {
+    const { hiddenOnPages, setJournalHidden, load } = await import('../src/modules/calendar/outside/feeds.svelte');
+    await load();
+    const mine = { date: '2026-11-20', time: '09.00', title: 'Fitting', kind: 'event' as const, module: 'journal' };
+    expect(hiddenOnPages(mine)).toBe(false);
+    await setJournalHidden(true);
+    expect(hiddenOnPages(mine)).toBe(true);
+    expect(hiddenOnPages(outsideItem('Team standup', '09.00') as never)).toBe(false);
+    expect(JSON.parse(saved.at(-1)!).journalHidden).toBe(true);
+    await setJournalHidden(false);
+    expect(hiddenOnPages(mine)).toBe(false);
   });
 });

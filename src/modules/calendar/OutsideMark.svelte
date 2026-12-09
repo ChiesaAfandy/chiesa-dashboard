@@ -11,6 +11,6 @@
 {/if}
 
 <style>
-  .mark { flex: none; display: inline-grid; place-items: center; min-width: var(--s); height: var(--s); padding: 0 3px; border: 1.5px solid color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); border-radius: var(--radius-chip); background: var(--bg-surface); font: 800 12px/1 var(--font-text); font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
+  .mark { flex: none; display: inline-grid; place-items: center; min-width: var(--s); height: var(--s); padding: 0 3px; border: 1.5px solid color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); border-radius: var(--radius-chip); background: var(--bg-surface); font: 800 var(--type-label)/1 var(--font-text); font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
   .mark.free { border-style: dashed; }
 </style>

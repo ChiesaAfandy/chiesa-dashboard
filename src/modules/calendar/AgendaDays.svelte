@@ -10,7 +10,7 @@
   import { brackets } from '../../core/rules/overlap';
   import { mondayOf, type DayInfo } from './items';
 
-  let { ctx, days, byWeek = false, size = 14, onopen }: { ctx: PageContext; days: DayInfo[]; byWeek?: boolean; size?: number; onopen: (date: string) => void } = $props();
+  let { ctx, days, byWeek = false, size = 16, onopen }: { ctx: PageContext; days: DayInfo[]; byWeek?: boolean; size?: number; onopen: (date: string) => void } = $props();
 
   const gap = (date: string) => Math.round((new Date(`${date}T12:00:00`).getTime() - new Date(`${ctx.today}T12:00:00`).getTime()) / 86_400_000);
   const when = (date: string) => {
@@ -62,7 +62,7 @@
 <style>
   .flow { columns: 2; column-gap: 24px; }
   .day { break-inside: avoid; margin-bottom: 12px; }
-  .band { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin-bottom: 4px; padding: 0 12px 0 4px; border: none; border-radius: 8px; background: var(--surface-muted); cursor: pointer; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .band { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin-bottom: 4px; padding: 0 12px 0 4px; border: none; border-radius: 8px; background: var(--surface-muted); cursor: pointer; font: 500 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
   .band.today { background: var(--accent-sky-soft); }
   .band b { font: 800 14px var(--font-text); color: var(--ink-primary); }
   .band.today b { color: var(--accent-sky-deep); }
@@ -72,6 +72,6 @@
   .week + .week { border-left: 1px solid var(--line-soft); padding-left: 24px; }
   .title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
   .title b { font: 500 20px var(--font-title); }
-  .title span { font: 500 13px var(--font-text); color: var(--ink-secondary); }
+  .title span { font: 500 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .none { margin: 6px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
 </style>

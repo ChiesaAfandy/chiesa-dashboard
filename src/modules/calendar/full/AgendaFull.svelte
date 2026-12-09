@@ -1,7 +1,7 @@
 <script lang="ts">
   // Calendar · Full page · Agenda (Figma 126): the next weeks in three columns
   // (This week · Next week · In 2 weeks), lines at full size; the picked day
-  // and the widget on the right.
+  // on the right (1.9.0 E: no second This week card).
   import type { PageProps } from '../../../core/modules';
   import { addDays } from '../../../core/rules/time';
   import AgendaDays from '../AgendaDays.svelte';
@@ -28,7 +28,7 @@
   sub="The next weeks · {busy.reduce((n, d) => n + mine(d.items).length, 0)} planned · days with nothing are skipped" />
 
 <section class="card" data-hit>
-  <AgendaDays {ctx} days={busy} byWeek size={15} onopen={pick} />
+  <AgendaDays {ctx} days={busy} byWeek size={16} onopen={pick} />
 </section>
 
 <SideDay {ctx} {day} />

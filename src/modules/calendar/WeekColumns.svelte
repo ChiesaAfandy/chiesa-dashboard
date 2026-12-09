@@ -52,12 +52,12 @@
   .col:first-child { border-left: none; }
   .col.weekend { background: var(--day-weekend); }
   .col.today { background: var(--accent-sky-soft); }
-  .band { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 8px 0 12px; border: none; border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .band { flex: none; display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 8px 0 12px; border: none; border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .weekend .band { background: var(--day-weekend-head); }
   .today .band { background: var(--accent-sky); color: var(--ink-on-fill); }
   .band .sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
   /* Today's date: a white diamond on the sky band. */
-  .todaymark { display: grid; place-items: center; width: 32px; height: 32px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--bg-surface); font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
+  .todaymark { display: grid; place-items: center; width: 32px; height: 32px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--bg-surface); font: 800 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
   .cards { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; scrollbar-width: none; }
   .card { position: relative; display: grid; gap: 1px; padding: 6px 8px 6px 11px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg-surface); cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .card::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--c); }
@@ -69,10 +69,10 @@
   .card.outside .t { color: var(--ink-secondary); }
   .card.free { border-style: dashed; }
   .om { display: inline-block; margin-right: 5px; font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
-  .t { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
+  .t { font: 800 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
   .t.todo { color: var(--ink-placeholder); }
   .ritual .t, .ritual .n { color: var(--ritual-deep); }
-  .n { font: 600 13px/1.3 var(--font-text); color: var(--ink-primary); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .free { margin: 2px 6px; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
-  .now { margin: 0; padding-top: 4px; border-top: 2px solid var(--accent-sky); font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
+  .n { font: 600 var(--type-label)/1.3 var(--font-text); color: var(--ink-primary); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .free { margin: 2px 6px; font: 600 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
+  .now { margin: 0; padding-top: 4px; border-top: 2px solid var(--accent-sky); font: 800 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
 </style>

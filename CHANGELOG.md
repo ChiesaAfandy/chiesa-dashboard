@@ -2,6 +2,16 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.9.0 · 9 Dec 2026 (the Calendar, one system)
+- **Readable from where you sit.** The Calendar's text is sized by its job: the lines you read (the day, Agenda, lists) at 16 px, the overview (Month cells, hour blocks) at 14 px, labels at 13 px. Nothing in the Calendar is smaller than 13 px any more (it was mostly 12).
+- **The overview points, the day reads.** Month cells show titles without times, and the picked day beside or under the table has everything, times included. On the full page the day runs the whole height with "Next" at its foot; the second This week card is gone.
+- **A crowded hour is one block:** "3 things" and their titles, instead of three slivers. In the sheet a click opens the day's list; on the full page it picks the day.
+- **The picked day's column is wide** in the hour grid (today until you pick another); the other days show their titles without the time.
+- **A month is only as tall as its weeks:** no empty row of the next month, so the cells get a line more. In the expanded sheet each cell shows one title with "+n", and the whole day reads under the table.
+- **The Week list shows a day's things one per line**, up to three, then "+n more"; the small sheet grows with its content as far as the dock.
+- **A Journal chip** beside your calendars hides your journal's lines on the Calendar's pages (Home keeps them), e.g. to see only Work. Also in Ctrl+K.
+- The now line runs under the blocks; the This week card shows its counts as numbers.
+
 ## 1.8.1 · 9 Dec 2026 (the Calendar, readable)
 - **A closed day's ✓ has its own room.** It no longer lies on the next word ("✓Mon", "✓Thursday") in the Week list, the hour grid's head, Activity's day headings or anywhere else. (Report 14.35)
 - **Each date sits beside its own weekday** in the hour grid's head ("Mon 16 ✓", not "16 ✓ Tue").

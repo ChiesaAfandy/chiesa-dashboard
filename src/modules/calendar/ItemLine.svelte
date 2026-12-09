@@ -10,19 +10,20 @@
   import OutsideMark from './OutsideMark.svelte';
   import { offerWrite } from './outside/write';
 
-  let { item, onopen, size = 15, clash }: { item: CalendarItem; onopen: () => void; size?: number; clash?: Bracket } = $props();
+  // size 16 = the read density (1.9.0), 15 = sheet, smaller = compact.
+  let { item, onopen, size = 16, clash }: { item: CalendarItem; onopen: () => void; size?: number; clash?: Bracket } = $props();
 </script>
 
 <div class="line {clash ?? ''}" title={clash ? 'At the same time as the line next to it' : undefined} data-outside={item.outside ? item.outside.id : undefined}
   role="presentation" oncontextmenu={() => offerWrite(item)}>
   {#if item.outside}
     <ListRow time={item.time} todo={!item.time} text={item.title} meta={item.place} outline={item.outside.colour} muted={item.outside.free}
-      density={size >= 15 ? 'sheet' : 'compact'} onclick={onopen} title="{item.title} · {item.outside.name}{item.place ? ` · ${item.place}` : ''}">
-      {#snippet lead()}<OutsideMark {item} size={size >= 15 ? 20 : 18} />{/snippet}
+      density={size >= 16 ? 'read' : size >= 15 ? 'sheet' : 'compact'} onclick={onopen} title="{item.title} · {item.outside.name}{item.place ? ` · ${item.place}` : ''}">
+      {#snippet lead()}<OutsideMark {item} size={size >= 15 ? 22 : 18} />{/snippet}
     </ListRow>
   {:else}
     <ListRow mark={item.ritual ? 'done' : item.kind === 'event' ? 'event' : 'task'} time={item.time} todo={!item.time} text={item.title}
-      tag={item.ritual ? undefined : item.tag} tone={item.ritual ? 'ritual' : undefined} density={size >= 15 ? 'sheet' : 'compact'} onclick={onopen} />
+      tag={item.ritual ? undefined : item.tag} tone={item.ritual ? 'ritual' : undefined} density={size >= 16 ? 'read' : size >= 15 ? 'sheet' : 'compact'} onclick={onopen} />
   {/if}
 </div>
 

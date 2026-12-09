@@ -12,9 +12,8 @@
   import type { SlotProps } from '../../../core/modules';
   import { addDays, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
-  import { daysBetween, mondayOf, type DayInfo } from '../items';
+  import { daysBetween, mondayOf, nextTimed, type DayInfo, type Next } from '../items';
   import { shownOnHome } from '../outside/feeds.svelte';
-  import { withoutCopies } from '../../../core/rules/copies';
 
   let { ctx }: SlotProps = $props();
 
@@ -25,23 +24,21 @@
   const days = $derived(Object.fromEntries(Object.entries(fetched).map(([k, d]) => [k, { ...d, items: d.items.filter((i) => shownOnHome(i, ctx.now)) }])) as Record<string, DayInfo>);
   $effect(() => {
     void ctx.version;
-    void daysBetween(ctx, dates[0], dates[6]).then((found) => (fetched = found));
+    void daysBetween(ctx, dates[0], dates[6], true).then((found) => (fetched = found));
   });
 
   const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const own = (n: number, day?: DayInfo) => n - (day?.items.filter((i) => i.outside).length ?? 0);
   const planned = $derived(Object.values(days).reduce((n, d) => n + d.items.filter((i) => !i.outside).length, 0));
   const closed = $derived(Object.values(days).filter((d) => d.closed).length);
   const range = $derived(`${Number(dates[0].slice(8))} – ${shortDate(dates[6]).replace(/^\w+ /, '')}`);
 
   // The next timed thing from now on, this week or later.
-  let next = $state<{ date: string; time: string; title: string; from?: string } | null>(null);
+  let next = $state<Next>(null);
   $effect(() => {
     void ctx.version;
-    const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
-    void ctx.between(ctx.today, addDays(ctx.today, 13), { outside: true }).then((all) => {
-      const timed = withoutCopies(all).filter((i) => i.time && !i.ritual && !i.nudge && shownOnHome(i, ctx.now) && !i.outside?.free && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
-      next = timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title, from: timed[0].outside?.name } : null;
-    });
+    void ctx.now;
+    void nextTimed(ctx).then((n) => (next = n));
   });
 
   // Journal dots first, then an outlined dot per outside event in its calendar's colour (up to 5 in all).
@@ -82,7 +79,8 @@
         <span class="name" class:sun={i === 6}>{NAMES[i]}</span>
         <span class="date"><DateMark num={Number(date.slice(8))} today={date === ctx.today} closed={day?.closed} dim={date < ctx.today} size={30} /></span>
         <span class="dots">{#each kinds(day) as k}<i class={k.k} style:--c={k.c}></i>{/each}</span>
-        <span class="count">{n - (day?.items.filter((i) => i.outside).length ?? 0) ? `${n - (day?.items.filter((i) => i.outside).length ?? 0)} planned` : ''}</span>
+        <!-- the number alone at 13 px ("11 planned" broke over two lines in a 67 px column, 1.9.0) -->
+        <span class="count" title={own(n, day) ? `${own(n, day)} planned` : undefined}>{own(n, day) || ''}</span>
       </button>
     {/each}
   </div>
@@ -119,7 +117,7 @@
   .col:active { background: color-mix(in srgb, var(--accent-sky) 18%, var(--accent-sky-soft)); }
   .col.weekend { background: var(--day-weekend); }
   .col.today { background: var(--accent-sky-soft); }
-  .name { justify-self: stretch; padding: 5px 0; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 12px/1.2 var(--font-text); color: var(--ink-secondary); }
+  .name { justify-self: stretch; padding: 5px 0; background: var(--day-head); border-bottom: 1px solid var(--line-soft); font: 800 var(--type-label)/1.2 var(--font-text); color: var(--ink-secondary); }
   .weekend .name { background: var(--day-weekend-head); }
   .today .name { background: var(--accent-sky); color: var(--ink-on-fill); }
   .name.sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
@@ -131,12 +129,12 @@
   .dots i.ritual { background: var(--ritual-purple); }
   .dots i.outside { background: none; border: 1.5px solid color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
   .from { color: var(--ink-secondary); }
-  .count { font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .count { white-space: nowrap; font: 700 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .today .count { color: var(--accent-sky-deep); }
 
-  .foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font: 600 13px var(--font-text); }
+  .foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font: 600 var(--type-scan) var(--font-text); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-sky); }
-  b { font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
+  b { font: 800 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
   .next { color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .next.quiet { color: var(--ink-secondary); }
   .open { margin-left: auto; }

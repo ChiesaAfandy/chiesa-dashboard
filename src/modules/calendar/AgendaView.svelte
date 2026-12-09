@@ -32,6 +32,6 @@
 <style>
   .wrap { display: flex; flex-direction: column; height: 100%; padding: 12px 0 14px; }
   .scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
-  .foot { display: flex; justify-content: space-between; margin: 10px 0 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
-  .foot b { font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .foot { display: flex; justify-content: space-between; margin: 10px 0 0; font: 500 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
+  .foot b { font: 700 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
 </style>

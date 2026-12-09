@@ -47,7 +47,7 @@
 <CalendarFrame {ctx} view="month" {title} {date}
   nav={{ back: () => go(prev), today: () => ctx.open('calendar', 'month'), next: () => go(nextMonth(first)), atToday: month === ctx.today.slice(0, 7) }}>
   <div class="wrap">
-    <MonthTable {month} today={ctx.today} {days} {done} picked={day} rowHeight={0} onpick={pick} />
+    <MonthTable {month} today={ctx.today} {days} {done} picked={day} rowHeight={56} compact onpick={pick} />
     <div class="strip">
       <DateMark num={Number(day.slice(8))} picked size={28} closed={days[day]?.closed} />
       <div class="what">
@@ -55,8 +55,8 @@
           <button class="link" onclick={() => (ctx.has('journal', 'day') ? ctx.openDay(day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {ctx.has('journal', 'day') ? 'in the Journal' : 'full page'} ›</button>
         </p>
         <div class="items">
-          {#each items.slice(0, 4) as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
-            <ItemLine {item} size={14} onopen={() => pick(day)} />
+          {#each items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
+            <ItemLine {item} size={16} onopen={() => pick(day)} />
           {/each}
         </div>
       </div>
@@ -66,10 +66,11 @@
 
 <style>
   .wrap { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 14px 0 16px; }
-  .strip { display: flex; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
-  .what { flex: 1; min-width: 0; }
-  .head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; font: 500 13px var(--font-text); color: var(--ink-secondary); }
+  /* Overview + day (1.9.0 J): the table is one line per cell, the day under it gets the rest and reads. */
+  .strip { flex: 1; min-height: 0; display: flex; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .what { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; font: 500 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .head b { font: 500 18px var(--font-title); color: var(--ink-primary); }
-  .link { margin-left: auto; border: none; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
-  .items { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .link { margin-left: auto; border: none; background: none; cursor: pointer; font: 700 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
+  .items { flex: 1; min-height: 0; overflow: auto; mask-image: var(--scroll-fade); padding-bottom: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-content: start; }
 </style>

@@ -92,14 +92,14 @@
   .compact .day { min-height: 44px; padding: 0 12px 0 8px; }
   .day b { font: 500 20px var(--font-title); }
   .compact .day b { font-size: 17px; }
-  .meta { font: 500 13px var(--font-text); color: var(--ink-secondary); }
-  .closed { margin-left: auto; padding: 4px 12px; border-radius: 13px; background: var(--ritual-soft); font: 800 12px var(--font-text); color: var(--ritual-deep); }
+  .meta { font: 500 var(--type-label) var(--font-text); color: var(--ink-secondary); }
+  .closed { margin-left: auto; padding: 4px 12px; border-radius: 13px; background: var(--ritual-soft); font: 800 var(--type-label) var(--font-text); color: var(--ritual-deep); }
   .row { display: flex; align-items: center; gap: 14px; min-height: 42px; padding: 0 24px 0 28px; border: none; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .compact .row { gap: 10px; min-height: 36px; padding: 0 12px; }
   .row:hover { background: var(--accent-sky-soft); }
   .time { min-width: 66px; flex: none; white-space: nowrap; font: 600 14px var(--font-text); color: var(--ink-secondary); } /* "1.40 PM" on one line (9 Dec: it wrapped) */
   .sign { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 900 14px/1 var(--font-text); }
-  .compact .sign { width: 24px; height: 24px; font-size: 12px; }
+  .compact .sign { width: 24px; height: 24px; font-size: var(--type-label); }
   .sign.done { background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done-text); }
   .sign.add { background: var(--accent-sky-soft); color: var(--accent-sky-deep); }
   .sign.moved { background: color-mix(in srgb, var(--special-gold) 16%, transparent); color: var(--moved-text); }
@@ -112,6 +112,6 @@
   .compact .text { font-size: 14px; }
   .text strong { font-weight: 800; }
   .small .text { color: var(--ink-secondary); }
-  .where { flex: none; font: 500 13px var(--font-text); color: var(--ink-placeholder); }
+  .where { flex: none; font: 500 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
   .empty { margin: 10px 28px 14px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
 </style>

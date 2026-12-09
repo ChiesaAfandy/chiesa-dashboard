@@ -40,9 +40,9 @@
 
 <style>
   .glance { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 6px; }
-  .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
+  .wd { font: 800 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
   .wd.sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
   .cell { border: none; background: none; padding: 0; cursor: pointer; }
   .cell:disabled { cursor: default; }
-  .legend { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; font: 600 12px var(--font-text); color: var(--ink-placeholder); }
+  .legend { display: flex; align-items: center; gap: 4px; margin: 10px 0 0; font: 600 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
 </style>

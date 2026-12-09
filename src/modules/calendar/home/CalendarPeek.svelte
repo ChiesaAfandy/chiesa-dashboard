@@ -1,5 +1,4 @@
 <script lang="ts">
-  import ListRow from '../../../ui/ListRow.svelte';
   import { showTime } from '../../../core/rules/showtime.svelte';
   import Icon from '../../../ui/Icon.svelte';
   // The Calendar's peek pages (level 1, Figma 118), under its widget:
@@ -68,7 +67,7 @@
       </button>
       {@const clash = brackets(day.items)}
       {#each day.items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
-        <ItemLine {item} size={14} clash={clash[i]} onopen={() => openDay(item.date)} />
+        <ItemLine {item} size={16} clash={clash[i]} onopen={() => openDay(item.date)} />
       {/each}
     {:else}
       <p class="empty">Nothing planned this week. Add things in the Journal or with Capture.</p>
@@ -78,10 +77,14 @@
   <p class="title"><span>This week</span><small>{shortDate(mondayOf(today)).replace(/^\w+ /, '')} – {shortDate(addDays(mondayOf(today), 6)).replace(/^\w+ /, '')} · {Object.values(days).reduce((n, d) => n + mine(d.items).length, 0)} planned</small></p>
   <div class="list">
     {#each Object.values(days).sort((a, b) => a.date.localeCompare(b.date)) as d (d.date)}
-      <ListRow selected={d.date === picked || d.date === today} muted={d.date < today} text={d.items.map((i) => (i.time ? `${showTime(i.time)} ${i.title}` : i.title)).join(' · ')}
-        onclick={() => choose(d.date, () => ctx.open('calendar', 'week', d.date))}>
-        {#snippet lead()}<DateMark num={Number(d.date.slice(8))} today={d.date === today} closed={d.closed} size={22} dim={d.date < today} /><b class="dname">{shortDate(d.date).replace(/ \w+$/, '')}</b>{/snippet}
-      </ListRow>
+      <!-- One thing per line, up to three, then "+n more" (1.9.0 C): a day on one line was cut after the first. -->
+      <button class="weekday" class:selected={d.date === picked || d.date === today} class:muted={d.date < today} onclick={() => choose(d.date, () => ctx.open('calendar', 'week', d.date))}>
+        <span class="lead"><DateMark num={Number(d.date.slice(8))} today={d.date === today} closed={d.closed} size={24} dim={d.date < today} /><b class="dname">{shortDate(d.date).replace(/ \w+$/, '')}</b></span>
+        <span class="things">
+          {#each d.items.slice(0, 3) as i, k (k)}<span class="thing" class:ritual={i.ritual}>{#if i.time}<em>{showTime(i.time)}</em>{/if}{i.title}</span>{/each}
+          {#if d.items.length > 3}<span class="more">+{d.items.length - 3} more</span>{/if}
+        </span>
+      </button>
     {/each}
   </div>
 {:else if id === 'activity'}
@@ -120,26 +123,36 @@
 <style>
   .title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
   .title span { font: 500 20px/1 var(--font-title); }
-  .title small { font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: 100%; overflow: hidden; } /* a long day ends in …, not past the edge */
-  .band { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 2px 10px 2px 4px; border-radius: 8px; background: var(--surface-muted); font: 500 12px var(--font-text); color: var(--ink-secondary); }
+  .title small { font: 500 var(--type-label) var(--font-text); color: var(--ink-secondary); }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: 100%; overflow: auto; mask-image: var(--scroll-fade); padding-bottom: 12px; } /* a long day ends in …, not past the edge */
+  .band { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 2px 10px 2px 4px; border-radius: 8px; background: var(--surface-muted); font: 500 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .band.today { background: var(--accent-sky-soft); }
-  .band b { font: 800 13px var(--font-text); color: var(--ink-primary); }
+  .band b { font: 800 var(--type-label) var(--font-text); color: var(--ink-primary); }
   .band.today b { color: var(--accent-sky-deep); }
   .band span:last-child { margin-left: auto; }
-  .dname { min-width: 64px; font: 700 13px var(--font-text); }
-  .empty { margin: 8px 4px; font: 500 14px var(--font-text); color: var(--ink-placeholder); }
+  .dname { min-width: 64px; font: 700 var(--type-label) var(--font-text); }
+  .weekday { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 36px; padding: 6px 8px; border: none; border-radius: var(--radius-row); background: none; cursor: pointer; text-align: left; color: var(--text-strong); }
+  .weekday:hover, .weekday.selected { background: var(--action-soft); }
+  .weekday.muted .things { color: var(--text-muted); }
+  .weekday .lead { display: flex; align-items: center; gap: 6px; flex: none; }
+  .weekday .dname { font-size: var(--type-scan); }
+  .things { flex: 1; min-width: 0; display: grid; gap: 3px; padding-top: 3px; font: 500 15px/1.3 var(--font-text); }
+  .thing { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .thing em { margin-right: 6px; font: 700 var(--type-scan) var(--font-text); font-style: normal; color: var(--accent-sky-deep); }
+  .thing.ritual { color: var(--ritual-deep); }
+  .things .more { font: 700 var(--type-label) var(--font-text); color: var(--ink-secondary); }
+  .empty { margin: 8px 4px; font: 500 var(--type-read) var(--font-text); color: var(--ink-placeholder); }
   .dayrow { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border: none; border-radius: var(--radius-row); background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .dayrow:hover { background: var(--accent-sky-soft); }
   .dayrow:active { background: color-mix(in srgb, var(--accent-sky) 18%, var(--accent-sky-soft)); }
-  .dname { width: 64px; font: 700 14px var(--font-text); }
-  .facts { display: flex; gap: 12px; font: 600 13px var(--font-text); color: var(--ink-primary); }
+  .dname { width: 64px; font: 700 var(--type-scan) var(--font-text); }
+  .facts { display: flex; gap: 12px; font: 600 var(--type-label) var(--font-text); color: var(--ink-primary); }
   .facts i { font-style: normal; }
   .facts .done { color: var(--done-text); }
   .facts .focus { color: var(--ritual-deep); }
   .facts.quiet { color: var(--ink-placeholder); }
   .glance { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 4px; }
-  .wd { font: 800 12px var(--font-text); color: var(--ink-placeholder); }
+  .wd { font: 800 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
   .cell { border: none; background: none; padding: 0; cursor: pointer; border-radius: 8px; }
   /* The day the other side follows (⇄ linked). */
   .picked.picked { outline: 2px solid var(--accent-sky); outline-offset: 1px; }

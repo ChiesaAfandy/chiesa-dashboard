@@ -44,11 +44,15 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   await p.getByText('Show hours').first().click(); await p.waitForTimeout(400);
   const outsideBlocks = await p.locator('.hours .block.outside').count();
   check('Week hours: outside events are outlined blocks', outsideBlocks >= 5, `${outsideBlocks}`);
-  const lanes = await p.locator('.hours .day.today .block.narrow').count();
-  check('Week hours: things at the same time sit side by side', lanes >= 2, `${lanes} narrow blocks today`);
-  // The crowded hour grid: a block sharing its hour opens the day's list (Month on that day)
-  await p.locator('.hours .day.today .block.narrow').first().click(); await p.waitForTimeout(500);
-  check('1.8.0: a block sharing its hour opens that day\'s list', (await p.getByRole('tab', { name: 'Month', exact: true }).first().getAttribute('aria-selected')) === 'true');
+  const group = p.locator('.hours .day.today .block.group');
+  const groupText = await group.first().innerText().catch(() => '');
+  check('1.9.0 A: things at the same time are one block ("3 things" and their titles)', (await group.count()) === 1 && /3 things/.test(groupText) && /Fitting with Rina/.test(groupText), groupText.replace(/\s+/g, ' '));
+  const widths = await p.locator('.hours .day').evaluateAll((ds) => ds.map((d) => Math.round(d.getBoundingClientRect().width)));
+  const ti = await p.locator('.hours .day').evaluateAll((ds) => ds.findIndex((d) => d.classList.contains('today')));
+  check('1.9.0 F: today\'s column is the wide one', widths[ti] > 1.6 * Math.min(...widths), widths.join(','));
+  // The crowded block opens the day's list (Month on that day)
+  await group.first().click(); await p.waitForTimeout(500);
+  check('1.8.0: a crowded block opens that day\'s list', (await p.getByRole('tab', { name: 'Month', exact: true }).first().getAttribute('aria-selected')) === 'true');
   await p.getByRole('tab', { name: 'Week', exact: true }).first().click(); await p.waitForTimeout(300);
 
   // Right-click an outside event → Write in today's log → a normal line in today's file.
@@ -112,6 +116,29 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   await p.keyboard.press('Control+a'); await p.keyboard.type('outside'); await p.waitForTimeout(300);
   const found = await p.locator('body').innerText();
   check('Ctrl+K finds "Refresh outside calendars" and "Outside calendars…" (item 3)', /Refresh outside calendars/.test(found) && /Outside calendars…/.test(found));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+
+  // 1.9.0 D + E on a fresh page: the full page Month, its day panel, and the Journal chip
+  {
+    const { p: q, errors: e2 } = await open(b, '2026-11-20T14:20:00');
+    await q.locator('.column.right').getByText('Open ›').first().click(); await q.waitForTimeout(400);
+    await q.locator('[data-surface="peek:right"] button[title="Expand"]').first().click(); await q.waitForTimeout(400);
+    await q.getByText('Full page ›').first().click(); await q.waitForTimeout(700);
+    check('1.9.0 E: the full page has no second This week card; the day runs the full height', (await q.locator('.widget').count()) === 0 && (await q.locator('.picked .lines').evaluate((e) => e.getBoundingClientRect().height)) > 450);
+    check('1.9.0 E: "Next" sits at the foot of the day', /Next/.test(await q.locator('.picked .next').innerText().catch(() => '')));
+    check('1.9.0 B: Month cells show titles without times', !(await q.locator('.table .cell .line b').count()) && (await q.locator('.table .cell .line').count()) > 3);
+    const before = await q.locator('.table .cell .line').count();
+    await q.locator('.chip.journal').first().click(); await q.waitForTimeout(500);
+    const after = await q.locator('.table .cell .line').count();
+    check('1.9.0 D: the Journal chip hides the journal\'s lines on the Calendar', before > 0 && after === 0, `${before} → ${after}`);
+    for (let k = 0; k < 3; k++) { await q.keyboard.press('Escape'); await q.waitForTimeout(400); }
+    const home = await q.locator('.column.right').first().innerText().catch(() => '');
+    check('1.9.0 D: Home keeps the journal (This week still counts it)', /12 planned/.test(home), home.replace(/\s+/g, ' ').slice(0, 120));
+    await q.keyboard.press('Control+k'); await q.waitForTimeout(300); await q.keyboard.type('show the journal'); await q.waitForTimeout(400);
+    check('1.9.0 D: Ctrl+K has "Show the Journal on the Calendar"', /Show the Journal on the Calendar/.test(await q.locator('body').innerText()));
+    check('1.9.0: no errors on the full page', e2.length === 0, e2.join(' | '));
+    await q.close();
+  }
   check('No errors on the page', errors.length === 0, errors.join(' | '));
   await b.close();
   const passed = results.filter((r) => r.ok).length;

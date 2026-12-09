@@ -98,3 +98,18 @@ export function brackets<T extends Timed>(items: T[]): (Bracket | undefined)[] {
 export function clashing<T extends Timed>(item: Timed, others: T[]): T[] {
   return others.filter((o) => o !== item && overlaps(item, o));
 }
+
+/** Things that overlap, also in a chain (9–10, 9.30–11, 10.30–12), become one group, earliest first
+ *  (9 Dec, 1.9.0 A: a crowded hour is one block). Back to back isn't a clash, so it starts a new group.
+ *  Items without a time are left out. */
+export function groups<T extends Timed>(items: T[]): { items: T[]; start: number; end: number }[] {
+  const timed = items.map((item) => ({ item, span: spanOf(item) })).filter((x): x is { item: T; span: { start: number; end: number } } => !!x.span);
+  timed.sort((a, b) => a.span.start - b.span.start || b.span.end - a.span.end);
+  const out: { items: T[]; start: number; end: number }[] = [];
+  for (const { item, span } of timed) {
+    const last = out.at(-1);
+    if (last && span.start < last.end) { last.items.push(item); last.end = Math.max(last.end, span.end); }
+    else out.push({ items: [item], start: span.start, end: span.end });
+  }
+  return out;
+}

@@ -37,3 +37,20 @@ describe('overlap rule (R12 D16–D19)', () => {
     expect(clashing(a, [a, b, c])).toEqual([b]);
   });
 });
+
+import { groups } from '../src/core/rules/overlap';
+describe('groups (1.9.0 A: a crowded hour is one block)', () => {
+  const at = (range: string, title = range) => { const [time, end] = range.split('–'); return end ? { time, end, title } : { time, title }; };
+  it('alone stays alone, back to back stays apart', () => {
+    expect(groups([at('09.00–10.00'), at('10.00–11.00')]).map((g) => g.items.length)).toEqual([1, 1]);
+  });
+  it('three at once are one group from the first start to the last end', () => {
+    const g = groups([at('13.30', 'a'), at('14.00', 'b'), at('14.30–15.30', 'c')]);
+    expect(g.length).toBe(1);
+    expect(g[0].items.map((i) => i.title)).toEqual(['a', 'b', 'c']);
+    expect([g[0].start, g[0].end]).toEqual([13 * 60 + 30, 15 * 60 + 30]);
+  });
+  it('a chain joins, a gap splits, no time is left out', () => {
+    expect(groups([at('09.00–10.00'), at('09.30–11.00'), at('10.30–12.00'), at('13.00'), { title: 'x' }]).map((g) => g.items.length)).toEqual([3, 1]);
+  });
+});

@@ -111,25 +111,25 @@
 <style>
   .side { position: absolute; left: 72px; top: 212px; width: 400px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 24px; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
   h2 { margin: 0 0 14px; font: 500 19px var(--font-title); }
-  .label { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line-soft); font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .label { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--line-soft); font: 800 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   dl { margin: 0; display: grid; gap: 10px; }
   dl div { display: flex; justify-content: space-between; align-items: center; }
   dt { display: flex; align-items: center; gap: 10px; font: 500 14px var(--font-text); }
   dt i { width: 8px; height: 8px; border-radius: 50%; }
   dd { margin: 0; font: 800 14px var(--font-text); }
   .primary { margin-top: auto; height: 44px; border: none; border-radius: 12px; background: var(--accent-sky); cursor: pointer; font: 800 14px var(--font-text); color: var(--ink-on-fill); }
-  .secondary { margin-top: 8px; height: 38px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 700 13px var(--font-text); color: var(--ink-primary); }
-  .note { margin: 8px 0 0; font: 600 12px var(--font-text); color: var(--accent-sky-deep); }
+  .secondary { margin-top: 8px; height: 38px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); cursor: pointer; font: 700 var(--type-label) var(--font-text); color: var(--ink-primary); }
+  .note { margin: 8px 0 0; font: 600 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
 
   .main { position: absolute; left: 496px; top: 212px; width: 1352px; height: 722px; /* above the system strip */ box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); overflow: hidden; }
   .tools { flex: none; display: flex; align-items: center; gap: 6px; padding: 18px 24px; }
   .switch { display: flex; padding: 3px; margin-right: 12px; border-radius: 17px; background: var(--accent-sky-soft); }
-  .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
+  .switch button { height: 28px; padding: 0 16px; border: none; border-radius: 14px; background: none; cursor: pointer; font: 700 var(--type-label) var(--font-text); color: var(--accent-sky-deep); }
   .switch button.on { background: var(--fill-strong); color: var(--ink-on-fill); }
-  .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 700 12px var(--font-text); color: var(--ink-primary); }
+  .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--line-default); border-radius: 15px; background: var(--bg-surface); cursor: pointer; font: 700 var(--type-label) var(--font-text); color: var(--ink-primary); }
   .chip i { width: 8px; height: 8px; border-radius: 50%; }
   .chip.off { background: var(--surface-muted); color: var(--ink-placeholder); border-color: var(--line-soft); }
   .chip.off i { opacity: 0.35; }
-  input { margin-left: auto; width: 240px; height: 34px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 17px; font: 500 13px var(--font-text); color: var(--ink-primary); background: var(--bg-surface); }
+  input { margin-left: auto; width: 240px; height: 34px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 17px; font: 500 var(--type-label) var(--font-text); color: var(--ink-primary); background: var(--bg-surface); }
   .scroll { flex: 1; min-height: 0; overflow: auto; }
 </style>

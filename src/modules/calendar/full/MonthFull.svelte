@@ -2,7 +2,7 @@
   import Icon from '../../../ui/Icon.svelte';
   // Calendar · Full page · Month (Figma 120): its own layout, no Book. The
   // month table across most of the screen, the picked day big on the right
-  // ("On this day" looks a year back), the widget under it.
+  // ("On this day" looks a year back), the whole height (1.9.0 E).
   import type { PageProps } from '../../../core/modules';
     import MonthTable from '../MonthTable.svelte';
   import SideDay from './SideDay.svelte';
@@ -48,7 +48,7 @@
   nav={{ back: () => goMonth(-1), today: () => ctx.openFull('month', ctx.today, undefined, 'calendar'), next: () => goMonth(1), atToday: month === ctx.today.slice(0, 7) }} />
 
 <section class="table-card" data-hit>
-  <MonthTable {month} today={ctx.today} {days} {done} picked={day} rowHeight={118} lines={3} onpick={pick} />
+  <MonthTable {month} today={ctx.today} {days} {done} picked={day} height={736} onpick={pick} />
   <p class="legend">
     <span class="ev"></span>event <span class="task"></span>to do <span class="ok"><Icon name="check" size={11} weight="bold" /></span>day closed
   </p>
@@ -58,9 +58,9 @@
 
 <style>
   .table-card { position: absolute; left: 72px; top: 212px; width: 1240px; height: 800px; box-sizing: border-box; padding: 20px 20px 0; background: var(--surface-glass); border: 1px solid var(--line-default); border-radius: var(--radius-glass); box-shadow: var(--shadow-panel); }
-  .legend { display: flex; align-items: center; gap: 8px; margin: 14px 2px 0; font: 600 12px var(--font-text); color: var(--ink-secondary); }
+  .legend { display: flex; align-items: center; gap: 8px; margin: 14px 2px 0; font: 600 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .ev { width: 8px; height: 8px; border: 1.6px solid var(--ink-primary); border-radius: 50%; }
   .task { width: 7px; height: 7px; margin-left: 10px; transform: rotate(45deg); border: 1.3px solid var(--ink-secondary); border-radius: 1px; }
-  .ok { display: grid; place-items: center; width: 15px; height: 15px; margin-left: 10px; border-radius: 50%; background: var(--ritual-purple); font: 900 12px var(--font-text); color: var(--ink-on-fill); }
+  .ok { display: grid; place-items: center; width: 15px; height: 15px; margin-left: 10px; border-radius: 50%; background: var(--ritual-purple); font: 900 var(--type-label) var(--font-text); color: var(--ink-on-fill); }
 
 </style>

@@ -50,6 +50,8 @@ export function commands(): Command[] {
       run: () => { settingsJump.to = 'Calendar'; ctx.open('tools', 'settings'); } });
     if (calendars.count) list.push({ id: 'calendars-refresh', name: 'Refresh outside calendars', icon: 'arrows-clockwise', group: 'On the dashboard', words: 'outlook google ical sync fetch update reload',
       run: () => void calendars.refresh() });
+    list.push({ id: 'calendar-journal', name: calendars.journalHidden ? 'Show the Journal on the Calendar' : 'Hide the Journal on the Calendar', icon: 'notebook', group: 'On the dashboard',
+      words: 'journal filter chip only outside calendars work', run: () => void calendars.toggleJournal() });
   }
   if (ctx.has('journal', 'day')) list.push({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', group: 'On the dashboard', words: 'evening ritual review',
     run: () => ctx.ritual('closeDay', { date: ctx.today }) });

@@ -45,7 +45,7 @@
     tag?: string;
     /** ritual = purple; mood = the mood colour; accent = sky. */
     tone?: 'ritual' | 'mood' | 'accent';
-    density?: 'book' | 'sheet' | 'compact';
+    density?: 'book' | 'read' | 'sheet' | 'compact';
     selected?: boolean;
     muted?: boolean;
     /** An outside calendar's colour (R12 D10): the time chip outlined instead of filled, so it never reads as a journal line. */
@@ -74,6 +74,10 @@
   .list-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0 8px; border: none; border-radius: var(--radius-row); background: none; text-align: left; color: var(--text-strong); font: 500 14px/1.3 var(--font-text); }
   .book { min-height: 40px; font-size: 19px; gap: 12px; }
   .sheet { min-height: 32px; }
+  /* read (1.9.0): lines you read from a distance (the Calendar's day and Agenda): 16 px, 36 px rows. */
+  .read { min-height: 36px; font-size: var(--type-read); }
+  .read .time, .read .todo { min-width: 66px; font-size: var(--type-scan); }
+  .read .meta { font-size: var(--type-label); }
   .compact { min-height: 28px; font-size: 13px; }
   .clickable { cursor: pointer; transition: background var(--motion-fast); }
   .clickable:hover, .selected { background: var(--action-soft); }

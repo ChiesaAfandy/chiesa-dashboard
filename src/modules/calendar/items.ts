@@ -5,7 +5,7 @@
 import { actionDay, type ActionKind } from '../../core/activity';
 import type { DateItem, PageContext } from '../../core/modules';
 import { addDays, dateOf, isoDate, minutesOf } from '../../core/rules/time';
-import { hiddenOnPages } from './outside/feeds.svelte';
+import { hiddenOnPages, shownOnHome } from './outside/feeds.svelte';
 import { withoutCopies } from '../../core/rules/copies';
 
 export type CalendarItem = DateItem;
@@ -22,14 +22,15 @@ const byTime = (start: number) => (a: CalendarItem, b: CalendarItem) => {
   return a.date.localeCompare(b.date) || inDay(a.time) - inDay(b.time);
 };
 
-/** With outside calendars' events (R12 D11), except a calendar hidden with its chip (D14). */
-export async function itemsBetween(ctx: PageContext, from: string, to: string): Promise<CalendarItem[]> {
-  return withoutCopies(await ctx.between(from, to, { outside: true })).filter((i) => !hiddenOnPages(i)).sort(byTime(minutesOf(ctx.clock.dayStartsAt)));
+/** With outside calendars' events (R12 D11), except what the chips hide on the Calendar's pages (D14,
+ *  1.9.0 D). `home`: for the Home card, which follows Show on Home and ignores the chips. */
+export async function itemsBetween(ctx: PageContext, from: string, to: string, home = false): Promise<CalendarItem[]> {
+  return withoutCopies(await ctx.between(from, to, { outside: true })).filter((i) => home || !hiddenOnPages(i)).sort(byTime(minutesOf(ctx.clock.dayStartsAt)));
 }
 
 /** Every day from `from` to `to`, with its items and whether it was closed (asked from the Journal, if it is on). */
-export async function daysBetween(ctx: PageContext, from: string, to: string): Promise<Record<string, DayInfo>> {
-  const [items, closed] = await Promise.all([itemsBetween(ctx, from, to), ctx.ask('closedDays')?.(from, to) ?? Promise.resolve([])]);
+export async function daysBetween(ctx: PageContext, from: string, to: string, home = false): Promise<Record<string, DayInfo>> {
+  const [items, closed] = await Promise.all([itemsBetween(ctx, from, to, home), ctx.ask('closedDays')?.(from, to) ?? Promise.resolve([])]);
   const days: Record<string, DayInfo> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) days[d] = { date: d, items: [], closed: closed.includes(d) };
   for (const item of items) if (!item.nudge) days[item.date]?.items.push(item); // reminders' nudges stay on the clock
@@ -59,9 +60,15 @@ export function mondayOf(date: string): string {
 }
 
 /** The 6 × 7 dates a month table shows (Monday first). */
-export function monthCells(month: string): string[] {
+export function monthCells(month: string, weeks = 6): string[] {
   const start = mondayOf(`${month}-01`);
-  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  return Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+}
+
+/** How many week rows a month needs: 4–6 (1.9.0 H: no empty row of the next month). */
+export function monthWeeks(month: string): number {
+  const offset = (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7;
+  return Math.ceil((offset + Number(lastOfMonth(month).slice(8))) / 7);
 }
 
 export const lastOfMonth = (month: string) => isoDate(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0, 12));
@@ -85,4 +92,14 @@ export function weekTitle(a: string, b: string): string {
   const y = dateOf(b);
   const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long' });
   return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${y.getDate()} ${month(y)}` : `${x.getDate()} ${month(x)} – ${y.getDate()} ${month(y)}`;
+}
+
+export type Next = { date: string; time: string; title: string; from?: string } | null;
+/** The next timed thing from now on, up to two weeks out (the This week card's "Next", and the foot of
+ *  the full page's day since 1.9.0 E). Follows Show on Home, like the card. */
+export async function nextTimed(ctx: PageContext): Promise<Next> {
+  const now = `${String(ctx.now.getHours()).padStart(2, '0')}.${String(ctx.now.getMinutes()).padStart(2, '0')}`;
+  const all = await ctx.between(ctx.today, addDays(ctx.today, 13), { outside: true });
+  const timed = withoutCopies(all as CalendarItem[]).filter((i) => i.time && !i.ritual && !i.nudge && shownOnHome(i, ctx.now) && !i.outside?.free && (i.date > ctx.today || i.time >= now)).sort((a, b) => a.date.localeCompare(b.date) || a.time!.localeCompare(b.time!));
+  return timed[0] ? { date: timed[0].date, time: timed[0].time!, title: timed[0].title, from: timed[0].outside?.name } : null;
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
   // Calendar · Full page · Week (Figma 125): the hour grid across the screen,
-  // the picked day and the widget on the right.
+  // the picked day on the right, its column wide in the grid (1.9.0 F).
   import type { PageProps } from '../../../core/modules';
   import { addDays } from '../../../core/rules/time';
   import WeekHours from '../WeekHours.svelte';
@@ -37,7 +37,7 @@
   nav={{ back: () => go(addDays(monday, -7)), today: () => go(ctx.today), next: () => go(addDays(monday, 7)), atToday: dates.includes(ctx.today) }} />
 
 <section class="card" data-hit>
-  <WeekHours {ctx} {dates} {days} hour={41} onopen={pick} />
+  <WeekHours {ctx} {dates} {days} hour={41} wide={day} onopen={pick} />
 </section>
 
 <SideDay {ctx} {day} />

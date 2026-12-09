@@ -28,7 +28,7 @@
 <CalendarFrame {ctx} view="week" title={weekTitle(dates[0], dates[6])} {date} {nav}>
   <div class="wrap">
     <div class="body">
-      {#if hours}<WeekHours {ctx} {dates} {days} hour={33} onopen={open} onlist={(d) => ctx.open('calendar', 'month', d)} />{:else}<WeekColumns {ctx} {dates} {days} onopen={open} />{/if}
+      {#if hours}<WeekHours {ctx} {dates} {days} hour={33} wide={dates.includes(ctx.today) ? ctx.today : undefined} onopen={open} onlist={(d) => ctx.open('calendar', 'month', d)} />{:else}<WeekColumns {ctx} {dates} {days} onopen={open} />{/if}
     </div>
     <p class="foot">
       <button class="btn small quiet hours" onclick={() => (hours = !hours)}>{hours ? '‹ Back to the list' : 'Show hours ›'}</button>
@@ -39,5 +39,5 @@
 <style>
   .wrap { display: flex; flex-direction: column; height: 100%; padding: 8px 0 14px; }
   .body { flex: 1; min-height: 0; }
-  .foot { display: flex; align-items: center; justify-content: flex-end; margin: 12px 0 0; font: 500 12px var(--font-text); color: var(--ink-placeholder); }
+  .foot { display: flex; align-items: center; justify-content: flex-end; margin: 12px 0 0; font: 500 var(--type-label) var(--font-text); color: var(--ink-placeholder); }
 </style>

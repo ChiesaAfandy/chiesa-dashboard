@@ -156,6 +156,12 @@
   /* tag text is the tag colour; a dark theme lifts it toward the text colour so it stays readable */
   --tag-lift: 0%;
   --tint-ink: color-mix(in srgb, var(--ink-primary) 10%, transparent);
+  /* Text by its job (1.9.0, research 9 Dec: comfortable reading needs 16–22 arc-minutes; on the 1080p side
+     monitor at ~85 cm, 12 px is ~10). Read: what you read line by line. Scan: an overview's titles. Label: names,
+     counts, hours. Nothing in the Calendar goes under the label size. */
+  --type-read: 16px;
+  --type-scan: 14px;
+  --type-label: 13px;
   /* A list that scrolls fades out at the bottom, so a row cut by the edge reads as "more below" (9 Dec). */
   --scroll-fade: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   /* the module's accent: actions, selected things, focus (a skin re-points these three) */

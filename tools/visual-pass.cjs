@@ -45,6 +45,8 @@ const AUDIT = () => {
     const ctl = el.matches('button, [role="tab"], .check, .om, .oc, .chip');
     if (!own && !ctl) continue;
     const cs = getComputedStyle(el);
+    // E: the Calendar's text is never under 13 px (1.9.0); shared parts (tabs, the card head, the clock, the pill) are the app's own scale
+    if (own && el.closest('[data-module="calendar"]') && !el.closest('[role="tablist"], .clock, .label-m, .head, header') && parseFloat(cs.fontSize) < 13) out.add(`E under 13 px (${cs.fontSize})  ${name(el)}`);
     if (own && el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== 'visible') out.add(`${cs.textOverflow === 'ellipsis' ? 'A cut with …' : 'B cut without …'}  ${name(el)}`);
     if (own && el.scrollHeight > el.clientHeight + 2 && cs.overflowY === 'hidden') out.add(`B cut at the bottom  ${name(el)}`);
     // what is really on screen: the box cut by every ancestor that hides or scrolls its overflow

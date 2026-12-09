@@ -43,7 +43,7 @@
     background: var(--accent-sky-soft);
     border: 1px solid var(--heat-edge);
   }
-  .num { position: relative; font: 700 max(12px, calc(var(--s) * 0.42)) / 1 var(--font-text); color: var(--ink-primary); }
+  .num { position: relative; font: 700 max(var(--type-label), calc(var(--s) * 0.42)) / 1 var(--font-text); color: var(--ink-primary); }
   .dim .num { color: var(--ink-placeholder); }
   .today::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .today .num { color: var(--ink-on-fill); font-weight: 800; }
@@ -67,7 +67,7 @@
     place-items: center;
     border-radius: 50%;
     background: var(--ritual-purple);
-    font: 900 12px/1 var(--font-text);
+    font: 900 var(--type-label)/1 var(--font-text);
     color: var(--ink-on-fill);
   }
   .tight .check { left: auto; right: -4px; top: -4px; transform: none; width: 15px; height: 15px; box-shadow: 0 0 0 2px var(--bg-surface); }

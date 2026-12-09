@@ -55,6 +55,8 @@ export const outside = $state({
   work: { days: [1, 2, 3, 4, 5], from: '08.00', to: '17.00' } as WorkHours,
   /** Minutes before an outside event to remind (1.8.0, item 10); 0 = off, the default. Only while its calendar shows on Home. */
   remind: 0,
+  /** The Journal chip (1.9.0 D): the journal's own things hidden on the Calendar's pages; Home keeps them. */
+  journalHidden: false,
   copies: {} as Record<string, Copy>,
   busy: {} as Record<string, boolean>,
   /** When each calendar was last tried, worked or not: a failing link waits its turn too (review 9 Dec). */
@@ -89,6 +91,7 @@ export function load(): Promise<void> {
       outside.feeds = list.map((f: Partial<Feed>) => ({ id: String(f.id), name: f.name ?? 'Calendar', colour: f.colour ?? PALETTE[0].hex, home: f.home ?? 'always', hidden: !!f.hidden, preset: f.preset }));
       if (!Array.isArray(raw) && raw.work) outside.work = { ...outside.work, ...raw.work };
       if (!Array.isArray(raw) && typeof raw.remind === 'number') outside.remind = raw.remind;
+      if (!Array.isArray(raw) && typeof raw.journalHidden === 'boolean') outside.journalHidden = raw.journalHidden;
     } catch {
       outside.feeds = [];
     }
@@ -105,7 +108,7 @@ export function load(): Promise<void> {
   return loading;
 }
 
-const save = () => native.save(JSON.stringify({ calendars: outside.feeds, work: outside.work, remind: outside.remind }));
+const save = () => native.save(JSON.stringify({ calendars: outside.feeds, work: outside.work, remind: outside.remind, journalHidden: outside.journalHidden }));
 
 export async function refresh(id: string): Promise<void> {
   if (outside.busy[id]) return;
@@ -163,6 +166,12 @@ export async function remove(id: string): Promise<void> {
 
 export async function change(id: string, patch: Partial<Omit<Feed, 'id'>>): Promise<void> {
   outside.feeds = outside.feeds.map((f) => (f.id === id ? { ...f, ...patch } : f));
+  outside.version++;
+  await save();
+}
+
+export async function setJournalHidden(hidden: boolean): Promise<void> {
+  outside.journalHidden = hidden;
   outside.version++;
   await save();
 }
@@ -230,7 +239,9 @@ export function shownOnHome(item: DateItem, now: Date): boolean {
 }
 
 /** Hidden by its chip on the Calendar's pages? */
-export const hiddenOnPages = (item: DateItem) => !!item.outside && !!outside.feeds.find((f) => f.id === item.outside!.id)?.hidden;
+/** Hidden on the Calendar's pages: an outside calendar switched off with its chip, or the journal's own
+ *  things with the Journal chip (1.9.0 D). Never the closed-day ✓ or counts, which aren't items. */
+export const hiddenOnPages = (item: DateItem) => (item.outside ? !!outside.feeds.find((f) => f.id === item.outside!.id)?.hidden : outside.journalHidden);
 
 /** Today's events from the calendars shown on Home now (the pill; read in sync from the copies). */
 export function todayOutside(today: string, now: Date): (OutsideEvent & { calendar: string })[] {

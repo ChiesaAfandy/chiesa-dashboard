@@ -24,7 +24,7 @@ export interface Offers {
   /** The Focus card under the Today card (Focus's widget): open, close, is it open. */
   focusCard: { show(): void; toggle(): void; readonly open: boolean };
   /** The Calendar's outside calendars (1.7.1): how many there are, and fetch them all now. */
-  outsideCalendars: { readonly count: number; refresh(): Promise<void> };
+  outsideCalendars: { readonly count: number; refresh(): Promise<void>; readonly journalHidden: boolean; toggleJournal(): Promise<void> };
 }
 
 export type OfferName = keyof Offers;
