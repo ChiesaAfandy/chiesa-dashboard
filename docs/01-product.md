@@ -1,6 +1,6 @@
 # 01 · Product: why, what, and the principles
 
-_Current as of 18 Nov 2026. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
+_Matches app 1.6.0 (5 Dec 2026); the why and the principles are from 18 Nov and haven't changed. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
 
 ## Why it exists
 - **The bullet journal works, but the book got opened less and less.** The device is always open, so the journal moves there.
@@ -11,7 +11,7 @@ _Current as of 18 Nov 2026. Sources: Reset Canvas, One Real Day, Journal System,
 
 ## What it is
 - **A dashboard on the right monitor** (1920 × 1080, the screen next to the main 2K monitor), always open. Standalone window, or an **overlay** that floats over Chill with You or anything else (see-through, clicks pass through empty space, never steals the keyboard).
-- **The journal is the heart:** Today (Top 3 + log), Timeline, Month, Future, Someday, Routines, and the rituals Close the day, Month start and Quiet days.
+- **The journal is the heart:** Today (Top 3 + log), Timeline, Day, Month, Future, Someday, Routines, and the rituals Close the day, Close the week, Start the month and Quiet days.
 - **Around it, modules:**
   - **Calendar:** the date spine made visible, plus the Activity log of everything done in the app.
   - **Focus:** Pomodoro, timer, stopwatch.
@@ -30,10 +30,10 @@ _Current as of 18 Nov 2026. Sources: Reset Canvas, One Real Day, Journal System,
 1. **The lazy-day test:** a feature must make you open the app on a lazy day, or make it easier when tired. Otherwise it waits in the parking lot.
 2. **Capture first:** getting something in takes seconds, from anywhere (Ctrl+Alt+.).
 3. **Nothing silently disappears:** tasks are crossed out, not deleted; moving keeps the original; there is no delete, only archive (with Undo); a missed day resets nothing.
-4. **The data is yours:** Markdown files, readable in Obsidian, synced to the home server (sync comes after v1).
+4. **The data is yours:** Markdown files, readable in Obsidian (sync with the home server is parked; the Pocket Journal covers the phone).
 5. **Calm by default, fun on purpose:** motion only answers an action; colour only when something needs you.
 6. **No punishing streaks:** coming back after a gap is easy and guilt-free (Quiet days, Welcome back).
-7. **Evening is the ritual, mornings need nothing.** Close the day reviews today and sets tomorrow's Top 3.
+7. **Evening is the ritual, mornings need nothing.** Close the day reviews today and sets up tomorrow.
 8. **Left-heavy:** daily things sit on the left of the right monitor, nearest the main monitor (looking further right strains the neck).
 9. **Design before building:** Figma first; the app follows Figma and doesn't drift from it.
 10. **Small working steps:** each step works on its own before the next one.
@@ -42,22 +42,22 @@ _Current as of 18 Nov 2026. Sources: Reset Canvas, One Real Day, Journal System,
 | Mark | Means | In the file |
 |---|---|---|
 | ◇ task | to do | `- [ ] text` |
-| ◆ done | done (filled, muted, no strike) | `- [x] text @16.10` |
+| ◆ done | done (ticked mark, words stay readable, no strike) | `- [x] text @16.10` |
 | › moved | migrated to another day; the original stays | `- [>] text → [[2026-11-18]]` |
 | ‹ scheduled | sent to Month / Future / Someday | `- [<] text → [[2026-12]]` |
-| ~~cancelled~~ | no longer relevant, stays visible | `- [-] text` |
+| ✕ ~~cancelled~~ | no longer relevant, stays visible (the only struck line) | `- [-] text` |
 | ○ event | has a time | `- (o) 19.00 text` |
 | – note | a thought | `- text` |
 | = mood | how a moment feels (own addition) | `- = text` |
 | ◷ focus | a Focus session, written by the app under its task | `  - ◷ 25 min focus 18.20–18.45` |
-| 1 2 3 | Top 3 rank (own version of BuJo's `*`) | order under `## Top 3` |
+| ① ② ③ | priority rank, any number, marked in place (own version of BuJo's `*`) | `- [ ] *2 text` |
 
-**Collections:** Daily log · Top 3 · Month (Top 3 of the month, Also this month) · Future (per month, things with no exact day) · Someday (whims, wishes, ideas) · Routines (daily reminders and habits merged, each with a rhythm: every day, N× a week, certain weekdays, whenever) · Intention (one line, rotating daily, shown at Close the day and Month start).
+**Collections:** Daily log (with priorities in place and a Journal box) · Timeline (the day in time order) · Month (the month as a record, Focus and Targets, the month's tasks) · Week reviews · Future (by quarter; targets and lines per month) · Someday (ideas by tag: Plan it, Let go) · Routines (daily reminders, habits, repeating tasks) · Intentions (a list in Settings; one shows on Home each day, one is the month's Focus).
 
-**Rituals:** Close the day (evening: what got done → mood + On my mind → what's still open → tomorrow's Top 3 + intention) · Month start (last month's open tasks → this month's Future items → routines + the month's intention) · Quiet days / Welcome back (after blank days: one optional line per day, or skip).
+**Rituals** (book spreads, nothing written until the button): Close the day (evening: today → Journal → how it felt → still open → tomorrow) · Close the week (Sunday evening: the week, toward / away, left open, targets, missed habits, the week ahead) · Start the month (last month, still open, the Future log, repeating tasks, focus, targets, habits, "still wanted?") · Quiet days / Welcome back (after blank days: one optional line per day, or skip). Details: 02 §5.
 
 ## Tags: life areas
 FX = FXMedia · Wo = wedding organizer · Tm = Tomodachi · Fnb = food business · Me = personal (the default). Tags are managed in Settings; renaming never rewrites files.
 
 ## Out of v1 on purpose (see the parking lot in 07)
-Game layer (XP, levels, rewards), the gacha dailies tracker (no longer playing gacha games), email-calendar sync, phone app, finance, notes library / PARA, dark mode and wallpaper, sync with the home server.
+Game layer (XP, levels, rewards), the gacha dailies tracker (no longer playing gacha games), email-calendar feeds, phone app, finance, notes library / PARA, wallpaper, sync with the home server. (Dark mode was built on 20 Nov.)

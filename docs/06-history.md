@@ -1,6 +1,6 @@
 # 06 · History: how we got here
 
-_Day by day, from the restart to now. Full original logs: `archive/2026-11-18-old-docs/decisions.md` (9–17 Nov) and `app/docs/BUILD-LOG.md` (the builds). Add one line here whenever something important changes._
+_Matches app 1.6.0 (5 Dec 2026). Day by day, from the restart to now. One line per decision or release; the detail is in `app/CHANGELOG.md` and `app/docs/BUILD-LOG.md`. Full original logs: `archive/2026-11-18-old-docs/decisions.md` (9–17 Nov) and `app/docs/BUILD-LOG.md` (the builds). Add one line here whenever something important changes._
 
 ## Before 9 Nov · the first attempt
 - A ChatGPT-era brief and an "Alpha" prototype: a unified-calendar "super app", too many widgets, bloated. Both became references only (`original-brief-chatgpt.md` in the archive).
@@ -121,7 +121,7 @@ _Day by day, from the restart to now. Full original logs: `archive/2026-11-18-ol
 ## 18 Nov · Documentation rebuilt
 - All docs rewritten from the code and the logs into seven current files (`docs/01–07`) plus a new README.
 - The old docs were moved untouched to `archive/2026-11-18-old-docs/`. The Claude project docs were replaced the same way (old ones under `archive/`).
-- **Checkpoint `2026-11-18-checkpoint-v1`:** the whole project (README, docs, archive, app code without build folders, design) saved to `tools/snapshots/2026-11-18-checkpoint-v1.tgz`. Next: install v1.0 and live with it.
+- **Checkpoint `2026-11-18-checkpoint-v1`:** the whole project (README, docs, archive, app code without build folders, design) saved to `archive/snapshots/2026-11-18-checkpoint-v1.tgz` (then in tools/snapshots). Next: install v1.0 and live with it.
 
 ## 19 Nov · Report from anywhere
 - **Ctrl+Alt+/** takes a screenshot under the mouse and saves a Bug/Idea line to `feedback/REPORTS.md`, replacing a hand-written friction list for Phase 6. Right-click → "Report this…" does the same inside the dashboard, naming what was clicked. Reports take several pictures and videos (paste, drop, Add files…, the latest screen recording).
@@ -160,6 +160,51 @@ _Day by day, from the restart to now. Full original logs: `archive/2026-11-18-ol
 - **26 Nov · Compacted for speed:** the compass cut to the rules and the way we work (session start, check tiers, delivery); `npm run check` / `check:all`; the build log split (`app/docs/build-log/`); finished reports moved to `feedback/done/`.
 - **26 Nov evening · 1.1.2 finished:** Line rows (pick a line for its buttons, drag / Alt+↑↓ to reorder, notes under a line), priority without a limit (Top 3 = the first three, marked in place `- [ ] *`), intentions as a Settings list (an Intentions page was built and taken out the same hour: "one input that only shows on Home"), reports in the app, Settings with a rail and cards. Built without Figma at Chiesa's call.
 
+- **26–27 Nov · 1.1.3–1.1.5 (filling in October by hand):** the dashboard grows to any monitor's shape; Future walks a quarter at a time; one When picker; moving counts from the line's own day (Bring back, Change date); done vs cancelled look different (done readable, only cancelled struck with ✕); events can be ticked.
+
+## 27 Nov – 4 Dec · The Journal walkthrough, then the interaction round
+- **27–28 Nov · R7 and 1.2.0 "See it, do it"** (`reviews/R7-close-day-reports.md`, from 14 Close the day reports): rule **R-visible** (anything you can do has a button where it applies); Close the day rebuilt as a Book spread with "When you close"; a time keeps a task a task; When and Kind on every line; ranked priorities; the day turns at midnight once closed. 1.1.6 hotfix the same evening.
+- **28 Nov · The Timeline (1.2.1–1.2.4):** split at now (option C), its own full page with Anytime today, the clock in the Book's compass opens it, the ribbons start from the spine.
+- **28–29 Nov · R9, walking through the rest of the Journal with the method** (`reviews/R9-month-future-someday-routines.md`, discussion before decisions, Figma page 4 mocks): **1.2.5** the Month as a record ("To the month"); **1.2.6** Future by quarter, the month's Focus and Targets, Start the month as a book; **1.2.7** Someday (Plan it, Let go, "Still wanted?"); **1.2.8** Routines as daily reminders and habits; **1.2.9** the pages work together.
+- **30 Nov · 1.3.0 Close the week** (Sunday 18:00 → Wednesday; toward / away from the month's focus; option A for the week ahead). **1.3.1:** rule **R-clear** replaces R-visible (icon alone when it can't be misread, icon + word otherwise; option D line panel) and 32 px targets. **1.4.0:** repeating tasks; a synergy check across the Journal; moods on the Month page.
+- **30 Nov · Sync parked** (Batch D): the Pocket Journal covers the phone until phone capture is wanted.
+- **2 Dec · 1.4.1–1.4.2** (reports 30 Nov – 1 Dec): repeats show only once written; reminders are dots on the clock; hover names a clock mark; Done inside Close the day; one **Journal** box on the Day page and in Close the day, **How it felt** holds the mood and the = line.
+- **2 Dec · 1.5.0–1.5.1 Full · Compact · Hidden** (Figma page 4 "Hide · Quiet · Overlay", rounds 1–3): the fade is gone; a press outside a sheet only closes it; no hover-only rows; Quiet renamed Compact, which became a reading room; two clicks behind step into Compact; Ctrl+Alt+C.
+- **3 Dec · 1.5.2** videos behind keep playing (the overlay is a tool window to browsers). **1.5.3–1.5.4** click effects (research: Emil Kowalski's animation standards, Material state layers; tokens `--ease-press`, `--press-scale`) and Home cards that answer. **Version rule** (compass §10.7): every delivery gets its own number. **1.5.5–1.5.6** quick clicks never close the Focus card; cards, the clock and the pill toggle what they open.
+- **4 Dec · 1.5.7** the clock toggles the Focus card during a session; in Compact it always brings Full back. Chiesa tested 1.5.2–1.5.7 on Windows. **Closed:** the "fighting the interactions" report (the last open one), Chiesa's reorganisation of the Journal module. **Dropped:** see-through Compact, Lock in Compact. **Later:** Finance.
+- **4 Dec · Checkpoint and docs reorganisation:** tags `v1.5.7` and `checkpoint-2026-12-04`, snapshot `tools/snapshots/2026-12-04-checkpoint-1.5.7.tgz`; every doc brought to 1.5.7 with a "Matches app" line, the doc check and the which-doc table (compass §12); finished reports moved to `feedback/done/`; the R10 checkpoint review (`reviews/R10-checkpoint.md`).
+
+- **5 Dec · Streamlining the way of working** (`reviews/R10-checkpoint.md` §6–7): research on working with Claude (Anthropic's best practices, cost guide, long-running-agent harness), decision records, Now/Next/Later and Diátaxis. Built in the same chat: the click-through checks in the repo (`npm run flows`, 70 checks), `deliver` / `land` / `seed` scripts, `07` as the one list, this decision log, the compass slimmed to rules, the "dashboard" skill. R0–R9 swept for leftovers (one found: the morning look).
+- **5 Dec · 1.5.8** (report 10.12): an open task whose time has passed stays on the Timeline (Rest of today, Still to come) instead of showing nowhere.
+- **5 Dec · 1.6.0 the Timeline as a schedule** (`docs/specs/2026-12-05-timeline-schedule.md`; the report was misread in 1.5.8): a line with a When sits at its time, ticked or not; a range going on shows start · now · ends. No Figma board (Chiesa's call).
+
+## Decision log
+_One line per decision that still shapes the work, newest first. A decision is never edited: a new line **supersedes** it. Older reasoning: the reviews and the days above._
+| Date | Decision | Supersedes |
+|---|---|---|
+| 5 Dec | **The Timeline is a schedule:** a line with a When sits at its time, ticked or not; a range going on shows start above now, "ends" below | 5 Dec: past open tasks at the top of Still to come |
+| 5 Dec | **Cheaper chats:** few big steps; the Claude project copies only the compass and `07`; a report is restated in one line (and asked about if it has two readings) before any code | the project holds a copy of every doc |
+| 5 Dec | **One list of ideas** in `07` (Now · Next · Later · Not now · Dropped); reviews keep no leftover lists; check an item against the CHANGELOG and code before asking about it | leftover lists in reviews |
+| 5 Dec | **Work sizes S / M / L**; M and L start with a short spec from an interview, built in a fresh chat and checked against it (D5) | every request through all 7 intake steps |
+| 5 Dec | **One chat per item**, each ending by updating `07`; no going back to an old chat after a long break; a lighter model or effort is fine for S (D7) | long chats with compaction |
+| 5 Dec | **"Must always" steps are scripts that refuse** (`deliver`, `land`, `doc-check`, `flows`); no hooks for now (D4) | the 9-step manual delivery |
+| 5 Dec | **The compass holds rules; the "dashboard" skill holds procedures**; `02`–`05` are reference, read by section (D3) | compass §1, §10 as step lists |
+| 5 Dec | **A fresh reviewer** only at checkpoints and for L work (D6) | — |
+| 5 Dec | Calendar feeds stays next; which calendar and how is replanned at its start | R10 §5 pick: Google via private iCal |
+| 5 Dec | Changes that don't change the built app (docs, dev scripts, flow checks) take no version number | 4 Dec: "docs only" |
+| 4 Dec | Every doc says which app version it matches; the doc check must pass before a delivery is reported; the PC folder is the truth | "update the doc in the same session" |
+| 3 Dec | **Version rule:** one number per delivery; patch = fix or polish, minor = new feature or changed behaviour, major = rethink or data-format change | version bumped by release |
+| 3 Dec | What opens something toggles it (cards, clock, pill); rituals and Open › are the exceptions | — |
+| 2 Dec | **Full · Compact · Hidden**; a press outside a sheet only closes it; no hover-only rows | the fade / Stepped back (20 Nov) |
+| 30 Nov | **Rule R-clear:** icon alone when it can't be misread, icon + word otherwise; 32 px targets | R-visible (28 Nov) |
+| 30 Nov | Sync parked; the Pocket Journal covers the phone | Batch D next |
+| 29 Nov | No Collections in the Journal (by subject, not time: Notes later); Someday = plans with no time yet | R9 pick: Collections |
+| 29 Nov | Month as a record you choose lines for; Future by quarter; a month has a Focus and Targets | Month as calendar + Coming up |
+| 28 Nov | Rule R-visible: anything you can do has a named control where it applies | — |
+| 20 Nov | Dark mode C (navy glass, warm paper), Day and night by default | — |
+| 19 Nov | Surfaces have four kinds (light, pinned, modal, page); modules change the screen only through verbs | per-screen closing rules |
+| 16 Nov | Modules built in, shaped like plugins; plain Markdown files are the truth; archive, never delete | — |
+
 ## The restructure plan R0–R6 (19–21 Nov, finished)
 _The table that ran in the compass while it was being built; moved here on 26 Nov._
 | Step | What | Status |
@@ -178,7 +223,7 @@ _The table that ran in the compass while it was being built; moved here on 26 No
 | DM | Dark mode: 1 · raw colours onto role tokens (baseline to zero) · 2 · Figma dark board, pick · 3 · dark theme + "Evening" auto | **done 20 Nov**: Chiesa picked **C** (navy glass, warm paper; A was the runner-up) and **Day and night** as the default (light 06.00, dark 18.00). Try it on Windows |
 | R5 | One command list (`core/commandList.ts`, `features/shell/commands.svelte.ts`); the quick menu, Ctrl+K (palette: commands and pages, then lines, then typed text) and Help read it; one capture input (the add line's marks and time chip); type to capture on Home | **done 21 Nov** (try it on Windows) |
 | R6 | Words pass: every instruction line removed (a test keeps them out); the **?** sheet is **Help** (keys from the list, how lines work, reports, version); Settings holds only settings | **done 21 Nov** (try it on Windows) |
-| **1.1.0** | Release: version 1.1.0, `app/CHANGELOG.md`, tags `v1.1.0` and `checkpoint-2026-11-21`, snapshot `tools/snapshots/2026-11-21-release-1.1.0.tgz` | **tagged 21 Nov**; Chiesa builds the installer on Windows and runs `08-release-check.md` |
+| **1.1.0** | Release: version 1.1.0, `app/CHANGELOG.md`, tags `v1.1.0` and `checkpoint-2026-11-21`, snapshot `archive/snapshots/2026-11-21-release-1.1.0.tgz` | **tagged 21 Nov**; Chiesa builds the installer on Windows and runs `08-release-check.md` |
 | — | Parked: Focus engine into its module (A2/A3), one "open a day" offer (A4), new slate, moving the data folder | later |
 
 ## Tried and reverted (kept, not lost)

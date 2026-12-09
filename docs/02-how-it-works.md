@@ -1,6 +1,6 @@
-# 02 · How it works (the app as it is on 28 Nov 2026, 1.2.0)
+# 02 · How it works
 
-_This describes what the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05._
+_Matches app 1.6.0 (5 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
@@ -22,128 +22,133 @@ _This describes what the code does today, not plans. Sizes and colours are in 03
 - **The main clock** (bottom left), a diamond:
   - **Ring:** a 24-hour day (top 00 · right 06 · bottom 12 · left 18). The part of the day already gone is coloured like the sky at that hour; today's events are blocks on the ring; Close the day is a purple diamond; now is a sun (a moon at night).
   - **Inside:** a small horizon with the sun rising and setting, a seconds ring, and the time with ":ss" (12 or 24 h, set in Settings).
-  - **Click:** opens the Calendar (Month). While Focus runs, it becomes the timer and a click opens the Focus card.
-- **The pill** beside the clock ("what's next"): the most pressing thing, from any module. One click opens the one place it came from (§7).
+  - **Click (Full):** opens the Calendar (Month), a second click closes it. While Focus runs it is the timer, and a click shows or hides the Focus card. **In Compact** a click on the small clock always brings Full back. Hover lights the clock's frame; a mark on the ring under the pointer lights up and says what it is under the time ("9.00 AM Drink my medicine"). Reminders are small dots, events blocks.
+- **The pill** beside the clock ("what's next"): the most pressing thing, from any module. A click opens the one place it came from, a second closes it (§7).
 - **The dock** (bottom centre):
   - **Reminder key:** "6 open" by day; "Close day" (purple) from 21:00; "Late" (red); "Month"; "N days" (quiet days); "Closed".
   - **Home:** opens the menu. Module keys unfold in a zigzag, and a module opens its pages on a glass shelf above. In Compact Home stands alone and smaller, and still opens the menu (pages open full there). Home turns red while something is late and the reminder key isn't already saying so (in Compact, whenever something is late).
   - All dock and Focus keys are the same **keycap** diamond (sharp corners, a pressed edge, the label under it).
   - **Search.**
 - **Cards can move sides:** Settings → Home layout puts each card on the left column or the right side.
+- **Clicks answer, and a second click closes (1.5.3–1.5.7):** a press snaps in fast and settles back; hover changes colour and shadow, never position (keys sink onto their edge; cards get a sky edge, violet on Focus, and give a little; ticking done pops). **Everything that opens something toggles it:** a click on Today, This week or the Focus card opens its sheet, a second closes it (Open › only opens); the clock and the pill the same (below). A click while a sheet is still growing does nothing, so quick clicks never close the Focus card. Reduce motion keeps only the colours.
 
 ## 2. The four levels (the same for every module)
 | Level | What | How you get there | How you leave |
 |---|---|---|---|
 | 0 · card | the module's card on Home | always there (Focus: on demand) | — |
-| 1 · small sheet (was "peek") | quick pages under the card (tabs; ← → flip) | click the card, or **Open ›** | Esc / Close / click outside |
-| 2 · panel | the module's pages, bigger, with tabs | the card's **title tag**, **Open panel ›**, or a link | Esc · ‹ Peek |
+| 1 · small sheet (was "peek") | quick pages under the card (tabs; ← → flip) | click the card, or **Open ›** | a second click on the card · Esc / Close / click outside |
+| 2 · panel | the module's pages, bigger, with tabs | the card's **title tag**, **Open panel ›**, or a link | Esc · ‹ Smaller |
 | 3 · full page | the whole screen | **Full page ›** | Esc → back to what was open · ‹ Panel · Home |
 
 - **A small sheet has one header row** (since R4c): the page tabs on the left; ⇄ linked, **Expand** and **Close** as icon keys on the right (each says its name and key in a tooltip). It is as tall as its content, up to the room it has, and grows or shrinks smoothly; it floats under (or above) its card and never covers the Focus card.
 - Bigger levels keep the words **Expand · Full page › · ‹ Smaller** (Peek and Panel are gone from the screen). The page stays the same at every level (Week sheet ⇄ Week panel ⇄ Week full page).
-- A peek **reopens on the page you saw last**.
+- A sheet **reopens on the page you saw last**.
 - Moving between levels **grows or shrinks** the frame into the next one (off with Reduce motion).
 
 ## 3. Two sides (how several things are open at once)
-- Home has a **left side** and a **right side**. Each side holds **one** peek or **one** panel; the sides don't affect each other. So the Journal (left) and the Calendar (right) can both have a peek or a panel open.
+- Home has a **left side** and a **right side**. Each side holds **one** sheet or **one** panel; the sides don't affect each other. So the Journal (left) and the Calendar (right) can both have a sheet or a panel open.
 - Something new for the same side **replaces** what was there.
 - A **panel covers its own column**; the cards under it are hidden.
 - **Centre tools** (Search, Capture) open in the middle and take no side; whatever is open stays open under them.
-- **Linked day:** with both sides open, "⇄ linked" shows on the peeks. Picking a day in the Calendar (Agenda, Week, Month, or the This week card) makes the Journal's Timeline or Day show that day ("‹ Back to today" returns). Open panels follow too. Click ⇄ to unlink.
+- **Linked day:** with both sides open, "⇄ linked" shows on the sheets. Picking a day in the Calendar (Agenda, Week, Month, or the This week card) makes the Journal's Timeline or Day show that day ("‹ Back to today" returns). Open panels follow too. Click ⇄ to unlink.
 - **A day on the This week card** (unlinked, since R4d S1) opens the Calendar's small Week sheet with that day marked, like every other card opens its small sheet.
-- **Closing (since 19 Nov, `00-compass.md` §3):** peeks, centre tools, the add line and the menu are *light*: a press anywhere outside closes them and the press still does its job. A press on a card closes only that card's side; a press inside one side keeps the other side. Panels and Settings close the same way (since 20 Nov), except while you're writing in them. In overlay mode the press that closes a sheet lands on the dashboard and doesn't also reach the app behind (1.5.0); the next one does.
+- **Closing (`00-compass.md` §4):** sheets, centre tools, the add line and the menu are *light*: a press anywhere outside closes them and the press still does its job. A press on a card closes only that card's side; a press inside one side keeps the other side. Panels and Settings close the same way (since 20 Nov), except while you're writing in them. In overlay mode the press that closes a sheet lands on the dashboard and doesn't also reach the app behind (1.5.0); the next one does.
 - **Esc order:** Welcome → the add line → a ritual → a centre tool → the side opened last → the other side → a full page (it brings back what was open before it). Only the Close button Esc will close shows the `Esc` key.
 
 ## 4. Journal (module)
-**Pages:** Timeline · Day · Month · Future · Someday · Routines (peek tabs and panel tabs in this order; the full page has ribbons Day · Month · Future · Someday · Routines).
-- **Timeline:** today on a time line: events, plus notes, moods and done tasks at the time they were written. Shows "now", the next event ("in 21 min"), Close the day and Lights out (23:30). Its full page is Day.
-- **Day:**
-  - **Contents:** one log in the order it was written (priorities marked in place), the routines due today as tick chips, and the open line at the end.
-  - **Other days:** ‹ › beside the ribbon walk a day at a time (always shown; "Today" appears when you're away); the week row has its own ‹ › for a week at a time. Lines written into a past day get no clock time.
-- **Month:** a calendar of date diamonds (dot = something written that day) and Coming up (events from today, open tasks from tomorrow), then the month's Top 3 and Also this month. Pick a date and the open line writes to that day.
-- **Future:** a quarter: last month, this month and the next months, with dated plans shown inline ("Cousin's wedding · 18 Oct"). Month pills choose where a line goes.
-- **Someday:** ideas with "plan it" (→ this month, a Future month, or a day), and Picked lately.
-- **Routines:** each routine with its rhythm, the last 14 days as diamonds, "N of M on track" over a rolling 7-day week. Hover to pause or edit. "Every day" stays on track after one miss; "whenever" isn't counted.
+**Pages, along the Journal's time axis:** Timeline · Day · Month · Future · Someday · Routines (sheet tabs, panel tabs and the Book's ribbons in this order; the ribbons start from the spine).
+- **Timeline** (1.2.1–1.2.5): today in time order, top to bottom: the day so far (morning first; lines written under a line stay under it), the **now** bar, then **Still to come** at the real time things happen (events, timed tasks, today's reminders still to tick, Close the day, Close the week, Start the month, Lights out), then **Anytime** (open tasks without a time, priorities first). **A line with a When sits at its time, ticked or not** (1.6.0): once passed it's in the day so far with its own mark; on Home's Rest of today an unticked task stays above now until ticked. **Something going on now** shows its start above now and a grey "ends" row below. It opens with now in view; **Now** scrolls back. Full page: left the timeline (end and length, "7.00 PM to 9.00 PM · 2 h"); right **Anytime today** (real lines you can tick, rank or time), the add line, **the day in numbers**, the Close the day diamond.
+- **Day:** a strip under the date with **today's reminders** as chips (the one due now lit) and the **habits** planned for today; one tap ticks. Then one log in the order it was written (priorities marked in place) and the open line. A gold chip warns of a **repeating task coming** ("Pay staff wages · Fri 25 · in 3 days"). The right page: this week, the schedule, **Journal** (free writing, kept as text, never a mood line; the same box as in Close the day), the mood and the **Close the day diamond**. ‹ › walk a day at a time ("Today" when you're away), the week row a week at a time; lines written into a past day get no clock time.
+- **Month** (1.2.5–1.2.6, 1.4.0): left page **the month as a record**: every day from the 1st with a label per week, its mood as a small diamond, "2 of 3 routines", and **the lines you put on the month** under their day (a link to the day's line, the line stays in its day). Pick a day and its own add line opens under it (**Open the day**, **Take off**). Top: **This month** = **Focus** (one of your intentions, picked) and **Targets** (milestones with a tick). Right page: Tasks this month (priorities first, then by tag), the add line, the Future log's items for the month, **the month in numbers**. The **Start the month** diamond sits bottom right (purple "Start December" in the last 3 days; quiet "Start November" while the month isn't started) with **Close Week 48** beside it from Sunday 18.00 to Wednesday; a closed week says "· closed" with **Open the review**.
+- **Future** (1.2.6): one quarter per page (‹ › a quarter at a time). A started month is one line (targets, what got done, Open ›); a month ahead shows its targets, the lines waiting for it, and what your days already hold in it (faint). **Add a target** per month; month buttons choose where a line goes. Repeating tasks show only once written.
+- **Someday** (1.2.7): ideas by tag, each with **Plan it…** (this month, a Future month or a day) and "since 21 Nov" / "waiting 3 months". The add line has words and a tag only; the line's Cancel is **Let go**. Right page: **Picked lately**, **Let go** (this year, with Bring back), Someday in numbers.
+- **Routines** (1.2.8, 1.4.0), three kinds as in the notebook:
+  - **Daily reminders** (vitamins 3× a day): a nudge at each time (pill + notification), a tick on the Day strip, nothing tracked.
+  - **Habits** (workout, reading): tracked on the month (a grid in halves, 1–15 and 16–end; click a day to tick); a missed planned day asks **Today · another day · Skip this week**, and the new day holds it as a replacement. A 4th habit asks which should rest (**Add anyway** is there).
+  - **Repeating tasks** (wages on the 25th, a service every month, laundry 3× every 2 weeks): set as a sentence (**Every** n day/week/month/year · **On** a date, "the last Friday", weekdays or any day × n · **Heads-up** · **Starts / Ends**). They become real tasks when you start the month.
+  - Each with visible **Edit** and **Pause** (**Start again** when resting). Right page: this month's habit grid and the month in numbers.
+- **Widgets** (the box under the Book's compass) follow the page before: Day → Rest of today, Timeline → Today's routines, Month → Today, Future → the month, Someday → what's coming, Routines → Someday.
 
 **Writing a line (the open line, on every page):**
 - **Kind of line:** one key (◇ Task ▾) opens a small menu: Task · Event · Note · Mood; Tab cycles them. **When key** (see below). **Tag:** the chip is a picker (Me by default).
-- **Shortcuts as you type:**
-  - `15.00` or a range `7-9` / `07.00–09.00` / `7-9pm` sets the time, at the start, right after a day word ("tmr 15.00") or after "at". **A time keeps the kind** (since 1.2.0): a task with a time stays a task (`- [ ] 07.00–09.00 …`), shown in the schedule and on the clock. A price ("2.50") stays text. The time chip follows the 12/24 h setting.
-  - The typing area keeps at least 140 px; chips and Add wrap below it.
+- **Shortcuts as you type** (faster ways in; everything also has a button):
+  - `15.00` or a range `7-9` / `07.00–09.00` / `7-9pm` sets the time, at the start, right after a day word ("tmr 15.00") or after "at". **A time keeps the kind:** a task with a time stays a task (`- [ ] 07.00–09.00 …`), shown in the schedule and on the clock. A price ("2.50") stays text. The time chip follows the 12/24 h setting.
   - `#wo` tags it (the default tag is Me).
   - Day words and dates ("fri", "tmr", "besok", "21 nov", "next week") send the line to that day; a chip shows where it will land, and × on the chip keeps the words as text.
-  - The **When** key (with its word) picks a day and a time: Today · Tomorrow · Next Monday, a month, and a time list with **Starts / Ends** (picking a start turns to Ends, so a range is two clicks).
+  - The typing area keeps at least 140 px; chips and Add wrap below it.
+- The **When** key picks a day and a time: Today · Tomorrow · Next Monday, a month, and a time list with **Starts / Ends** (a range is two clicks), and **Remind me** (Usual · Off · 5 · 15 · 30 min).
 
-**A line (picked, not hovered):** hover only outlines a line. A **click picks it** (a sky edge) and its buttons sit under the text, every one with its name (rule R-visible, 1.2.0): **Done** · **Priority** · **When** (day, Starts/Ends, Remind me: Usual · Off · 5 · 15 · 30 min) · **Kind** (Task · Event · Note · Mood) · **Move to…** (Plan it on Someday); then the labelled diamonds Up · Down · Indent/Outdent (notes and moods) · Tag · Cancel · Edit. Esc or a click elsewhere lets go. Right-click has the same in words. The usual tag (Me) isn't shown on lines; other tags are.
-- **Reorder:** drag a picked line (a sky line shows where it lands; near the list's edge it scrolls), Alt+↑ / Alt+↓, or Move up / down in the right-click menu. What is under a line moves with it. Day, Month, Future, Someday.
+**A line (picked, not hovered; option D, 1.3.1):** hover only outlines a line. A **click picks it** (a sky edge) and two rows of quiet buttons sit under the text: ✓ · **Priority** · **When** · **Move to…** · **Month**, then **Task** (the kind) · # · ✎ · ↑ · ↓ · **Indent** · ✕ (rule R-clear: a word only where the icon could mean several things; the tooltip names the rest with its key, right-click lists everything). Esc or a click elsewhere lets go. The usual tag (Me) isn't shown on lines.
+- **Reorder:** drag a picked line (a sky line shows where it lands; near the edge it scrolls), Alt+↑ / Alt+↓, or Move up / down in the right-click menu. What is under a line moves with it. Day, Month, Future, Someday.
 - **Under a line:** notes and moods go under the line above with Alt+→ and back out with Alt+← (indented, with a thin guide; in the file, an indented list item).
-- **Priority:** any number of tasks, marked where they are written with a rank (`- [ ] *2 text`); the Priority button opens 1–5 · Not a priority, and ranks stay 1, 2, 3…. The **Top 3** on Home is the next three open by rank; done ones fold into "✓ n done".
-- **Moving** keeps the original as "› moved to …"; the copy counts "moved 3×" (red from 3). Moving back reopens the original, with no third copy. From the 3rd move, Move to… asks **"Still worth it?"** (Someday · Drop it · or keep moving it).
+- **Priority:** any number of tasks, ranked where they are written (`- [ ] *2 text`); Priority opens 1–5 · Not a priority, ranks stay 1, 2, 3…. The **Top 3** on Home is the next three open by rank; done ones fold into "✓ n done".
+- **Moving:** Move to… offers the next days, **This month** (the month's list), the next three months and Someday. The original stays as "› moved to …"; the copy counts "moved 3×" (red from 3, while open). Moving back reopens the original. From the 3rd move it asks **"Still worth it?"** (Someday · Drop it · keep moving).
+- **Done and cancelled look different:** done keeps its words readable with a ticked mark; only cancelled is struck, with ✕. Events can be ticked too.
 
 **Row keys:** ↑ ↓ rows · Alt+↑ ↓ move it · Alt+→ ← under / out · Space done · E or Enter edit · T priority · M move · # tag · Esc let go · double-click edits.
 
 **Full page (the Book):**
-- **The spread:** an open book (dotted paper, spine, bookmark, ribbon tabs).
-- **Right column:**
-  - The **capture bar** writes to the open page. `/t /f /s /r` send a line to Today, Future, Someday or a Routine, and the bar also searches.
-  - The **compass** is the clock with the other pages as diamonds: ← Day · → Future · ↑ Someday · ↓ Routines, and Month takes the slot of the page you're on. The arrow keys work the same way.
-  - One **widget** per page.
-- **Day spread:** the log on the left; on the right this week, the schedule, On my mind (free text), the mood and the **Close the day diamond** (bottom right, the same spot as in Close the day): quiet by day, purple from 21:00, quiet on an older day nobody closed (never red), "Closed 00.35" after (opens it again).
+- **The spread:** an open book (dotted paper, spine, bookmark, ribbons).
+- **Right column:** the **capture bar** writes to the open page (`/t /f /s /r` send a line to Today, Future, Someday or a Routine; it also searches); the **compass** is the clock with the other pages as diamonds (← Day · → Future · ↑ Someday · ↓ Routines; Month takes the slot of the page you're on; the clock opens the Timeline, on the Timeline page Day; arrow keys work the same); one **widget** per page.
 
 ## 5. Rituals and evening states (Journal)
 | State | When | Shows |
 |---|---|---|
 | Day | before 21:00 | reminder diamond "3 left" |
-| Close | from 21:00 (Settings) | purple "Close day" key + the pill; a Windows notification once (since R4c the strip under Today is gone: one evening signal) |
+| Close | from 21:00 (Settings) | purple "Close day" key + the pill; a Windows notification once |
 | Late | the day isn't closed by 01:00, or yesterday was used but not closed | red "Late" key; "Close yesterday" |
 | Closed | after closing | lilac "Closed" |
+| Week | Sunday 18:00 → Wednesday | the dock's Journal key offers **Week** (Close the week) |
 | Quiet days | days with nothing written since the last used day | purple "N days"; one optional line per day or Skip all ("Welcome back" after 3+ days) |
-| Month start | the first days of a month, when last month had a plan or Future holds items | "month" diamond; waits for daytime (Close the day comes first in the evening) |
+| Month start | last 3 days of the month, or a month not yet started | "Month" key; waits for daytime (Close the day comes first in the evening) |
 
-**Close the day** (since 1.2.0 one Book spread, purple; red only for yesterday left open or a late night):
-1. **Today**: Done (ticked tasks) · Happened (events) · Noted and felt (notes and = lines), and "2 moved on · 1 cancelled".
-2. **On my mind** (plain text; each line becomes a = line, the extra ones under the first) and the mood (5 words, drained → great).
-3. **Still open**, a row of buttons per line: Tomorrow · Next month · Someday · Drop (from the 2nd move it says "still worth it?").
-4. **Tomorrow**: the same add line as the Day page (kind, When, tag), writing into tomorrow right away, and tomorrow's lines as they will start (timed first), each with a Priority 1–5 button.
+All three big rituals are **Book spreads**: nothing is written until the big purple diamond (bottom right) is pressed, a card beside the book says exactly what the button will do, one Undo takes it all back, **Later** goes back.
 
-Beside the book, **When you close** lists what the button will do (which day closes, what moves where, what tomorrow starts with, what's dropped). The big purple diamond (bottom right) closes; Later goes back. Everything about today is written at the button, so one Undo takes it back. The intention isn't asked here (it lives in Settings).
+**Close the day** (purple; red only for yesterday left open or a late night), five steps:
+1. **Today:** **Done** (ticked tasks) · **Happened** (events) · noted and felt, and "2 moved on · 1 cancelled"; any line can go **To the month**.
+2. **Journal:** the same text as the Day page's Journal box, to keep writing.
+3. **How it felt:** the mood (5 words, drained → great) and an optional few words kept as a = line.
+4. **Still open**, a row of buttons per line: **Done** (the sign is a checkbox too) · Tomorrow · Next month · Someday · Drop ("still worth it?" from the 2nd move).
+5. **Tomorrow:** the same add line as the Day page (kind, When, tag), writing into tomorrow right away, and tomorrow's lines as they will start (timed first), each with a Priority 1–5 button.
+- Beside the book: **When you close** (which day closes, what moves where, "n lines marked done"). On Sunday: **Then close Week 48** (on by default) goes straight on. The intention isn't asked here (it lives in Settings).
 
-**The day turns at 04.00, or at midnight once it's closed:** between 00.00 and 04.00 the app stays on yesterday only while yesterday is still open.
+**Close the week** (1.3.0; saved as `Journal/Weeks/2026-W48.md`): 1 the week in one look (done, days closed, the seven days with their mood; tap a day to read it back) · 2 **Toward / Away** from the month's focus, up to 3 each, typed or picked · 3 **Left open** (A day… · This week · Someday · Drop) · 4 **Targets** (On track · Behind · Reached) · 5 **Missed habits** (Another day… · Skip) · 6 **The week ahead**, only what fits, each on a day (what's already planned shows on each day).
 
-**Month start** (3 steps): last month's open tasks (carry over · Someday · drop) → this month's Future items → routines to pause or re-rhythm + the month's intention.
+**Start the month** (1.2.6): last month in one look (each open target: Reached · Carry · Drop; last month's week reviews), still open (the new month · Later… · Someday · Drop), the new month's lines from the Future log (On the month · Target · A day… · Not yet), **Repeating in December** (each time on its day: Change day… · Skip this time), the focus and targets, habits (**Keep · Change… · Rest**), and **"Still wanted?"** for up to 5 Someday ideas waiting 3 months (Keep · Plan for December · Let go). Started early, everything lands in the new month.
 
-**The day clock:** a journal day runs **04:00 → 04:00** (01.30 belongs to the day before), **unless that day is already closed: then the new date starts at midnight** (1.2.0). Close from 21:00 · late after 01:00 · lights out 23:30, all in Settings.
+**The day clock:** a journal day runs **04:00 → 04:00** (01.30 belongs to the day before), **unless that day is already closed: then the new date starts at midnight**. Close from 21:00 · late after 01:00 · lights out 23:30, all in Settings.
 
 ## 6. Calendar (module, read-only)
-- **What it shows:** everything any module puts on a date (today: the Journal's events, planned tasks and today's Close the day). It never adds anything itself; you add in the Journal or with Capture.
+- **What it shows:** everything any module puts on a date (the Journal's events, planned and repeating tasks, Close the day, Close the week, Start the month). Reminders don't show here (they are dots on the clock). It never adds anything itself; you add in the Journal or with Capture.
 - **Pages:**
-  - **Month:** a table with the first lines per day, "+n more", ✓ for closed days and the picked day below; the full page adds "On this day, a year ago".
+  - **Month:** a table with the first lines per day, "+n more", ✓ beside the date for closed days and the picked day below; the panel fits all six weeks; the full page adds "On this day, a year ago".
   - **Week:** seven columns of cards (time or "to do", tag-colour bar, a now line); "Show hours ›" switches to an hour grid.
   - **Agenda:** days from tomorrow in two columns; empty days are named at the bottom.
   - **Activity:** the action log as sentences ("Finished **Room cleanup**", "Moved **Request reimbursement** to Fri 20 Nov", "Focused **25 min** on WO closing"), with "What matters" / "Everything", filters by kind, and search. The full page has **Export as Markdown** (writes `Calendar/Activity/<month>.md`) and Copy a day as text.
-- **Peek pages:** Month · Week · Agenda · Activity. The card's "Open ›" opens the page you saw last; the pill opens Agenda.
+- **Sheet pages:** Month · Week · Agenda · Activity. The This week card opens its sheet (a second click closes it); "Open ›" opens the page you saw last; the pill opens Agenda; the Home clock opens Month.
 - **Opening a day** from the Calendar: if the Journal is open on the other side and linked, it follows; otherwise the Journal's Day panel on that date.
 
 ## 7. The pill: what's next
 Each module suggests, and the lowest rank wins:
 
-| Rank | Suggestion | From | Click opens |
+| Rank | Suggestion | From | Click opens (a second click closes it) |
 |---|---|---|---|
-| 10 | an event within the hour ("21.30 adadeh · in 21 min") | Journal | Timeline peek |
-| 20 | Close the day ("ready when you are" / "it's late") | Journal | the ritual |
-| 25 / 35 | an event within 3 h / later today | Journal | Timeline peek |
-| 30 | the first open Top 3 task ("Next: … · start Focus") | Journal | the Focus card with that task picked |
-| 80 | the first thing in the coming week ("Fri 20 · 15.00 Rina's fitting · in 3 days") | Calendar | Agenda peek |
-| 90 | "Nothing else today · rest well" | Journal | Timeline peek |
+| 10 | an event within the hour ("21.30 adadeh · in 21 min") | Journal | the Timeline sheet |
+| 20 | Close the day ("ready when you are" / "it's late") | Journal | the ritual (no toggle: it covers the screen) |
+| 25 / 35 | an event within 3 h / later today | Journal | the Timeline sheet |
+| 30 | the first open Top 3 task ("Next: … · Start Focus") | Journal | the Focus card with that task picked |
+| 80 | the first thing in the coming week ("Fri 20 · 15.00 Rina's fitting · in 3 days") | Calendar | the Agenda sheet |
+| 90 | "Nothing else today · rest well" | Journal | the Timeline sheet |
 | 99 | "All clear · nothing waiting" (no module suggests anything) | core | — |
 
+- If the same module's sheet is open on another page, the pill switches it to its own page instead of closing. Hover gives it a sky edge; a press makes it give a little.
 - **Little reminders** (Settings → Notifications, e.g. "Drink some water"):
   - **When (since 20 Nov, only at natural breaks):** on every Focus break; for a minute right after you finish or change something (at most every 30 min, never over events or Close the day); and in turn while nothing is waiting (a new one every 10 min). Never while a Focus session runs. Ranks live in one table, `core/rules/ranks.ts`.
   - **Putting one away:** a click hides reminders for at least 30 min and shows what's next.
 - **Snoozed** events say "snoozed · back 18:55".
 
 ## 8. Focus (module)
-- **Focus card** (by the clock; opened by the Focus diamond, by the clock while a timer runs, or by the pill), a thin strip:
+- **Focus card** (by the clock; opened by the Focus key, by the clock while a timer runs, or by the pill; each toggles it), a thin strip:
   - **Idle:** [Focus] [task ▾] [25 min ▾] [Start]. Under it: today's total, the daily-goal diamonds (gold when reached), Open › and Close. The panel has Pomodoro · Timer · Stopwatch tabs and "Pick another task".
   - **Task menu:** your Top 3, "any open task: type to find", or No task.
   - **Length menu:** 25 min, 50 min, Other length…, Stopwatch.
@@ -153,7 +158,7 @@ Each module suggests, and the lowest rank wins:
 - **Done:** a soft chime and a purple card: "Focus done · 25 min · written in today's log". "What got done?" adds a note to the line. Then Start break · One more · Done.
 - **The log line:** `◷ 25 min focus 14.00–14.25 · outline done`, written under the task (or at the end of the log). Stopping early logs what was worked (if at least a minute).
 - **While running,** the main clock is the timer (ring = time left, purple on a break) and still shows the time of day. It keeps counting through sleep and restarts.
-- **Peek:** Today (the day strip and its sessions) · Week (a bar per day). It opens above the Focus card; the Today card steps aside while it's open.
+- **Sheet:** Today (the day strip and its sessions) · Week (a bar per day). It opens above the Focus card; the Today card steps aside while it's open.
 - **Panel:** the full controls, today's sessions and this week. **Full page:** today, this week, by task, the month, streak, best focus time, with the main clock big.
 - **Settings → Focus:** daily goal (default 4) and break reminders on/off.
 - **History** comes from the action log; there are no Focus files of its own.
@@ -226,6 +231,6 @@ Each module suggests, and the lowest rank wins:
 | ? | **Help** (since R6): every key (generated from the command list, the ones that do something can be tried), how lines work ("Good to know"), Report a bug or idea, open reports, the log folder, the version |
 | A letter on Home | **Type to capture** (R5): opens Capture with what you typed (not on the full page, not while something has the keyboard) |
 | Esc | closes the top thing (order in §3) |
-| ← → | flip the peek's tabs (the side Esc would close; not while typing) · compass on the full page (with ↑ ↓) |
+| ← → | flip the sheet's tabs (the side Esc would close; not while typing) · compass on the full page (with ↑ ↓) |
 | Tab | change the mark on the open line |
 | ↑ ↓ Space E Enter T M # | row actions (§4) |

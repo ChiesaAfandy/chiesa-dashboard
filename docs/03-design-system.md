@@ -1,6 +1,6 @@
-# 03 · Design system (as built, 20 Nov 2026, after R4)
+# 03 · Design system
 
-_The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree. Figma's "2 · Design System" page holds the drawn version._
+_Matches app 1.6.0 (5 Dec 2026). The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree; when they differ, the code wins and this page is fixed. §2 lists the main colours, not every token (the file has them all). Figma's "2 · Design System" page holds the drawn version._
 
 ## 1. Direction
 - **References:** Voez is the skeleton (white canvas, thin line-zones, diamond buttons, one accent, calm fades). Stella Sora and Blue Archive are the behaviour (paper cards that settle in, row patterns, the navy title tag with an offset shadow). Chill with You is the setting (the app often floats over it).
@@ -73,21 +73,22 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
 - **Radius:** diamond 4 · chip 6 · row 8 · button 10 · paper 14 · glass 16 · toast 18.
 - **Shadows:**
   - `--shadow-card`: cards.
-  - `--shadow-panel`: peeks, panels, tools.
+  - `--shadow-panel`: sheets, panels, tools; also a card under the pointer.
   - `--shadow-pop`: menus, toasts.
   - `--shadow-glow`: diamond hover.
   - `--shadow-key` / `--shadow-key-sky`: keycap diamonds (white / sky).
-  - Cards show a shadow on hover; they never move (a transform would carry popovers inside them away).
+  - **Cards (1.5.4, `ui/cardPress.ts` + `[data-card]` in `ui/controls.css`):** hover gives the panel shadow and an accent edge (sky; violet on Focus), only while the pointer isn't on a control inside; a press on the card itself scales it to 0.985. Hover never moves anything.
 - **Borders:** hairline 1 px; controls 1 px line/default; selected 1.5 px sky; the keyboard focus ring is 3 px sky on everything.
 - **Targets (30 Nov):** at least **32 × 32 px** (an invisible area where the look is smaller). Controls 32 px tall, big ones 40 px. Rows are 40 px tall.
 - **Icon sizes:** 12 beside text · 16 in controls · 20 on keys. Nothing else.
 - **Motion:**
-  - **Speeds:** fast 120 ms (hover, press) · base 200 ms (open/close: fade + 8 px rise) · slow 320 ms (page change, toast in).
+  - **Speeds:** fast 120 ms (hover) · base 200 ms (open/close: fade + 8 px rise) · slow 320 ms (page change, toast in).
+  - **Press (1.5.3):** `--press-in` 80 ms going in, `--press-out` 160 ms coming back, `--ease-press` cubic-bezier(0.23, 1, 0.32, 1), `--press-scale` 0.97. Keys sink onto their edge (face and label together); small parts scale; a done mark pops with a small overshoot and the tick draws in. Hover changes colour and shadow only.
   - **Easing:** ease-out when something appears, ease-in when it leaves.
   - **Between levels:** a view transition (the frame grows into the next level).
   - **Reduce motion:** turns all of it off.
   - **Small details:** the Undo toast stays 10 s; diamonds glow on hover and press down; a small sheet grows or shrinks to its content (`interpolate-size`); a found line in a sheet flashes once.
-  - **Stepped back** (overlay): cards fade to 28 % and 97 % size, the clock and pill to 82 %.
+  - **Nothing fades the screen any more** (1.5.0): Full · Compact · Hidden replaced Stepped back.
 
 ## 5. Layout (1920 × 1080)
 The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom`); popovers, menus and tooltips convert screen pixels with `ui/stage.ts` `stageZoom()`. The full layout rules are in `05-rules.md` §1. In short:
@@ -96,6 +97,7 @@ The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom
 - **Clock corner:** x 72, y 816–1056, with the Focus diamond on its upper-right edge and the pill on the bottom line.
 - **Dock:** centred at the bottom; Home 104 px, the other keys 60 px in a zigzag (`features/home/Dock.svelte` keeps the measured numbers).
 - **System strip:** bottom right, on every screen; full-page content ends above it.
+- **Compact (1.5.1):** no cards; a small clock (144) bottom left with the Focus key on its shoulder and the pill beside it; Home alone, smaller, in the middle; the More key bottom right.
 - **Panels:** ≤ 840 × 772 from the top of their side.
 - **Small sheets:** as tall as their content, up to 330 or the room above / below the card; a left sheet stops above the Focus card.
 - **The Book:** spread 1110 × 800, right column 560.
@@ -117,7 +119,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 ```
 - **Title tag** (`ui/TitleTag`): navy (`--ink-primary`), white Jost Medium 21, with a sky copy offset behind it. It is a **label, not a button** (a test keeps it that way); the card body and "Open ›" open the sheet.
 - **Small sheet header:** tabs left; ⇄ linked, Expand and Close as icon keys right, each with a tooltip naming it and its key.
-- **Full pages** have no footer of their own: the system strip (Hide · Overlay · Settings) stays bottom right.
+- **Full pages** have no footer of their own: the system strip stays bottom right.
 
 ## 7. Components
 **Since 20 Nov (R2): tokens in three layers and the Keycap controls.**
@@ -152,7 +154,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 | Toast, problem card | `ui/Toast`, `ui/Problem` | the problem card: Details, Copy details, Open log folder, Reload, Dismiss |
 | Rows (journal) | `modules/journal/parts/Row` | all marks, hover actions, edit in place, `highlight` |
 | Main clock | `features/home/Clock` | given to modules as `ctx.MainClock` |
-| System strip | `features/home/SystemStrip` | Hide · Overlay · Settings, a toolbar |
+| System strip | `features/home/SystemStrip` | Full: Monitor · Overlay · Compact · Hide · Settings; Compact: a More key that opens Monitor · Overlay · Full · Hide · Settings; a toolbar |
 
 **States:** every clickable thing has default · hover (sky-soft fill or sky border) · pressed (sky fill) · keyboard focus (3 px ring) · disabled (placeholder colour). Rows: hover shows the diamonds; selected = sky-soft + 1.5 px sky border.
 

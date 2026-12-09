@@ -1,41 +1,62 @@
-# 07 · Status and next (4 Dec 2026, 1.5.7)
+# 07 · Status and plan
+
+_Matches app 1.6.0 (5 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
-- **App at 1.5.7** (4 Dec), tested on Windows by Chiesa. Every change: `app/CHANGELOG.md` (what you'd notice) and `app/docs/BUILD-LOG.md` (how it was built and checked). Every delivery gets its own number (compass §10.7).
-- **The Journal core is feature complete:** Day, Timeline, Month (as a record), Future, Someday, Routines, Close the day, Close the week, repeating tasks. Plus the Calendar, Focus, Full · Compact · Hidden, overlay mode, click effects and toggles.
-- **Open reports: none.** Every report in `feedback/REPORTS.md` is ticked; "fighting the interactions" closed 4 Dec and moved to `feedback/done/`.
-- **Not tested on Windows yet:** Ctrl+Alt+M, Delete all data (`08-release-check.md`).
-- **Going back:** tags `v1.0`, `v1.1.0`, `v1.1.1`, `checkpoint-*` in `app/`; snapshots in `tools/snapshots/` and `archive/snapshots/`.
-- **Pocket Journal** (a stop-gap until sync): https://claude.ai/artifact/UwCaCtex9Tha2CBV8GzQDu, lines in the dashboard's format in its own database. "Import my pocket journal" → Claude merges them into `D:\Dashboard data` and clears what was imported.
+- **App 1.6.0** (5 Dec), in daily use, tested on Windows by Chiesa. The Journal core is feature complete (Day, Timeline, Month as a record, Future, Someday, Routines, Close the day, Close the week, repeating tasks), plus the Calendar, Focus, Full · Compact · Hidden, overlay mode, click effects and toggles.
+- **Open reports: 0** (`feedback/REPORTS.md`).
+- **How we work:** the "dashboard" skill holds the procedure (start, sizes, spec, deliver, land, end); the compass holds the rules. Since 5 Dec: one chat per item, each ending by updating this page.
+- **Going back:** tags `v1.0`, `v1.1.0`–`v1.1.2`, `v1.5.7`, `checkpoint-*` in `app/`; the latest snapshot `tools/snapshots/2026-12-04-checkpoint-1.5.7.tgz`, older ones in `archive/snapshots/`.
+- **Pocket Journal** (a stop-gap until sync): https://claude.ai/artifact/UwCaCtex9Tha2CBV8GzQDu ("Import my pocket journal": the skill has the steps).
+- **Figma:** "Chiesa Dashboard Design". Page 3 decided screens, page 4 open questions (none), page 9 the archive.
 
-## Next (rewritten 4 Dec; the old step list was out of date)
-1. **Done (Chiesa, 4 Dec):** using it daily, and his reorganisation of the Journal module.
-2. **Next: the module parking lot below**, in order (Calendar feeds first). Finance: later, when there's a moment (Chiesa, 4 Dec).
-- **Parked by Chiesa:** sync with the home server (Batch D, 30 Nov; the Pocket Journal covers the phone until then); see-through Compact and Lock in Compact (dropped 4 Dec, no need found).
-- **Not now:** ⇉ moved outside, ! and 👁, Collections (wait for notebook pages 1–9).
+## The list
+_Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropped**. Sizes: **S** a fix in an existing pattern · **M** a new behaviour or feature · **L** a new module (compass §2). A partly built idea has a row for what's left; what's built is in `06`. Before an item goes into a question or plan, it's checked against the CHANGELOG and the code._
 
-## Parked (internal, nothing you'd see; do when something needs it)
-- The Focus engine into its own module (A2/A3): when another module needs a timer.
-- One "open a day" offer (A4): the Calendar opens days through the Journal directly.
-- Moving the data folder from Settings.
+### Now
+| Item | Size | Since | From |
+|---|---|---|---|
+| Checkpoint before Calendar feeds: tags, snapshot, a fresh reviewer (D6) | — | 5 Dec | R10 |
 
-## Parking lot: modules (after the week of use, roughly in order)
-| # | Module | First small version |
+### Next
+| Item | Size | Since | From |
+|---|---|---|---|
+| One "open a day" offer (A4), the small cleanup before Calendar feeds | S | 17 Nov | 05 §6 |
+| Calendar feeds: which calendar and how is replanned at the start; reminder times on the Calendar are decided inside it | L | 9 Nov | the original brief, R10 §4 |
+
+### Later
+| Item | Size | Since | From |
+|---|---|---|---|
+| Notes: a notes list and a plain editor in `Notes/`, linked to days, found by Search (where "collections" go) | L | 18 Nov | parking lot, R9 §10 |
+| Collection: what you watch, read and play, one list with status chips | L | 11 Nov | parking lot |
+| AI companion: "what's on today?", "add this to tomorrow" through the command list, undoable; a local model | L | 11 Nov | parking lot; needs the local AI setup |
+| Look: your own wallpaper | M | 15 Nov | parking lot |
+| Finance: spending, instalments, debts; three owners (Chiesa, Taufik, Boenda Ida with per-event budgets and staged client payments); sample data only | L | 11 Nov | parking lot; "when there's a moment" (4 Dec) |
+| Phone capture (Android), into today's file; needs sync | L | 11 Nov | parking lot |
+| Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
+| A full Windows release check (`08`), when Chiesa wants it | — | 20 Nov | R4e, R10 |
+| The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
+| Moving the data folder from Settings | M | 19 Nov | first reports |
+| Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
+
+### Not now
+| Item | Since | From |
 |---|---|---|
-| 1 | Calendar feeds | one read-only email calendar on the clock ring and in the Calendar |
-| 2 | Notes | a notes list and a plain editor in `Notes/`, linked to days with `[[date]]`, found by Search |
-| 3 | Phone capture (Android) | capture only, into today's file (needs sync) |
-| 4 | Collection | what you watch, read and play: one list with status chips |
-| 5 | Finance | spending, instalments, debts; due dates on the calendar. Later, when there's a moment (Chiesa, 4 Dec); three owners (project instructions) |
-| 6 | AI companion | "what's on today?", "add this to tomorrow" through the command list, every action undoable; a local model |
-| 7 | Look | your own wallpaper (dark mode is done) |
+| A bigger set of journal signs (! inspiration, 👁 explore) | 5 Dec | R5, R9 |
+| ⇉ "moved outside" (handing a line to another tool) | 28 Nov | R5 |
+| Collections inside the Journal (wait for notebook pages 1–9; Notes is where they'd go) | 29 Nov | R5, R9 §10 |
+| The morning look: "2 still open from yesterday · Bring them" on the first open of a day (never built; Close the day's Tomorrow covers planning) | 28 Nov | R5 R2, R7 (ask Chiesa: keep or drop) |
+| A game layer (XP, levels, a scene that reacts to the day), designed from real use; with it, the "gameplay" of a productivity app | 11 Nov | R1 C7, first brief |
+| A gacha dailies tracker (only if Chiesa plays again) | 9 Nov | first brief |
+| Ambience or music | 15 Nov | ideas |
+| PARA as a menu section | 14 Nov | ideas |
+| A Focus session lighting up its task in the Journal | 17 Nov | ideas |
+| A year review ritual | 28 Nov | R5 |
+| Whether Chill with You's hide-UI also hides its pomodoro | 10 Nov | first questions |
 
-## Ideas kept
-A game layer (XP, levels, a scene that reacts to the day, designed from real use) · a gacha dailies tracker (only if you play again) · ambience or music · PARA as a menu section · a Focus session lighting up its task in the Journal · a year review ritual · inspiration and explore marks (! and 👁).
-
-## Open questions from the start
-- The "gameplay" of a productivity app (after real use).
-- Which email calendars to bring in.
-- Whether Chill with You's hide-UI also hides its pomodoro.
-
-**Figma:** "Chiesa Dashboard Design". Page 3 holds every decided screen, page 4 only open questions (none right now), page 9 the archive with reasons.
+### Dropped
+| Item | When | Why |
+|---|---|---|
+| Linking day tasks to a month target ("3 of 5 tasks") | 5 Dec | Targets (1.2.6) with the weekly pace check and Start the month cover it |
+| See-through Compact, Lock in Compact | 4 Dec | no need found in use |
+| An Intentions page | 26 Nov | built and taken out the same hour: intentions are a Settings list |

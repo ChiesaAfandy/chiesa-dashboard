@@ -1,6 +1,6 @@
 # 05 · Rules: how new things fit without fighting
 
-_Merged 18 Nov 2026 from the Home layout rules (17 Nov) and the Rulebook (17 Nov). The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
+_Matches app 1.6.0 (5 Dec 2026). Merged 18 Nov from the Home layout rules and the Rulebook. The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
 
 ## 0. Three principles
 1. **The core owns frames and verbs; modules fill them.** The core draws every card shell, peek, panel, full page, Close button and level control, and owns every action that changes the screen. A module provides content and calls those actions.
@@ -24,6 +24,7 @@ _Merged 18 Nov 2026 from the Home layout rules (17 Nov) and the Rulebook (17 Nov
 - **Danger areas:** only their own things go there.
   - **Clock corner:** the clock, the Focus diamond, the pill.
   - **Dock:** the dock and the Home menu.
+- **Compact** (1.5.1) has no columns: the small clock, the Focus key and the pill in the clock corner, Home alone in the dock zone, the More key bottom right; pages and sheets open as full pages.
 - **CSS:** frames use `var(--zone-edge)`, `--zone-top`, `--zone-column-width`, `--zone-left-bottom`, `--zone-panel-height`, `--zone-panel-max-width`, `--zone-centre-left/width/bottom`, `--zone-clock-x/y`, `--zone-peek-min`. Never fixed px positions.
 
 ## 2. Levels: where each one goes and how big
@@ -40,7 +41,7 @@ _Merged 18 Nov 2026 from the Home layout rules (17 Nov) and the Rulebook (17 Nov
 - **Every panel's top bar:** level control on the left, Close on the right. (The Journal panel still differs; see §6.)
 
 ## 3. Sides, Esc, stacking
-_Since 19 Nov the surface kinds in `00-compass.md` §3 decide closing and Esc; this section describes placement._
+_The surface kinds in `00-compass.md` §4 decide closing and Esc; this section describes placement._
 - **Each side holds one peek or one panel.** Something new on the same side replaces what was there. The two sides are independent. Centre tools take no side.
 - **A panel covers its own column.** A peek whose card isn't first on its side takes the column over (the other cards on that side step aside).
 - **Esc:** Welcome → the add line → a ritual → a centre tool → the side opened last → the other side → a full page (it restores what was open) → the Home menu. Only the Close button Esc will close shows `Esc`.
@@ -79,7 +80,9 @@ _Since 19 Nov the surface kinds in `00-compass.md` §3 decide closing and Esc; t
 - **Test:** if switching a module off would leave its code running or its settings in the core, it's in the wrong place.
 
 ## 5. Shared mechanics
-- **The pill:** ranks 10 / 20 / 25 / 30 / 35 / 80 / 90 / 99, as in 02 §7. It opens one place. Little reminders roll over rank ≥ 90.
+- **The pill:** ranks 10 / 20 / 25 / 30 / 35 / 80 / 90 / 99 in one table (`core/rules/ranks.ts`), as in 02 §7. It opens one place. Little reminders roll over rank ≥ 90.
+- **What opens something toggles it (1.5.5–1.5.7):** a second click on the same trigger closes what the first opened. Cards use `ui/cardPress.ts` (`use:cardPress` + `toggleSheet(ctx, module)`); a pill suggestion gives `isOpen()`, `close()` and `module`; the answer to "is it open" is `core/rules/sheets.ts` `sheetOpen()`. **A trigger carries `data-module="<module>"`** so the press on it doesn't light-dismiss the sheet before its click can close it. Exceptions: modal rituals (they cover the screen) and Open › (only opens). If the same module is open on another page, the trigger switches to its own page.
+- **Presses answer (1.5.3):** the press tokens in 03 §4; a card is `use:cardPress`, a key is a Keycap or Diamond; hover changes colour and shadow, never position. A press during a sheet's growth animation is ignored (`pressDuringMorph()`), never read as a press on empty space.
 - **Changes:** every change is a command that can be undone and describes itself for the log. The toast uses the same words as the log.
 - **Settings:** shared things in the core (tags, day clock, 12/24 h, reminders); a module's own settings in its section; per-PC things in device prefs.
 
@@ -87,7 +90,7 @@ _Since 19 Nov the surface kinds in `00-compass.md` §3 decide closing and Esc; t
 | # | Today | What the rule wants | Status |
 |---|---|---|---|
 | A1 | Modules wrote `ctx.view` directly | verbs only | **done 19 Nov (R1):** `ctx.view` is read-only; new verbs `addLine`, `alert` |
-| A5 | Pill ranks are numbers scattered in modules | one rank table in the core | **do next** |
+| A5 | Pill ranks are numbers scattered in modules | one rank table in the core | **done 20 Nov (R1.2):** `core/rules/ranks.ts` with a test |
 | A2 | The Focus engine lives in the core (`state/focus`, `ctx.focus`, `settings.focus`); the Journal reads it | the module owns its engine | parked until another module needs a timer or Focus changes a lot |
 | A3 | Focus and reminder settings sit in the core settings type | module settings in the module | parked (with A2) |
 | A4 | "Open a day" is coded per place | one `openPlace` offer | parked |
@@ -103,18 +106,19 @@ Decision (17 Nov evening): **do the checks and A1 + A5 first** (about half a day
 | Check | Covers | Status |
 |---|---|---|
 | `tests/modules.test.ts` | modules import only core/ui/kit and themselves; nothing imports a module | ✓ |
-| `npm run audit:layout` | overlaps and off-screen in ~50 Home combinations | ✓ (0 problems on 17 Nov) |
-| style check | no hex / `rgb()` / raw px font or radius in `modules/` and `features/` (today's cases listed as known) | to add |
-| view-write check | no `ctx.view.… =` in `modules/` | to add |
-| words check | no "Open full page", "Open peek", "Open calendar" | to add |
+| `npm run audit:layout` | overlaps and off-screen in ~50 Home combinations | ✓ (0 problems on 4 Dec) |
+| `tests/design.test.ts` | no raw colours, nothing under 12 px, no glyph icons, no hand-made tabs, no instruction lines, the level words | ✓ (raw px fonts and radii: still B1) |
+| view-write check | `ctx.view` is read-only in its type (R1), so a write fails `npm run check` | ✓ |
+| `tests/card-toggle.test.ts` | cards and triggers toggle (`toggleSheet`, `sheetOpen`) | ✓ |
 
 ## 8. Checklist for a new module
-1. **Figma first:** card, peek, panel, full page, in the existing design language with its own material and accent.
+1. **Figma first:** card, sheet, panel, full page, in the existing design language with its own material and accent.
 2. **File format and a round-trip test** before any screen (if it stores anything).
 3. **Register** only through the slots in §4; talk only through the channels; change the screen only with the verbs.
 4. **Layout:**
    - **Card:** declares a side (or `dock: 'clock'`).
-   - **Peek pages:** look fine at 200 px tall.
+   - **Sheet pages:** look fine at 200 px tall.
+   - **Card:** `use:cardPress` and a click that calls `toggleSheet` (§5); a pill suggestion with `isOpen`, `close`, `module`.
    - **Own-frame panel:** uses the zone variables (`left: var(--zone-edge); top: var(--zone-top); height: var(--zone-panel-height)`, width ≤ `var(--zone-panel-max-width)`, `.right { left: auto; right: var(--zone-edge) }`).
    - **A tool not tied to a side:** `place: 'centre'`.
 5. **Looks:** use the shared components, tokens and words.
