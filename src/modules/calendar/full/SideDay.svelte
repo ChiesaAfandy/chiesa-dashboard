@@ -68,7 +68,7 @@
   .chips { display: flex; gap: 6px; margin: 0; }
   .chip { padding: 2px 12px; border-radius: 11px; background: var(--accent-sky-soft); font: 700 12px var(--font-text); color: var(--accent-sky-deep); }
   .chip.ritual { background: var(--ritual-soft); color: var(--ritual-deep); }
-  .lines { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 4px; padding-top: 12px; }
+  .lines { flex: 1; min-height: 0; overflow: auto; mask-image: var(--scroll-fade); padding-bottom: 20px; display: grid; align-content: start; gap: 4px; padding-top: 12px; }
   .free { margin: 6px; font: 500 15px var(--font-text); color: var(--ink-placeholder); }
   .ago { padding: 10px 0; border-top: 1px solid var(--line-soft); }
   .label { margin: 0 0 4px; font: 800 12px var(--font-text); color: var(--ink-secondary); }

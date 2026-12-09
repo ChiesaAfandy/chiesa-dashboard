@@ -61,7 +61,8 @@
 <style>
   .head { position: absolute; left: 72px; top: 96px; right: 72px; display: flex; align-items: flex-start; gap: 24px; }
   .title { flex: 1; min-width: 0; }
-  h1 { margin: 0; overflow: hidden; text-overflow: ellipsis; font: 300 60px/1.1 var(--font-title); color: var(--ink-primary); white-space: nowrap; }
+  /* Clipped sideways only (for the …), so g, y and p stay whole: overflow: hidden cut them at 1.1 (9 Dec). */
+  h1 { margin: 0; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; font: 300 60px/1.1 var(--font-title); color: var(--ink-primary); white-space: nowrap; }
   h1 span { color: var(--ink-placeholder); }
   p { margin: 4px 2px 0; font: 500 14px var(--font-text); color: var(--ink-secondary); }
   .tabs { flex: none; margin-top: 22px; }

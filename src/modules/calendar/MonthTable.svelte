@@ -68,16 +68,20 @@
       </span>
       {#if !other}
         {@const mine = items.filter((i) => !i.outside)}
-        {#each mine.slice(0, lines) as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
+        {@const allDay = items.filter((i) => i.outside && !i.time)}
+        {@const foot = allDay.length > 0 || mine.length > lines || (!!done[date] && date <= today)}
+        <!-- the bottom row takes one line's place, so it is never pushed out of the cell (9 Dec) -->
+        {@const shown = foot ? Math.max(1, lines - 1) : lines}
+        {#each mine.slice(0, shown) as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}
           <span class="line" class:ritual={item.ritual}>
             {#if item.time}<b>{showTime(item.time)}</b>{:else}<i class="task"></i>{/if}<span>{item.time ? item.title : shortLine(item)}</span>
           </span>
         {/each}
-        {#if mine.length > lines}<span class="more">+{mine.length - lines} more</span>{/if}
-        {@const allDay = items.filter((i) => i.outside && !i.time)}
-        {#if allDay.length || (done[date] && date <= today)}
+        {#if foot}
+          <!-- one bottom row: the holiday, "+n more", "n done" (9 Dec: "+9 more" was pushed under "1 done") -->
           <span class="foot">
             {#each allDay.slice(0, 1) as d (d.title)}<i class="oc" style:--c={d.outside!.colour} title="{d.title} · {d.outside!.name}">{d.title}</i>{/each}
+            {#if mine.length > shown}<span class="more">+{mine.length - shown} more</span>{/if}
             {#if done[date] && date <= today}<span class="did" title="Finished that day (the Activity log)">{done[date]} done</span>{/if}
           </span>
         {/if}
@@ -109,9 +113,8 @@
   .line b { flex: none; font: 800 12px var(--font-text); color: var(--accent-sky-deep); }
   .line.ritual, .line.ritual b { color: var(--ritual-deep); }
   .task { flex: none; width: 6px; height: 6px; margin: 0 2px; transform: rotate(45deg); border: 1.3px solid var(--ink-secondary); border-radius: 1px; }
-  .more { font: 700 12px var(--font-text); color: var(--ink-placeholder); }
+  .more { flex: none; font: 700 12px var(--font-text); color: var(--ink-secondary); white-space: nowrap; }
   .when { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-  .when.closed .om:first-of-type { margin-left: 18px; } /* past the closed ✓ beside the date */
   .om { display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 4px; border-radius: var(--radius-chip); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); font: 800 12px/1 var(--font-text); font-style: normal; color: color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
   .om small { font: 700 12px/1 var(--font-text); color: var(--ink-secondary); }
   .foot { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 2px; min-width: 0; }

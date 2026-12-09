@@ -2,6 +2,13 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.8.1 · 9 Dec 2026 (the Calendar, readable)
+- **A closed day's ✓ has its own room.** It no longer lies on the next word ("✓Mon", "✓Thursday") in the Week list, the hour grid's head, Activity's day headings or anywhere else. (Report 14.35)
+- **Each date sits beside its own weekday** in the hour grid's head ("Mon 16 ✓", not "16 ✓ Tue").
+- **Quiet text is readable:** "1 done", "+9 more", the hour labels and "to do" pass 4.5:1 in light and dark (they were 2.7–3.9:1), and the numbers in small date diamonds are never under 12 px.
+- **Nothing cut in half:** a half-hour block shows time and title on one line, the last block of the night and "24.00" stay inside the grid, a long day in the Week list ends in …, Month cells keep "+n more" and "n done" on one bottom row, Activity's times stay on one line ("1.40 PM"), and full-page titles keep their g and y.
+- **Lists fade out at the bottom** instead of stopping halfway through a row (the day beside the Month page, Agenda).
+
 ## 1.8.0 · 9 Dec 2026 (the reference point, finished off)
 - **Once, not twice.** After you write an outside event into your log, the Calendar, This week, the clock ring and the pill show only your line, not your line and the meeting side by side.
 - **Ctrl+K finds outside events** by title, place or calendar name ("design" → "Design review with FXMedia", under "Outside · Work", "Fri 20 · 2.30 PM"), coming ones first. Enter opens the Calendar's Month on that day.

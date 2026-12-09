@@ -33,7 +33,11 @@
         const lane = at[i]!;
         const span = spanOf(item)!;
         const hidden = lane.lane === MAX - 1 ? items.filter((o, j) => at[j]!.lane >= MAX && overlaps(item, o)).length : 0;
-        return { item, lane: lane.lane, of: Math.min(lane.of, MAX), hidden, height: Math.max(30, ((Math.min(span.end, END * 60) - span.start) / 60) * hour) };
+        const height = Math.max(30, ((Math.min(span.end, END * 60) - span.start) / 60) * hour);
+        // Never past the bottom of the grid (9 Dec: a 23.30 call ran off it), and too short for
+        // two lines (half an hour) → time and title on one line instead of a cut second line.
+        const y = Math.min(top(item.time!), (END - START) * hour - height);
+        return { item, lane: lane.lane, of: Math.min(lane.of, MAX), hidden, height, y, one: height < 38 };
       })
       .filter((p) => p.lane < MAX);
   };</script>
@@ -64,7 +68,7 @@
     <div class="day" class:today={date === ctx.today} class:weekend={i >= 5}>
       {#each { length: (END - START) / 2 - 1 } as _, n}<i class="rule" style:top="{(n + 1) * 2 * hour}px"></i>{/each}
       {#each placed(days[date]?.items ?? []) as p, i (`${p.item.outside?.id ?? p.item.module}:${p.item.title}:${p.item.time}:${i}`)}
-        <button class="block" class:ritual={p.item.ritual} class:outside={!!p.item.outside} class:free={p.item.outside?.free} class:narrow={p.of > 1} style:top="{top(p.item.time!)}px" style:height="{p.height}px"
+        <button class="block" class:ritual={p.item.ritual} class:outside={!!p.item.outside} class:free={p.item.outside?.free} class:narrow={p.of > 1} class:one={p.one && p.of === 1} style:top="{p.y}px" style:height="{p.height}px"
           style:--lane={p.lane} style:--of={p.of} style:--c={p.item.outside?.colour ?? colour(p.item)} onclick={() => (p.of > 1 && onlist ? onlist(date) : onopen(date))} oncontextmenu={() => offerWrite(p.item)} title="{showTime(p.item.time)} {p.item.title}{p.item.outside ? ` · ${p.item.outside.name}` : ''}{p.of > 1 && onlist ? ' · opens the day’s list' : ''}">
           {#if p.of === 1}<b>{showTime(p.item.time)}</b>{/if}<span>{#if p.hidden}<em class="more">+{p.hidden}</em>{/if}{p.item.title}</span>
         </button>
@@ -77,7 +81,7 @@
 <style>
   .hours { display: grid; grid-template-columns: 44px repeat(7, 1fr); grid-template-rows: 50px minmax(40px, auto) calc(var(--hour) * 16); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
   .corner { border-bottom: 1px solid var(--line-soft); background: var(--day-head); }
-  .band { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
+  .band { display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 0 6px 0 10px; border: none; border-left: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--day-head); cursor: pointer; font: 800 12px var(--font-text); color: var(--ink-secondary); }
   .band.weekend { background: var(--day-weekend-head); }
   .band.today { background: var(--accent-sky); color: var(--ink-on-fill); }
   .band .sun { color: var(--ink-secondary); } /* red only means late (R4c 8); the weekend tint marks Sunday */
@@ -91,6 +95,7 @@
   .scale { position: relative; }
   .scale span { position: absolute; left: 4px; transform: translateY(-50%); font: 600 12px var(--font-text); color: var(--ink-placeholder); }
   .scale span:first-child { transform: none; }
+  .scale span:last-child { transform: translateY(-100%); } /* 24.00 sits inside the grid, not half under it */
   .day { position: relative; border-left: 1px solid var(--line-soft); }
   .rule { position: absolute; left: 0; right: 0; height: 1px; background: var(--surface-sunken); }
   .block { position: absolute; left: calc(4px + (100% - 8px) * var(--lane) / var(--of)); width: calc((100% - 8px) / var(--of) - 2px); min-height: 30px; display: grid; align-content: start; gap: 1px; padding: 3px 6px 3px 9px; border: none; border-radius: 6px; background: color-mix(in srgb, var(--c) 14%, var(--surface-card)); cursor: pointer; text-align: left; overflow: hidden; }
@@ -99,6 +104,9 @@
   .block span { font: 600 12px/1.25 var(--font-text); color: var(--ink-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* Side by side, the place says the time (Google's way): the title alone, up to two lines. */
   .block.narrow { padding: 3px 2px 3px 7px; }
+  .block.one { display: flex; align-items: center; gap: 4px; }
+  .block.one b { flex: none; }
+  .block.one span { min-width: 0; }
   /* Outside calendars (R12 D10): hollow, outlined in the calendar's colour. */
   .block.outside { background: color-mix(in srgb, var(--bg-surface) 70%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c), var(--text-strong) var(--tag-lift)); }
   .block.outside::before { display: none; }

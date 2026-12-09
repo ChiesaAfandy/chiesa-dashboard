@@ -12,6 +12,8 @@ const arg = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf
 const out = path.resolve(arg('--out') ?? 'visual-pass');
 const only = arg('--only')?.split(',');
 const theme = arg('--theme'); // Settings → Theme for every scene: light, dark, daynight (default by the scene's time)
+const sizeArg = arg('--size') ? arg('--size').split('x').map(Number) : null; // e.g. 1536x864 (125% scaling)
+const audit = process.argv.includes('--audit'); // report cut-off, clipped and overlapping things in the Calendar
 const css = arg('--css') ? fs.readFileSync(arg('--css'), 'utf8') : null; // a draft stylesheet to try (theme options)
 const bgFile = path.join(__dirname, 'fixtures', 'overlay-bg.jpg');
 const bg = fs.existsSync(bgFile)
@@ -29,6 +31,51 @@ const type = (t) => (p) => p.keyboard.type(t);
 
 // time: the clock for the scene (default a weekday afternoon). size: [w, h]. overlay: game behind.
 const AFTERNOON = '2026-11-20T14:20:00';
+let auditTotal = 0;
+// The audit: inside the Calendar (or the whole page when it isn't open), every visible thing with its own text
+// is checked for: cut with … (A), cut without … (B), sticking out of a box that hides overflow (C), lying on another (D).
+const AUDIT = () => {
+  const root = document.querySelector('[data-module="calendar"]') ? [...document.querySelectorAll('[data-module="calendar"]')] : [document.body];
+  const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0'; };
+  const name = (el) => { const t = (el.innerText || el.getAttribute('aria-label') || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 40); const c = (el.className && el.className.baseVal === undefined ? el.className : '').toString().split(' ').filter((x) => !x.startsWith('svelte-'))[0] || el.tagName.toLowerCase(); return `.${c} "${t}"`; };
+  const out = new Set(); const items = [];
+  for (const r of root) for (const el of r.querySelectorAll('*')) {
+    if (!vis(el)) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const ctl = el.matches('button, [role="tab"], .check, .om, .oc, .chip');
+    if (!own && !ctl) continue;
+    const cs = getComputedStyle(el);
+    if (own && el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== 'visible') out.add(`${cs.textOverflow === 'ellipsis' ? 'A cut with …' : 'B cut without …'}  ${name(el)}`);
+    if (own && el.scrollHeight > el.clientHeight + 2 && cs.overflowY === 'hidden') out.add(`B cut at the bottom  ${name(el)}`);
+    // what is really on screen: the box cut by every ancestor that hides or scrolls its overflow
+    let rr = el.getBoundingClientRect(); let cut = { left: rr.left, right: rr.right, top: rr.top, bottom: rr.bottom };
+    for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const acs = getComputedStyle(a);
+      if (acs.overflow === 'visible' || acs.display === 'contents') continue;
+      const ar = a.getBoundingClientRect();
+      if (acs.overflowX !== 'visible') cut = { ...cut, left: Math.max(cut.left, ar.left), right: Math.min(cut.right, ar.right) };
+      if (acs.overflowY !== 'visible') cut = { ...cut, top: Math.max(cut.top, ar.top), bottom: Math.min(cut.bottom, ar.bottom) };
+    }
+    if (cut.right - cut.left < 2 || cut.bottom - cut.top < 2) continue; // scrolled away or hidden
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const acs = getComputedStyle(a);
+      if (acs.overflow === 'visible' || acs.display === 'contents') continue;
+      const ar = a.getBoundingClientRect();
+      const outside = (acs.overflowX !== 'visible' && (rr.left < ar.left - 1 || rr.right > ar.right + 1)) || (acs.overflowY !== 'visible' && (rr.top < ar.top - 1 || rr.bottom > ar.bottom + 1));
+      const scrolls = /auto|scroll/.test(acs.overflowY + acs.overflowX);
+      if (outside && !scrolls) out.add(`C sticks out of ${name(a).split(' ')[0]}  ${name(el)}`);
+      break;
+    }
+    items.push([el, cut]);
+  }
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const [a, ra] = items[i], [b, rb] = items[j];
+    if (a.contains(b) || b.contains(a)) continue;
+    const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+    if (w > 2 && h > 2) out.add(`D on top of each other  ${name(a)}  ×  ${name(b)}`);
+  }
+  return [...out].slice(0, 60);
+};
 const SCENES = {
   'home': {},
   'home-evening': { time: '2026-11-20T21:40:00' },
@@ -84,7 +131,7 @@ const SCENES = {
   const done = [];
   for (const [name, s] of Object.entries(SCENES)) {
     if (only && !only.includes(name)) continue;
-    const [w, h] = s.size ?? [1920, 1080];
+    const [w, h] = sizeArg ?? s.size ?? [1920, 1080];
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -108,7 +155,9 @@ const SCENES = {
     }
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(out, `${name}.png`) });
-    console.log(`${failed || errors.length ? '■' : '✓'} ${name}${failed ? `  (could not set up: ${failed})` : ''}${errors.map((e) => `\n   error: ${e}`).join('')}`);
+    const found = audit ? await page.evaluate(AUDIT) : [];
+    auditTotal += found.length;
+    console.log(`${failed || errors.length ? '■' : '✓'} ${name}${failed ? `  (could not set up: ${failed})` : ''}${errors.map((e) => `\n   error: ${e}`).join('')}${found.map((f) => `\n   ${f}`).join('')}`);
     done.push(name);
     await page.close();
   }
@@ -118,5 +167,6 @@ const SCENES = {
 <style>body{font:14px system-ui;margin:16px;background:#eee}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}
 figure{margin:0;background:#fff;padding:8px;border-radius:6px}img{width:100%;display:block}figcaption{padding-top:6px}</style>
 <h1>Visual pass · ${new Date().toLocaleString()}${theme ? ` · ${theme}` : ''}</h1><main>${cards}</main>`);
+  if (audit) console.log(`\naudit: ${auditTotal} finding(s)`);
   console.log(`\n${done.length} screens → ${path.join(out, 'index.html')}`);
 })();

@@ -9,7 +9,7 @@
   /* ink */
   --ink-primary: #3e4066;
   --ink-secondary: #6a6c8c;
-  --ink-placeholder: #9a9cb8;
+  --ink-placeholder: #727496; /* 4.5:1 on white (was #9a9cb8, 2.7:1; 9 Dec readability pass) */
   --ink-on-fill: #ffffff;
 
   /* surfaces */
@@ -156,6 +156,8 @@
   /* tag text is the tag colour; a dark theme lifts it toward the text colour so it stays readable */
   --tag-lift: 0%;
   --tint-ink: color-mix(in srgb, var(--ink-primary) 10%, transparent);
+  /* A list that scrolls fades out at the bottom, so a row cut by the edge reads as "more below" (9 Dec). */
+  --scroll-fade: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   /* the module's accent: actions, selected things, focus (a skin re-points these three) */
   --action: var(--accent-sky);
   --action-strong: var(--accent-sky-deep);
@@ -233,7 +235,7 @@ button, input { font: inherit; color: inherit; }
   /* ink */
   --ink-primary: #e9eaf7;
   --ink-secondary: #aeb0cf;
-  --ink-placeholder: #777a9e;
+  --ink-placeholder: #9194b8; /* 4.5:1 on the dark surfaces (was #777a9e, 3.4–3.9:1) */
   --ink-deep: #0b0c1a;
   --fill-strong: #3c3f72; /* navy under white text stays navy */
   /* surfaces: navy glass, warm paper */

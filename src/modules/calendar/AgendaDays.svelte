@@ -68,7 +68,7 @@
   .band.today b { color: var(--accent-sky-deep); }
   .band span { margin-left: auto; font-weight: 600; }
   .weeks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; height: 100%; }
-  .week { min-width: 0; overflow: auto; padding-right: 4px; scrollbar-width: thin; }
+  .week { min-width: 0; overflow: auto; mask-image: var(--scroll-fade); padding-bottom: 20px; padding-right: 4px; scrollbar-width: thin; }
   .week + .week { border-left: 1px solid var(--line-soft); padding-left: 24px; }
   .title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
   .title b { font: 500 20px var(--font-title); }

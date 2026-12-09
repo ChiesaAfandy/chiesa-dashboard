@@ -26,7 +26,7 @@
   } = $props();
 </script>
 
-<span class="mark shade-{shade}" class:today class:picked class:dim class:tight style:--s="{size}px">
+<span class="mark shade-{shade}" class:today class:picked class:dim class:tight class:closed style:--s="{size}px">
   <span class="num">{num}</span>
   {#if closed}<span class="check" title="Day closed"><Icon name="check" size={12} weight="bold" /></span>{/if}
 </span>
@@ -43,7 +43,7 @@
     background: var(--accent-sky-soft);
     border: 1px solid var(--heat-edge);
   }
-  .num { position: relative; font: 700 calc(var(--s) * 0.42) / 1 var(--font-text); color: var(--ink-primary); }
+  .num { position: relative; font: 700 max(12px, calc(var(--s) * 0.42)) / 1 var(--font-text); color: var(--ink-primary); }
   .dim .num { color: var(--ink-placeholder); }
   .today::before { background: var(--accent-sky); border-color: var(--accent-sky); }
   .today .num { color: var(--ink-on-fill); font-weight: 800; }
@@ -53,7 +53,9 @@
   .shade-3::before { background: var(--heat-3); }
   .shade-4::before { background: var(--heat-4); border-color: var(--heat-4); }
   .shade-4 .num { color: var(--ink-on-fill); }
-  /* Beside the diamond, never over the number (report 30 Nov 10.57: it hid "26"). */
+  /* Beside the diamond, never over the number (report 30 Nov 10.57: it hid "26"), and with its own room so it
+     never lies on the next word either (report 9 Dec 14.35: "✓Thursday", "✓Mon"). */
+  .closed:not(.tight) { margin-right: 14px; }
   .check {
     position: absolute;
     left: calc(100% - 2px);

@@ -97,7 +97,7 @@
   .row { display: flex; align-items: center; gap: 14px; min-height: 42px; padding: 0 24px 0 28px; border: none; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
   .compact .row { gap: 10px; min-height: 36px; padding: 0 12px; }
   .row:hover { background: var(--accent-sky-soft); }
-  .time { width: 44px; flex: none; font: 600 14px var(--font-text); color: var(--ink-secondary); }
+  .time { min-width: 66px; flex: none; white-space: nowrap; font: 600 14px var(--font-text); color: var(--ink-secondary); } /* "1.40 PM" on one line (9 Dec: it wrapped) */
   .sign { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 900 14px/1 var(--font-text); }
   .compact .sign { width: 24px; height: 24px; font-size: 12px; }
   .sign.done { background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done-text); }

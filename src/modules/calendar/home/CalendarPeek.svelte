@@ -121,7 +121,7 @@
   .title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
   .title span { font: 500 20px/1 var(--font-title); }
   .title small { font: 500 12px var(--font-text); color: var(--ink-secondary); }
-  .list { display: grid; gap: 2px; max-height: 100%; overflow: hidden; }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: 100%; overflow: hidden; } /* a long day ends in …, not past the edge */
   .band { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 2px 10px 2px 4px; border-radius: 8px; background: var(--surface-muted); font: 500 12px var(--font-text); color: var(--ink-secondary); }
   .band.today { background: var(--accent-sky-soft); }
   .band b { font: 800 13px var(--font-text); color: var(--ink-primary); }
