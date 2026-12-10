@@ -1,7 +1,7 @@
 // Home layout audit: opens Home in many combinations (peeks, panels, the Focus
 // card, tools, rituals, moved widgets) and reports every box that overlaps
 // another, or leaves the 1920 × 1080 screen. Run with the dev server up:
-//   npx vite --port 5199   then   node tools/layout-audit.cjs [--shots dir]
+//   node tools/layout-audit.cjs (starts the dev server if none is running) [--shots dir]
 // A "box" is a top-level [data-hit] surface (what overlay mode lets you click).
 // Overlaps that are part of the design are listed in ALLOWED.
 const { chromium } = require('playwright');
@@ -94,6 +94,7 @@ const S = {
 const MOVED = { 'journal.today': 'right', 'calendar.week': 'left' };
 
 (async () => {
+  const stopServer = await require('./dev-server.cjs')(); // starts one on 5199 if none is running
   const browser = await chromium.launch();
   let total = 0;
   for (const moved of [false, true]) {
@@ -127,4 +128,5 @@ const MOVED = { 'journal.today': 'right', 'calendar.week': 'left' };
   }
   console.log(`\n${total} problem(s)`);
   await browser.close();
+  stopServer();
 })();

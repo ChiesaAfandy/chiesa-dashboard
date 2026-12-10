@@ -1,6 +1,6 @@
 // Visual pass: screenshots of every main screen, so a change is looked at
-// before it is delivered (compass §1 step 6). Run with the dev server up:
-//   npx vite --port 5199   then   npm run visual [-- --only home,search] [-- --theme dark] [-- --css draft.css --out dir]
+// before it is delivered (compass §1 step 6). It starts the dev server if none is running:
+//   npm run visual [-- --only home,search] [-- --theme dark] [-- --css draft.css --out dir]
 // Writes visual-pass/<scene>.png and visual-pass/index.html (a contact sheet
 // to open in the browser). Look at every picture that a change touches.
 const { chromium } = require('playwright');
@@ -13,7 +13,7 @@ const out = path.resolve(arg('--out') ?? 'visual-pass');
 const only = arg('--only')?.split(',');
 const theme = arg('--theme'); // Settings → Theme for every scene: light, dark, daynight (default by the scene's time)
 const sizeArg = arg('--size') ? arg('--size').split('x').map(Number) : null; // e.g. 1536x864 (125% scaling)
-const audit = process.argv.includes('--audit'); // report cut-off, clipped and overlapping things in the Calendar
+const audit = process.argv.includes('--audit'); // report cut-off, clipped, overlapping and too-small text (in the Calendar when it's open, else the whole page)
 const css = arg('--css') ? fs.readFileSync(arg('--css'), 'utf8') : null; // a draft stylesheet to try (theme options)
 const bgFile = path.join(__dirname, 'fixtures', 'overlay-bg.jpg');
 const bg = fs.existsSync(bgFile)
@@ -33,7 +33,8 @@ const type = (t) => (p) => p.keyboard.type(t);
 const AFTERNOON = '2026-11-20T14:20:00';
 let auditTotal = 0;
 // The audit: inside the Calendar (or the whole page when it isn't open), every visible thing with its own text
-// is checked for: cut with … (A), cut without … (B), sticking out of a box that hides overflow (C), lying on another (D).
+// is checked for: cut with … (A), cut without … (B), sticking out of a box that hides overflow (C), lying on another (D),
+// text under 13 px (E).
 const AUDIT = () => {
   const root = document.querySelector('[data-module="calendar"]') ? [...document.querySelectorAll('[data-module="calendar"]')] : [document.body];
   const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0'; };
@@ -45,8 +46,8 @@ const AUDIT = () => {
     const ctl = el.matches('button, [role="tab"], .check, .om, .oc, .chip');
     if (!own && !ctl) continue;
     const cs = getComputedStyle(el);
-    // E: the Calendar's text is never under 13 px (1.9.0); shared parts (tabs, the card head, the clock, the pill) are the app's own scale
-    if (own && el.closest('[data-module="calendar"]') && !el.closest('[role="tablist"], .clock, .label-m, .head, header') && parseFloat(cs.fontSize) < 13) out.add(`E under 13 px (${cs.fontSize})  ${name(el)}`);
+    // E: no text under 13 px anywhere (1.9.0 Calendar, the whole app since 10 Dec; 03 §3 type by job: read 16 / scan 14 / label 13)
+    if (own && !el.closest('.clock') && parseFloat(cs.fontSize) < 13) out.add(`E under 13 px (${cs.fontSize})  ${name(el)}`);
     if (own && el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== 'visible') out.add(`${cs.textOverflow === 'ellipsis' ? 'A cut with …' : 'B cut without …'}  ${name(el)}`);
     if (own && el.scrollHeight > el.clientHeight + 2 && cs.overflowY === 'hidden') out.add(`B cut at the bottom  ${name(el)}`);
     // what is really on screen: the box cut by every ancestor that hides or scrolls its overflow
@@ -76,7 +77,7 @@ const AUDIT = () => {
     const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
     if (w > 2 && h > 2) out.add(`D on top of each other  ${name(a)}  ×  ${name(b)}`);
   }
-  return [...out].slice(0, 60);
+  return [...out].sort((a, b) => (a[0] === 'E') - (b[0] === 'E')).slice(0, 60); // cut, clipped and overlapping first
 };
 const SCENES = {
   'home': {},
@@ -129,6 +130,7 @@ const SCENES = {
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
+  const stopServer = await require('./dev-server.cjs')(); // starts one on 5199 if none is running
   const browser = await chromium.launch();
   const done = [];
   for (const [name, s] of Object.entries(SCENES)) {
@@ -164,6 +166,7 @@ const SCENES = {
     await page.close();
   }
   await browser.close();
+  stopServer();
   const cards = done.map((n) => `<figure><a href="${n}.png"><img src="${n}.png" loading="lazy"></a><figcaption>${n}</figcaption></figure>`).join('\n');
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Visual pass</title>
 <style>body{font:14px system-ui;margin:16px;background:#eee}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}

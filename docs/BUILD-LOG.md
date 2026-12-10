@@ -4,6 +4,11 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 10 Dec · 1.9.1 tools only, no new version (Chiesa 12.14: "Lets please optimize all of the workflows")
+- **Built:** `tools/dev-server.cjs` (starts vite on 5199 when none is running and stops the whole process tree after; `npm run dev:bg` leaves one running), used by `tools/flows/run.cjs`, `tools/visual-pass.cjs` and `tools/layout-audit.cjs`; the visual audit's E (text under 13 px) covers the whole app, listed after A–D; `tools/deliver.cjs` no longer demands "npm install" in the BUILD-LOG (the PC decides) and now packs `docs/specs/` and the project's `.cmd` files. Project side: `tools/push-and-build.cjs` + a three-line `Push and build.cmd`, `tools/npm-state.cjs`, `land.cjs` (npm check from the PC, `landed.txt`), `doc-check.cjs` (Words on screen in new specs, read-only docs), `docs/specs/_template.md`, the skill copy.
+- **Checked:** `npm run check` → Tests 247 passed (247); `npm run visual -- --only journal-full,calendar-sheet,home --audit` started and stopped its own server, 72 findings (all E: the Journal and shared parts at 12 px, the next item in 07); `npm run dev:bg` → "✓ dev server on http://localhost:5199".
+- **Test on Windows:** double-click `Push and build.cmd`: step 1 says "nothing waiting", step 3 says "not needed, skipped" when nothing changed, and the build ends with the installer folder open.
+
 ## 9 Dec · 1.9.1 (Chiesa 20.32: "Are we really going to use '3 things'… why not a better more professional naming?" → "Use planned")
 - **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
 - **Built:** `core/rules/showtime.svelte.ts` (`showSpan`: "1.30–3.30 PM", "11.30 AM–1.00 PM", "13.30–15.30"); `modules/calendar/WeekHours.svelte` (the group's head "n planned" + "· span" in the wide column, the span drops out whole when it doesn't fit, only whole title lines). Tests `tests/showtime.test.ts`; flow `tools/flows/calendar.cjs` (the head).

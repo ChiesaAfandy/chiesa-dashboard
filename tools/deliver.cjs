@@ -46,23 +46,16 @@ if (version !== old) {
   if (!first.includes(version)) stop(`the newest BUILD-LOG entry ("${first.slice(3, 70)}") doesn't name ${version}.`);
 }
 
-// 2b. New libraries (9 Dec: 1.7.0 added ical.js and the build failed on the PC until `npm install`):
-// when package.json's dependencies or Cargo.toml (besides its version) changed since the last delivery,
-// the BUILD-LOG entry must say "npm install", and the package tells land to print it.
+// 2b. New libraries: only a note now. Whether the PC needs `npm install` is decided on the PC (tools/npm-state.cjs,
+// by land and Push and build), since 10 Dec: this side's guess warned about libraries that weren't new.
 const newLibraries = (() => {
   try {
     const b = sh('git rev-parse --verify -q refs/delivered');
     const was = JSON.parse(sh(`git show ${b}:package.json`));
     const deps = (p) => JSON.stringify([p.dependencies ?? {}, p.devDependencies ?? {}]);
-    const cargo = (t) => t.replace(/^version\s*=.*$/m, '');
-    return deps(was) !== deps(pkg) || cargo(sh(`git show ${b}:src-tauri/Cargo.toml`)) !== cargo(fs.readFileSync(path.join(app, 'src-tauri/Cargo.toml'), 'utf8'));
+    return deps(was) !== deps(pkg);
   } catch { return false; }
 })();
-if (newLibraries) {
-  const log = fs.readFileSync(path.join(app, 'docs/BUILD-LOG.md'), 'utf8');
-  const entry = log.slice(log.indexOf('\n## ') + 1).split(/\n## /)[0];
-  if (!/npm install/.test(entry)) stop('new libraries since the last delivery: the newest BUILD-LOG entry must tell Chiesa to run `npm install` before building.');
-}
 
 // 3. Nothing stray: new files only in the app's own folders
 const allowed = /^(src|tests|tools|docs|public|vault-template|src-tauri\/(src|capabilities|icons))\/|^[^/]+\.(md|json|ts|js|cjs|html)$|^src-tauri\/[^/]+\.(json|toml|lock)$/;
@@ -123,7 +116,9 @@ const nowDocs = {};
 if (fs.existsSync(mirror)) {
   const list = ['README.md', ...fs.readdirSync(path.join(mirror, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`),
     ...fs.readdirSync(path.join(mirror, 'docs/reviews')).map((f) => `docs/reviews/${f}`),
-    ...fs.readdirSync(path.join(mirror, 'tools')).filter((f) => /\.(cjs|md)$/.test(f)).map((f) => `tools/${f}`)];
+    ...fs.readdirSync(path.join(mirror, 'docs/specs')).filter((f) => f.endsWith('.md')).map((f) => `docs/specs/${f}`), // 10 Dec: specs were left out
+    ...fs.readdirSync(path.join(mirror, 'tools')).filter((f) => /\.(cjs|md)$/.test(f)).map((f) => `tools/${f}`),
+    ...fs.readdirSync(mirror).filter((f) => f.endsWith('.cmd'))];
   for (const f of list) { nowDocs[f] = md5(path.join(mirror, f)); if (nowDocs[f] !== lastDocs[f]) docFiles.push(f); }
 }
 if (!appFiles.length && !appDeleted.length && !docFiles.length) stop('nothing changed since the last delivery.');
@@ -142,7 +137,7 @@ execSync(`tar czf "${out}" -C "${work}" .`);
 
 console.log(`${dry ? '(dry run, nothing committed) ' : ''}✓ ${name}: ${appFiles.length} app file(s), ${appDeleted.length} removed, ${docFiles.length} doc(s) · checksum ${manifest.sum}`);
 console.log(`  package: ${out}`);
-if (newLibraries) console.log('  ⚠ new libraries: tell Chiesa to run `npm install` in app\\ before `npm run tauri build`');
+if (newLibraries) console.log('  note: package.json libraries changed; Push and build runs `npm install` on the PC');
 if (docFiles.some((f) => /00-compass|07-status/.test(f))) console.log(`  for the Claude project (only these two, compass §12): ${docFiles.filter((f) => /00-compass|07-status/.test(f)).join(', ')}`);
 if (!dry) {
   sh('git update-ref refs/delivered HEAD');
