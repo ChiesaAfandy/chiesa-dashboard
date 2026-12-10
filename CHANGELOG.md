@@ -2,6 +2,10 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.9.1 · 9 Dec 2026 (the crowded block's wording)
+- **A crowded hour says "3 planned · 1.30–3.30 PM"**, the dashboard's own count word and the span it covers, instead of "3 things". Where the column is too narrow for the span it shows "3 planned" alone, never a cut "1.30–3.30 …".
+- **The block shows only the titles that fit whole**, instead of cutting the last one in half; the count says how many there are.
+
 ## 1.9.0 · 9 Dec 2026 (the Calendar, one system)
 - **Readable from where you sit.** The Calendar's text is sized by its job: the lines you read (the day, Agenda, lists) at 16 px, the overview (Month cells, hour blocks) at 14 px, labels at 13 px. Nothing in the Calendar is smaller than 13 px any more (it was mostly 12).
 - **The overview points, the day reads.** Month cells show titles without times, and the picked day beside or under the table has everything, times included. On the full page the day runs the whole height with "Next" at its foot; the second This week card is gone.

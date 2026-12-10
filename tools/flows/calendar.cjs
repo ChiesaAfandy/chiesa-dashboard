@@ -46,7 +46,7 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
   check('Week hours: outside events are outlined blocks', outsideBlocks >= 5, `${outsideBlocks}`);
   const group = p.locator('.hours .day.today .block.group');
   const groupText = await group.first().innerText().catch(() => '');
-  check('1.9.0 A: things at the same time are one block ("3 things" and their titles)', (await group.count()) === 1 && /3 things/.test(groupText) && /Fitting with Rina/.test(groupText), groupText.replace(/\s+/g, ' '));
+  check('1.9.0 A: things at the same time are one block ("3 planned · 1.30–3.30 PM" and their titles)', (await group.count()) === 1 && /3 planned\s*·\s*1\.30–3\.30 PM/.test(groupText) && /Fitting with Rina/.test(groupText), groupText.replace(/\s+/g, ' '));
   const widths = await p.locator('.hours .day').evaluateAll((ds) => ds.map((d) => Math.round(d.getBoundingClientRect().width)));
   const ti = await p.locator('.hours .day').evaluateAll((ds) => ds.findIndex((d) => d.classList.contains('today')));
   check('1.9.0 F: today\'s column is the wide one', widths[ti] > 1.6 * Math.min(...widths), widths.join(','));

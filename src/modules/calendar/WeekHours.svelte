@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showSpan, showTime } from '../../core/rules/showtime.svelte';
   // A week with hours (Figma 123/125): 08–24 down the side, events as blocks
   // in their tag's colour, things without a time in the "to do" row on top,
   // the now line in today's column. The hour height follows the space given.
@@ -25,14 +25,14 @@
   const colour = (item: CalendarItem) => (item.ritual ? 'var(--ritual-purple)' : (ctx.tags.find((t) => t.key === item.tag)?.color ?? 'var(--ink-secondary)'));
   // Times after midnight (01.30) belong to the late evening of the same journal day: show them at the bottom.
   const timed = (list: CalendarItem[]) => list.filter((i) => i.time && minutesOf(i.time) >= START * 60);
-  // Things at the same time are one block, "3 things" and their titles (1.9.0 A; side by side they were
+  // Things at the same time are one block, "3 planned · 1.30–3.30 PM" and their titles (1.9.0 A; side by side they were
   // a few letters wide). A block is as tall as it lasts (an hour without an end), never past the grid's
   // bottom, and on one line when it is too short for two.
   const placed = (list: CalendarItem[]) =>
     groups(timed(list)).map((g) => {
       const height = Math.max(30, ((Math.min(g.end, END * 60) - g.start) / 60) * hour);
       const y = Math.min((g.start / 60 - START) * hour, (END - START) * hour - height);
-      return { items: g.items, height, y, one: height < 38 };
+      return { items: g.items, height, y, one: height < 38, start: g.start, end: g.end };
     });
 </script>
 
@@ -71,7 +71,8 @@
         {:else}
           <button class="block group" class:one={p.one} style:top="{p.y}px" style:height="{p.height}px" onclick={() => (onlist ? onlist(date) : onopen(date))}
             title={p.items.map((x) => `${showTime(x.time)} ${x.title}`).join('\n')}>
-            <b>{p.items.length} things</b>{#each p.items as x, k (k)}<span>{x.title}</span>{/each}
+            <!-- "planned", the dashboard's own count word; the span when the column is wide (Chiesa 9 Dec 20.32) -->
+            <b class="count"><span>{p.items.length} planned</span>{#if date === wide}<span>· {showSpan(p.start, p.end)}</span>{/if}</b>{#each p.items.slice(0, Math.max(0, Math.floor((p.height - 8) / 18.2) - 1)) as x, k (k)}<span>{x.title}</span>{/each}
           </button>
         {/if}
       {/each}
@@ -108,6 +109,11 @@
   .block.group { background: color-mix(in srgb, var(--ink-primary) 7%, var(--bg-surface)); box-shadow: inset 0 0 0 1px var(--line-default); } /* solid: the now line goes under it */
   .block.group::before { display: none; }
   .block.group b { color: var(--accent-sky-deep); }
+  /* The span drops out whole when the column is too narrow for it (a wrapped second part is hidden), never "1.30–3.30 …". */
+  .block.group { display: flex; flex-direction: column; }
+  .block.group > * { flex: none; } /* lines keep their height; the block hides what doesn't fit */
+  .block.group .count { display: flex; flex-wrap: wrap; column-gap: 4px; height: 1.3em; overflow: hidden; }
+  .block.group .count span { font: inherit; color: inherit; white-space: nowrap; }
   .block.one { display: flex; align-items: center; gap: 4px; }
   .block.one b { flex: none; }
   .block.one span { min-width: 0; }

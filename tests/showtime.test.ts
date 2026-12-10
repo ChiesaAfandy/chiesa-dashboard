@@ -12,3 +12,15 @@ describe('one time format everywhere', () => {
   });
   it('leaves non-times alone', () => expect(showTime('soon')).toBe('soon'));
 });
+
+import { showSpan } from '../src/core/rules/showtime.svelte';
+describe('showSpan (the crowded block, 9 Dec)', () => {
+  it('12-hour: one AM/PM when both match, both when they differ; 24-hour as written', () => {
+    timeFormat.hour24 = false;
+    expect(showSpan(13 * 60 + 30, 15 * 60 + 30)).toBe('1.30–3.30 PM');
+    expect(showSpan(11 * 60 + 30, 13 * 60)).toBe('11.30 AM–1.00 PM');
+    timeFormat.hour24 = true;
+    expect(showSpan(13 * 60 + 30, 15 * 60 + 30)).toBe('13.30–15.30');
+    timeFormat.hour24 = false;
+  });
+});

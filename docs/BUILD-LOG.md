@@ -4,6 +4,12 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 9 Dec · 1.9.1 (Chiesa 20.32: "Are we really going to use '3 things'… why not a better more professional naming?" → "Use planned")
+- **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
+- **Built:** `core/rules/showtime.svelte.ts` (`showSpan`: "1.30–3.30 PM", "11.30 AM–1.00 PM", "13.30–15.30"); `modules/calendar/WeekHours.svelte` (the group's head "n planned" + "· span" in the wide column, the span drops out whole when it doesn't fit, only whole title lines). Tests `tests/showtime.test.ts`; flow `tools/flows/calendar.cjs` (the head).
+- **Checked:** `npm run check` → Tests 247 passed (247); `node tools/flows/calendar.cjs` → calendar 33/33 passed; `visual --audit` calendar-week-hours, calendar-full-week (dark) → 2 known findings (the clock beside the pill, the page title's line box); the sheet and full-page blocks looked at.
+- **Test on Windows:** Week → Show hours on a day with things at the same time: "3 planned · 1.30–3.30 PM" on the full page, "3 planned" in the sheet.
+
 ## 9 Dec · 1.9.0 (Chiesa 17.02: "lets execute the 1.9.0 plan now"; spec `docs/specs/2026-12-09-calendar-readability.md`)
 - **Before building on Windows: nothing new to install** (no new libraries since 1.7.0; if 1.7.0's `npm install` wasn't run yet, run it first).
 - **Built:** `ui/tokens.css` (`--type-read/scan/label`); `ui/ListRow.svelte` (density `read`); `core/rules/overlap.ts` (`groups`); `modules/calendar`: `WeekHours` (one block per group, `wide` column, title-only narrow columns, now line under), `WeekView`/`full/WeekFull` (`wide`), `MonthTable` (`height`, `compact`, weeks from `monthWeeks`, no times), `MonthView` (compact table, the whole day under it), `full/MonthFull` (`height`), `full/SideDay` (full height, 64 px date, "Next"), `home/WeekWidget` (`nextTimed`, home items ignore the chips, counts as numbers), `home/CalendarPeek` (Week list one per line), `outside/CalendarChips` + `outside/feeds.svelte.ts` (Journal chip, `journalHidden` saved), `items.ts` (`monthWeeks`, `nextTimed`, `home`), `module.ts` (sheet height 660, offer `toggleJournal`), `features/shell/commands.svelte.ts` (Hide/Show the Journal); every 11–13 px size in the Calendar's pages → `--type-label`. `tools/visual-pass.cjs --audit`: rule E (Calendar text under 13 px).

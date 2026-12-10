@@ -649,7 +649,7 @@ dependencies = [
 
 [[package]]
 name = "chiesa-dashboard"
-version = "1.9.0"
+version = "1.9.1"
 dependencies = [
  "base64 0.22.1",
  "keyring",
