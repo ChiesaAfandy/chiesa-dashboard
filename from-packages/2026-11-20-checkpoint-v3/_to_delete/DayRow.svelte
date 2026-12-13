@@ -1,0 +1,116 @@
+<script lang="ts">
+  // A row on a journal page: the Row plus everything you can do with it.
+  // Hover (or keyboard focus) shows the diamonds: ① Top 3 · › move · ✕ cancel · # tag · ✎ edit.
+  // Keys on a focused row: ↑ ↓ move · Space done · E or Enter edit · T Top 3 · M move · # tag.
+  import type { EntryAt } from '../core/format/doc';
+  import type { Entry } from '../core/model';
+  import type { PageContext } from '../core/modules';
+  import ActionDiamond from './ActionDiamond.svelte';
+  import MovePicker from './MovePicker.svelte';
+  import Row from './Row.svelte';
+  import RowEdit from './RowEdit.svelte';
+  import TagPicker from './TagPicker.svelte';
+  import Top3Full from './Top3Full.svelte';
+
+  let {
+    entry,
+    date,
+    ctx,
+    rank,
+    inTop3 = false,
+    slots,
+    editing,
+    onedit,
+  }: {
+    entry: Entry;
+    date: string;
+    ctx: PageContext;
+    rank?: number;
+    inTop3?: boolean;
+    /** The tasks holding a Top 3 slot (for "Top 3 is full"). */
+    slots: EntryAt[];
+    editing: boolean;
+    onedit: (on: boolean) => void;
+  } = $props();
+
+  let pop = $state<null | 'move' | 'tag' | 'top3'>(null);
+
+  const at = $derived({ date, id: entry.id });
+  const openTask = $derived(entry.mark === 'task' && entry.state === 'open');
+  const canMove = $derived(openTask || entry.mark === 'event' || entry.mark === 'note');
+  const canCancel = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'cancelled'));
+
+  function toTop3() {
+    if (inTop3) void ctx.run('top3.remove', at);
+    else if (slots.length >= 3) pop = 'top3';
+    else void ctx.run('top3.add', at);
+  }
+
+  function step(from: HTMLElement, by: number) {
+    const rows = [...(from.closest('[data-rows]')?.querySelectorAll<HTMLElement>('[data-row]') ?? [])];
+    rows[rows.indexOf(from) + by]?.focus();
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (editing || event.target !== event.currentTarget) return;
+    const row = event.currentTarget as HTMLElement;
+    const key = event.key.toLowerCase();
+    if (key === 'arrowdown' || key === 'arrowup') step(row, key === 'arrowdown' ? 1 : -1);
+    else if (key === ' ') void ctx.run('entry.done', at);
+    else if (key === 'e' || key === 'enter') onedit(true);
+    else if (key === 't' && (openTask || inTop3)) toTop3();
+    else if (key === 'm' && canMove) pop = 'move';
+    else if (key === '#' && entry.mark !== 'mood' && entry.mark !== 'focus') pop = 'tag';
+    else return;
+    event.preventDefault();
+  }
+</script>
+
+{#if editing}
+  <RowEdit
+    {entry}
+    {date}
+    today={ctx.today}
+    onsave={(text) => { onedit(false); void ctx.run('entry.edit', { ...at, text }); }}
+    onarchive={() => { onedit(false); void ctx.run('entry.archive', at); }}
+    oncancel={() => onedit(false)}
+  />
+{:else}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div class="wrap" class:holding={pop} data-row tabindex="0" {onkeydown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} role="listitem">
+    <Row {entry} {rank} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)}>
+      {#snippet actions()}
+        {#if entry.mark !== 'focus'}
+          <span class="diamonds">
+            {#if openTask || inTop3}
+              <ActionDiamond label="①" title={inTop3 ? 'Take out of Top 3 (T)' : 'To Top 3 (T)'} active={pop === 'top3'} onclick={toTop3} />
+            {/if}
+            {#if canMove}<ActionDiamond label="›" title="Move (M)" active={pop === 'move'} onclick={() => (pop = 'move')} />{/if}
+            {#if canCancel}<ActionDiamond label="✕" title={entry.state === 'cancelled' ? 'Bring back' : 'Cancel'} onclick={() => ctx.run('entry.cancel', at)} />{/if}
+            {#if entry.mark !== 'mood'}<ActionDiamond label="#" title="Tag (#)" active={pop === 'tag'} onclick={() => (pop = 'tag')} />{/if}
+            <ActionDiamond label="✎" title="Edit (E)" onclick={() => onedit(true)} />
+          </span>
+        {/if}
+      {/snippet}
+    </Row>
+
+    {#if pop === 'move'}
+      <MovePicker {date} today={ctx.today} laterToo={openTask} onclose={() => (pop = null)}
+        onpick={(to) => { pop = null; void ctx.run('entry.move', { ...at, to }); }} />
+    {:else if pop === 'tag'}
+      <TagPicker tags={ctx.tags} current={entry.tag} onclose={() => (pop = null)}
+        onpick={(tag) => { pop = null; void ctx.run('entry.setTag', { ...at, tag }); }} />
+    {:else if pop === 'top3'}
+      <Top3Full text={entry.text} {slots} onclose={() => (pop = null)}
+        onpick={(replaceId) => { pop = null; void ctx.run('top3.replace', { ...at, replaceId }); }} />
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .wrap { position: relative; border-radius: var(--radius-row); outline: none; }
+  .wrap:hover :global(.row:not(.top)), .wrap:focus-visible :global(.row:not(.top)), .holding :global(.row:not(.top)) { background: var(--accent-sky-soft); }
+  .wrap:focus-visible { box-shadow: var(--focus-ring); }
+  .diamonds { display: none; gap: 0; }
+  .wrap:hover .diamonds, .wrap:focus-visible .diamonds, .holding .diamonds { display: flex; }
+</style>

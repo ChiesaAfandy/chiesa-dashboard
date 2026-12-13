@@ -1,0 +1,142 @@
+# 00 · Compass: read this before adding or changing anything
+
+_The fixed rules of the project, as of 19 Nov 2026. Every request, feature, design or fix is checked against this page first. When a rule here changes, change it here, add one line to `06-history.md`, and tell Chiesa. Other docs explain; this one decides. Background and research: `08-review.md`._
+
+## 1. How every request is handled (the intake steps)
+1. **Restate it as a rule,** not as a change to one screen. "Close the peek on a click outside" becomes "light surfaces close on a press outside".
+2. **Map it to this page:** which surface kinds (§3), levels (§4), entry points (§5), components (§6) and modules (§7) does it touch? List every screen it affects.
+3. **Check the product principles (§2), the limits (§9) and the decision audit (`09-decision-audit.md`).** If it breaks one, or the research points another way, say so and suggest the better version.
+   - **Think like a tired human with little time:** fewer clicks, targets near the pointer or on a screen edge, nothing to remember, and calm until something needs you.
+   - **Research first** when the request touches how people behave. Don't just build what sounds nice.
+4. **Ask before building** when the list of affected screens is surprising, when the request contradicts a rule here, or when there are two reasonable readings. Give options with a clear pick, as always.
+5. **Design changes go to Figma first** (real screens, options, a pick). Simple behaviour changes don't need a drawing.
+6. **Build it for every place the rule applies,** add or extend a test, and run all the checks (§8).
+7. **Update the docs:** this page if a rule changed, `02` for behaviour, `06` for history. Then tell Chiesa **where we are in the plan (§10).**
+
+## 2. Product principles (from `01-product.md`; they win over everything below)
+1. **The lazy-day test:** it must make the app worth opening on a lazy day, or make that day easier.
+2. **Capture first:** getting something in takes seconds, from anywhere.
+3. **Nothing silently disappears:** archive, never delete; everything has Undo.
+4. **The data is yours:** plain Markdown that Obsidian opens.
+5. **Calm by default, fun on purpose:** motion answers an action; colour only when something needs you.
+6. **No punishing streaks.**
+7. **Evening is the ritual.**
+8. **Left-heavy:** daily things sit on the left of the right monitor.
+9. **Design before building.**
+10. **Small working steps.**
+
+## 3. Surfaces: what can be open, and how it closes
+Every thing that opens on screen is one of four kinds. **The kind alone decides how it behaves**; no screen has its own closing rules. Code: `src/core/rules/surfaces.ts` (tested in `tests/surfaces.test.ts`); state: `src/state/ui.svelte.ts` (`closeSurface`, `dismissPress`, `back`).
+
+| Kind | Today | Closes on | Never closes on |
+|---|---|---|---|
+| **Light** | peeks and panels (compact and expanded sheets, Settings too), centre tools (Search, Capture, Shortcuts), the add line, the menu and shelf, the right-click menu | a press outside it (the press still does its job), Esc when it's on top, ✕, a click through to the app behind (overlay) | a press inside it, or on the card that opened it; **while you're writing in it** (a text field with text, or `data-draft`; Search and filters are `data-throwaway`) |
+| **Pinned** | none today; reserved for a movable sheet you keep open while working (a later Figma decision) | ✕, or Esc when it's on top | a press outside |
+| **Modal** | rituals, Welcome | finishing, Cancel, Esc | anything else; nothing else closes while one is open |
+| **Page** | the full page | Esc or ‹, which brings back what was open before | — |
+
+**The two sides are peers:**
+- A press in one side's sheet keeps the other side open, so the linked day keeps working.
+- A press on a card closes the light things on that card's side only.
+- A press on empty space or on the app behind closes every light thing.
+
+**Ambient mode** (overlay only, `state/fade.svelte.ts`):
+- A click on the app behind closes the light surfaces, and the dashboard steps back. Cards and sheets fade out; the clock and the pill stay, smaller, in their corner (`data-ambient`), and are the only things you can click.
+- It comes back when you rest the mouse on the clock or the pill for about a third of a second, click them (that first click only brings it back), or after the time set in Settings (default 30 s, or "until I come back").
+
+**Marking the DOM:**
+- A surface's root has `data-surface="<id>"`.
+- A Home card has `data-module`, and a Home column has `data-side`.
+- Things that handle their own clicks (the toast, the reminder card, the right-click menu) have `data-neutral`.
+
+**Esc** always closes the top surface, in the order `openSurfaces` gives.
+
+**A new surface:** pick its kind, add it to `openSurfaces` and `closeSurface`, mark its root, and add a test. Nothing else.
+
+## 4. Levels, views and module style (decision D1, 19 Nov)
+**Three levels for every module:**
+| Level | What | Kind |
+|---|---|---|
+| **Card** | a glance on Home | — |
+| **Sheet** | the module's pages beside its card: **compact** (today's peek) or **expanded** (today's panel); one surface with two heights | compact = light, expanded = pinned |
+| **Page** | the full screen | page |
+
+- Until the R3/R4 redesign, peek and panel stay as they are, already behaving as compact (light) and expanded (pinned) sheets.
+- **Same page at every level, different ways of showing it:**
+  - A page may offer **views** (for example the Calendar's Month as a grid or as a list), switched in place.
+  - A level never invents pages that the others don't have.
+  - New information goes into a view, not a new level.
+- **Shared behaviour, own style:**
+  - Every module uses the same surfaces, components and words.
+  - Each module may have its own **skin**: material, accent colour, ornaments and a hero element (the Journal as a book; the Calendar with check-in flair).
+  - A skin changes how things look, never how they behave or where they sit.
+
+## 5. Commands and the ways in (decision D2, 19 Nov)
+- **One list of commands.** Every action someone might want (Capture, Search, Focus, Overlay, Settings, Report, open any page, module actions) is registered once, with its name, icon, key and when it applies. Today it's hand-written in `ContextMenu.svelte` and `ShortcutsPanel.svelte`; in R5 it becomes generated from that one list (what VS Code does).
+- **Three doors to the same list, each kept for its strength:**
+  - **Right-click (the quick menu):** short and about what's under the mouse. "Report this…" first, then the common commands, each with its key.
+  - **Ctrl+K (Search, growing into the palette):** type to find lines and pages; commands and "+ capture" come in R5.
+  - **? (the Shortcuts sheet):** the reference, generated from the same list so it can't go out of date.
+- **Global keys** (Ctrl+Alt+. Capture, Ctrl+Alt+/ Report) work from any app.
+- A new command appears in all three doors automatically. A new key must not clash with an existing one; the list is the place to check.
+
+## 6. Design system
+- **Tokens only:** colours, fonts, sizes, radii and spacing come from `ui/tokens.css`. No raw hex or px values in modules or features (a check is coming in R2).
+- **Components with states (from R2):** Button (primary, secondary, quiet), IconButton, Link, Toggle, Select, Tag, list row, and the Surface frame. Each has normal, hover, pressed, focus, disabled and (where relevant) selected states, drawn in Figma and built once in `ui/`. **Anything clickable is one of these and looks clickable.**
+- **Words (`03` §8):**
+  - Labels say what a thing is; buttons say what they do; the same action keeps the same name everywhere.
+  - **No permanent instruction text.** Help lives in the Shortcuts/Help sheet.
+  - Allowed: an empty state saying what to do first, and an error saying what happened and how to fix it.
+- **Home:**
+  - Clock corner and dock are for their own things only.
+  - Zones and sizes come from `core/rules/layout.ts`.
+  - Persistent things stay in fixed places with consistent icons.
+  - How much Home shows is decided in Figma (D3); the guide from research is one primary card and about six things to click at once.
+- **Motion:** only to answer an action; off with Reduce motion.
+
+## 7. Architecture
+- **The core owns frames, surfaces, verbs, files, settings storage, the command list, layout and the clock and dock.** Modules fill them.
+- **Modules:**
+  - **What they can do:**
+    - register only through the slots in `05` §4;
+    - talk to other modules only through offers (`ctx.ask`), handling "off";
+    - change data only through commands (logged, with Undo).
+  - **Changing the screen:** **only the verbs** (`peek`, `open`, `openFull`, `ritual`, `close`, `addLine`, `alert`, `level.go`, `linked.pick`). `ctx.view` is read-only, and the compiler enforces it.
+  - **Imports:** only `core/`, `ui/`, `kit/` and their own folder (`tests/modules.test.ts`).
+- **Data:**
+  - One Markdown file per day; Month, Future, Someday, Routines and Archive in `Journal/`.
+  - Line IDs (`^abc123`); unknown lines are never touched; round-trip tests.
+  - Per-PC choices go in device prefs, never in the journal folder.
+
+## 8. Checks (all green before anything is delivered)
+| Check | How |
+|---|---|
+| **Types,** including that modules don't write the view | `npx svelte-check --tsconfig ./tsconfig.app.json --threshold warning` |
+| **Unit tests** (file format, commands, surfaces, modules) | `npx vitest run` |
+| **Home layout:** ~50 combinations, no overlaps | `npm run audit:layout` (dev server on :5199) |
+| **Rust** | `cargo check` in `src-tauri` |
+| **Delivery:** checksum of `src` and `tests` matches on the PC | — |
+| **Coming in R2:** style check (no raw values) and words check | — |
+
+## 9. Limits (never, unless Chiesa changes this page)
+- **No new level, side or surface kind.** Use a view, a sheet page or an existing kind.
+- **No permanent hint or tip text** on screens.
+- **No module writing screen state, files outside its folder, or another module's code.**
+- **No feature built for one screen** when the rule it implies covers others (§1).
+- **Nothing visual built** without a Figma decision, except small behaviour fixes.
+- **No delete of user data;** archive with Undo.
+- **No git push from Claude's side** (blocked); Chiesa pushes.
+
+## 10. Where we are: the restructure plan
+| Step | What | Status |
+|---|---|---|
+| R0 | Decisions D1 (levels and views), D2 (one command list, three doors), D3 (Home in Figma), D4 (R1 first) | **done 19 Nov** |
+| R1 | Surface model: four kinds, light dismiss everywhere, Esc from one order, verbs only (A1), tests | **done 19 Nov** |
+| R1.1 | Research audit of every decision (`09`); all sheets light with protection while writing; ambient mode instead of hiding | **done 20 Nov** (try it on Windows) |
+| R1.2 | Behaviour corrections from the audit: Ctrl+Z named undo (E5), Search saves only what you pick (E4), reminders at natural breaks (E7), one pill rank table (E14) | **done 20 Nov** (try it on Windows) |
+| R2 | Component set in Figma with all states, built in `ui/`, style check | next |
+| R3 | Home, dock, menu and sheet redesign in Figma (Batch B, D3) | after R2 |
+| R4 | Build R3, moving screens onto the components | after R3 |
+| R5 | One command list; palette on Ctrl+K; quick menu and Shortcuts generated; type to capture | after R4 |
+| R6 | Words pass: remove instruction lines, Help sheet, Settings split into Settings and Help | after R5 |
+| — | Parked: Focus engine into its module (A2/A3), one "open a day" offer (A4), night mode, new slate, moving the data folder | later |

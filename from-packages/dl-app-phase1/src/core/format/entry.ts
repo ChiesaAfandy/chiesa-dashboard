@@ -1,0 +1,108 @@
+// One Markdown line ⇄ one Entry.
+//
+//   - [ ] Buy vitamins #me ^k3f9x2            task
+//   - [x] Pay the deposit #wo @16.10 ^p81mzq  done, with the time it was finished
+//   - [>] Reimbursement → [[2026-11-18]] ^t5  moved to another day
+//   - (o) 19.00 Kelas #me remind:15m ^e19abc  event
+//   - Phaser fits the game #fx @14.05 ^n4kq0z note (a plain bullet)
+//   - = Tired but okay @17.40 ^d0m3w1         mood
+//     - ◷ 25 min focus 18.20–18.45            focus line under its task
+
+import type { Entry, State } from '../model';
+
+const STATE_OF: Record<string, State> = {
+  ' ': 'open',
+  x: 'done',
+  X: 'done',
+  '>': 'moved',
+  '<': 'scheduled',
+  '-': 'cancelled',
+};
+const BOX_OF: Record<State, string> = {
+  open: '[ ]',
+  done: '[x]',
+  moved: '[>]',
+  scheduled: '[<]',
+  cancelled: '[-]',
+};
+
+const TIME = String.raw`\d{1,2}[.:]\d{2}`;
+
+/** "19:00" → "19.00" (the app always writes a dot). */
+function dotted(time: string): string {
+  return time.replace(':', '.');
+}
+
+/** Reads one line. Returns null when the line is not a list item. */
+export function parseEntry(raw: string): Entry | null {
+  const item = /^(\s*)-\s+(.*)$/.exec(raw) ?? /^(\s*)-()$/.exec(raw);
+  if (!item) return null;
+
+  const entry: Entry = { mark: 'note', state: 'open', text: '', indent: item[1].length };
+  let rest = item[2];
+
+  // 1. The mark at the front.
+  const box = /^\[(.)\](?: |$)/.exec(rest);
+  if (box && box[1] in STATE_OF) {
+    entry.mark = 'task';
+    entry.state = STATE_OF[box[1]];
+    rest = rest.slice(box[0].length);
+  } else if (/^\(o\)(?: |$)/.test(rest)) {
+    entry.mark = 'event';
+    rest = rest.slice(4);
+    const time = new RegExp(`^(${TIME})(?:[–-](${TIME}))?(?: |$)`).exec(rest);
+    if (time) {
+      entry.time = dotted(time[1]);
+      if (time[2]) entry.endTime = dotted(time[2]);
+      rest = rest.slice(time[0].length);
+    }
+  } else if (/^=(?: |$)/.test(rest)) {
+    entry.mark = 'mood';
+    rest = rest.slice(2);
+  } else if (/^◷(?: |$)/.test(rest)) {
+    entry.mark = 'focus';
+    rest = rest.slice(2);
+  }
+
+  // 2. The small extras at the end, in any order. Peel them off one at a time.
+  for (;;) {
+    let found: RegExpExecArray | null;
+    if (!entry.id && (found = /(?:^|\s)\^([A-Za-z0-9-]+)$/.exec(rest))) {
+      entry.id = found[1];
+    } else if (!entry.loggedAt && (found = new RegExp(`(?:^|\\s)@(${TIME})$`).exec(rest))) {
+      entry.loggedAt = dotted(found[1]);
+    } else if (entry.remind === undefined && (found = /(?:^|\s)remind:(\d+)m?$/.exec(rest))) {
+      entry.remind = Number(found[1]);
+    } else if (entry.moved === undefined && (found = /(?:^|\s)moved:(\d+)$/.exec(rest))) {
+      entry.moved = Number(found[1]);
+    } else if (!entry.link && (found = /(?:^|\s)→ \[\[([^\]]+)\]\]$/.exec(rest))) {
+      entry.link = found[1];
+    } else if (!entry.tag && (found = /(?:^|\s)#([\p{L}\p{N}_-]+)$/u.exec(rest))) {
+      entry.tag = found[1].toLowerCase();
+    } else {
+      break;
+    }
+    rest = rest.slice(0, found.index);
+  }
+
+  entry.text = rest.trim();
+  return entry;
+}
+
+/** Writes one entry as a line, always in the same order. */
+export function formatEntry(entry: Entry): string {
+  const parts: string[] = [];
+  if (entry.mark === 'task') parts.push(BOX_OF[entry.state]);
+  if (entry.mark === 'event') parts.push('(o)');
+  if (entry.mark === 'mood') parts.push('=');
+  if (entry.mark === 'focus') parts.push('◷');
+  if (entry.time) parts.push(entry.endTime ? `${entry.time}–${entry.endTime}` : entry.time);
+  if (entry.text) parts.push(entry.text);
+  if (entry.tag) parts.push(`#${entry.tag}`);
+  if (entry.remind !== undefined) parts.push(`remind:${entry.remind}m`);
+  if (entry.moved !== undefined) parts.push(`moved:${entry.moved}`);
+  if (entry.link) parts.push(`→ [[${entry.link}]]`);
+  if (entry.loggedAt) parts.push(`@${entry.loggedAt}`);
+  if (entry.id) parts.push(`^${entry.id}`); // Obsidian needs the id to be last
+  return `${' '.repeat(entry.indent)}- ${parts.join(' ')}`;
+}

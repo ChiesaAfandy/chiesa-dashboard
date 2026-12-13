@@ -1,0 +1,112 @@
+<script lang="ts">
+  // The whole window: 1920 × 1080 on the side monitor.
+  // Standalone mode draws the sky background; overlay mode is transparent and
+  // lets clicks through wherever nothing is marked `data-hit`.
+  import { onMount } from 'svelte';
+  import { boot, openToday, pageCtx } from './boot.svelte';
+  import Book from './features/book/Book.svelte';
+  import Home from './features/home/Home.svelte';
+  import ChooseVault from './features/shell/ChooseVault.svelte';
+  import PanelHost from './features/shell/PanelHost.svelte';
+  import RitualHost from './features/shell/RitualHost.svelte';
+  import { setOverlay, watchHitRects } from './platform/overlay';
+  import { clock } from './state/clock.svelte';
+  import { back, report, ui } from './state/ui.svelte';
+  import Problem from './ui/Problem.svelte';
+  import Toast from './ui/Toast.svelte';
+
+  onMount(() => {
+    // Errors outside rendering (timers, clicks, file reads) land on screen too.
+    const onerror = (event: ErrorEvent) => report(event.error ?? event.message);
+    const onrejection = (event: PromiseRejectionEvent) => report(event.reason);
+    window.addEventListener('error', onerror);
+    window.addEventListener('unhandledrejection', onrejection);
+    void boot();
+    const stopHits = watchHitRects();
+    return () => {
+      window.removeEventListener('error', onerror);
+      window.removeEventListener('unhandledrejection', onrejection);
+      stopHits();
+    };
+  });
+
+  $effect(() => {
+    void setOverlay(ui.overlay);
+  });
+
+  // When the clock passes the day start (04:00), turn to the new day's page.
+  $effect(() => {
+    clock.now;
+    if (ui.stage === 'ready') void openToday();
+  });
+
+  // Starting normally takes a moment; after 4 s say what it is waiting on.
+  let slow = $state(false);
+  onMount(() => {
+    const timer = setTimeout(() => (slow = true), 4000);
+    return () => clearTimeout(timer);
+  });
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && back()) event.preventDefault();
+    // Ctrl+K: Search on Home (the Full page has its own bar for it).
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && ui.stage === 'ready' && !ui.book) {
+      event.preventDefault();
+      pageCtx.open('tools', 'search');
+    }
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<main class:overlay={ui.overlay}>
+  {#if ui.stage === null && slow}
+    <p class="starting" data-hit>Still starting… waiting on {ui.starting}.</p>
+  {/if}
+  {#if ui.stage === 'vault'}
+    <ChooseVault />
+  {:else if ui.stage === 'ready'}
+    <!-- A page that throws while drawing shows its error instead of blanking the window. -->
+    <svelte:boundary onerror={(error) => report(error)}>
+      {#if ui.book}
+        <Book />
+      {:else}
+        <Home />
+        <PanelHost />
+      {/if}
+      <RitualHost />
+      <Toast />
+      {#snippet failed(_error, reset)}
+        <Problem text={ui.problem ?? 'Unknown error'} fatal onclose={() => { ui.problem = null; ui.book = null; reset(); }} />
+      {/snippet}
+    </svelte:boundary>
+  {/if}
+  {#if ui.stage === 'failed'}
+    <Problem text={ui.problem ?? 'Unknown error'} fatal />
+  {:else if ui.problem && ui.stage === 'ready'}
+    <Problem text={ui.problem} onclose={() => (ui.problem = null)} />
+  {/if}
+</main>
+
+<style>
+  main {
+    position: fixed;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    background: linear-gradient(180deg, #dff4fd 0%, #f4f8fc 42%, #fbfbfd 100%);
+  }
+  main.overlay { background: transparent; }
+  .starting {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 10px 18px;
+    font-size: 15px;
+    color: var(--ink-secondary);
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 16px;
+  }
+</style>

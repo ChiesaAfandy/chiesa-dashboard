@@ -1,0 +1,47 @@
+<script lang="ts">
+  // The toast: one dark pill above the dock, with Undo when the action can be taken back.
+  import { ui, undoLast } from '../state/ui.svelte';
+</script>
+
+{#if ui.toast}
+  <div class="toast label-m" data-hit role="status">
+    <span>{ui.toast.text}</span>
+    {#if ui.toast.action}
+      <button class="label-m" onclick={() => { ui.toast?.action?.run(); ui.toast = null; }}>{ui.toast.action.label}</button>
+    {/if}
+    {#if ui.toast.undo}
+      <button class="label-m" onclick={undoLast}>Undo</button>
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 276px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 7px 8px 7px 16px;
+    max-width: 640px;
+    min-height: 36px;
+    color: var(--ink-on-fill);
+    background: var(--ink-primary);
+    border-radius: var(--radius-toast);
+    box-shadow: var(--shadow-pop);
+    animation: rise var(--motion-slow) ease-out;
+  }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+  button {
+    padding: 2px 12px;
+    color: var(--accent-sky-soft);
+    background: transparent;
+    border: 1px solid var(--accent-sky);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-sky); color: var(--ink-on-fill); }
+  @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
+</style>

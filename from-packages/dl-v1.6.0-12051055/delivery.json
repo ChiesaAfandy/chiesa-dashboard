@@ -1,0 +1,36 @@
+{
+ "name": "v1.6.0-12051055",
+ "version": "1.6.0",
+ "from": "1.5.8",
+ "message": "1.6.0: the Timeline as a schedule (a line with a When sits at its time; start · now · ends)",
+ "base": "748f2ef538bfa11030f0a2ad620123bacebf13e5",
+ "head": "9d84cf9d955f7740b6b3a0ffe2d91069de87de2e",
+ "sum": "0018af138fdc173f0226217af674a177",
+ "app": [
+  "CHANGELOG.md",
+  "docs/BUILD-LOG.md",
+  "package-lock.json",
+  "package.json",
+  "src-tauri/Cargo.lock",
+  "src-tauri/Cargo.toml",
+  "src-tauri/tauri.conf.json",
+  "src/modules/journal/parts/DayStory.svelte",
+  "src/modules/journal/parts/TimelineList.svelte",
+  "src/modules/journal/parts/timeline.ts",
+  "src/platform/sample.ts",
+  "tests/timeline-waiting.test.ts"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/01-product.md",
+  "docs/02-how-it-works.md",
+  "docs/03-design-system.md",
+  "docs/04-architecture.md",
+  "docs/05-rules.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/08-release-check.md"
+ ]
+}

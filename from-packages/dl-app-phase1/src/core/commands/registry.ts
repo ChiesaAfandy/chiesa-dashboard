@@ -1,0 +1,54 @@
+// The one door for every action. A click, a key, the Undo toast and (later)
+// the AI assistant all call run('entry.done', {...}). Nothing changes a file
+// any other way.
+
+import type { Days } from '../days';
+
+/** What a command may use. */
+export interface Ctx {
+  days: Days;
+  now: () => Date;
+}
+
+export interface Result {
+  /** How to take the action back. Missing = it cannot be undone. */
+  undo?: () => Promise<void>;
+  /** Shown as a toast, with an Undo button when `undo` exists. */
+  toast?: string;
+}
+
+export interface Command<P = any> {
+  /** "entry.done": thing.verb */
+  name: string;
+  /** "Mark done": for the shortcuts list, and later for the assistant. */
+  title: string;
+  run(ctx: Ctx, params: P): Promise<Result>;
+}
+
+export interface Registry {
+  add(command: Command): void;
+  run(name: string, params?: unknown): Promise<Result>;
+  list(): Command[];
+}
+
+/** `afterRun` is where the app hooks in Undo, the toast and the history file. */
+export function createRegistry(
+  ctx: Ctx,
+  afterRun?: (command: Command, params: unknown, result: Result) => void,
+): Registry {
+  const commands = new Map<string, Command>();
+  return {
+    add(command) {
+      if (commands.has(command.name)) throw new Error(`Command exists already: ${command.name}`);
+      commands.set(command.name, command);
+    },
+    async run(name, params) {
+      const command = commands.get(name);
+      if (!command) throw new Error(`Unknown command: ${name}`);
+      const result = await command.run(ctx, params);
+      afterRun?.(command, params, result);
+      return result;
+    },
+    list: () => [...commands.values()],
+  };
+}

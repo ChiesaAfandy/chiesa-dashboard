@@ -1,0 +1,36 @@
+{
+ "name": "v1.9.1-12091341",
+ "version": "1.9.1",
+ "from": "1.9.0",
+ "message": "1.9.1: the crowded block says \"3 planned · 1.30–3.30 PM\"",
+ "base": "2b43683a92b116992f6c5c785f4092da5ba770c6",
+ "head": "1b761763bf4e1cf45b804490c6efc1257caf775f",
+ "sum": "d626a45fa108c62a0abc573e2363312b",
+ "app": [
+  "CHANGELOG.md",
+  "docs/BUILD-LOG.md",
+  "package-lock.json",
+  "package.json",
+  "src-tauri/Cargo.lock",
+  "src-tauri/Cargo.toml",
+  "src-tauri/tauri.conf.json",
+  "src/core/rules/showtime.svelte.ts",
+  "src/modules/calendar/WeekHours.svelte",
+  "tests/showtime.test.ts",
+  "tools/flows/calendar.cjs"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/01-product.md",
+  "docs/02-how-it-works.md",
+  "docs/03-design-system.md",
+  "docs/04-architecture.md",
+  "docs/05-rules.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/08-release-check.md"
+ ],
+ "install": true
+}

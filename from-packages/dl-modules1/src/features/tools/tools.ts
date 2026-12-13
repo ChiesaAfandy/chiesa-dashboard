@@ -1,0 +1,22 @@
+// The core's own entry in the menu: Tools (Figma "Menu · Tools"). Capture,
+// Search and Settings belong to the core because they work across every
+// module; a module can join this shelf with its own pages (Focus does,
+// with `menu: 'tools'`).
+
+import type { LoadedModule } from '../../core/modules';
+import CapturePanel from './CapturePanel.svelte';
+import SearchPanel from './SearchPanel.svelte';
+import SettingsPanel from './SettingsPanel.svelte';
+
+export function coreTools(): LoadedModule {
+  return {
+    def: { id: 'tools', name: 'Tools', icon: 'gear', folder: '', side: 'right', setup: () => {} },
+    pages: [
+      { id: 'capture', name: 'Capture', icon: 'plus', panel: CapturePanel, frame: 'own' },
+      { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own' },
+      { id: 'settings', name: 'Settings', icon: 'gear', panel: SettingsPanel, frame: 'own' },
+    ],
+    dateSources: [], rituals: [], searchSources: [], widgets: [], peeks: [], dockReminders: [],
+    settingsSections: [], captureRouters: [], background: [],
+  };
+}

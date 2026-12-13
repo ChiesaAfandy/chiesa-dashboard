@@ -1,0 +1,19 @@
+{
+ "name": "tools-12051048",
+ "version": "1.5.8",
+ "from": "1.5.8",
+ "message": "tools: cheaper chats (few big steps, project copies only compass and 07, reports restated first)",
+ "base": "e01037c05701893c832cc50d9b839871f4e39b6b",
+ "head": "748f2ef538bfa11030f0a2ad620123bacebf13e5",
+ "sum": "c7fd4cc62a04308702cab1c35a551405",
+ "app": [
+  "docs/BUILD-LOG.md",
+  "tools/deliver.cjs"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/06-history.md"
+ ]
+}

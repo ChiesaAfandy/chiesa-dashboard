@@ -1,0 +1,15 @@
+{
+ "name": "tools-12090834",
+ "version": "1.8.1",
+ "from": "1.8.1",
+ "message": "docs: the Calendar readability spec (A–D) and its Figma board",
+ "base": "4003057793773835d80ec01d094039faaef0617a",
+ "head": "4003057793773835d80ec01d094039faaef0617a",
+ "sum": "97f46b7f4bfb0a806f61f6c6539b7950",
+ "app": [],
+ "deleted": [],
+ "docs": [
+  "docs/07-status-and-next.md"
+ ],
+ "install": true
+}

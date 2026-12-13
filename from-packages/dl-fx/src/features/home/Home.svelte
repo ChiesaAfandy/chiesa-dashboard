@@ -1,0 +1,81 @@
+<script lang="ts">
+  // Home: what is always on screen. Two columns of widgets: left (the date
+  // first, then the Journal's Today card) and right (the Calendar's week).
+  // Each widget has a side (Settings → Home layout); a module's peek opens
+  // under its widget. The clock corner, and the dock. Modules fill the slots;
+  // with a module off its parts are simply not here.
+  import { loaded, pageCtx, panelSide } from '../../boot.svelte';
+  import { ui } from '../../state/ui.svelte';
+  import Diamond from '../../ui/Diamond.svelte';
+  import Icon from '../../ui/Icon.svelte';
+  import Clock from './Clock.svelte';
+  import Dock from './Dock.svelte';
+  import Header from './Header.svelte';
+  import NextChip from './NextChip.svelte';
+  import Peek from './Peek.svelte';
+  import Welcome from './Welcome.svelte';
+  import { device } from '../../state/settings.svelte';
+  const widgets = $derived(
+    loaded.modules.flatMap((m) => m.widgets.filter((w) => !w.shown || w.shown()).map((w) => ({ ...w, module: m.def.id, side: device.widgetSides[w.id] ?? w.side }))),
+  );
+  // The open peek sits on its module's side, under its widget; the other widgets on that side step aside
+  // (the Focus peek takes the Today card's place).
+  // Each side is a lane (state/ui.svelte.ts) with its own peek or panel.
+  const peekOf = (side: 'left' | 'right') => ui.lanes[side].quick?.split(':')[0];
+  const onSide = (side: 'left' | 'right') => {
+    const peek = peekOf(side);
+    return widgets.filter((w) => w.side === side && !(peek && w.module !== peek && widgets.some((x) => x.module === peek && x.side === side)));
+  };
+  const left = $derived(onSide('left'));
+  // The picked day only lasts while both sides are open.
+  $effect(() => {
+    if (!(ui.lanes.left.quick || ui.lanes.left.panel) || !(ui.lanes.right.quick || ui.lanes.right.panel)) ui.day = null;
+  });
+  const right = $derived(onSide('right'));
+  const focusCard = $derived(pageCtx.ask('focusCard'));
+  // An open Panel covers a column (or none): see panelSide in boot.
+  // A panel covers its side's widgets (a Focus panel over Top 3 too); panelSide is null when it covers nothing.
+  const covered = (side: 'left' | 'right') => panelSide(ui.lanes[side].panel) === side;
+  // The Focus diamond by the clock belongs to Tools: there only while Tools is on.
+  const hasFocus = $derived(!!focusCard);
+</script>
+
+<div class="column" class:covered={covered('left')}>
+  <Header />
+  {#each left as w (w.id)}<div><w.component ctx={pageCtx} /></div>{/each}
+  <Peek side="left" />
+</div>
+{#if right.length || ui.lanes.right.quick}
+  <div class="column right" class:covered={covered('right')}>
+    {#each right as w (w.id)}<div><w.component ctx={pageCtx} /></div>{/each}
+    <Peek side="right" />
+  </div>
+{/if}
+
+<div class="clock"><Clock /></div>
+{#if hasFocus}
+  <div class="focus">
+    <Diamond size={76} label="Focus" title="Focus" tone={focusCard?.open ? "soft" : "glass"} onclick={() => focusCard?.toggle()}><Icon name="clock" size={18} /></Diamond>
+  </div>
+{/if}
+<div class="next"><NextChip /></div>
+
+<Dock />
+<Welcome />
+
+<style>
+  .column {
+    position: absolute;
+    left: 72px;
+    top: 24px;
+    width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .column.right { left: auto; right: 72px; }
+  .column.covered { visibility: hidden; }
+  .clock { position: absolute; left: 72px; top: 816px; }
+  .focus { position: absolute; left: 248px; top: 808px; }
+  .next { position: absolute; left: 252px; top: 1016px; }
+</style>

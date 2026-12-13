@@ -1,0 +1,42 @@
+{
+ "name": "v1.8.1-12090828",
+ "version": "1.8.1",
+ "from": "1.8.0",
+ "message": "1.8.1: the Calendar readable (✓ room, contrast, nothing cut off) + visual --audit",
+ "base": "48e8a8e9f9dcb1a3ca262e63f7b357953719c81d",
+ "head": "4003057793773835d80ec01d094039faaef0617a",
+ "sum": "97f46b7f4bfb0a806f61f6c6539b7950",
+ "app": [
+  "CHANGELOG.md",
+  "docs/BUILD-LOG.md",
+  "package-lock.json",
+  "package.json",
+  "src-tauri/Cargo.lock",
+  "src-tauri/Cargo.toml",
+  "src-tauri/tauri.conf.json",
+  "src/modules/calendar/ActivityLog.svelte",
+  "src/modules/calendar/AgendaDays.svelte",
+  "src/modules/calendar/DateMark.svelte",
+  "src/modules/calendar/MonthTable.svelte",
+  "src/modules/calendar/WeekHours.svelte",
+  "src/modules/calendar/full/FullHead.svelte",
+  "src/modules/calendar/full/SideDay.svelte",
+  "src/modules/calendar/home/CalendarPeek.svelte",
+  "src/ui/tokens.css",
+  "tools/visual-pass.cjs"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/01-product.md",
+  "docs/02-how-it-works.md",
+  "docs/03-design-system.md",
+  "docs/04-architecture.md",
+  "docs/05-rules.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/08-release-check.md"
+ ],
+ "install": true
+}

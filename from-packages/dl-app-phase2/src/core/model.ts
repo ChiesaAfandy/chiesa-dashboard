@@ -1,0 +1,51 @@
+// The words the whole app uses for journal content.
+// One Entry = one list line in a Markdown file (see 12-architecture.md §3.2).
+
+export type Mark = 'task' | 'event' | 'note' | 'mood' | 'focus';
+
+/** Only tasks really use this; everything else stays 'open'. */
+export type State = 'open' | 'done' | 'moved' | 'scheduled' | 'cancelled';
+
+export interface Entry {
+  mark: Mark;
+  state: State;
+  text: string;
+  /** How far the line is indented (focus lines sit under their task). */
+  indent: number;
+  /** The `^abc123` at the end of the line. Missing on hand-written lines until the app saves the file. */
+  id?: string;
+  /** Tag key without the #, e.g. "wo". */
+  tag?: string;
+  /** Events: "19.00". */
+  time?: string;
+  endTime?: string;
+  /** `@17.40`: when it was written or finished. */
+  loggedAt?: string;
+  /** Minutes before an event to remind. */
+  remind?: number;
+  /** How many times this task has been moved so far. */
+  moved?: number;
+  /** Where it went: a date ("2026-11-18"), a month ("2026-12") or "Someday". */
+  link?: string;
+  /** Archived lines only: the day it came from, and when it was archived. */
+  from?: string;
+  archivedAt?: string;
+}
+
+export type Mood = 'drained' | 'low' | 'okay' | 'good' | 'great';
+export const MOODS: Mood[] = ['drained', 'low', 'okay', 'good', 'great'];
+
+export interface Tag {
+  key: string;
+  short: string;
+  name: string;
+  color: string;
+}
+
+export const DEFAULT_TAGS: Tag[] = [
+  { key: 'fx', short: 'FX', name: 'FXMedia', color: '#2F80C9' },
+  { key: 'wo', short: 'Wo', name: 'Wedding organizer', color: '#C9772E' },
+  { key: 'tm', short: 'Tm', name: 'Tomodachi', color: '#2E9E6B' },
+  { key: 'fnb', short: 'Fnb', name: 'Food business', color: '#B8456E' },
+  { key: 'me', short: 'Me', name: 'Personal', color: '#6A6C8C' },
+];

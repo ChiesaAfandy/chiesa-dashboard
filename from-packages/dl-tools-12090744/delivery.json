@@ -1,0 +1,15 @@
+{
+ "name": "tools-12090744",
+ "version": "1.8.0",
+ "from": "1.8.0",
+ "message": "docs: 07 now holds the Calendar readability pass",
+ "base": "48e8a8e9f9dcb1a3ca262e63f7b357953719c81d",
+ "head": "48e8a8e9f9dcb1a3ca262e63f7b357953719c81d",
+ "sum": "6bffcbeeadb377a86d507b639537370a",
+ "app": [],
+ "deleted": [],
+ "docs": [
+  "docs/07-status-and-next.md"
+ ],
+ "install": true
+}

@@ -1,0 +1,122 @@
+// Commands on a whole day: the mood, closing the day, catching up on quiet days.
+
+import { entryLine, putInSection, setMeta, getMeta, takeEntry, updateEntry, type Line } from '../format/doc';
+import { LOG, TOP3, top3 } from '../format/day';
+import { parseDraft } from '../format/draft';
+import { newId } from '../format/ids';
+import { editDay } from '../files';
+import type { Mood } from '../model';
+import { addDays, fileTime, isoDate, nextMonth } from '../rules/time';
+import { moveLine } from './move';
+import type { Command } from './registry';
+import { tracked } from './track';
+
+const setMood: Command<{ date: string; mood: Mood }> = {
+  name: 'day.setMood',
+  title: 'Set how the day felt',
+  async run(ctx, { date, mood }) {
+    const undo = await tracked(ctx, async (files) => {
+      await editDay(files, date, (doc) => setMeta(doc, 'mood', mood));
+    });
+    return { undo };
+  },
+};
+
+/** What to do with a task that is still open when the day closes. */
+export type OpenChoice = 'tomorrow' | 'future' | 'someday' | 'drop';
+/** A pick for tomorrow's Top 3: a task that is (or will be) there, or a new one. */
+export type Top3Pick = { id: string } | { text: string };
+
+export interface CloseParams {
+  date: string;
+  mood?: Mood;
+  /** "On your mind": saved as a = line. */
+  moodLine?: string;
+  choices: Record<string, OpenChoice>;
+  /** Tomorrow's Top 3 in order. Empty = leave tomorrow as it is. */
+  top3: Top3Pick[];
+  /** Tomorrow's intention, written only if tomorrow has none yet. */
+  intention?: string;
+}
+
+/**
+ * Close the day (the evening ritual), all at once so one Undo takes it back.
+ * Nothing is written while the steps are being filled in.
+ */
+const close: Command<CloseParams> = {
+  name: 'day.close',
+  title: 'Close the day',
+  async run(ctx, params) {
+    const { date, choices } = params;
+    const tomorrow = addDays(date, 1);
+    const now = ctx.now();
+
+    const undo = await tracked(ctx, async (files) => {
+      // 1 · On your mind and the mood.
+      await editDay(files, date, (doc) => {
+        if (params.mood) setMeta(doc, 'mood', params.mood);
+        const line = params.moodLine?.trim();
+        if (line) putInSection(doc, LOG, [entryLine({ mark: 'mood', state: 'open', text: line, indent: 0, id: newId(), loggedAt: fileTime(now) })]);
+      });
+
+      // 2 · Still open: tomorrow, Future, Someday, or drop.
+      for (const [id, choice] of Object.entries(choices)) {
+        if (choice === 'tomorrow') await moveLine(files, date, id, tomorrow);
+        else if (choice === 'future') await moveLine(files, date, id, nextMonth(date));
+        else if (choice === 'someday') await moveLine(files, date, id, 'someday');
+        else await editDay(files, date, (doc) => updateEntry(doc, id, (entry) => (entry.state = 'cancelled')));
+      }
+
+      // 3 · Tomorrow's Top 3, in the order picked. What was there and isn't picked goes to the log.
+      await editDay(files, tomorrow, (doc) => {
+        if (params.top3.length) {
+          const picked: Line[][] = [];
+          for (const pick of params.top3) {
+            if ('id' in pick) {
+              const lines = takeEntry(doc, pick.id);
+              if (lines) picked.push(lines);
+            } else {
+              const { entry } = parseDraft('task', pick.text, tomorrow);
+              if (entry.text) picked.push([entryLine({ ...entry, id: newId() })]);
+            }
+          }
+          for (const id of top3(doc).map(({ entry }) => entry.id!)) {
+            const lines = takeEntry(doc, id);
+            if (lines) putInSection(doc, LOG, lines);
+          }
+          for (const lines of picked) putInSection(doc, TOP3, lines);
+        }
+        if (params.intention && !getMeta(doc, 'intention')) setMeta(doc, 'intention', params.intention);
+      });
+
+      // 4 · Closed.
+      await editDay(files, date, (doc) => setMeta(doc, 'closed', `${isoDate(now)}T${fileTime(now)}`));
+    });
+
+    return { undo, toast: "✓ Day closed · tomorrow's top 3 is ready. Good night." };
+  },
+};
+
+/**
+ * Quiet days (nothing written): one optional line each, then they count as
+ * looked at. Nothing resets and nothing turns red.
+ */
+const catchUp: Command<{ dates: string[]; lines: Record<string, string> }> = {
+  name: 'day.catchUp',
+  title: 'Catch up on quiet days',
+  async run(ctx, { dates, lines }) {
+    const now = ctx.now();
+    const undo = await tracked(ctx, async (files) => {
+      for (const date of dates) {
+        await editDay(files, date, (doc) => {
+          const text = lines[date]?.trim();
+          if (text) putInSection(doc, LOG, [entryLine({ ...parseDraft('note', text, '').entry, id: newId() })]);
+          setMeta(doc, 'closed', text ? `${isoDate(now)}T${fileTime(now)}` : 'skipped');
+        });
+      }
+    });
+    return { undo, toast: '✓ Caught up' };
+  },
+};
+
+export const dayCommands: Command[] = [setMood, close, catchUp];

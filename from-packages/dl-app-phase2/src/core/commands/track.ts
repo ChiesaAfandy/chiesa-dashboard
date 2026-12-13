@@ -1,0 +1,53 @@
+// Undo for any command. `tracked` hands the command a view of the vault that
+// remembers what every file looked like before it was first changed. Undo
+// puts those files back, but only if nothing else changed them since (an edit
+// in Obsidian, another command); otherwise it refuses and says so.
+
+import type { Storage } from '../../platform/storage';
+import { dateOfPath, newDayText } from '../format/day';
+import type { Ctx } from './registry';
+
+export async function tracked(
+  ctx: Ctx,
+  body: (files: Storage) => Promise<void>,
+): Promise<(() => Promise<void>) | undefined> {
+  const before = new Map<string, string | null>();
+  const remember = async (path: string) => {
+    if (!before.has(path)) before.set(path, await ctx.files.read(path));
+  };
+
+  const files: Storage = {
+    read: (path) => ctx.files.read(path),
+    modified: (path) => ctx.files.modified(path),
+    list: (folder) => ctx.files.list(folder),
+    async write(path, text) {
+      await remember(path);
+      await ctx.files.write(path, text);
+    },
+    async append(path, text) {
+      await remember(path);
+      await ctx.files.append(path, text);
+    },
+  };
+
+  await body(files);
+
+  const after = new Map<string, string | null>();
+  for (const path of before.keys()) after.set(path, await ctx.files.read(path));
+  const touched = [...before.keys()].filter((path) => before.get(path) !== after.get(path));
+  if (touched.length === 0) return undefined;
+  await ctx.changed(touched);
+
+  return async () => {
+    for (const path of touched) {
+      if ((await ctx.files.read(path)) !== after.get(path)) {
+        throw new Error('It was changed again since, so nothing was undone.');
+      }
+    }
+    for (const path of touched) {
+      const date = dateOfPath(path);
+      await ctx.files.write(path, before.get(path) ?? (date ? newDayText(date) : ''));
+    }
+    await ctx.changed(touched);
+  };
+}

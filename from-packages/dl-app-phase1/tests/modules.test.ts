@@ -1,0 +1,61 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { createRegistry } from '../src/core/commands/registry';
+import { createDays } from '../src/core/days';
+import { defineModule, loadModules } from '../src/core/modules';
+import { memoryStorage } from '../src/platform/storage.memory';
+
+const root = join(import.meta.dirname, '../src/modules');
+function filesIn(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? filesIn(path) : [path];
+  });
+}
+
+describe('modules stay detachable', () => {
+  it('a module imports only core, ui, journal parts and itself', () => {
+    const problems: string[] = [];
+    for (const moduleId of readdirSync(root).filter((n) => statSync(join(root, n)).isDirectory())) {
+      for (const file of filesIn(join(root, moduleId))) {
+        const imports = [...readFileSync(file, 'utf8').matchAll(/from\s+'(\.[^']+)'/g)].map((m) => m[1]);
+        for (const path of imports) {
+          const target = join(file, '..', path).replaceAll('\\', '/');
+          const inSrc = target.split('/src/')[1] ?? '';
+          const allowed =
+            inSrc.startsWith(`modules/${moduleId}/`) ||
+            inSrc.startsWith('core/') ||
+            inSrc.startsWith('ui/') ||
+            inSrc.startsWith('journal/');
+          if (!allowed) problems.push(`${file} imports ${path}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('a module can only reach its own folder, and off means not loaded', async () => {
+    const storage = memoryStorage();
+    const registry = createRegistry({ days: createDays(storage), now: () => new Date() });
+    let escaped = false;
+    const finance = defineModule({
+      id: 'finance', name: 'Finance', icon: 'wallet', folder: 'Finance',
+      setup(api) {
+        api.pages.add({ id: 'month', name: 'This month', icon: 'calendar' });
+        void api.files.write('2026-11.md', 'hello');
+        try {
+          void api.files.read('../Days/secret.md');
+        } catch {
+          escaped = true; // leaving the folder is refused
+        }
+      },
+    });
+    const loaded = loadModules([finance], {}, { storage, registry });
+    await Promise.resolve();
+    expect(loaded[0].pages).toHaveLength(1);
+    expect(storage.files.get('Finance/2026-11.md')).toBe('hello');
+    expect(escaped).toBe(true);
+    expect(loadModules([finance], { finance: false }, { storage, registry })).toEqual([]);
+  });
+});

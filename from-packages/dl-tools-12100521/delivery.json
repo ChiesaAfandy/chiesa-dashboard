@@ -1,0 +1,41 @@
+{
+ "name": "tools-12100521",
+ "version": "1.9.1",
+ "from": "1.9.1",
+ "message": "Workflow: Push and build lands waiting packages, npm install only when needed, checks start their own dev server, small text flagged app-wide, words on screen in specs",
+ "base": "1b761763bf4e1cf45b804490c6efc1257caf775f",
+ "head": "369d80c9b4243e91cb211cdb511b3b27c2b54c5a",
+ "sum": "b035c3de86df4429322d49eb45e6376d",
+ "app": [
+  "docs/BUILD-LOG.md",
+  "package.json",
+  "tools/deliver.cjs",
+  "tools/dev-server.cjs",
+  "tools/flows/run.cjs",
+  "tools/layout-audit.cjs",
+  "tools/visual-pass.cjs"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/01-product.md",
+  "docs/02-how-it-works.md",
+  "docs/03-design-system.md",
+  "docs/04-architecture.md",
+  "docs/05-rules.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/08-release-check.md",
+  "docs/specs/2026-12-05-timeline-schedule.md",
+  "docs/specs/2026-12-09-calendar-readability.md",
+  "docs/specs/_template.md",
+  "tools/dashboard-skill.md",
+  "tools/doc-check.cjs",
+  "tools/land.cjs",
+  "tools/npm-state.cjs",
+  "tools/push-and-build.cjs",
+  "Push and build.cmd"
+ ],
+ "install": false
+}

@@ -1,0 +1,15 @@
+{
+ "name": "tools-12081946",
+ "version": "1.7.0",
+ "from": "1.7.0",
+ "message": "docs: where the R12 Figma boards are",
+ "base": "a3a3354d3873c44dc6986c989c20c04c4a4d91fc",
+ "head": "a3a3354d3873c44dc6986c989c20c04c4a4d91fc",
+ "sum": "4e9a1ccf7d0b2d35c0f06d4f11913132",
+ "app": [],
+ "deleted": [],
+ "docs": [
+  "docs/07-status-and-next.md",
+  "docs/reviews/R12-calendar-decisions.md"
+ ]
+}

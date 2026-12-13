@@ -1,0 +1,1 @@
+src/modules/journal/home/NextUp.svelte

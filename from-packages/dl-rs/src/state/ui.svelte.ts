@@ -1,0 +1,199 @@
+// What is open on screen right now, and the Undo toast.
+// Esc always closes the topmost thing (see `back`).
+//
+// Home has two lanes, left and right (the sides widgets sit on). Each lane
+// holds one thing at a time: a peek or a panel. Opening something on a lane
+// replaces what was there; the other lane stays. So the Journal (left) and
+// the Calendar (right) can each have a peek or a panel open side by side;
+// two modules on the same side take turns. `ui.quick` and `ui.panel` read and
+// write the lane last used (setting one finds its lane by itself).
+
+import type { Result } from '../core/commands/registry';
+import { logError } from '../platform/native';
+import { device, setDevice } from './settings.svelte';
+
+const state = $state({
+  /** Null while the app is starting; 'vault' when the journal folder must be chosen first;
+   *  'failed' when starting threw (the error is in `problem`). */
+  stage: null as null | 'vault' | 'ready' | 'failed',
+  /** The last error nobody caught, shown on screen so a blank window never hides it. */
+  problem: null as null | string,
+  /** What starting is busy with; shown if starting takes long, so a hang says where. */
+  starting: 'opening the journal folder',
+  /** The Home menu (the dock unfolded). */
+  menuOpen: false,
+  /** Which module's pages are shown on the shelf. */
+  shelf: null as string | null,
+  /** The two lanes of Home: a peek ("module:page") or a panel in each. */
+  lanes: {
+    left: { quick: null as string | null, panel: null as null | PanelRef },
+    right: { quick: null as string | null, panel: null as null | PanelRef },
+  },
+  /** The lane opened last: Esc closes it first. */
+  recent: 'left' as Side,
+  /** The peek page each module showed last ("calendar" → "calendar:week"): its card's "Peek ›" opens it. */
+  lastPeek: {} as Record<string, string>,
+  /** The day picked on one side while both are open, followed by the other side (null = today). */
+  day: null as string | null,
+  /** Whether the two sides follow each other's day (the ⇄ mark). */
+  linked: true,
+  /** The Full page (the Book): which journal page, which day, a ritual shown as a whole spread,
+   *  and a line to highlight (opened from Search). */
+  book: null as null | { page: string; date?: string; ritual?: string; highlight?: string; module?: string; back?: Lanes },
+  /** An open ritual (Close the day, quiet days). */
+  ritual: null as null | { id: string; date?: string; dates?: string[] },
+  /** The add line under the Today card. */
+  adding: false,
+  /** Overlay mode: transparent window, clicks pass through empty space. */
+  overlay: device.overlay,
+  toast: null as null | { text: string; undo?: () => Promise<void> },
+  /** A module says something is overdue (the Journal: the day is late): the Home diamond turns red. */
+  alert: false,
+  /** First launch: the welcome card (Figma "Home · first launch"). */
+  welcome: false,
+});
+
+export type Side = 'left' | 'right';
+type Lanes = { lanes: Record<Side, { quick: string | null; panel: PanelRef | null }>; recent: Side };
+/** An open panel; `date` is for day pages showing another day. */
+export type PanelRef = { module: string; page: string; date?: string };
+
+/** Which lane a peek or a panel goes to (set by boot, which knows the modules). */
+let laneOf: (what: { quick: string } | { panel: PanelRef }) => Side = () => 'left';
+export const setLaneOf = (fn: typeof laneOf) => void (laneOf = fn);
+
+const other = (side: Side): Side => (side === 'left' ? 'right' : 'left');
+const filled = (side: Side) => state.lanes[side].quick !== null || state.lanes[side].panel !== null;
+
+/** Closes both lanes (a full page, a ritual); returns what was open, so Esc can bring it back. */
+export function clearLanes(): Lanes | undefined {
+  const was = filled('left') || filled('right') ? { lanes: $state.snapshot(state.lanes), recent: state.recent } : undefined;
+  for (const side of ['left', 'right'] as const) state.lanes[side] = { quick: null, panel: null };
+  return was;
+}
+
+/** Which module Esc closes next (its Close button shows the Esc key), or null. */
+export function escTarget(): string | null {
+  if (state.welcome || state.adding || state.ritual) return null;
+  const side = filled(state.recent) ? state.recent : filled(other(state.recent)) ? other(state.recent) : null;
+  if (!side) return null;
+  const lane = state.lanes[side];
+  return lane.panel?.module ?? lane.quick?.split(':')[0] ?? null;
+}
+
+/** Both sides open: the linked day can apply. */
+export const bothOpen = () => filled('left') && filled('right');
+
+/** Closes one module's peek or panel, wherever it is. */
+export function closeModule(module: string): void {
+  for (const side of ['left', 'right'] as const) {
+    const lane = state.lanes[side];
+    if (lane.panel?.module === module) lane.panel = null;
+    if (lane.quick?.split(':')[0] === module) lane.quick = null;
+  }
+}
+
+/**
+ * `ui`: the state, with `quick` and `panel` as the lane last used. Writing
+ * one puts it on its own lane (replacing what was there) and makes that lane
+ * the recent one; writing null closes the recent lane's one.
+ */
+export const ui = new Proxy(state, {
+  get(target, key) {
+    if (key === 'esc') return escTarget();
+    if (key === 'quick' || key === 'panel') {
+      const lanes = target.lanes;
+      return lanes[target.recent][key] ?? lanes[other(target.recent)][key];
+    }
+    return Reflect.get(target, key);
+  },
+  set(target, key, value) {
+    if (key === 'quick' || key === 'panel') {
+      const lanes = target.lanes;
+      if (value === null) {
+        const side = lanes[target.recent][key] !== null ? target.recent : other(target.recent);
+        lanes[side][key] = null;
+      } else {
+        const side = laneOf(key === 'quick' ? { quick: value } : { panel: value });
+        lanes[side] = key === 'quick' ? { quick: value, panel: null } : { quick: null, panel: value };
+        target.recent = side;
+        if (key === 'quick') target.lastPeek[value.split(':')[0]] = value;
+      }
+      return true;
+    }
+    return Reflect.set(target, key, value);
+  },
+}) as typeof state & { quick: string | null; panel: PanelRef | null; readonly esc: string | null };
+
+/** Esc: close the topmost thing. Returns false when nothing was open. */
+export function back(): boolean {
+  if (ui.welcome) ui.welcome = false;
+  else if (ui.adding) ui.adding = false;
+  else if (ui.ritual) ui.ritual = null;
+  else if (filled(state.recent) || filled(other(state.recent))) {
+    const side = filled(state.recent) ? state.recent : other(state.recent);
+    state.lanes[side] = { quick: null, panel: null };
+    if (filled(other(side))) state.recent = other(side);
+  }
+  else if (ui.book?.back) {
+    // A full page opened from a peek or panel: Esc goes back to them.
+    Object.assign(state.lanes, ui.book.back.lanes);
+    state.recent = ui.book.back.recent;
+    ui.book = null;
+  }
+  else if (ui.book) ui.book = null;
+  else if (ui.shelf) ui.shelf = null;
+  else if (ui.menuOpen) ui.menuOpen = false;
+  else return false;
+  return true;
+}
+
+// ── Undo ────────────────────────────────────────────────────────────────────
+
+const undoStack: Array<() => Promise<void>> = [];
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function showToast(text: string, undo?: () => Promise<void>): void {
+  ui.toast = { text, undo };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (ui.toast = null), 10_000); // Undo stays for 10 seconds
+}
+
+/** Called after every command: remembers how to undo it and shows its toast. */
+export function noteResult(result: Result): void {
+  if (result.undo) {
+    undoStack.push(result.undo);
+    if (undoStack.length > 20) undoStack.shift();
+  }
+  if (result.toast) showToast(result.toast, result.undo);
+}
+
+export async function undoLast(): Promise<void> {
+  const undo = undoStack.pop();
+  ui.toast = null;
+  if (!undo) return;
+  try {
+    await undo();
+    showToast('Undone');
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : String(error));
+  }
+}
+
+export function setOverlayMode(on: boolean): void {
+  ui.overlay = on;
+  setDevice({ overlay: on });
+}
+
+/** Puts an error on screen (message + where it came from). */
+export function report(error: unknown): void {
+  const text = error instanceof Error ? `${error.message}\n\n${error.stack ?? ''}` : String(error);
+  console.error(error);
+  ui.problem = text;
+  void logError(text);
+}
+
+// The app wires itself together at start (boot sets the lane rule in ui, modules
+// register once). Swapping one of these in place while running would leave the
+// halves pointing at different copies, so a change here reloads the page instead.
+import.meta.hot?.accept(() => location.reload());

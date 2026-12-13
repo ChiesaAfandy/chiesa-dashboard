@@ -1,0 +1,120 @@
+// The Journal module: the day files and everything in them (Timeline, Day,
+// Top 3), Month, Future, Someday and Routines, and the rituals (Close the
+// day, Quiet days, Month start). It owns the folders Days/ and Journal/.
+// Everything it shows outside its own pages goes through the core's slots:
+// the Today card (Home widget), the peek pages, the dock reminder, its part
+// of Settings, where captured lines go, and what it offers other modules
+// (tasks and notes under them, for Focus). Switched off, all of it is gone
+// and the rest of the app keeps working.
+
+import { dayFileSource } from '../../core/dates';
+import { isClosed, log, top3, top3Slots } from '../../core/format/day';
+import { defineModule, type DateItem, type PageContext } from '../../core/modules';
+import type { FocusTask } from '../../core/rules/focus';
+import { routeCapture, type CapturePage } from './capture';
+import { dayCommands } from './commands/day';
+import { focusCommands } from './commands/focus';
+import { monthCommands } from './commands/month';
+import { routineCommands } from './commands/routine';
+import { top3Commands } from './commands/top3';
+import { refreshEvening } from './evening.svelte';
+import NextUp from './home/NextUp.svelte';
+import CloseDayBook from './CloseDayBook.svelte';
+import DockReminder from './home/DockReminder.svelte';
+import JournalPeek from './home/JournalPeek.svelte';
+import JournalSettings from './home/JournalSettings.svelte';
+import TodayCard from './home/TodayCard.svelte';
+import CatchUp from './CatchUp.svelte';
+import CloseDay from './CloseDay.svelte';
+import DayPanel from './DayPanel.svelte';
+import FuturePanel from './FuturePanel.svelte';
+import MonthPanel from './MonthPanel.svelte';
+import MonthStart from './MonthStart.svelte';
+import RoutinesPanel from './RoutinesPanel.svelte';
+import SomedayPanel from './SomedayPanel.svelte';
+import TimelinePanel from './TimelinePanel.svelte';
+import DayFull from './book/DayFull.svelte';
+import FutureFull from './book/FutureFull.svelte';
+import MonthFull from './book/MonthFull.svelte';
+import RoutinesFull from './book/RoutinesFull.svelte';
+import SomedayFull from './book/SomedayFull.svelte';
+import ComingWidget from './widgets/ComingWidget.svelte';
+import MonthWidget from './widgets/MonthWidget.svelte';
+import RoutinesWidget from './widgets/RoutinesWidget.svelte';
+import SomedayWidget from './widgets/SomedayWidget.svelte';
+import TodayWidget from './widgets/TodayWidget.svelte';
+import { daySearchSource, journalSearchSource } from './search';
+
+export default defineModule({
+  id: 'journal',
+  name: 'Journal',
+  icon: 'book',
+  folder: 'Journal',
+  owns: ['Days'],
+  setup(api) {
+    [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands].forEach((c) => api.commands.add(c));
+
+    api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel });
+    api.pages.add({
+      id: 'day', name: 'Day', icon: 'sun', panel: DayPanel, full: DayFull, widget: RoutinesWidget,
+      watermark: (date, today) => String(Number((date ?? today).slice(8))),
+    });
+    api.pages.add({ id: 'month', name: 'Month', icon: 'calendar', panel: MonthPanel, full: MonthFull, widget: TodayWidget });
+    api.pages.add({ id: 'future', name: 'Future', icon: 'compass', panel: FuturePanel, full: FutureFull, widget: MonthWidget, watermark: () => 'Q' });
+    api.pages.add({ id: 'someday', name: 'Someday', icon: 'cloud', panel: SomedayPanel, full: SomedayFull, widget: ComingWidget });
+    api.pages.add({ id: 'routines', name: 'Routines', icon: 'repeat', panel: RoutinesPanel, full: RoutinesFull, widget: SomedayWidget });
+
+    api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook });
+    api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
+    api.rituals.add({ id: 'monthStart', name: 'Month start', panel: MonthStart });
+
+    api.search.provide(daySearchSource(api.vault));
+    api.search.provide(journalSearchSource(api.files));
+
+    // Home: the Today card (widget), the peek pages, the dock reminder.
+    api.home.widget(TodayCard);
+    api.home.besideClock(NextUp);
+    const PEEK: Array<[string, string]> = [['timeline', 'Timeline'], ['day', 'Day'], ['month', 'Month'], ['future', 'Future'], ['someday', 'Someday'], ['routines', 'Routines']];
+    for (const [id, name] of PEEK) api.peek.add({ id, name, panel: id, component: JournalPeek });
+    api.dock.reminder(DockReminder);
+    api.settings.section(JournalSettings);
+
+    // Dated things for the Calendar, the clock and reminders: the day files'
+    // events and planned tasks, and today's Close the day.
+    const days = dayFileSource(api.vault);
+    api.dates.provide(async (from, to) => {
+      const items: DateItem[] = await days(from, to);
+      const ctx = api.ctx;
+      const doc = ctx.day(ctx.today);
+      if (ctx.today >= from && ctx.today <= to && !(doc && isClosed(doc))) {
+        items.push({ date: ctx.today, time: ctx.clock.closeFrom.replace(':', '.'), title: 'Close the day', kind: 'info', module: 'journal', ritual: true });
+      }
+      return items;
+    });
+
+    // Captured lines: Today by default, /f /s /r elsewhere; in the Book, the open page.
+    const PAGES = ['day', 'month', 'future', 'someday', 'routines'];
+    api.capture.route((text, { today, page = 'day', date, mark }) =>
+      PAGES.includes(page) ? routeCapture(text, today, page as CapturePage, date, mark) : null,
+    );
+
+    // For Focus: today's tasks, and a line under the one worked on.
+    const taskOf = (ctx: PageContext, e: { id?: string; text: string; tag?: string }): FocusTask => ({ date: ctx.today, id: e.id, text: e.text, tag: e.tag });
+    api.offer('tasks', {
+      top: () => {
+        const doc = api.ctx.day(api.ctx.today);
+        return doc ? top3Slots(doc).map(({ entry }) => entry).filter((e) => e.state === 'open').map((e) => taskOf(api.ctx, e)) : [];
+      },
+      all: () => {
+        const doc = api.ctx.day(api.ctx.today);
+        const lines = doc ? [...top3(doc), ...log(doc)].map(({ entry }) => entry) : [];
+        return lines.filter((e) => e.mark === 'task' && e.state === 'open' && e.indent === 0).map((e) => taskOf(api.ctx, e));
+      },
+    });
+    api.offer('noteUnder', (item, text, id) => api.ctx.run('focus.log', { date: item.date, under: item.id, text, id }));
+    api.offer('editNote', (item, text) => api.ctx.run('focus.edit', { date: item.date, id: item.id, text }));
+
+    // Every 15 s and after every change: today's file, the evening state, the close-the-day pop-up.
+    api.background((ctx) => refreshEvening(ctx, api.vault));
+  },
+});

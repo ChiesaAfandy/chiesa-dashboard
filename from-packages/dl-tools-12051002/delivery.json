@@ -1,0 +1,14 @@
+{
+ "name": "tools-12051002",
+ "version": "1.5.7",
+ "from": "1.5.7",
+ "message": "Skill copy",
+ "base": "b88fdfe8e01ee0fcfb6aab1bf6b130d4cedddb1b",
+ "head": "b88fdfe8e01ee0fcfb6aab1bf6b130d4cedddb1b",
+ "sum": "cbb3eb74e5d8926845c94c622b5e515b",
+ "app": [],
+ "deleted": [],
+ "docs": [
+  "tools/dashboard-skill.md"
+ ]
+}

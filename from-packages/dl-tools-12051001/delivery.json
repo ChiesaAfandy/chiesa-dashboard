@@ -1,0 +1,32 @@
+{
+ "name": "tools-12051001",
+ "version": "1.5.7",
+ "from": "1.5.7",
+ "message": "Tools: click-through checks in the repo (npm run flows), deliver, short CLAUDE.md",
+ "base": "6bf85d5f57c8acf139a5aac9e56ca9d1cc45a956",
+ "head": "b88fdfe8e01ee0fcfb6aab1bf6b130d4cedddb1b",
+ "sum": "cbb3eb74e5d8926845c94c622b5e515b",
+ "app": [
+  "CLAUDE.md",
+  "docs/BUILD-LOG.md",
+  "package.json",
+  "tools/deliver.cjs",
+  "tools/delivery-sum.cjs",
+  "tools/flows/interactions.cjs",
+  "tools/flows/journal.cjs",
+  "tools/flows/older.cjs",
+  "tools/flows/run.cjs"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/04-architecture.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/reviews/R10-checkpoint.md",
+  "tools/dashboard-skill.md",
+  "tools/doc-check.cjs",
+  "tools/seed.cjs"
+ ]
+}

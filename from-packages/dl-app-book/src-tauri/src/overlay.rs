@@ -1,0 +1,94 @@
+//! Overlay mode: the window is transparent and lets clicks through,
+//! except where the UI has something clickable.
+//!
+//! How it works: the UI sends the rectangles of everything clickable
+//! (`set_hit_rects`). A small loop reads the mouse position ~30 times a
+//! second. Mouse over a rectangle → the window takes clicks. Mouse over
+//! empty space → the window ignores the mouse and the app behind gets it.
+
+use std::{sync::Mutex, thread, time::Duration};
+
+use serde::Deserialize;
+use tauri::{AppHandle, Manager, State};
+
+/// A clickable area, in physical pixels, relative to the window's top-left.
+#[derive(Clone, Copy, Deserialize)]
+pub struct Rect {
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    /// True for diamond-shaped things: only the diamond inside the box counts,
+    /// not its empty corners.
+    #[serde(default)]
+    diamond: bool,
+}
+
+impl Rect {
+    fn contains(&self, x: f64, y: f64) -> bool {
+        let inside_box =
+            x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h;
+        if !inside_box || !self.diamond {
+            return inside_box;
+        }
+        // A diamond is every point whose distance from the centre, measured
+        // sideways plus up-and-down (each as a share of half the box), is at most 1.
+        let dx = (x - (self.x + self.w / 2.0)).abs() / (self.w / 2.0);
+        let dy = (y - (self.y + self.h / 2.0)).abs() / (self.h / 2.0);
+        dx + dy <= 1.0
+    }
+}
+
+#[derive(Default)]
+pub struct Overlay {
+    enabled: Mutex<bool>,
+    rects: Mutex<Vec<Rect>>,
+}
+
+#[tauri::command]
+pub fn set_hit_rects(state: State<Overlay>, rects: Vec<Rect>) {
+    *state.rects.lock().unwrap() = rects;
+}
+
+#[tauri::command]
+pub fn set_overlay(app: AppHandle, state: State<Overlay>, enabled: bool) {
+    *state.enabled.lock().unwrap() = enabled;
+    if !enabled {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.set_ignore_cursor_events(false);
+        }
+    }
+}
+
+/// Starts the mouse loop. Runs for the life of the app.
+pub fn start(app: AppHandle) {
+    thread::spawn(move || {
+        let mut ignoring = false;
+        loop {
+            thread::sleep(Duration::from_millis(33));
+
+            let state = app.state::<Overlay>();
+            if !*state.enabled.lock().unwrap() {
+                ignoring = false;
+                continue;
+            }
+            let Some(window) = app.get_webview_window("main") else {
+                continue;
+            };
+            let (Ok(cursor), Ok(origin)) = (window.cursor_position(), window.inner_position())
+            else {
+                continue;
+            };
+
+            let x = cursor.x - origin.x as f64;
+            let y = cursor.y - origin.y as f64;
+            let over_ui = state.rects.lock().unwrap().iter().any(|r| r.contains(x, y));
+
+            // Only talk to the window when the answer changes.
+            if over_ui == ignoring {
+                ignoring = !over_ui;
+                let _ = window.set_ignore_cursor_events(ignoring);
+            }
+        }
+    });
+}

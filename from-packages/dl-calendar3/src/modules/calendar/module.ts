@@ -1,0 +1,43 @@
+// The Calendar module: the record. What every module has on a date (through
+// the date spine) and what you did (the core's action log), at four levels:
+//   widget   This week, on Home (right side unless moved)        Figma 117
+//   peek     Month · Week · Agenda · Activity (as the tabs)        Figma 118, 127
+//   panel    Month · Week · Agenda · Activity over half of Home  Figma 119
+//   full     every page, its own layout (no Book)                Figma 120–121, 125–126
+//   The level control (‹ Peek ◆◆◇ Full page ›) moves between them, same page.
+// It never writes journal lines: things are added in the Journal or with Capture.
+// It asks the Journal (if on) which days were closed.
+
+import { defineModule } from '../../core/modules';
+import ActivityView from './ActivityView.svelte';
+import AgendaView from './AgendaView.svelte';
+import { setCalendarFiles } from './files';
+import ActivityFull from './full/ActivityFull.svelte';
+import AgendaFull from './full/AgendaFull.svelte';
+import WeekFull from './full/WeekFull.svelte';
+import MonthFull from './full/MonthFull.svelte';
+import CalendarPeek from './home/CalendarPeek.svelte';
+import WeekWidget from './home/WeekWidget.svelte';
+import MonthView from './MonthView.svelte';
+import WeekView from './WeekView.svelte';
+
+export default defineModule({
+  id: 'calendar',
+  name: 'Calendar',
+  icon: 'calendar',
+  folder: 'Calendar',
+  setup(api) {
+    setCalendarFiles(api.files);
+    api.pages.add({ id: 'month', name: 'Month', icon: 'calendar', panel: MonthView, frame: 'own', full: MonthFull, fullFrame: 'own' });
+    api.pages.add({ id: 'week', name: 'Week', icon: 'columns', panel: WeekView, frame: 'own', full: WeekFull, fullFrame: 'own' });
+    api.pages.add({ id: 'agenda', name: 'Agenda', icon: 'list', panel: AgendaView, frame: 'own', full: AgendaFull, fullFrame: 'own' });
+    api.pages.add({ id: 'activity', name: 'Activity', icon: 'list', panel: ActivityView, frame: 'own', full: ActivityFull, fullFrame: 'own' });
+
+    api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });
+    // The peek pages in the same order as the tabs; the widget opens Agenda (3 of 4).
+    api.peek.add({ id: 'glance', name: 'Month', panel: 'month', component: CalendarPeek, height: 500 });
+    api.peek.add({ id: 'week', name: 'Week', panel: 'week', component: CalendarPeek, height: 500 });
+    api.peek.add({ id: 'coming', name: 'Agenda', panel: 'agenda', component: CalendarPeek, height: 500 });
+    api.peek.add({ id: 'activity', name: 'Activity', panel: 'activity', component: CalendarPeek, height: 500 });
+  },
+});

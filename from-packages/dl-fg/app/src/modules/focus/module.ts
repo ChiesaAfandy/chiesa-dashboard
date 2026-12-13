@@ -1,0 +1,44 @@
+// Focus (Figma 129–133): Pomodoro, Timer and Stopwatch. It lives on the left
+// of Home: the Focus diamond by the clock opens its card under the Today card
+// (the widget, quick actions); its peek takes the Today card's place; its
+// panel covers the left column as the Journal's does; its full page has the
+// details and the main clock big. While it runs the main clock is the timer.
+// It sits on the core's Tools shelf too (`menu: 'tools'`). It asks the
+// Journal for tasks and writes "◷ 25 min focus" under them; with the Journal
+// off it runs without a task and the session goes to the action log.
+
+import { defineModule } from '../../core/modules';
+import FocusCard from './FocusCard.svelte';
+import FocusFull from './FocusFull.svelte';
+import FocusPanel from './FocusPanel.svelte';
+import FocusPeek from './FocusPeek.svelte';
+import FocusSettings from './FocusSettings.svelte';
+import { focusUi } from './state.svelte';
+
+export default defineModule({
+  id: 'focus',
+  name: 'Focus',
+  icon: 'clock',
+  folder: 'Focus',
+  menu: 'tools',
+  setup(api) {
+    api.pages.add({ id: 'focus', name: 'Focus', icon: 'clock', panel: FocusPanel, frame: 'own', full: FocusFull, fullFrame: 'own' });
+    // The card shows when asked, and by itself when a session just ended.
+    api.home.widget(FocusCard, {
+      id: 'focus.card',
+      name: 'Focus card',
+      side: 'left',
+      shown: () => focusUi.open || ['done', 'stopped'].includes(api.ctx.focus.state.phase) || [api.ctx.view.lanes.left.quick, api.ctx.view.lanes.right.quick].some((q) => q?.startsWith('focus:')),
+    });
+    api.peek.add({ id: 'today', name: 'Today', panel: 'focus', component: FocusPeek, height: 340, frame: 'own' });
+    api.peek.add({ id: 'week', name: 'Week', panel: 'focus', component: FocusPeek, height: 340, frame: 'own' });
+    api.settings.section(FocusSettings);
+    api.offer('focusCard', {
+      show: () => void (focusUi.open = true),
+      toggle: () => void (focusUi.open = !focusUi.open),
+      get open() {
+        return focusUi.open;
+      },
+    });
+  },
+});

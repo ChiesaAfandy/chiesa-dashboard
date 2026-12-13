@@ -1,0 +1,35 @@
+{
+ "name": "v1.5.8-12051017",
+ "version": "1.5.8",
+ "from": "1.5.7",
+ "message": "1.5.8: an open task whose time has passed stays on the Timeline (report 5 Dec 10.12)",
+ "base": "f65bd17c5feaf7cdf32f7986a1857686d2b4e301",
+ "head": "e01037c05701893c832cc50d9b839871f4e39b6b",
+ "sum": "48b8c5a2bde87dbc56899b1673acc5f3",
+ "app": [
+  "CHANGELOG.md",
+  "docs/BUILD-LOG.md",
+  "package-lock.json",
+  "package.json",
+  "src-tauri/Cargo.lock",
+  "src-tauri/Cargo.toml",
+  "src-tauri/tauri.conf.json",
+  "src/modules/journal/parts/TimelineList.svelte",
+  "src/modules/journal/parts/timeline.ts",
+  "src/platform/sample.ts",
+  "tests/timeline-waiting.test.ts"
+ ],
+ "deleted": [],
+ "docs": [
+  "README.md",
+  "docs/00-compass.md",
+  "docs/01-product.md",
+  "docs/02-how-it-works.md",
+  "docs/03-design-system.md",
+  "docs/04-architecture.md",
+  "docs/05-rules.md",
+  "docs/06-history.md",
+  "docs/07-status-and-next.md",
+  "docs/08-release-check.md"
+ ]
+}

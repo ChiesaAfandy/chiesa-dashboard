@@ -1,0 +1,247 @@
+# Build log
+Newest first. Each entry: what was built, how it was checked, what Chiesa needs to test on Windows.
+
+## Phase 4 · Tools: Capture, Search, Focus (17 Nov 2026) — delivered, waiting for your hand test
+
+Built from the Figma screens 013–031. Choices (17 Nov): Capture from another app = a small box on your monitor; Focus end = soft chime + card; Pomodoro 25 / 5, 15 after the 4th.
+
+**What is there**
+- **Tools in the menu** (right of Calendar): Capture · Focus · Search. Settings joins in Phase 5.
+- **Capture**
+  - Ctrl+Alt+. from any app: a small Capture box opens on the monitor the mouse is on. Enter writes the line and the box disappears, so you are straight back in your app. The dashboard shows "Added · Undo". Clicking elsewhere or Esc closes it.
+  - The same box from the menu (Tools → Capture) on Home.
+  - Tab changes the mark (task · note · mood · event). `/f /s /r` send it to Future · Someday · a Routine; a day word ("fri") sends it to that day. The chip says where it lands before Enter.
+- **Search** (Search diamond or Ctrl+K on Home)
+  - Every journal page: days (Top 3, Log, notes under lines, On my mind), Months, Future, Someday, Routines; "show archived" adds the Archive.
+  - Every typed word must appear (any order, accents and capitals ignored). Results grouped by page, days newest first.
+  - ↑ ↓ pick, Enter opens the page in the Full page with the line highlighted for a moment. The last row logs the typed text to today; with no results Enter keeps it in Someday as an idea.
+  - Before typing: Recent (what you opened from Search) and Quick (Capture, Close the day, Hide, Focus).
+  - The Full page bar searches too: matches are listed under the "Enter adds it here" chip; ↓ picks one, Enter opens it.
+- **Focus** (the Focus diamond by the clock, or Tools → Focus)
+  - Pomodoro (25 / 50 / any length), Timer, Stopwatch. Work on: today's open Top 3 (#1 picked), or any open task from the log (type to filter), or none.
+  - Running: time left, when the break comes, session diamonds, Pause / Resume, Stop, +5 min. Esc hides it; the clock becomes the timer (ring = time left, "left · Focus · 6.45 PM"), and clicking the clock opens Focus again.
+  - Time is up: soft chime, the purple card "Focus done · 25 min · written in today's log", then Start 5 min break · One more · Done. The break is purple in the clock.
+  - The day file gets `◷ 25 min focus 18.20–18.45` under the task (or at the end of the Log without a task). The Day page shows it under the task, also under Top 3 lines.
+  - Stopping early writes what was worked (if at least a minute). Stopwatch: "Stop & log", then Start again · Edit time · Done.
+  - It keeps counting through sleep and restarts (it remembers when it ends, saved in the app, not in the vault).
+
+**Changed on the side**
+- Toasts now say where a line went when it left the page ("Added to Someday").
+- `src-tauri`: new `capture.rs` (the small window + the key), plugin `tauri-plugin-global-shortcut`, the capture window in `capabilities/default.json`.
+
+**Checked here:** 87 tests (capture routing, search, Focus rules, the focus log line), type check, and `cargo check` of the Rust side (it compiles here now, on Linux). Screens checked in a browser against Figma: Search empty / typing / no results / opened highlighted, Focus idle / running / hidden in the clock / done / break, Capture panel, the Full page bar.
+**Not checked:** the global key and the small window need Windows.
+
+**Your test (10 minutes)**
+1. `npm install`, then `npm run tauri dev` (the first build downloads one new Rust package).
+2. In another app (VS Code, a browser), press **Ctrl+Alt+.** → the Capture box appears on that monitor. Type `call Rina #wo`, Enter → the box goes, you are back in your app, the line is in today's log. Try `/s pottery class` → Someday.
+3. If nothing happens on Ctrl+Alt+., another program owns the key: say so and it becomes configurable earlier.
+4. **Ctrl+K** on Home, type a word you know is in an older day, Enter → that day opens in the Full page with the line lit up.
+5. **Focus** → Start 25 min → Esc: the clock counts down. Click the clock: Focus is back. Pause, Resume, +5 min, Stop.
+6. Leave one short Timer (Timer → … → 1 min) running while you play: chime + card when it ends, `◷ 1 min focus …` in the day file.
+7. Report anything off against Figma, and any error text (the error card shows it).
+
+**Next:** the rest of Phase 5 (Settings, tag manager, reminders, overlay polish, backups, sync, installer).
+
+## Full page (the Book) · moved forward from Phase 5 (17 Nov 2026) — delivered, waiting for your corrections
+
+Built from the Figma "… · Full page" screens (043–110 in `design/screens`).
+
+**What is there**
+- **Opening it:** "Open full page ›" on every Panel page and on the Today card. Esc or "Home · Esc" goes back to Home.
+- **The layout:** "Home · Esc" + the three level diamonds + greeting and intention at the top left. The book spread (1110 × 800) has dotted paper, the spine, a sheet behind it, the bookmark and the ribbon tabs Day · Month · Future · Someday · Routines.
+- **Right column:**
+  - **Capture bar:** writes to the open page; the preview says where Enter puts it. `/t /f /s /r` send it to Today · Future · Someday · a Routine. Ctrl+K focuses the bar. Searching from it arrives with Search in Phase 4.
+  - **Compass:** the clock with the other pages as diamonds; arrow keys work too.
+  - **Widget:** one per page.
+- **Day:**
+  - Left page: Top 3, Log and routines, plus the open line.
+  - Right page: this week as date diamonds (click one to turn to that day), today's schedule with the now line, On my mind and the mood.
+  - On my mind is free text saved in the day file under `## On my mind` when you leave the box.
+  - Past days get ‹ · › chips beside the ribbon.
+- **Month:**
+  - Left page: calendar, Coming up and the open line (pick a date to write to that day).
+  - Right page: This month (Top 3), Also this month, and From the Future log with "put on today".
+- **Future:** the quarter across both pages; the right page ends with the month pills and the open line.
+- **Someday:**
+  - Left page: ideas with "plan it".
+  - Right page: Picked lately and How it works.
+- **Routines:**
+  - Left page: every routine with its rhythm, and the line to add one.
+  - Right page: this week's count and the last 14 days as a grid. Click today's column to tick.
+- **Widgets:** Day → Routines (Daily · Weekly · Habits, with week bars and today's tick). Month → Today (Top 3 + next). Future → this month's Top 3 + the next plan. Someday → Coming months. Routines → Someday (shuffle, plan it).
+- **Close the day as a spread:** "Open the full page ›" in the Close the day panel opens the Day tab in purple, with all four parts at once and the big purple "Close the day ✓" diamond plus "Later". What you already filled in carries over.
+
+**Choices made** (say if you want them different)
+- Esc on the Full page goes straight to Home, as the "Home · Esc" pill says. The alternative is one level down to the Panel.
+- Arrow keys: ← Day · → Future · ↑ Someday · ↓ Routines, and Month takes the slot of the page you are on (as in the Figma hints). They don't fire while you are typing or on a row.
+- Settings in the footer says "Settings arrive in Phase 5"; "Hide" goes Home.
+
+**Checked here:** 77 tests pass (new: On my mind replaces only its own section). Type check clean. All five pages, the capture preview, the arrow keys and the Close the day spread were screenshotted at 1920 × 1080 and compared with the Figma screens.
+
+**Your test:** open each page in the Book and compare with Figma page 1, band by band. Write a line, use the capture bar (try `/s an idea`), use the arrow keys, tick a routine in the grid, write On my mind, and walk Close the day as a spread after 21:00. Send the corrections; I'll fix them before Phase 4.
+
+## Phase 3b · Back in line with Figma + Timeline + Calendar (17 Nov 2026) — delivered
+
+**Back in line with Figma** (from `design/INDEX.md`, measured off the Figma layers)
+- Panel: tabs 76 × 30 with **Timeline** first, the dark page ribbon ("◇ Today"), the level diamonds and the sky "Open full page ›" pill (greyed until Phase 5), heading 30 + meta ("3 open · 1 moved · close the day at 21:00").
+- Rows 19 px; tags tinted in their own colour with a coloured border; the open line has 18 px mark diamonds, the tag it will get ("Me" until you type #…), a **calendar diamond** (pick any day from a mini month) and the key chip.
+- Another day: "‹ Sun 9 · Today · Tue 11 ›" chips under the meta and the note "Looking back. Adding a line here writes to that day."
+- Month: Figma's big calendar (dots = lines that day) and Coming up first, then the month's Top 3 and Also this month (your pick).
+- Future: Figma's quarter ("Oct — Dec 2026": last month · this month · next months, more as you scroll), dated plans inline ("Cousin's wedding · 18 Oct").
+- Someday: "plan it" on every idea; Picked lately says "now in November".
+- Routines: big "N of M on track", weekday letters over the strip, today's column highlighted, the rhythm in sky on the right ("4× a week · 3 of 4", "once a week · done").
+- Rituals (Close the day, Close yesterday, Month start "Hello, December", quiet days): Figma's glass panel under the Today card with the step line, text-link choices (› tomorrow · future · someday · drop), "Not now / Later" and the purple diamond Next. Header and Today stay visible.
+- Home: the quick view now opens on a click (Today card → Day, the class chip → Timeline) instead of always showing; the evening drawer is Figma's slim strip; the dock reminder shows a moon ("close" / red "late"), "month", "N days" or "closed".
+
+**New**
+- **Timeline tab**: today on a time line: events, and notes, moods and done tasks at the time they were written; "now", the next event highlighted ("in 15 min"), Close the day in purple, Lights out.
+- **Quick view** (level 1): ‹ n/6 › flips Timeline · Day · Month · Future · Someday · Routines; "Open panel ›" goes up; routines can be ticked right there.
+- **Clock ring**: today's events as small diamonds on the ring (the next one sky, past ones grey), Close the day in purple. Clicking the clock opens the Calendar.
+- **Calendar module** (as decided in Figma, screens 113–116): Month (date diamonds + the picked day; click again opens it), Week (day columns; "Show hours ›" opens the hours grid, "‹ Back to the list" returns), Agenda (two columns, skips empty days, names the next free day). It reads only the date spine, so later modules show up in it on their own. Today's open tasks stay on the Day page; the Calendar shows events, planned tasks and today's evening ritual.
+- Month start can now change a routine's rhythm ("change rhythm").
+- Settings: `"clock": { "lightsOut": "23:30" }` sets the Lights out time on the Timeline.
+
+**Checked here:** 76 automatic tests pass (new: the time line order and "in 15 min", after-midnight times, the week starting Monday, Month start changing a rhythm). Type check clean. Every screen above was screenshotted at 1920 × 1080 with a fake clock (18.45, 21.15, 1 Dec 09.02) and compared with the saved Figma screens.
+**Not checked:** no Rust changes.
+
+**Your hand test** (`npm run tauri dev`)
+1. Home: click the Today card (not a diamond): the quick view opens on Day. Flip with ‹ › through all six; tick a routine on the Routines page; "Open panel ›".
+2. Click the class chip next to the clock: quick view on Timeline ("Rest of today").
+3. Panel tabs: Timeline (your day on a line), Day (open line: click the calendar diamond and pick a day, then write a line), Month, Future, Someday ("plan it"), Routines (today's column). Compare each with the Figma screen of the same name.
+4. On Day, go ‹ to yesterday: chips and the "Looking back" note show.
+5. Click the clock: the Calendar opens on Month under the Today card. Click a date, then again (opens the day). Week → "Show hours ›" → "‹ Back to the list". Agenda.
+6. After 21:00 (or `"clock": { "closeFrom": "14:00" }`): the slim drawer and the moon diamond; walk Close the day and compare with Figma "Close day · 1–4".
+7. Report anything that still looks different from Figma.
+
+**Next:** Phase 4 (Capture Ctrl+Alt+., Search, Focus).
+
+## Phase 3a · Journal pages (16 Nov 2026) — DONE
+
+**Built**
+- **Places** (`core/places.ts`): every journal page is a "place" (a day, `month:2026-11`, `future`, `someday`, `routines`). Done, cancel, tag, edit, move, archive and Top 3 now work the same on every page.
+- **Files** (all inside the Journal folder, as the module rule says): `Journal/Months/2026-11.md`, `Journal/Future.md` (one `## 2026-12` per month), `Journal/Someday.md` (`## Ideas`), `Journal/Routines.md` (`## Routines`, `## Paused`). Routine ticks go into the day file under `## Routines`.
+- **Month page:** the month as date diamonds (dot = something written that day), Coming up from the date spine, Top 3 of the month, Also this month. Pick a date and the open line writes to that day's file; click the picked date again to open the day. ‹ This month › walks months.
+- **Future page:** the next six months. Each shows its Future-log lines plus the plans that already have a day in that month. Month pills pick where a new line goes; typing "jan" or "4 dec" works too. A month that has started but still holds lines shows first, marked "month started · move these".
+- **Someday page:** ideas, and Picked lately. › on an idea is "Plan it": this month, a Future month, or a day.
+- **Routines page:** every routine with its rhythm, the last 14 days as diamonds (click today's to tick), "on track" / "behind", and "This week · N of M on track" (rolling 7 days, as you picked). Hover: II pause · ✎ edit (name, rhythm, Pause, Archive). Paused routines fold away. New routine = rhythm pills + the line.
+- **Day page:** the routines asked for that day, as tick chips at the end of the list.
+- **Month start ritual** (purple, 3 steps): last month's open tasks (carry over · Someday · drop) → this month's Future items (this month · a typed day · not yet) → routines to pause and the month's intention. One Undo takes it all back. It shows (drawer + "Month" diamond) on the first days of a month when last month had a plan or Future holds something for it; "Not now" keeps the reminder. It waits for the daytime: in the evening Close the day comes first.
+- **Date spine** (`core/dates.ts`): "what is on these dates?" Day files answer in core (events, and tasks still open); modules can add their own through `api.dates.provide`. Month and Future already use it; the Calendar uses it in 3b.
+- Popovers (move, tag, Top 3 full) are now fixed to the screen, so a short or scrolling list can't cut them off.
+
+**Choices made while building** (also in decisions.md)
+- Moving inside one file (Future December → January) only changes section; between files it keeps history ([<] here, copy there).
+- Planning for the current month goes to the Month page; a later month goes to the Future log.
+- Coming up shows events from today and open tasks from tomorrow (today's tasks are on the Day page).
+- Routines: "every day" is still on track after one missed day this week; "whenever" is not counted.
+- Routine ids are readable: `^r-japanese-k3f9`.
+- Archived Future lines remember their month: `from:[[Future#2026-12]]`.
+
+**Checked here:** 70 automatic tests pass (20 new: month words, adding on each page, moves between pages, Top 3 of the month, routine rhythms / due / on track / strip, routine commands, Month start end to end with Undo, the date spine). Type check clean. All pages, Plan it, routine edit and the three Month start steps were looked at in a browser at 1920 × 1080.
+**Not checked:** no Rust changes this phase.
+
+**Your hand test** (`npm run tauri dev`)
+1. Home → Journal → Month. Pick a date diamond (e.g. next Friday): the line shows "→ Fri …". Type `15.00 Fitting #wo`, Enter: it lands in that day's file (`Days\2026\…`), the date gets a dot and Coming up lists it. Click the date again: the Day page opens on it.
+2. On Month, without a date, write `Renew the domain #fx`: it lands under "Also this month" in `Journal\Months\2026-11.md`. Hover it → ① puts it in the month's Top 3.
+3. Future: pick the Jan pill and write `Tax report #fnb`; then write `Christmas gifts dec`. Check `Journal\Future.md`. Hover a line → › to another month: it just moves section.
+4. Someday: write an idea, then › Plan it → This month: it shows under Picked lately and appears on the Month page.
+5. Routines: add `Water the plants` (Every day), `Japanese practice` (− / + to 4× a week), `Evening walk` (tap M W F). Click today's diamond on one; open the Day page: the routines due today show at the end as chips, and the tick is in today's file under `## Routines`. Double-click a routine: change the rhythm, then Pause it; "show" under Paused brings it back with Resume.
+6. Edit a routine's name in Obsidian or here: its 14-day strip keeps its history.
+7. Month start: easiest on 1 December. To test now, add a line under `## 2026-12` in Future, and in `Journal\Months\` make sure November's file exists; then on Dec 1 (or by setting your PC date) the purple "Month" diamond and drawer show up. Walk the three steps, then check the files and press Undo once.
+8. Report anything that looks off, and how Week/Agenda should feel before 3b.
+
+**Next:** Phase 3b: Timeline tab, events on the clock ring, the Calendar module (Month grid, Week, Agenda) and the Quick view pages for Month/Future/Someday/Routines.
+
+## Phase 2 · Daily journal (16 Nov 2026) — DONE (Chiesa: going well)
+
+**Built**
+- **Day panel** (`modules/journal/DayPanel.svelte`): Today / Past day / Planned tag, level dots, heading + meta + intention, ‹ Today › to walk days, Top 3 and Log in a scroll area with the open line pinned under it, empty states.
+- **Rows** (`journal/DayRow.svelte`): hover or keyboard focus shows the diamonds ① › ✕ # ✎. Move picker (tomorrow, this week, Future, Someday, or a typed day), tag picker, "Top 3 is full" card, edit in place with Archive.
+- **Keys on a row:** ↑ ↓ move between rows · Space done · E or Enter edit · T Top 3 · M move · # tag · double-click edits. ↑ on the empty open line edits the last line. Esc closes only the topmost thing (a picker, then the edit, then the panel).
+- **Open line:** day words and dates ("fri", "tmr", "besok", "21 nov", "next week") show a chip "→ Fri 20 Nov" and send the line to that day; × on the chip keeps the words as text. A time in front of a task makes it an event.
+- **Commands (each with Undo):** add, done, cancel, tag, edit (a day word in an edit moves the line), archive (to `Journal/Archive/YYYY-MM.md`), move (moving back reopens the original, no third copy), Top 3 add / replace / remove, set mood, close the day, catch up.
+- **Undo is safe:** it refuses ("It was changed again since, so nothing was undone.") if the file was changed after, for example in Obsidian.
+- **Close the day** (4 steps, purple; red when late): what got done (you can still tick) → mood + "On your mind" → still open: Tomorrow / Future / Someday / Drop → tomorrow's Top 3 (up to 3, in order, from tomorrow's page or new) + tomorrow's intention. Nothing is written until the last button; one Undo takes it all back.
+- **Evening states:** the drawer under the Today card and the dock diamond left of Home. From 21:00 purple "Close", after 01:00 red "Late" (Home turns red too), lilac "Closed" after closing. Yesterday used but not closed → red "Late" for yesterday. Days with nothing written → purple "Quiet" / "Welcome back" (3+ days), one optional line each, or Skip all.
+- Home: Today card rows and "Open panel ›" open the Day panel; Quick view "+N more · Open panel ›". The Next up chip now knows 01.30 comes after 23.30.
+
+**Choices made while building** (also in decisions.md)
+- A focus line (◷) stays on the day it happened when its task moves.
+- "next week" = the Monday after.
+- Future items don't get a `from:` link; the `[<]` original on the day already points to the month.
+- The Full page button shows but is greyed until Phase 5; "Open panel ›" is the way up for now.
+
+**Checked here:** 50 automatic tests pass (all commands and their undo, move and move back, Future/Someday, archive, Top 3 full/replace, close the day end to end, catch-up, evening phases, quiet days, day words). Type check clean. In a real browser at 1920 × 1080 with a fake clock: Day panel, hover diamonds, move picker, edit, open line chip, planned day, 21:30 drawer, all four Close-the-day steps, the closed state and 01:30 late state.
+**Not checked:** the Rust side (no Rust changes this phase, so Phase 1's build should still compile as is).
+**Not yet in:** the Full page (Phase 5), Month/Future/Someday/Routines pages (Phase 3), Backspace on a chip (× does it for now).
+
+**Your hand test** (`npm run tauri dev`)
+1. Home → Journal → Day, or "Open panel ›" on the Today card. Your real day shows with Top 3 and Log.
+2. Type `Dentist fri 15.00` in the open line: chip "→ Fri …" and "○ 15.00". Enter: the toast says where it went; `Days\2026\…-20.md` has it as an event. Undo removes it.
+3. Type `Plan fri dinner`, press × on the chip, Enter: it stays today, words kept.
+4. Hover a task: the diamonds show. › → Tomorrow. Today shows "› … → Wed …", tomorrow's file has it with `moved:1`. On tomorrow (› in the header) move it back to today: the original opens again, no copy left.
+5. Move one task three times over days: "moved 3×" turns red.
+6. Double-click a line (or E): change the text and add `#wo`, Enter. Then edit again → Archive: gone, toast "Archived … · Undo"; check `Journal\Archive\2026-11.md`, then Undo.
+7. With three in Top 3, press ① (or T) on another task: the "Top 3 is full" card. Replace one: it goes back to the log.
+8. Keyboard only: click a row once, then ↑ ↓, Space, E, Esc, M, #. Click the open line and press ↑: the last line opens for editing.
+9. Edit today's file in Obsidian, then press Undo on an earlier toast: it refuses and says why.
+10. ‹ to yesterday: the tag says "Past day"; add a line there.
+11. After 21:00 (or, to test now, set `"clock": { "closeFrom": "14:00" }` in `.dashboard\settings.json` and restart): purple drawer + "Close" diamond. Do all four steps. Check today's file (`mood:`, `= …` line, `closed:`) and tomorrow's file (Top 3, intention). Undo once: both files are back.
+12. Red state: leave one day used but not closed (or use Undo after closing). Next day: red "Late" diamond, red Home, drawer "… is still open"; Start closes yesterday. (After 01:00 the same red shows for today.) Put `closeFrom` back afterwards.
+13. Quiet days: rename yesterday's file away (or test on a copy of the vault), restart: "Quiet" diamond → one line or Skip all.
+14. Report anything that looks off against Figma, plus any error text.
+
+**Next:** use it daily for a week (milestone), then Phase 3 (Month, Future, Someday, Routines, the date spine, the Calendar panel).
+
+## Phase 1 · Foundation (16 Nov 2026) — DONE, hand test passed
+**Built**
+- **File format** (`src/core/format/`): line-by-line reader and writer for day files. Every line is kept as written; only a changed line is rewritten. Line IDs, repair of copied IDs.
+- **Day clock** (`src/core/rules/time.ts`): a day runs 04:00 → 04:00.
+- **Commands + Undo + history** (`src/core/commands/`, `src/state/ui.svelte.ts`): `entry.done`, `entry.add`. Each change is one line in `.dashboard/history/<month>.<device>.jsonl`.
+- **Files** (`src-tauri/src/files.rs`, `src/platform/`): safe writes (temp file, then swapped in), vault folder picked on first launch.
+- **Home** (`src/features/home/`): header, Today card with the real Top 3, add line (+), Quick view of the rest of the log, clock with the sky ring, next-event chip, dock.
+- **Modules** (`src/core/modules.ts`, `src/modules/`): Journal and Calendar registered through `setup(api)`; the Home menu, shelf and Panel tabs are drawn from that list. Pages are empty shells until Phases 2–3.
+- **Shell**: tray (Show/Hide, Overlay on/off, Quit), only one copy of the app can run, files changed outside the app are picked up within 2 seconds.
+
+**Checked here:** 26 automatic tests pass (round trip on messy hand-edited files, one change = one line, every command and its undo, the day clock, modules can't reach outside their folder or import each other). Type check clean. Home, the add line, the menu and a Panel were run and looked at in a real browser at 1920 × 1080.
+**Not checked:** the Rust side (files, tray, single instance, folder picker) could not be compiled here. A first-compile error is possible; paste it and it gets fixed.
+**Not yet in:** window position is not remembered (the window always goes to the side monitor); Search and Focus diamonds are placeholders; the sun/horizon in the clock.
+
+**Your hand test**
+1. In `app`: `npm install`, then `npm run tauri dev` (the first compile takes a few minutes again: new Rust parts).
+2. First launch asks for the journal folder. Choose `D:\Dashboard` (create it first; copying `vault-template` into it is optional).
+3. Home appears on the right monitor. Check `D:\Dashboard\Days\2026\` has today's file and `.dashboard\settings.json` exists.
+4. Press **+** on the Today card, type `Try the new app #wo`, Enter. Tab changes the mark; add a note and a mood too. The lines show under "the rest of the log" and in the file.
+5. In Obsidian (or Notepad), add three tasks under `## Top 3` in today's file and save. They appear on the Today card within 2 seconds. Look at the file again a moment later: each line got a small `^id`.
+6. Click a task's diamond: it turns grey, the file shows `[x]` and `@time`. Click again to untick.
+7. Add a line, then press **Undo** on the toast: the line is gone from the file.
+8. **Home** → the menu shows Journal and Calendar → Journal → Day: an empty Panel with five tabs opens. Esc closes it.
+9. Close the app, set `"calendar": false` in `.dashboard\settings.json`, start again: Calendar is gone from the menu. Set it back.
+10. Tray icon: Show/Hide, Overlay on/off (over Chill with You: empty space and diamond corners click through), Quit. Starting the app twice shows the running one.
+11. Report anything that looks off against the Figma Home, and any error text.
+
+**Next:** Phase 2 (Day panel: rows, hover actions, move, edit, archive, Top 3, keyboard, Close the day).
+
+## Phase 0 · Prepare (16 Nov 2026) — DONE, overlay test passed
+**Result (Chiesa, 16 Nov):** compiled, sits on the right monitor, see-through, clicks pass through empty space, button and text box work. One fix: a diamond's empty corners were clickable; diamonds are now marked `data-hit="diamond"` and only the diamond shape counts. Tauri is confirmed.
+
+**Built**
+- Project: Tauri 2 + Svelte 5 + TypeScript + Vite (no SvelteKit), Vitest, bundled fonts.
+- `src/ui/tokens.css`: every design token as a CSS variable, text-style classes.
+- Overlay test screen (`src/App.svelte`) and the click-through loop (`src-tauri/src/overlay.rs`, `src/platform/overlay.ts`).
+- The window is borderless, transparent, always on top and fills the side monitor (`src-tauri/src/lib.rs`).
+
+**Checked here:** type check and UI build pass; the test screen was looked at in a browser.
+**Not checked:** the Rust side could not be compiled in the build environment (it needs Windows). First compile on your PC may show an error; send it and it gets fixed.
+
+**Your test (5 minutes)**
+1. `npm install`, then `npm run tauri dev`.
+2. Start Chill with You in borderless window mode on the right monitor.
+3. Follow the five points on the card.
+4. Report: did it compile · does the window sit on the right monitor · is the background see-through with Overlay on · do clicks on empty space reach the game · do the button and the text box work · any flicker or slowdown.
+
+**Next:** Phase 1 (Home, file format, first command, module shell).
+
+## Paper journal style · tried 17 Nov, reverted the same day
+Chiesa wants to use the current journal thoroughly first. The change is kept in tools/paper-journal.tgz to bring back later.
