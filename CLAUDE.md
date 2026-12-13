@@ -17,7 +17,8 @@ Git is the record of what's built; when a memory, summary or old chat disagrees,
 3. **Write it up** (compass §12): `CHANGELOG.md`, `docs/BUILD-LOG.md`, the docs the change touches, and `07`.
 4. **Version** (only when the built app changes): `npm run version -- <patch|minor|major>`, which bumps all five version files. Fix or polish: patch; new behaviour: minor; data format or big rethink: major (compass §10.4). Docs, tools and flow checks get no number.
 5. **Push the branch and open a pull request.** Never push to `main`: the pre-push hook refuses, and GitHub Free can't protect a private branch, so the hook is the guard. `npm install` / `npm ci` switches it on (`prepare` script).
-6. **CI runs on every pull request:** Linux (check + flows) and Windows (check, cargo test, installer). Both must be green; a red job is fixed on the branch, never skipped. Chiesa reviews and merges; Claude never merges.
+6. **CI runs on every pull request:** Linux (check + flows) and Windows (check, cargo test, installer). Both must be green; a red job is fixed on the branch, never skipped.
+   **An independent review** (`.github/workflows/review.yml`) runs Claude Code in its own job and posts findings on the pull request; each finding is fixed or answered in the thread before merging. For an L-size change, or when that review didn't run, the session also has a fresh subagent that never saw the work review the diff against `CLAUDE.md` and the spec, and posts the result on the pull request. Chiesa reads the findings and merges; Claude never merges.
 7. **Release:** after the merge, Chiesa runs GitHub → Actions → Release → Run workflow on `main`. It checks the versions, builds the installer and publishes it with the CHANGELOG notes on GitHub Releases. Chiesa downloads the installer from there and runs it over the installed app.
 
 ## Gotchas
