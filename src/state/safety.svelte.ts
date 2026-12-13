@@ -8,26 +8,27 @@
 
 import type { Storage } from '../platform/storage';
 import { backupVault, deleteAllData, lastBackup, logError } from '../platform/native';
-import { defaultBackupFolder, device } from './settings.svelte';
 
 export const KEEP_BACKUPS = 14;
 
 export const safety = $state({
   vault: '',
+  /** Where the zips go (src-tauri/src/places.rs: "Backups" next to the journal folder). */
+  backupFolder: '',
   backup: { last: null as string | null, busy: false, error: '' },
   /** Writes that failed, newest last: path → text. Shown as the red "Not saved" chip. */
   unsaved: [] as Array<{ path: string; text: string; reason: string }>,
 });
 
-export const backupFolder = () => device.backupFolder || (safety.vault ? defaultBackupFolder(safety.vault) : '');
+export const backupFolder = () => safety.backupFolder;
 
 /** Today's zip, if it is not there yet. `name` is the date ("2026-11-17"). */
 export async function backupToday(today: string): Promise<void> {
   if (!safety.vault || safety.backup.busy) return;
   safety.backup.busy = true;
   try {
-    await backupVault(safety.vault, backupFolder(), today, KEEP_BACKUPS);
-    safety.backup.last = await lastBackup(backupFolder());
+    await backupVault(today, KEEP_BACKUPS);
+    safety.backup.last = await lastBackup();
     safety.backup.error = '';
   } catch (error) {
     safety.backup.error = String(error);
@@ -37,7 +38,8 @@ export async function backupToday(today: string): Promise<void> {
   }
 }
 
-/** What survives "Delete all data" on this PC: where the journal folder is, and the PC's name in history files. */
+/** What survives "Delete all data" on this PC: the PC's name in history files (and the old journal-folder key;
+ *  where the folders are is kept by Rust, src-tauri/src/places.rs). */
 const KEEP_ON_DELETE = ['vaultPath', 'deviceName'];
 
 /**
@@ -47,7 +49,7 @@ const KEEP_ON_DELETE = ['vaultPath', 'deviceName'];
  */
 export async function deleteEverything(now: Date): Promise<void> {
   const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-  if (safety.vault) await deleteAllData(safety.vault, backupFolder(), `before-delete-${stamp}`);
+  if (safety.vault) await deleteAllData(`before-delete-${stamp}`);
   for (const key of Object.keys(localStorage)) if (!KEEP_ON_DELETE.includes(key)) localStorage.removeItem(key);
   location.reload();
 }

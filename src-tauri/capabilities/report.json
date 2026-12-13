@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "report",
-  "description": "The Report box (Ctrl+Alt+/).",
+  "description": "The Report box (Ctrl+Alt+/): its window functions, the file picker for Add files…, and only the three report commands it calls (audit 13 Dec H3).",
   "windows": [
     "report"
   ],
@@ -10,6 +10,9 @@
     "core:window:allow-show",
     "core:window:allow-hide",
     "core:window:allow-set-focus",
-    "dialog:allow-open"
+    "dialog:allow-open",
+    "allow-report-save",
+    "allow-report-recent-recording",
+    "allow-report-discard"
   ]
 }

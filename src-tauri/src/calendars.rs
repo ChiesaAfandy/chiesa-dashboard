@@ -175,12 +175,21 @@ pub async fn calendar_fetch(app: AppHandle, id: String) -> Result<Copy, String> 
     if !status.is_success() {
         return fail(format!("It answered with an error ({})", status.as_u16()));
     }
-    let bytes = match response.bytes().await {
-        Ok(bytes) => bytes,
-        Err(_) => return fail("The answer was cut off".into()),
-    };
-    if bytes.len() > MAX_BYTES {
-        return fail("The calendar is too big to read (over 15 MB)".into());
+    // The cap holds while reading, not after (audit 13 Dec): a stated size over it stops
+    // before any download, and an endless answer stops at 15 MB instead of filling memory.
+    const TOO_BIG: &str = "The calendar is too big to read (over 15 MB)";
+    if response.content_length().is_some_and(|n| n > MAX_BYTES as u64) {
+        return fail(TOO_BIG.into());
+    }
+    let mut response = response;
+    let mut bytes: Vec<u8> = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) if bytes.len() + chunk.len() > MAX_BYTES => return fail(TOO_BIG.into()),
+            Ok(Some(chunk)) => bytes.extend_from_slice(&chunk),
+            Ok(None) => break,
+            Err(_) => return fail("The answer was cut off".into()),
+        }
     }
     let text = String::from_utf8_lossy(&bytes).to_string();
     if !text.contains("BEGIN:VCALENDAR") {

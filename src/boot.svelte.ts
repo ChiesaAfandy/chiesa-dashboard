@@ -22,7 +22,7 @@ import { sampleFiles } from './platform/sample';
 import type { Storage } from './platform/storage';
 import { memoryStorage } from './platform/storage.memory';
 import { tauriStorage } from './platform/storage.tauri';
-import { deviceName, folderExists, pickVault, savedVault } from './platform/vault';
+import { deviceName, pickPlace, places, type Places } from './platform/vault';
 import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
@@ -395,11 +395,11 @@ export const pageCtx: PageContext = {
     backupNow: () => backupToday(vault.today),
     // Another journal folder (Settings → Files and safety): remembered, then the app restarts with it.
     async changeVault() {
-      if (await pickVault()) location.reload();
+      if (await pickPlace('vault')) location.reload();
     },
     deleteAll: () => deleteEverything(new Date()),
     openFolder(which) {
-      void openFolder(which === 'logs' ? 'logs' : which === 'vault' ? safety.vault : backupFolder()).catch((error) => showToast(String(error)));
+      void openFolder(which).catch((error) => showToast(String(error)));
     },
     getAutostart,
     async setAutostart(on) {
@@ -437,7 +437,8 @@ function onScreen(): string {
 async function bootSteps(): Promise<void> {
   void startPlacement(); // the Monitor key (Ctrl+Alt+M)
   if (isTauri()) {
-    const folder = savedVault();
+    const found = await places();
+    const folder = found.vault;
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
     // Hidden (compass §11 rule 8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
     void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
@@ -455,11 +456,11 @@ async function bootSteps(): Promise<void> {
     // written (with Undo in the toast).
     void listen('capture-hello', () => void emitTo('capture', 'capture-context', { today: vault.today || journalDate(new Date(), settings.clock), tags: settings.tags }));
     // The Report box (Ctrl+Alt+/) asks what is on screen, so each report says where it happened.
-    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen(), vault: savedVault() ?? '', folder: device.reportsFolder }));
+    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen() }));
     void listen<{ open: number; list: string; head: string }>('report-saved', ({ payload }) =>
       showUndoable(
         `Report saved · ${payload.open} open`,
-        async () => void (await undoReport(payload.list, payload.head)),
+        async () => void (await undoReport(payload.head)),
         // Open shows the report list in the app (report 27 Nov), not the Markdown file.
         { label: 'Open', run: () => pageCtx.open('tools', 'reports') },
       ),
@@ -478,13 +479,13 @@ async function bootSteps(): Promise<void> {
     }
     // Moved or renamed while the app was closed: ask where it is now. Starting anyway would quietly
     // make a new, empty journal at the old path (write_text creates missing folders).
-    if (!(await folderExists(folder).catch(() => true))) {
+    if (!found.vaultExists) {
       vaultCheck.missing = folder;
       ui.stage = 'vault';
       return;
     }
-    safety.vault = folder;
-    await start(tauriStorage(folder));
+    use(found);
+    await start(tauriStorage());
   } else {
     // Plain browser: pretend files, with a sample day.
     const memory = memoryStorage(sampleFiles(journalDate(new Date())));
@@ -494,13 +495,18 @@ async function bootSteps(): Promise<void> {
   }
 }
 
+function use(found: Places): void {
+  safety.vault = found.vault ?? '';
+  safety.backupFolder = found.backups ?? '';
+}
+
 /** First launch: called by the "Choose folder" button. */
 export async function chooseVault(): Promise<void> {
-  const vault = await pickVault();
-  if (!vault) return;
-  safety.vault = vault;
+  const found = await pickPlace('vault');
+  if (!found?.vault) return;
+  use(found);
   try {
-    await start(tauriStorage(vault));
+    await start(tauriStorage());
   } catch (error) {
     report(error);
     ui.stage = 'failed';

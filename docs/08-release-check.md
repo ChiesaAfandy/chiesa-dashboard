@@ -1,6 +1,6 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.9.2 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.10.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Build and install
 1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
@@ -32,7 +32,7 @@ _Matches app 1.9.2 (13 Dec 2026). Some things only switch on in the installed ap
 
 ## Tools
 15. ☐ **Ctrl+Alt+.** from another app: the capture box opens on that monitor; Enter adds the line, the box goes, and Home says "Added · Undo".
-16. ☐ **Ctrl+Alt+/**: the report box opens with a screenshot; Enter saves it to `feedback\REPORTS.md`.
+16. ☐ **Ctrl+Alt+/**: the report box opens with a screenshot; Enter saves it to `D:\Dashboard\Reports\REPORTS.md`.
 17. ☐ Settings → Error log → **Open folder ›** opens a folder with a `.log` file in it.
 
 ## Scaling
@@ -54,6 +54,14 @@ _Matches app 1.9.2 (13 Dec 2026). Some things only switch on in the installed ap
 11. ☐ Week → Show hours: today's column is wide; a crowded hour is one "3 things" block; a click picks the day (full page) or opens the Month on it (sheet).
 12. ☐ The **J Journal** chip hides your lines on the Calendar pages only; Home still shows them; it stays off after a restart.
 13. ☐ Small sheet → Week: up to three things a day, one per line; the sheet grows down to the dock.
+
+## Places and permissions (1.10.0)
+1. ☐ First start after installing: the journal opens as before (no folder question); Settings → Files and safety shows `D:\Dashboard\Journal`, backups `D:\Dashboard\Backups`, reports `D:\Dashboard\Reports`.
+2. ☐ Back up now → a new zip in `D:\Dashboard\Backups`; each Open button (journal, backups, reports, Log folder) opens the right folder.
+3. ☐ Ctrl+Alt+/ → a report with its screenshot saves to `D:\Dashboard\Reports`; Undo on the toast takes it out; Esc on another one leaves nothing in `%TEMP%` named `chiesa-report-…`.
+4. ☐ Tools → Reports: a picture chip opens the picture; REPORTS.md opens the file.
+5. ☐ Drop a .txt on the Report box: "Only pictures and videos can be added: …"; a .png drops in.
+6. ☐ Capture (Ctrl+Alt+.) still writes a line; an outside calendar still refreshes.
 
 ## Delete all data (only when you mean it)
 19. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.

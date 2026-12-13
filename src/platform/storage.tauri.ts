@@ -1,10 +1,11 @@
-// Real files, through the small Rust commands in src-tauri/src/files.rs.
+// Real files, through the small Rust commands in src-tauri/src/files.rs. Paths stay
+// relative: Rust adds the journal folder and refuses anything outside it.
 
 import { invoke } from '@tauri-apps/api/core';
 import { safePath, type Storage } from './storage';
 
-export function tauriStorage(vault: string): Storage {
-  const full = (path: string) => `${vault.replace(/[\\/]+$/, '')}/${safePath(path)}`;
+export function tauriStorage(): Storage {
+  const full = (path: string) => safePath(path);
   return {
     read: (path) => invoke<string | null>('read_text', { path: full(path) }),
     write: (path, text) => invoke('write_text', { path: full(path), text }),

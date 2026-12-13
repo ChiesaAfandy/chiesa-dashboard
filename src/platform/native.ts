@@ -10,21 +10,21 @@ const call = async <T>(command: string, args: Record<string, unknown>, fallback:
 /** A Windows notification on the screen you are using. */
 export const notify = (title: string, body: string) => call('notify', { title, body }, undefined).catch(() => undefined);
 
-/** Zips the vault into `folder/<name>.zip`, keeping the newest `keep`. Returns the zip's path. */
-export const backupVault = (vault: string, folder: string, name: string, keep: number) =>
-  call<string>('backup_vault', { vault, folder, name, keep }, '');
+/** Zips the journal folder into `<backups>/<name>.zip`, keeping the newest `keep`. Returns the zip's path. */
+export const backupVault = (name: string, keep: number) => call<string>('backup_vault', { name, keep }, '');
 
-/** Settings → "Delete all data": a zip first (`folder/<name>.zip`), then the dashboard's own folders go. Returns the zip's path. */
-export const deleteAllData = (vault: string, folder: string, name: string) => call<string>('delete_all_data', { vault, folder, name }, '');
+/** Settings → "Delete all data": a zip first (`<backups>/<name>.zip`), then the dashboard's own folders go. Returns the zip's path. */
+export const deleteAllData = (name: string) => call<string>('delete_all_data', { name }, '');
 
 /** The newest backup's file name ("2026-11-17.zip"), or null. */
-export const lastBackup = (folder: string) => call<string | null>('last_backup', { folder }, null);
+export const lastBackup = () => call<string | null>('last_backup', {}, null);
 
 /** Appends an error to errors.log in the app's log folder. */
 export const logError = (text: string) => call('log_error', { text: `${new Date().toISOString()}  ${text}` }, undefined).catch(() => undefined);
 
-/** Opens a folder in Explorer ("logs" = the app's log folder). */
-export const openFolder = (path: string) => call('open_folder', { path }, undefined);
+/** Opens one of the app's places in Explorer (src-tauri/src/places.rs): a folder, REPORTS.md, or a report's picture or video (`name`). */
+export type Place = 'vault' | 'backups' | 'reports' | 'logs' | 'report-list' | 'shot';
+export const openFolder = (which: Place, name?: string) => call('open_place', { which, name: name ?? null }, undefined);
 
 export const setAlwaysOnTop = (on: boolean) => call('set_always_on_top', { on }, undefined);
 

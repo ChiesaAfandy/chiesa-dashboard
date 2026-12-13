@@ -4,7 +4,7 @@
   // done/archived.md, never deletes it. Every change has Undo on the toast.
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
-  import { openShot, openReports, reportFiles, reportPlace, writeReportFile, type ReportFile } from '../../platform/reports';
+  import { openShot, openReportList, reportFiles, reportPlace, writeReportFile, type ReportFile } from '../../platform/reports';
   import { showToast } from '../../state/ui.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
@@ -72,7 +72,7 @@
     <Tabs label="Which reports" items={[{ id: 'open', name: `Open · ${open.length}` }, { id: 'done', name: `Done · ${done.length}` }, { id: 'all', name: 'All' }]} value={show} onselect={(id) => (show = id as typeof show)} />
     <span class="grow"></span>
     <button class="btn small" disabled={!shown.length} onclick={() => void copyAll()} title="The reports on this tab, as a Markdown list"><Icon name="export" size={13} />Copy as Markdown</button>
-    <button class="btn small" disabled={!list} onclick={() => void openReports(list)}><Icon name="folder-open" size={13} />REPORTS.md</button>
+    <button class="btn small" disabled={!list} onclick={() => void openReportList()}><Icon name="folder-open" size={13} />REPORTS.md</button>
   </div>
 
   <div class="list">

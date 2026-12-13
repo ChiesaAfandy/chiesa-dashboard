@@ -1,6 +1,6 @@
 # 02 · How it works
 
-_Matches app 1.9.2 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
+_Matches app 1.10.0 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
@@ -190,7 +190,7 @@ Each module suggests, and the lowest rank wins:
   - Takes a screenshot of the monitor under the mouse (a red ring marks the mouse), then opens a small box over it.
   - Pick "Something is wrong" or "An idea" (Tab switches), write a line, Enter saves; Esc throws it away.
   - **Pictures and videos, as many as you like:** the screenshot (× removes it), Ctrl+V pastes pictures (Win+Shift+S first) and copied videos (Snipping Tool's Copy button, or Ctrl+C on a file in a folder; up to 100 MB each, bigger ones by drop or Add files…), drop files on the box, or **Add files…**. A screen recording made in the last 15 minutes (Snipping Tool Win+Shift+R, or Game Bar Win+Alt+R; found in `Videos\Screen Recordings`, `Videos\Captures`, `Videos`) is offered as "▶ Add your screen recording". Your own files are copied, never moved.
-  - Each report goes to `REPORTS.md` in the reports folder chosen in Settings (`D:\Dashboard\Reports` since 13 Dec) (pictures and videos in `D:\Dashboard\Reports\shots\`), with what the dashboard was showing (Home or full page, both sides, tool, ritual, Focus, overlay). Without the project folder: `Dashboard reports` next to the journal folder.
+  - Each report goes to `REPORTS.md` in the reports folder chosen in Settings (by default `Reports` next to the journal folder: `D:\Dashboard\Reports`) (pictures and videos in `shots\` inside it), with what the dashboard was showing (Home or full page, both sides, tool, ritual, Focus, overlay). Only pictures and videos can be added (1.10.0).
   - **Right-click → Report this…** puts the ring where you right-clicked and adds what you clicked (its labels, the card it sits in, its text). Text fields keep the normal copy/paste menu.
   - The dashboard says "Report saved · N open" with **Open** (REPORTS.md) and **Undo** (removes that report and its copied files). The folder can be changed in Settings → Reports (per PC). Claude reads the list in one session and ticks what is fixed.
 - **Search, the palette** (the Search diamond or Ctrl+K on Home, in the centre; since R5 21 Nov it also finds **commands and pages**: "dark" finds Settings, "mon" the Journal's and the Calendar's Month; they come first, then lines, then the typed text):

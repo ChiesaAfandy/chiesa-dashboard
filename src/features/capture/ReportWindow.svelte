@@ -22,6 +22,7 @@
   type Item = { kind: 'picture' | 'video'; name: string; path?: string; data?: string; ext?: string; thumb?: string; clip?: string };
   type Recording = { path: string; name: string; mb: number; minutes: number };
   const VIDEO = /\.(mp4|mkv|webm|mov|avi|wmv)$/i;
+  const MEDIA = /\.(png|jpe?g|gif|webp|bmp|mp4|mkv|webm|mov|avi|wmv)$/i; // what a report keeps (src-tauri/src/places.rs SHOT_TYPES)
 
   let shot = $state<Shot | null>(null);
   let items = $state<Item[]>([]);
@@ -30,14 +31,16 @@
   let target = $state<string | null>(null); // what was right-clicked in the dashboard
   let kind = $state<Kind>('Bug');
   let text = $state('');
-  let context = $state({ screen: '', vault: '', folder: '' });
+  let context = $state({ screen: '' });
   let saving = $state(false);
   let problem = $state('');
   let box = $state<HTMLTextAreaElement>();
 
   const nameOf = (path: string) => path.split(/[\\/]/).pop() ?? path;
   function addPaths(paths: string[]) {
-    for (const path of paths) if (!items.some((i) => i.path === path)) items.push({ kind: VIDEO.test(path) ? 'video' : 'picture', name: nameOf(path), path });
+    const other = paths.filter((p) => !MEDIA.test(p));
+    if (other.length) problem = `Only pictures and videos can be added: ${other.map(nameOf).join(', ')}`;
+    for (const path of paths.filter((p) => MEDIA.test(p))) if (!items.some((i) => i.path === path)) items.push({ kind: VIDEO.test(path) ? 'video' : 'picture', name: nameOf(path), path });
   }
   function remove(item: Item) {
     if (item.path === shot?.path) void invoke('report_discard', { shot: shot?.path ?? null });
@@ -79,7 +82,7 @@
         setTimeout(() => box?.focus(), 30);
       }),
       // The dashboard answers with what is on screen and where the journal is.
-      listen<{ screen: string; vault: string; folder: string }>('report-context', ({ payload }) => (context = payload)),
+      listen<{ screen: string }>('report-context', ({ payload }) => (context = payload)),
     ];
     // Files dropped on the box.
     if (isTauri())
@@ -137,7 +140,7 @@
     ].join('\n');
     try {
       const saved = await invoke<{ folder: string; open: number }>('report_save', {
-        report: { entry, fileName: `${day}_${time.replace('.', '')}-${two(now.getSeconds())}`, files: items.map(({ path, data, ext }) => ({ path: path ?? null, data: data ?? null, ext: ext ?? null })), vault: context.vault || null, folder: context.folder || null },
+        report: { entry, fileName: `${day}_${time.replace('.', '')}-${two(now.getSeconds())}`, files: items.map(({ path, data, ext }) => ({ path: path ?? null, data: data ?? null, ext: ext ?? null })) },
       });
       void emitTo('main', 'report-saved', saved);
       shot = null;

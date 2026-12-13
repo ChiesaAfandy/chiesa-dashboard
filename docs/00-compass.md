@@ -1,6 +1,6 @@
 # 00 · Compass: read this before adding or changing anything
 
-_Matches app 1.9.2 (13 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
+_Matches app 1.10.0 (13 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
 
 ## 1. Where the truth is
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
@@ -93,7 +93,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 
 ## 11. Professional app rules (from `reviews/R4c-app-audit.md`)
-1. Every window function is granted in its window's capability, and only that (`tests/capabilities.test.ts`).
+1. Every window function and app command is granted in its window's capability, and only that (`tests/capabilities.test.ts`; app commands since 1.10.0: `build.rs` names them all). Rust owns where files go (`places.rs`): the page never sends a path to read, write, delete or open.
 2. No browser behaviour in the installed app (reload, print, find, zoom, browser menu); a strict CSP.
 3. Closing never quits: ✕ or Alt+F4 hides; Quit is in the tray and Settings.
 4. The tray: left-click toggles Hidden; menu Show dashboard · ✓ Overlay mode · ✓ Hidden · ✓ On the main monitor · Capture · Settings… · Quit.
@@ -104,7 +104,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 12. Keeping the docs right
 **The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
-**Every doc's first line under the title says which app version it matches** (`_Matches app 1.9.2 (13 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
+**Every doc's first line under the title says which app version it matches** (`_Matches app 1.10.0 (13 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 
 **Which doc each kind of change touches:**
 | The change | Update |

@@ -1,6 +1,6 @@
 # 06 · History: how we got here
 
-_Matches app 1.9.2 (13 Dec 2026). Day by day, from the restart to now. One line per decision or release; the detail is in `app/CHANGELOG.md` and `app/docs/BUILD-LOG.md`. Full original logs: `docs/archive/2026-11-18-old-docs/decisions.md` (9–17 Nov) and `app/docs/BUILD-LOG.md` (the builds). Add one line here whenever something important changes._
+_Matches app 1.10.0 (13 Dec 2026). Day by day, from the restart to now. One line per decision or release; the detail is in `app/CHANGELOG.md` and `app/docs/BUILD-LOG.md`. Full original logs: `docs/archive/2026-11-18-old-docs/decisions.md` (9–17 Nov) and `app/docs/BUILD-LOG.md` (the builds). Add one line here whenever something important changes._
 
 ## Before 9 Nov · the first attempt
 - A ChatGPT-era brief and an "Alpha" prototype: a unified-calendar "super app", too many widgets, bloated. Both became references only (`original-brief-chatgpt.md` in the archive).
@@ -210,6 +210,7 @@ _One line per decision that still shapes the work, newest first. A decision is n
 | 13 Dec | **Backup rotation:** 7 daily, 4 weekly, 12 monthly zips (to build, step 9) | the newest 14 |
 | 13 Dec | **Ship through pull requests:** a branch per change, CI green on Linux and Windows, Chiesa merges, releases from GitHub; a pre-push hook refuses pushes to `main` (GitHub Free can't protect a private branch); Claude pushes branches, never `main`, never merges | deliver/land packages, `Push and build.cmd`, "Claude never pushes" (3–10 Dec) |
 | 13 Dec | **An independent review on every pull request:** a fresh subagent that never saw the work reviews the diff; its findings fill the pull request's "Independent review" section, each fixed or answered. The automatic GitHub reviewer was skipped (Chiesa: not a mega project; it can be added later) | the session that wrote the code checks it (audit L3) |
+| 13 Dec | **Rust owns the places** (audit H3 + M5, 1.10.0): each window is granted only the app commands its page calls; the journal, Backups and Reports folders live in `places.json`, changed only through the folder picker run in Rust; the page sends paths inside the journal folder only | any window could call every command with any path; the page kept the folders |
 | 13 Dec | **Home base:** claude.ai (this project) for planning and most work; Claude Code in VS Code on the PC for Windows-only work; both start from `app/CLAUDE.md` and the repo, since no tool carries a chat's context across | one chat surface for everything |
 | 9 Dec | Outside events may remind you, only when you turn it on (Settings → Calendar → Remind me) and only while their calendar shows on Home | R12 D11: no reminders for outside events |
 | 9 Dec | Things at the same time: side by side, a bracket, an inner ring band, "+1"; no cycling (R12 D16–D19) | — |

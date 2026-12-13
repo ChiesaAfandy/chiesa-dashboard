@@ -75,7 +75,7 @@ export function intentionFor(date: string): string {
 const DEVICE_KEY = 'device';
 
 function loadDevice(): DevicePrefs {
-  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, backupFolder: '', widgetSides: {}, reportsFolder: '', fadeBehind: 5, theme: 'daynight' };
+  const fallback: DevicePrefs = { overlay: false, alwaysOnTop: true, reduceMotion: false, widgetSides: {}, fadeBehind: 5, theme: 'daynight' };
   try {
     // "overlay" was saved on its own before Phase 5.
     const old = localStorage.getItem('overlay') === 'on';
@@ -98,10 +98,4 @@ export function setDevice(patch: Partial<DevicePrefs>): void {
   } catch {
     // Not remembered after a restart, but it works for now.
   }
-}
-
-/** "D:\Dashboard\Journal" → "D:\Dashboard\Backups" (next to the vault, outside it). */
-export function defaultBackupFolder(vault: string): string {
-  const parent = vault.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]*$/, '');
-  return `${parent}${vault.includes('\\') ? '\\' : '/'}Backups`;
 }

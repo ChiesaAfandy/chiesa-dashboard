@@ -3,6 +3,7 @@ mod capture;
 mod files;
 mod notify;
 mod overlay;
+mod places;
 mod placement;
 mod report;
 mod safety;
@@ -137,7 +138,6 @@ pub fn run() {
             safety::last_backup,
             safety::delete_all_data,
             safety::log_error,
-            safety::open_folder,
             startup::get_autostart,
             startup::set_autostart,
             files::read_text,
@@ -154,7 +154,6 @@ pub fn run() {
             report::report_recent_recording,
             report::report_files,
             report::report_write,
-            report::report_shot,
             report::report_discard,
             calendars::calendars_list,
             calendars::calendars_save,
@@ -162,9 +161,17 @@ pub fn run() {
             calendars::calendar_has_link,
             calendars::calendar_forget,
             calendars::calendar_cached,
-            calendars::calendar_fetch
+            calendars::calendar_fetch,
+            places::places_get,
+            places::places_adopt,
+            places::place_pick,
+            places::open_place
         ])
+        // Every command is granted only to the windows that use it: the list is in
+        // build.rs, the grants in capabilities/<window>.json (tests/capabilities.test.ts).
         .setup(|app| {
+            // Where the journal, backups and reports are (no path ever comes from the page).
+            app.manage(places::Places::load(app.handle()));
             if let Some(window) = app.get_webview_window("main") {
                 placement::fill(&window);
             }
