@@ -94,7 +94,7 @@ export interface DevicePrefs {
   overlay: boolean;
   alwaysOnTop: boolean;
   reduceMotion: boolean;
-  /** Where the daily backup zips go. Empty = next to the vault ("Dashboard backups"). */
+  /** Where the daily backup zips go. Empty = next to the vault ("Backups"). */
   backupFolder: string;
   /** Home layout: widget id → side, when moved from where its module puts it. */
   widgetSides: Record<string, 'left' | 'right'>;

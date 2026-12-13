@@ -4,6 +4,11 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 13 Dec 2026 · 1.9.2 (move Dashboard data and backups into one folder, 09.46)
+- Built: `platform/vault.ts` `folderExists` (the `modified` command on the folder); `boot.svelte.ts` checks the saved folder at start-up and shows Choose folder with `vaultCheck.missing` instead of starting on a missing path, and `prefs.changeVault` (pick, then reload); `core/modules.ts` PrefsApi `changeVault`; `SettingsPanel.svelte` Change… on the Journal folder row; `ChooseVault.svelte` the missing-folder wording; `defaultBackupFolder` → `Backups`.
+- Checked: svelte-check 0 errors (6 old warnings); vitest 245 passed, 2 failed only on Linux (the known line-ending fixtures, audit H2); Settings → Files and safety screenshot in the browser preview.
+- Test on Windows: Settings → Journal folder shows Change…; close the app, move the folder, open it: "Your journal folder isn't there" with the old path; Choose folder → the journal is back; Back up now writes to `<parent>\Backups`.
+
 ## 10 Dec · 1.9.1 tools only, no new version (Chiesa 12.14: "Lets please optimize all of the workflows")
 - **Built:** `tools/dev-server.cjs` (starts vite on 5199 when none is running and stops the whole process tree after; `npm run dev:bg` leaves one running), used by `tools/flows/run.cjs`, `tools/visual-pass.cjs` and `tools/layout-audit.cjs`; the visual audit's E (text under 13 px) covers the whole app, listed after A–D; `tools/deliver.cjs` no longer demands "npm install" in the BUILD-LOG (the PC decides) and now packs `docs/specs/` and the project's `.cmd` files. Project side: `tools/push-and-build.cjs` + a three-line `Push and build.cmd`, `tools/npm-state.cjs`, `land.cjs` (npm check from the PC, `landed.txt`), `doc-check.cjs` (Words on screen in new specs, read-only docs), `docs/specs/_template.md`, the skill copy.
 - **Checked:** `npm run check` → Tests 247 passed (247); `npm run visual -- --only journal-full,calendar-sheet,home --audit` started and stopped its own server, 72 findings (all E: the Journal and shared parts at 12 px, the next item in 07); `npm run dev:bg` → "✓ dev server on http://localhost:5199".

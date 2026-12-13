@@ -5,8 +5,8 @@ import { memoryStorage } from '../src/platform/storage.memory';
 
 describe('safety', () => {
   it('puts backups next to the journal folder', () => {
-    expect(defaultBackupFolder('D:\\Dashboard data')).toBe('D:\\Dashboard backups');
-    expect(defaultBackupFolder('/home/me/Journal/')).toBe('/home/me/Dashboard backups');
+    expect(defaultBackupFolder('D:\\Dashboard\\Journal')).toBe('D:\\Dashboard\\Backups');
+    expect(defaultBackupFolder('/home/me/Journal/')).toBe('/home/me/Backups');
   });
 
   it('keeps a failed write, and writes it when the disk is back', async () => {

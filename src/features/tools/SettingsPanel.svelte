@@ -306,7 +306,10 @@
       <p class="group">Files and safety</p>
     <div class="row">
       <span class="name">Journal folder<small>Markdown, Obsidian-friendly</small></span>
-      <button class="btn small quiet value" disabled={!prefs.vault} onclick={() => prefs.openFolder('vault')}>{prefs.vault || 'in the browser: sample data'} ›</button>
+      <span class="pills">
+        <button class="btn small quiet value" disabled={!prefs.vault} onclick={() => prefs.openFolder('vault')}>{prefs.vault || 'in the browser: sample data'} ›</button>
+        <button class="btn small" disabled={!prefs.vault} onclick={() => void prefs.changeVault()}>Change…</button>
+      </span>
     </div>
     <div class="row">
       <span class="name">Daily backup<small>{prefs.backup.folder || 'next to the journal folder'} · keeps 14 days</small></span>

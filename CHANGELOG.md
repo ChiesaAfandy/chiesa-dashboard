@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.9.2 · 13 Dec 2026 (the journal folder can move)
+- **A moved journal folder no longer starts an empty journal.** If the folder you chose was moved, renamed or is on a drive that isn't connected, the app now says so and asks where it is, instead of quietly making a new empty folder at the old place.
+- **Settings → Files and safety → Journal folder → Change…** picks another folder; the app restarts with it. Nothing is moved or copied for you: move the folder first, then point the app at it.
+- **Backups now go to a folder called "Backups"** next to the journal folder (was "Dashboard backups"), so `D:\Dashboard\Journal` backs up to `D:\Dashboard\Backups`.
+
 ## 1.9.1 · 9 Dec 2026 (the crowded block's wording)
 - **A crowded hour says "3 planned · 1.30–3.30 PM"**, the dashboard's own count word and the span it covers, instead of "3 things". Where the column is too narrow for the span it shows "3 planned" alone, never a cut "1.30–3.30 …".
 - **The block shows only the titles that fit whole**, instead of cutting the last one in half; the count says how many there are.

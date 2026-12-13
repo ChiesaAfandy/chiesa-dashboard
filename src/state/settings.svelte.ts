@@ -100,8 +100,8 @@ export function setDevice(patch: Partial<DevicePrefs>): void {
   }
 }
 
-/** "D:\Dashboard data" → "D:\Dashboard backups" (next to the vault, outside it). */
+/** "D:\Dashboard\Journal" → "D:\Dashboard\Backups" (next to the vault, outside it). */
 export function defaultBackupFolder(vault: string): string {
   const parent = vault.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]*$/, '');
-  return `${parent}${vault.includes('\\') ? '\\' : '/'}Dashboard backups`;
+  return `${parent}${vault.includes('\\') ? '\\' : '/'}Backups`;
 }

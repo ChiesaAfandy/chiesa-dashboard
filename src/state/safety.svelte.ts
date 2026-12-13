@@ -1,6 +1,6 @@
 // Keeping the journal safe on this PC.
 //  - Backups: one zip of the whole vault per day, in a folder outside it
-//    ("D:\Dashboard backups" next to "D:\Dashboard data"), newest 14 kept.
+//    ("D:\Dashboard\Backups" next to "D:\Dashboard\Journal"), newest 14 kept.
 //  - Delete all data: one "before-delete" zip in the backups folder, then the
 //    journal's own folders go and this PC's settings are cleared (first run again).
 //  - Not saved: a write that failed is kept here and tried again every 30 s

@@ -22,7 +22,7 @@ import { sampleFiles } from './platform/sample';
 import type { Storage } from './platform/storage';
 import { memoryStorage } from './platform/storage.memory';
 import { tauriStorage } from './platform/storage.tauri';
-import { deviceName, pickVault, savedVault } from './platform/vault';
+import { deviceName, folderExists, pickVault, savedVault } from './platform/vault';
 import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
@@ -40,6 +40,9 @@ let registry: Registry | undefined;
 let storage: Storage;
 /** Where modules offer things to each other (core/connections.ts). */
 const board = createBoard();
+
+/** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
+export const vaultCheck: { missing: string } = $state({ missing: '' });
 
 /** The modules that are switched on, with their pages and rituals. Filled by `start`. */
 export const loaded: { modules: LoadedModule[] } = $state({ modules: [] });
@@ -390,6 +393,10 @@ export const pageCtx: PageContext = {
       return { ...safety.backup, folder: backupFolder() };
     },
     backupNow: () => backupToday(vault.today),
+    // Another journal folder (Settings → Files and safety): remembered, then the app restarts with it.
+    async changeVault() {
+      if (await pickVault()) location.reload();
+    },
     deleteAll: () => deleteEverything(new Date()),
     openFolder(which) {
       void openFolder(which === 'logs' ? 'logs' : which === 'vault' ? safety.vault : backupFolder()).catch((error) => showToast(String(error)));
@@ -466,6 +473,13 @@ async function bootSteps(): Promise<void> {
       if (route?.body) void run(route.name, route.params);
     });
     if (!folder) {
+      ui.stage = 'vault';
+      return;
+    }
+    // Moved or renamed while the app was closed: ask where it is now. Starting anyway would quietly
+    // make a new, empty journal at the old path (write_text creates missing folders).
+    if (!(await folderExists(folder).catch(() => true))) {
+      vaultCheck.missing = folder;
       ui.stage = 'vault';
       return;
     }
