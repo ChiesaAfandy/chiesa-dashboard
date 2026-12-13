@@ -1,0 +1,15 @@
+# Line endings are fixed here, not by each machine's git settings (13 Dec: two tests passed only on the PC).
+* text=auto eol=lf
+# Windows scripts need CRLF to run.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+# Test fixtures are byte-exact on purpose: day-messy.md is a CRLF file (as Windows editors write it),
+# the others LF, so both line endings are tested on every machine.
+tests/fixtures/*.md -text
+# Binaries
+*.png binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.woff2 binary
