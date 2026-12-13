@@ -1,0 +1,74 @@
+# Release (step 5 of the 13 Dec cleanup): builds the Windows installer on GitHub and publishes it on the
+# Releases page, with this version's CHANGELOG section as the notes.
+# Start it either way:
+#   - GitHub → Actions → Release → Run workflow (on main): releases the version in package.json
+#   - push a tag v<version> (it must match package.json)
+# It refuses when the versions disagree, the CHANGELOG has no section for the version, a release for it
+# already exists, or the checks fail.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the installer (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Version, consistency and notes
+        id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json ($version)"; exit 1
+          fi
+          grep -q "\"version\": \"$version\"" src-tauri/tauri.conf.json || { echo "::error::tauri.conf.json is not $version"; exit 1; }
+          grep -q "^version = \"$version\"" src-tauri/Cargo.toml || { echo "::error::Cargo.toml is not $version"; exit 1; }
+          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::A release v$version already exists: bump the version first"; exit 1; fi
+          awk -v v="$version" '$0 ~ "^## "v"( |$)" {on=1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no '## $version' section"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version"; cat notes.md
+
+      - run: npm ci
+      - name: Types and unit tests
+        run: npm run check
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Build the installer
+        run: npx tauri build --ci
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="${{ steps.v.outputs.version }}"
+          exe=$(ls src-tauri/target/release/bundle/nsis/*_${v}_x64-setup.exe)
+          gh release create "v$v" "$exe" --title "Chiesa Dashboard $v" --notes-file notes.md --target "$GITHUB_SHA"
