@@ -9,7 +9,8 @@ const root = join(import.meta.dirname, '../src/modules');
 function filesIn(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    return statSync(path).isDirectory() ? filesIn(path) : [path];
+    // Forward slashes on every OS: the checks below match '/src/…' (13 Dec: this test failed on Windows, found by CI).
+    return statSync(path).isDirectory() ? filesIn(path) : [path.replaceAll('\\', '/')];
   });
 }
 
