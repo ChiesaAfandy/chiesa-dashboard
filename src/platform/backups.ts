@@ -1,7 +1,7 @@
 // Restore from a backup: Rust lists, compares and restores (restore.rs). In a plain browser
 // (npm run dev, the flows) the same rules run on the pretend files, with one sample backup.
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import { compareFiles, dayFile, planRestore, type Difference } from '../core/rules/restore';
+import { compareFiles, dayFile, planRestore, type BackupFile, type Difference } from '../core/rules/restore';
 import type { Storage } from './storage';
 
 type Memory = Storage & { files: Map<string, string>; edit(path: string, text: string): void };
@@ -16,9 +16,12 @@ export function usePreviewBackups(files: Memory, today: string, yesterday: strin
   const path = dayFile(today);
   if (then[path]) then[path] = then[path].trimEnd().split('\n').slice(0, -1).join('\n') + '\n';
   preview.set(yesterday, then);
+  previewAt.set(yesterday, 1);
 }
 
-export const listBackups = async (): Promise<string[]> => (isTauri() ? invoke<string[]>('list_backups') : [...preview.keys()]);
+const previewAt = new Map<string, number>();
+export const listBackups = async (): Promise<BackupFile[]> =>
+  isTauri() ? invoke<BackupFile[]>('list_backups') : [...preview.keys()].map((name) => ({ name, at: previewAt.get(name) ?? 0 }));
 
 export async function compareBackup(name: string): Promise<Difference[]> {
   if (isTauri()) return invoke<Difference[]>('compare_backup', { name });
@@ -44,6 +47,7 @@ const previewApply = (then: Record<string, string>, scope: (p: string) => boolea
   const r = removes.filter(scope);
   if (!w.length && !r.length) return null;
   preview.set(safety, now);
+  previewAt.set(safety, Date.now());
   for (const [path, text] of w) memory!.edit(path, text);
   for (const path of r) memory!.files.delete(path);
   return { safety, touched: [...w.map(([path, text]) => ({ path, after: text })), ...r.map((path) => ({ path, after: null }))] };

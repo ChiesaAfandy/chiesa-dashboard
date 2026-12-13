@@ -5,7 +5,7 @@
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import { backupShort, backupTitle, everythingNote, KIND_WORD, rows, sortBackups, type Backup, type Difference, type Row } from '../../core/rules/restore';
-  import { journalDate, shortDate } from '../../core/rules/time';
+  import { shortDate } from '../../core/rules/time';
   import { compareBackup, listBackups } from '../../platform/backups';
   import Icon from '../../ui/Icon.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -20,30 +20,35 @@
   let error = $state('');
   const shown = $derived(diffs ? rows(diffs) : []);
 
+  let asked = 0; // only the newest pick's answer is shown (a slower earlier one is dropped)
   async function pick(b: Backup) {
+    const mine = ++asked;
     picked = b;
     diffs = null;
     asking = null;
     error = '';
     try {
-      diffs = await compareBackup(b.name);
+      const found = await compareBackup(b.name);
+      if (mine === asked) diffs = found;
     } catch (e) {
-      error = `Couldn't read this backup: ${String(e).replace(/^Error: /, '')}`;
+      if (mine === asked) error = `Couldn't read this backup: ${String(e).replace(/^Error: /, '')}`;
     }
   }
-
   // Today's daily backup is usually the same as now, so the first pick is the newest other one (yesterday).
+  const firstPick = () => backups.find((b) => !(b.kind === 'daily' && b.date === ctx.today)) ?? backups[0];
+
   onMount(() => {
     void (async () => {
       backups = sortBackups(await listBackups());
-      const today = journalDate(new Date());
-      const first = backups.find((b) => !(b.kind === 'daily' && b.date === today)) ?? backups[0];
+      const first = firstPick();
       if (first) await pick(first);
     })();
-    // A restore or its Undo (the toast, Ctrl+Z) changed the journal: compare again.
+    // A restore or its Undo (the toast, Ctrl+Z) changed the journal: compare again
+    // (the same backup if it's still there, else the first pick).
     const again = () => void (async () => {
       backups = sortBackups(await listBackups());
-      if (picked) await pick(backups.find((b) => b.name === picked?.name) ?? picked);
+      const same = backups.find((b) => b.name === picked?.name) ?? firstPick();
+      if (same) await pick(same);
     })();
     addEventListener('journal-restored', again);
     return () => removeEventListener('journal-restored', again);
