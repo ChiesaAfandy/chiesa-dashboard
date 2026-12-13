@@ -94,7 +94,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 6. **Two gates (Chiesa 13 Dec, instead of the audit's two-week feature freeze, H4):** work keeps its pace, but nothing runs ahead of its checks.
    - **The Windows gate:** a new version isn't started until Chiesa has ticked the previous version's section of `08` on Windows (✗ items become the next fix). The backlog (1.7.0–1.11.0) is cleared by one full run of `08`. A fix for something that hurts his data or blocks use may go first, and is checked with the version it fixes.
-   - **The evidence gate (new modules, L):** before an L item starts, Claude runs `tools/pc/usage-report.cjs` over the view log and the action log (1.12.0) and Chiesa makes a keep/hide call on whatever went unopened since the last report. S and M work isn't gated by it.
+   - **The evidence gate (new modules, L):** before an L item starts, Claude runs the usage report (the script that comes with 1.12.0) over the view log and the action log (1.12.0) and Chiesa makes a keep/hide call on whatever went unopened since the last report. S and M work isn't gated by it.
 
 ## 11. Professional app rules (from `reviews/R4c-app-audit.md`)
 1. Every window function and app command is granted in its window's capability, and only that (`tests/capabilities.test.ts`; app commands since 1.10.0: `build.rs` names them all). Rust owns where files go (`places.rs`): the page never sends a path to read, write, delete or open.

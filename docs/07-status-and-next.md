@@ -37,7 +37,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Finance: spending, instalments, debts; three owners (Chiesa, Taufik, Boenda Ida with per-event budgets and staged client payments); sample data only | L | 11 Nov | parking lot; "when there's a moment" (4 Dec) |
 | Phone capture (Android), into today's file; needs sync | L | 11 Nov | parking lot |
 | Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
-| The first usage report and keep/hide calls (`tools/pc/usage-report.cjs`): due before the next L item starts, ideally after two weeks of 1.12.0 | — | 13 Dec | compass §10.6 |
+| The first usage report and keep/hide calls (the script that comes with 1.12.0): due before the next L item starts, ideally after two weeks of 1.12.0 | — | 13 Dec | compass §10.6 |
 | The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
 | Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
 
