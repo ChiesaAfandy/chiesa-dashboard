@@ -5,6 +5,7 @@ Versions (decided 3 Dec): every build that reaches the PC gets its own number, a
 ## 1.12.1 · 14 Dec 2026 (Back up now, from the Windows check)
 - **Settings → Back up now** makes today's backup again from your journal as it is now and says "Backup saved". Before, it did nothing once the day's backup existed (no new zip, no message). It also thins the old backups to 7 days, 4 weeks and 12 months, as the daily backup does.
 - **Undo on a saved report** says "Undone: Report saved" (it said "2 open" when one was left).
+- **A backup that fails** (for example while Google Drive holds the old zip) leaves no half-written file in the Backups folder, and replacing today's zip is tried twice.
 - **The view log** names Settings, Help and the other tools separately, so the usage report can tell them apart.
 
 ## 1.12.0 · 13 Dec 2026 (the view log)

@@ -8,7 +8,8 @@ describe('the undo toast names the change, not its message', () => {
     expect(undoneName('✓ Added · Pay 2.50 for parking')).toBe('Added · Pay 2.50 for parking');
   });
 
-  it('drops counts, which are out of date once undone (08, 14 Dec)', () => {
-    expect(undoneName('Report saved · 2 open')).toBe('Report saved');
+  it('keeps an item that starts with a number (review of PR #9)', () => {
+    expect(undoneName('✓ Added · 2 eggs')).toBe('Added · 2 eggs');
+    expect(undoneName('✓ Target · 12 weddings booked')).toBe('Target · 12 weddings booked');
   });
 });

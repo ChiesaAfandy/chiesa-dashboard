@@ -33,6 +33,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | The open report: the hit box on overlapped schedule items is hard to hover (10 Dec) | S | 10 Dec | `D:\Dashboard\Reports\REPORTS.md` |
 | `08` leftovers from the 14 Dec run: 21 (Credential Manager entries), 36 (a .txt dropped on the Report box) and 22's offline message, when convenient | — | 14 Dec | `08` |
 | Audit stage 3: M5/L2 (report paths, the 6 svelte-check warnings, fail CI on new ones) S · auto-update from GitHub Releases M · M4 end-to-end tests in the Tauri window on Windows M · M2 a file watcher M · M3 split `boot.svelte.ts` M · H5 fewer docs and GitHub Issues M (Chiesa to decide) | — | 14 Dec | the 13 Dec audit |
+| The Undone toast drops an item whose text has ". " in it ("Undone: Added" for "Call Dr. Rina"); give fixed messages their own undo name instead of guessing sentences (found in the PR #9 review) | S | 14 Dec | PR #9 review |
 | Claude Code's GitHub Action reviewing every pull request (only if changes start coming from outside Claude chats) | S | 14 Dec | 14 Dec |
 | Calendar sign-in (Microsoft Graph or Google API), only if the office blocks the iCal link | M | 9 Dec | R11 §5, R12 D3 |
 | Notes: a notes list and a plain editor in `Notes/`, linked to days, found by Search (where "collections" go) | L | 18 Nov | parking lot, R9 §10 |

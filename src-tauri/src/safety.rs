@@ -73,16 +73,11 @@ fn backup(root: &Path, folder: &Path, name: &str, rotate: bool, when: Existing) 
     files_under(root, root, &mut files).map_err(message)?;
 
     let temp = folder.join(format!(".{name}.zip.tmp"));
-    let mut zip = ZipWriter::new(fs::File::create(&temp).map_err(message)?);
-    let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    for relative in files {
-        let mut text = Vec::new();
-        fs::File::open(root.join(&relative)).and_then(|mut f| f.read_to_end(&mut text)).map_err(message)?;
-        zip.start_file(relative.to_string_lossy().replace('\\', "/"), options).map_err(message)?;
-        zip.write_all(&text).map_err(message)?;
+    // A failed backup leaves nothing behind: no half-written temp zip in the synced folder.
+    if let Err(error) = write_zip(root, &files, &temp).and_then(|()| replace(&temp, &target)) {
+        let _ = fs::remove_file(&temp);
+        return Err(error);
     }
-    zip.finish().map_err(message)?;
-    fs::rename(&temp, &target).map_err(message)?;
 
     if rotate {
         let names: Vec<String> = fs::read_dir(folder)
@@ -94,6 +89,29 @@ fn backup(root: &Path, folder: &Path, name: &str, rotate: bool, when: Existing) 
         }
     }
     Ok(target.to_string_lossy().into_owned())
+}
+
+/// Writes the zip; the file is closed when this returns.
+fn write_zip(root: &Path, files: &[std::path::PathBuf], temp: &Path) -> Result<(), String> {
+    let mut zip = ZipWriter::new(fs::File::create(temp).map_err(message)?);
+    let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    for relative in files {
+        let mut text = Vec::new();
+        fs::File::open(root.join(relative)).and_then(|mut f| f.read_to_end(&mut text)).map_err(message)?;
+        zip.start_file(relative.to_string_lossy().replace('\\', "/"), options).map_err(message)?;
+        zip.write_all(&text).map_err(message)?;
+    }
+    zip.finish().map_err(message)?;
+    Ok(())
+}
+
+/// Puts the finished zip in place (over today's, for Back up now). A sync client such as
+/// Google Drive can hold the old zip for a moment, so a refused rename is tried once more.
+fn replace(temp: &Path, target: &Path) -> Result<(), String> {
+    fs::rename(temp, target).or_else(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        fs::rename(temp, target)
+    }).map_err(message)
 }
 
 /// How many of each the rotation keeps.

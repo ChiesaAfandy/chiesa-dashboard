@@ -471,6 +471,7 @@ async function bootSteps(): Promise<void> {
         async () => void (await undoReport(payload.head)),
         // Open shows the report list in the app (report 27 Nov), not the Markdown file.
         { label: 'Open', run: () => pageCtx.open('tools', 'reports') },
+        'Report saved', // "2 open" is out of date once it's undone (08, 14 Dec)
       ),
     );
     void listen<{ text: string; mark: string; ask: number }>('capture-route', ({ payload }) => {

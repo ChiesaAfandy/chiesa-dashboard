@@ -260,8 +260,9 @@ export function showToast(text: string, undo?: () => Promise<void>, action?: { l
 }
 
 /** A toast whose Undo isn't a command (a saved report): it goes on the same undo stack. */
-export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }): void {
-  remember(undo, text);
+/** `name`: what "Undone: …" says, when the toast's own text would be out of date after the undo (a count). */
+export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }, name = text): void {
+  remember(undo, name);
   showToast(text, undo, action);
 }
 
@@ -281,8 +282,7 @@ export function noteResult(result: Result): void {
  *  whole sentences ("Day closed · tomorrow's top 3 is ready. Good night." → "Day closed"). */
 export function undoneName(what: string): string {
   const parts = what.replace(/^[✓✕›◆◇]\s*/, '').split(' · ');
-  // Whole sentences and counts go: a count ("2 open") is out of date once the change is undone.
-  const kept = parts.filter((part, i) => i === 0 || !(/\.(\s|$)/.test(part) || /^\d+\s/.test(part)));
+  const kept = parts.filter((part, i) => i === 0 || !/\.(\s|$)/.test(part));
   return kept.join(' · ');
 }
 
