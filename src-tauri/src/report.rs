@@ -18,7 +18,7 @@ use std::{
 use base64::Engine;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindowBuilder};
 
-use crate::places::{shot_type, Places};
+use crate::places::{inside, shot_type, Places};
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
 use xcap::{
     image::{imageops, ImageFormat, Rgba, RgbaImage},
@@ -221,6 +221,11 @@ fn is_our_shot(path: &Path) -> bool {
 pub fn report_save(places: State<Places>, report: Report) -> Result<Saved, String> {
     let folder = places.reports();
     let shots = folder.join("shots");
+    // The name the box makes ("2026-12-13_2010-05"): nothing else, so no copy lands outside shots/ (review 13 Dec).
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
+    if report.file_name.is_empty() || report.file_name.len() > 60 || !report.file_name.chars().all(plain) {
+        return Err(format!("Not a report name: {}", report.file_name));
+    }
     fs::create_dir_all(&shots).map_err(|e| e.to_string())?;
 
     let mut links = Vec::new();
@@ -330,8 +335,9 @@ pub fn report_undo(places: State<Places>, head: String) -> Result<usize, String>
     let block = &text[start..end];
     let shots = list.parent().unwrap_or(Path::new(".")).join("shots");
     for part in block.split("(shots/").skip(1) {
-        if let Some(name) = part.split(')').next().filter(|n| !n.contains(['/', '\\'])) {
-            let _ = fs::remove_file(shots.join(name));
+        // Only a picture or video inside shots/ (a name like `C:x.png` would leave it, review 13 Dec).
+        if let Some(path) = part.split(')').next().filter(|n| shot_type(n).is_some()).and_then(|n| inside(&shots, n).ok()) {
+            let _ = fs::remove_file(path);
         }
     }
     let kept = format!("{}{}", &text[..start], &text[end..]);

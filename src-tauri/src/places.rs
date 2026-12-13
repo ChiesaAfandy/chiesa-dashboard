@@ -51,6 +51,8 @@ impl Places {
     }
 
     fn set(&self, chosen: Chosen) -> Result<(), String> {
+        // Whatever happens next, the one-time move from the page's settings is over.
+        *self.fresh.lock().unwrap() = false;
         let file = self.file.as_ref().ok_or("The app has no settings folder")?;
         if let Some(dir) = file.parent() {
             fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -59,7 +61,6 @@ impl Places {
         fs::write(&temp, serde_json::to_string_pretty(&chosen).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
         fs::rename(&temp, file).map_err(|e| e.to_string())?;
         *self.chosen.lock().unwrap() = chosen;
-        *self.fresh.lock().unwrap() = false;
         Ok(())
     }
 
@@ -87,9 +88,12 @@ impl Places {
 }
 
 /// A path inside `root`: relative, with plain names only (no `..`, no drive, no root).
+/// Also no name ending in a dot or space (Windows drops them, so `".. "` would act as `..`)
+/// and no `:` (a drive-relative `C:x` or an alternate data stream).
 pub fn inside(root: &Path, relative: &str) -> Result<PathBuf, String> {
     let path = Path::new(relative);
-    let plain = !relative.is_empty() && path.components().all(|c| matches!(c, Component::Normal(_)));
+    let plain_name = |name: &std::ffi::OsStr| name.to_str().is_some_and(|n| !n.ends_with(['.', ' ']) && !n.contains(':'));
+    let plain = !relative.is_empty() && path.components().all(|c| matches!(c, Component::Normal(n) if plain_name(n)));
     if plain { Ok(root.join(path)) } else { Err(format!("Not a path inside the journal folder: {relative}")) }
 }
 
@@ -212,6 +216,9 @@ mod tests {
         assert!(inside(root, "/etc/passwd").is_err());
         assert!(inside(root, "./Days").is_err());
         assert!(inside(root, "").is_err());
+        assert!(inside(root, "Days/.. ").is_err() && inside(root, "Days/...").is_err() && inside(root, "x.").is_err());
+        assert!(inside(root, "C:secret.png").is_err() && inside(root, "Days/a.md:stream").is_err());
+        assert!(inside(root, ".dashboard/history/2026-12.pc-ab12.jsonl").is_ok());
         #[cfg(windows)]
         {
             assert!(inside(root, r"C:\Windows\x").is_err());
