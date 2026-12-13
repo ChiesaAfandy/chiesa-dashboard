@@ -281,7 +281,8 @@ export function noteResult(result: Result): void {
  *  whole sentences ("Day closed · tomorrow's top 3 is ready. Good night." → "Day closed"). */
 export function undoneName(what: string): string {
   const parts = what.replace(/^[✓✕›◆◇]\s*/, '').split(' · ');
-  const kept = parts.filter((part, i) => i === 0 || !/\.(\s|$)/.test(part));
+  // Whole sentences and counts go: a count ("2 open") is out of date once the change is undone.
+  const kept = parts.filter((part, i) => i === 0 || !(/\.(\s|$)/.test(part) || /^\d+\s/.test(part)));
   return kept.join(' · ');
 }
 

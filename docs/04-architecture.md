@@ -1,6 +1,6 @@
 # 04 · Architecture
 
-_Matches app 1.12.0 (13 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
+_Matches app 1.12.1 (14 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
 
 ## 1. Stack
 | Part | Choice |
@@ -90,7 +90,7 @@ Calendar/Activity/2026-11.md     Activity exports (written only when you press E
 ```
 - **Outside calendars** (1.7.0) live only on this PC, never in the journal folder: the links in **Windows Credential Manager** (service "Chiesa Dashboard calendars", one entry per calendar id), the list and the last good copies in the app's data folder (`calendars/calendars.json`, `calendars/<id>.ics`, `calendars/<id>.at`). `src-tauri/src/calendars.rs`: `calendars_list` · `calendars_save` · `calendar_set_link` · `calendar_has_link` · `calendar_forget` · `calendar_cached` · `calendar_fetch` (GET only, 25 s timeout, 15 MB cap, must contain BEGIN:VCALENDAR). Read with `ical.js` (`modules/calendar/outside/ics.ts`; Windows zone names mapped in `zones.ts`).
 - **Per-device things** live in the app's own data folder, not the journal: overlay, always on top, reduce motion, backup folder, card sides, the running Focus timer.
-- **Backups:** `D:\Dashboard\Backups\YYYY-MM-DD.zip`, kept in rotation by `safety.rs` `to_prune` (1.11.0): the newest 7, plus the newest of each of the 4 newest weeks and 12 newest months that have a zip. Only `YYYY-MM-DD.zip` names are ever pruned.
+- **Backups:** `D:\Dashboard\Backups\YYYY-MM-DD.zip`, kept in rotation by `safety.rs` `to_prune` (1.11.0): the newest 7, plus the newest of each of the 4 newest weeks and 12 newest months that have a zip. Only `YYYY-MM-DD.zip` names are ever pruned. The daily backup keeps today's zip once made; Back up now (`backup_vault(name, fresh: true)`, 1.12.1) makes it again.
 - **Safe saves** (`files.rs`, 1.11.0, audit M1): `read_text` returns the text and its version (modified time in µs); `write_text` takes the version it read (`null` = no file) and refuses with `changed-on-disk` if the file differs now, else temp file → `sync_all` → rename and returns the new version. `storage.tauri.ts` remembers each path's version; `editDoc` and `updateSettings` read again and redo the change when refused (`ChangedOnDisk`).
 
 **A day file:**

@@ -60,8 +60,8 @@ function screen(): UsageScreen {
     tool: ui.tool ? { module: ui.tool.module, page: ui.tool.page } : null,
     book: ui.book ? { page: ui.book.page, module: ui.book.module, ritual: ui.book.ritual } : null,
     lanes: {
-      left: { quick: ui.lanes.left.quick, panel: ui.lanes.left.panel ? { module: ui.lanes.left.panel.module } : null },
-      right: { quick: ui.lanes.right.quick, panel: ui.lanes.right.panel ? { module: ui.lanes.right.panel.module } : null },
+      left: { quick: ui.lanes.left.quick, panel: ui.lanes.left.panel ? { module: ui.lanes.left.panel.module, page: ui.lanes.left.panel.page } : null },
+      right: { quick: ui.lanes.right.quick, panel: ui.lanes.right.panel ? { module: ui.lanes.right.panel.module, page: ui.lanes.right.panel.page } : null },
     },
     pinned: surfaces().filter((s) => s.kind === 'pinned' && s.module).map((s) => s.module!),
   };

@@ -11,7 +11,7 @@ const call = async <T>(command: string, args: Record<string, unknown>, fallback:
 export const notify = (title: string, body: string) => call('notify', { title, body }, undefined).catch(() => undefined);
 
 /** Zips the journal folder into `<backups>/<name>.zip`, keeping the newest `keep`. Returns the zip's path. */
-export const backupVault = (name: string) => call<string>('backup_vault', { name }, '');
+export const backupVault = (name: string, fresh = false) => call<string>('backup_vault', { name, fresh }, '');
 
 /** Settings → "Delete all data": a zip first (`<backups>/<name>.zip`), then the dashboard's own folders go. Returns the zip's path. */
 export const deleteAllData = (name: string) => call<string>('delete_all_data', { name }, '');

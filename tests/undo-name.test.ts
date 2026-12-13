@@ -7,4 +7,8 @@ describe('the undo toast names the change, not its message', () => {
     expect(undoneName("✓ Day closed · tomorrow's top 3 is ready. Good night.")).toBe('Day closed');
     expect(undoneName('✓ Added · Pay 2.50 for parking')).toBe('Added · Pay 2.50 for parking');
   });
+
+  it('drops counts, which are out of date once undone (08, 14 Dec)', () => {
+    expect(undoneName('Report saved · 2 open')).toBe('Report saved');
+  });
 });

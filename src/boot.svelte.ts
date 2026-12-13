@@ -393,7 +393,10 @@ export const pageCtx: PageContext = {
     get backup() {
       return { ...safety.backup, folder: backupFolder() };
     },
-    backupNow: () => backupToday(vault.today),
+    backupNow: async () => {
+      // Today's zip is made again from the journal as it is now, and says so (08 step 33, 14 Dec).
+      if (await backupToday(vault.today, true)) showToast('Backup saved');
+    },
     // Another journal folder (Settings → Files and safety): remembered, then the app restarts with it.
     async changeVault() {
       await flushUsage(); // into the folder it happened in, before Rust switches to the new one

@@ -43,18 +43,29 @@ fn checked_name(name: &str) -> Result<&str, String> {
 
 /// Today's zip (`name` is the date, "2026-12-13"), then the rotation. Returns the zip's path.
 #[tauri::command]
-pub fn backup_vault(places: State<Places>, name: String) -> Result<String, String> {
-    backup(&places.vault()?, &places.backups()?, &name, true)
+pub fn backup_vault(places: State<Places>, name: String, fresh: Option<bool>) -> Result<String, String> {
+    let when = if fresh.unwrap_or(false) { Existing::Replace } else { Existing::Keep };
+    backup(&places.vault()?, &places.backups()?, &name, true, when)
+}
+
+/// What a backup does when today's zip is already there.
+#[derive(Clone, Copy, PartialEq)]
+enum Existing {
+    /// The daily backup at start-up: once a day is enough.
+    Keep,
+    /// "Back up now": today's zip is made again from the journal as it is now (08 step 33, 14 Dec).
+    Replace,
 }
 
 /// Zips the vault into `<folder>/<name>.zip` (written to a temp name first,
 /// so a half-written zip never looks finished); with `rotate`, then prunes the
-/// daily zips the rotation doesn't keep. Does nothing if the zip exists.
-fn backup(root: &Path, folder: &Path, name: &str, rotate: bool) -> Result<String, String> {
+/// daily zips the rotation doesn't keep. An existing zip is kept or replaced (`when`);
+/// a replaced one stays whole until the new one is finished.
+fn backup(root: &Path, folder: &Path, name: &str, rotate: bool, when: Existing) -> Result<String, String> {
     let name = checked_name(name)?;
     fs::create_dir_all(folder).map_err(message)?;
     let target = folder.join(format!("{name}.zip"));
-    if target.exists() {
+    if target.exists() && when == Existing::Keep {
         return Ok(target.to_string_lossy().into_owned());
     }
 
@@ -159,7 +170,7 @@ fn delete_all(root: &Path, folder: &Path, name: &str) -> Result<String, String> 
     if !root.is_dir() {
         return Err(format!("The journal folder isn't there: {}", root.display()));
     }
-    let zip = backup(root, folder, name, false)?;
+    let zip = backup(root, folder, name, false, Existing::Keep)?;
     for own in OWN_FOLDERS {
         let path = root.join(own);
         if path.is_dir() {
@@ -298,7 +309,7 @@ mod tests {
         }
         fs::write(backups.join("before-delete-2026-11-02-0900.zip"), "").unwrap();
 
-        backup(&vault, &backups, "2026-12-13", true).unwrap();
+        backup(&vault, &backups, "2026-12-13", true, Existing::Keep).unwrap();
 
         let mut left: Vec<String> = fs::read_dir(&backups).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
         left.sort();
@@ -306,6 +317,29 @@ mod tests {
         assert!(left.contains(&"2026-11-30.zip".into()), "the newest of November");
         assert!(!left.contains(&"2026-11-01.zip".into()) && !left.contains(&"2026-11-10.zip".into()));
         assert_eq!(left.len(), 7 + 4 + 1, "7 days (7–13 Dec), Sundays 6 Dec, 29 and 22 Nov, 30 Nov (the month), the before-delete zip");
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn back_up_now_replaces_todays_zip_and_rotates() {
+        let base = std::env::temp_dir().join(format!("dash-now-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let (vault, backups) = (base.join("data"), base.join("backups"));
+        fs::create_dir_all(vault.join("Days")).unwrap();
+        fs::write(vault.join("Days/2026-12-13.md"), "- [ ] a line").unwrap();
+        fs::create_dir_all(&backups).unwrap();
+        for name in days((2026, 11, 29), 15) {
+            fs::write(backups.join(name), "").unwrap(); // 29 Nov – 13 Dec, today's zip empty (old)
+        }
+
+        backup(&vault, &backups, "2026-12-13", true, Existing::Keep).unwrap();
+        assert_eq!(fs::metadata(backups.join("2026-12-13.zip")).unwrap().len(), 0, "the daily backup keeps today's zip");
+
+        backup(&vault, &backups, "2026-12-13", true, Existing::Replace).unwrap();
+        assert!(fs::metadata(backups.join("2026-12-13.zip")).unwrap().len() > 0, "Back up now makes it again");
+        let left = fs::read_dir(&backups).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".zip")).count();
+        assert!(left < 15, "and the rotation ran ({left} left)");
+        assert!(!fs::read_dir(&backups).unwrap().any(|e| e.unwrap().file_name().to_string_lossy().ends_with(".tmp")));
         fs::remove_dir_all(base).unwrap();
     }
 

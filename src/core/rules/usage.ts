@@ -15,7 +15,7 @@ export interface UsageScreen {
   ritual: null | { id: string };
   tool: null | { module: string; page: string };
   book: null | { page: string; module?: string; ritual?: string };
-  lanes: Record<Side, { quick: string | null; panel: null | { module: string } }>;
+  lanes: Record<Side, { quick: string | null; panel: null | { module: string; page?: string } }>;
   /** Pinned cards open (the Focus card). */
   pinned: string[];
 }
@@ -68,11 +68,18 @@ export function seenOn(s: UsageScreen): Seen[] {
   if (s.tool) add(`tool:${s.tool.module}:${s.tool.page}`, named('tool', s.tool.page), s.tool.module);
   for (const side of ['left', 'right'] as const) {
     const lane = s.lanes[side];
+    // A module's sheets are one thing, its pages views of it; the tools module's pages are
+    // separate tools (Settings, Help, Reports), so they carry their page (08, 14 Dec).
     if (lane.quick) {
-      const module = lane.quick.split(':')[0];
-      add(`peek:${side}:${module}`, 'peek', module);
+      const [module, page] = lane.quick.split(':');
+      if (module === 'tools') add(`peek:${side}:tools:${page}`, named('peek', page), module);
+      else add(`peek:${side}:${module}`, 'peek', module);
     }
-    if (lane.panel) add(`panel:${side}:${lane.panel.module}`, 'panel', lane.panel.module);
+    if (lane.panel) {
+      const { module, page } = lane.panel;
+      if (module === 'tools' && page) add(`panel:${side}:tools:${page}`, named('panel', page), module);
+      else add(`panel:${side}:${module}`, 'panel', module);
+    }
   }
   for (const name of s.pinned) add(`card:${name}`, named('card', name), name);
   if (s.shelf) add(`shelf:${s.shelf}`, 'shelf', s.shelf);
