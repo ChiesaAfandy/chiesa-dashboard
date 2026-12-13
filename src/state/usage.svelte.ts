@@ -4,6 +4,7 @@
 // it goes to the error log once and those events are dropped (this is not journal data).
 import { isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { opensBetween, usageLine, usagePath, type UsageEvent, type UsageScreen } from '../core/rules/usage';
 import { logError } from '../platform/native';
 import type { Storage } from '../platform/storage';
@@ -16,6 +17,7 @@ let waiting: { at: Date; event: UsageEvent }[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 let failedOnce = false;
 let stopWatching: (() => void) | null = null;
+let listening = false;
 
 /** Adds an event; written within 30 s. */
 export function usage(event: UsageEvent, now = new Date()): void {
@@ -90,11 +92,16 @@ export function startUsage(storage: Storage, version: string): void {
       hidden = ui.hidden;
     });
   });
+  // Registered once per page life, however often the app starts (Choose folder pressed twice).
+  if (listening) return;
+  listening = true;
   if (isTauri()) {
     // Window mode: minimised or restored (visibility.rs; hidden-changed covers overlay only).
     void listen<boolean>('minimised-changed', ({ payload }) => usage({ event: payload ? 'hidden' : 'shown' }));
     // Tray → Quit: Rust waits a moment for this.
     void listen('quitting', () => void flushUsage());
+    // Minimised while it was loading: that change was sent before anyone listened.
+    void getCurrentWindow().isMinimized().then((min) => { if (min) usage({ event: 'hidden' }); }).catch(() => {});
   }
   addEventListener('pagehide', () => void flushUsage());
 }

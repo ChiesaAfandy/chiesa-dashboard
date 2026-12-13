@@ -19,9 +19,10 @@ function readLines(dir) {
   if (!fs.existsSync(full)) return [];
   const out = [];
   for (const name of fs.readdirSync(full).filter((n) => n.endsWith('.jsonl')).sort()) {
+    const device = name.replace(/\.jsonl$/, '').split('.').slice(1).join('.') || '?';
     for (const line of fs.readFileSync(path.join(full, name), 'utf8').split('\n')) {
       if (!line.trim()) continue;
-      try { out.push(JSON.parse(line)); } catch { /* a cut line from a crash: skipped */ }
+      try { out.push({ ...JSON.parse(line), device }); } catch { /* a cut line from a crash: skipped */ }
     }
   }
   return out.filter((l) => l.at).sort((a, b) => a.at.localeCompare(b.at));
@@ -39,17 +40,20 @@ if (!views.length) console.log('\nNo view log yet (it starts with 1.12.0).');
 
 // Time on screen: from start or shown to hidden; a quit (no event) ends at the last event before the next start.
 if (now.length) {
+  // One timeline per PC (each file is one device): one PC's start never ends another's session.
   const shown = new Map();
-  let from = null; let last = null;
-  const close = (end) => { if (from && end > from) shown.set(day(from.toISOString()), (shown.get(day(from.toISOString())) ?? 0) + (end - from) / 60000); from = null; };
-  for (const l of now) {
-    const t = new Date(l.at);
-    if (l.event === 'start') { close(last ?? t); from = t; }
-    else if (l.event === 'hidden') close(t);
-    else if (l.event === 'shown') { if (!from) from = t; }
-    last = t;
+  for (const device of new Set(now.map((l) => l.device))) {
+    let from = null; let last = null;
+    const close = (end) => { if (from && end > from) shown.set(day(from.toISOString()), (shown.get(day(from.toISOString())) ?? 0) + (end - from) / 60000); from = null; };
+    for (const l of now.filter((x) => x.device === device)) {
+      const t = new Date(l.at);
+      if (l.event === 'start') { close(last ?? t); from = t; }
+      else if (l.event === 'hidden') close(t);
+      else if (l.event === 'shown') { if (!from) from = t; }
+      last = t;
+    }
+    close(last);
   }
-  close(last);
   const days = [...new Set(now.map((l) => day(l.at)))];
   console.log(`\nOn screen: ${days.length} days with the app open`);
   for (const [d, m] of [...shown].sort()) console.log(`  ${d}  about ${fmtMin(m)}`);

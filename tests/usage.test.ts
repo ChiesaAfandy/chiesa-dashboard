@@ -53,6 +53,23 @@ describe('the view log (spec 2026-12-13)', () => {
     expect(opensBetween(asked, moved)).toEqual([]);
   });
 
+  it('finishing a ritual on a full page writes nothing (the page was there all along)', () => {
+    const day = { ...home(), book: { page: 'day', module: 'journal' } };
+    const closing = { ...home(), book: { page: 'day', module: 'journal', ritual: 'closeDay' } };
+    expect(opensBetween(day, closing)).toEqual([{ event: 'open', what: 'ritual:closeDay' }]);
+    expect(opensBetween(closing, day)).toEqual([]);
+  });
+
+  it('a ritual opened from Home is only the ritual, and leaving it to its page writes nothing', () => {
+    const closing = { ...home(), book: { page: 'day', module: 'journal', ritual: 'closeDay' } };
+    expect(opensBetween(home(), closing)).toEqual([{ event: 'open', what: 'ritual:closeDay' }]);
+    expect(opensBetween(closing, { ...home(), book: { page: 'day', module: 'journal' } })).toEqual([]);
+  });
+
+  it('the shelf carries its module, and moving to another module counts', () => {
+    expect(opensBetween({ ...home(), shelf: 'journal' }, { ...home(), shelf: 'calendar' })).toEqual([{ event: 'open', what: 'shelf', module: 'calendar' }]);
+  });
+
   it('Close the day going on to Close the week counts', () => {
     const day = { ...home(), book: { page: 'day', ritual: 'closeDay' } };
     const week = { ...home(), book: { page: 'month', ritual: 'weekClose' } };
@@ -66,6 +83,7 @@ describe('the view log (spec 2026-12-13)', () => {
   it('cards, the shelf, the menu, the add line and Welcome', () => {
     const all = { ...home(), pinned: ['focus'], shelf: 'journal', menuOpen: true, adding: true, welcome: true };
     expect(opensBetween(null, all).map((e) => e.what)).toEqual(['welcome', 'adding', 'card:focus', 'shelf', 'menu']);
+    expect(opensBetween(null, all).find((e) => e.what === 'shelf')?.module).toBe('journal');
   });
 
   it('an id that is not a code name is logged as other, never as itself', () => {

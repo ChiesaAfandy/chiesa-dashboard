@@ -70,7 +70,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 8. Checks
 | When | Run (in `app/`) | Time |
 |---|---|---|
-| **Every change** | `npm run check` (types + 273 tests) | ~1–2 min |
+| **Every change** | `npm run check` (types + 276 tests) | ~1–2 min |
 | **Every pull request** (CI runs it too) | `npm run flows` (108 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
 | Layout or Rust changed | `npm run check:all` (adds `audit:layout`, ~50 Home combinations, and `cargo check`) | ~6 min |
 | Anything visible | `npm run visual -- --only <scenes> [--theme dark] [--audit] [--size 1536x864]`, then look at each picture; `--audit` lists text cut off, things sticking out of their box, things on top of each other and text under 13 px anywhere (E) | ~1 min |

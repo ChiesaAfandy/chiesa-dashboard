@@ -36,10 +36,16 @@ pub fn watch_minimised(window: &tauri::Window) {
     }
     let now = window.is_minimized().unwrap_or(false);
     let app = window.app_handle();
-    let state = app.state::<Visibility>();
-    let mut was = state.minimised.lock().unwrap();
-    if let Some(value) = minimised_change(*was, now) {
-        *was = value;
+    let change = {
+        let state = app.state::<Visibility>();
+        let mut was = state.minimised.lock().unwrap();
+        let change = minimised_change(*was, now);
+        if let Some(value) = change {
+            *was = value;
+        }
+        change
+    }; // the lock is let go before anything is sent
+    if let Some(value) = change {
         let _ = app.emit("minimised-changed", value);
     }
 }

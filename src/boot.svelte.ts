@@ -31,7 +31,7 @@ import { backupFolder, backupToday, deleteEverything, guarded, retryable, retryU
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { appVersion, undoReport } from './platform/reports';
-import { startUsage } from './state/usage.svelte';
+import { flushUsage, startUsage } from './state/usage.svelte';
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
@@ -396,9 +396,13 @@ export const pageCtx: PageContext = {
     backupNow: () => backupToday(vault.today),
     // Another journal folder (Settings → Files and safety): remembered, then the app restarts with it.
     async changeVault() {
+      await flushUsage(); // into the folder it happened in, before Rust switches to the new one
       if (await pickPlace('vault')) location.reload();
     },
-    deleteAll: () => deleteEverything(new Date()),
+    deleteAll: async () => {
+      await flushUsage();
+      await deleteEverything(new Date());
+    },
     openFolder(which) {
       void openFolder(which).catch((error) => showToast(String(error)));
     },
@@ -504,8 +508,11 @@ function use(found: Places): void {
 }
 
 /** First launch: called by the "Choose folder" button. */
+let choosing = false;
 export async function chooseVault(): Promise<void> {
-  const found = await pickPlace('vault');
+  if (choosing) return; // a double click opens one picker and starts once
+  choosing = true;
+  const found = await pickPlace('vault').finally(() => (choosing = false));
   if (!found?.vault) return;
   use(found);
   try {

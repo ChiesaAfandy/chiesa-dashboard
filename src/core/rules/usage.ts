@@ -37,6 +37,8 @@ interface Seen {
   key: string;
   what: string;
   module?: string;
+  /** Counted as open but never written: the page under a ritual (finishing it isn't an open). */
+  silent?: boolean;
 }
 
 // Ids are code names ("closeDay", "month", "journal"). Anything else (a space, a date, a path)
@@ -48,9 +50,9 @@ const named = (prefix: string, id: string | undefined | null) => (safe(id) ? `${
 /** Everything open on this screen, with its key. */
 export function seenOn(s: UsageScreen): Seen[] {
   const out: Seen[] = [];
-  const add = (key: string, what: string, module?: string | null) => {
+  const add = (key: string, what: string, module?: string | null, silent = false) => {
     const m = safe(module);
-    out.push(m ? { key, what, module: m } : { key, what });
+    out.push({ key, what, ...(m ? { module: m } : {}), ...(silent ? { silent } : {}) });
   };
   if (s.welcome) add('welcome', 'welcome');
   if (s.adding) add('adding', 'adding', 'journal');
@@ -58,8 +60,10 @@ export function seenOn(s: UsageScreen): Seen[] {
   // (Close the day, Close the week, Start the month go there at once through openFull).
   if (s.ritual) add(`ritual:${s.ritual.id}`, named('ritual', s.ritual.id));
   if (s.book) {
+    // The page under a ritual is there, silently: back on it after the ritual writes nothing.
+    const module = s.book.module ?? 'journal';
+    add(`book:${module}:${s.book.page}`, named('book', s.book.page), module, !!s.book.ritual);
     if (s.book.ritual) add(`ritual:${s.book.ritual}`, named('ritual', s.book.ritual));
-    else add(`book:${s.book.module ?? 'journal'}:${s.book.page}`, named('book', s.book.page), s.book.module ?? 'journal');
   }
   if (s.tool) add(`tool:${s.tool.module}:${s.tool.page}`, named('tool', s.tool.page), s.tool.module);
   for (const side of ['left', 'right'] as const) {
@@ -71,7 +75,7 @@ export function seenOn(s: UsageScreen): Seen[] {
     if (lane.panel) add(`panel:${side}:${lane.panel.module}`, 'panel', lane.panel.module);
   }
   for (const name of s.pinned) add(`card:${name}`, named('card', name), name);
-  if (s.shelf) add('shelf', 'shelf');
+  if (s.shelf) add(`shelf:${s.shelf}`, 'shelf', s.shelf);
   if (s.menuOpen) add('menu', 'menu');
   return out;
 }
@@ -84,6 +88,7 @@ export function opensBetween(before: UsageScreen | null, after: UsageScreen): Us
   for (const x of seenOn(after)) {
     if (had.has(x.key) || done.has(x.key)) continue;
     done.add(x.key);
+    if (x.silent) continue;
     events.push(x.module ? { event: 'open', what: x.what, module: x.module } : { event: 'open', what: x.what });
   }
   return events;
