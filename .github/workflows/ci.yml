@@ -1,0 +1,72 @@
+# Checks on every push and pull request (step 4 of the 13 Dec cleanup).
+# - checks (Linux, fast): types, unit tests and the click-through flows in the browser preview.
+# - windows (the real target): types and tests again, Rust tests and lint, and a full installer build.
+# A red ✗ here means: don't merge, don't install.
+name: CI
+
+on:
+  push:
+    branches-ignore: [project-history]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Types, tests and flows (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types and unit tests
+        run: npm run check
+      - name: Browser for the flows
+        run: npx playwright install --with-deps chromium
+      - name: Click-through flows
+        run: npm run flows
+
+  windows:
+    name: Rust and installer (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - name: Types and unit tests (on Windows too)
+        run: npm run check
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Rust lint (report only for now; made blocking in step 9)
+        working-directory: src-tauri
+        continue-on-error: true
+        run: cargo clippy --locked --all-targets
+      - name: Build the installer
+        run: npx tauri build --ci
+      - name: Keep the installer for 14 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ github.sha }}
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          retention-days: 14
