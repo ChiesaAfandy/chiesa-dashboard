@@ -17,6 +17,7 @@
   import Icon from '../../ui/Icon.svelte';
   import { applyTheme } from '../../ui/theme.svelte';
   import { showTime } from '../../core/rules/showtime.svelte';
+  import { shortDate } from '../../core/rules/time';
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
   import { chooseReportFolder, openCaptureBox, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
@@ -90,7 +91,8 @@
   }
 
   const BEFORE = [0, 5, 10, 15, 30, 60];
-  const backupDate = $derived(prefs.backup.last?.replace(/\.zip$/, ''));
+  // "last 14 Dec": short enough to sit beside three buttons (it wrapped over three lines, 14 Dec)
+  const backupDate = $derived(((d) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? shortDate(d).replace(/^\w+ /, '') : d))(prefs.backup.last?.replace(/\.zip$/, '')));
 
   /** "9:5" or "09.05" → "09:05"; anything else is ignored (the field shows the old time again). */
   const setTime = (key: 'dayStartsAt', field: HTMLInputElement) => {

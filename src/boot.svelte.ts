@@ -413,11 +413,13 @@ export const pageCtx: PageContext = {
         return '';
       }
       await reloadVault();
+      dispatchEvent(new Event('journal-restored')); // the Restore page compares again
       const restored = done;
       // Undo puts back only what the restore changed, and refuses if any of it changed since.
       showUndoable(`Restored · ${label}`, async () => {
         await undoRestore(restored, safetyName(new Date()));
         await reloadVault();
+        dispatchEvent(new Event('journal-restored'));
       });
       return '';
     },

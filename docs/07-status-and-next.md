@@ -1,9 +1,10 @@
 # 07 · Status and plan
 
-_Matches app 1.13.0 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
+_Matches app 1.13.1 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
-- **App 1.13.0** (14 Dec): restore from a backup in the app (Settings → Restore…: one day or everything, a copy of now first, Undo). **Not yet checked on Windows:** `08` steps 45–48.
+- **App 1.13.1** (14 Dec): Restore polished after Claude tried 1.13.0 on the PC (one day, Undo and everything all worked).
+- **App 1.13.0** (14 Dec): restore from a backup in the app (Settings → Restore…: one day or everything, a copy of now first, Undo).
 - **App 1.12.1** (14 Dec): Back up now makes today's zip again (the one ✗ of the full `08` run on 1.12.0, 14 Dec; the Windows gate is clear).
 - **App 1.12.0** (13 Dec, cleanup step 10): the view log (`.dashboard/usage/`: shown/hidden, Full/Compact, what was opened) and `tools/pc/usage-report.cjs`; no feature freeze, two gates instead (compass §10.6).
 - **App 1.11.0** (13 Dec, cleanup step 9): safe saves (a save never writes over a change made in Obsidian since the read; a "Not saved" retry over one stops with Copy my version · Drop my version), backups kept 7 days · 4 weeks · 12 months, clippy warnings fail CI.
@@ -21,20 +22,21 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Chiesa checks 1.13.0 on Windows: `08` → Restore from a backup, steps 45–48 (the Windows gate) | — | 14 Dec | 1.13.0 |
+| Chiesa installs 1.13.1 and glances at Restore (`08` 45–48; Claude already ran them on 1.13.0) | — | 14 Dec | 1.13.1 |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
+| Small fixes as one version: the overlapped-schedule hit box (the open report), the Undone toast and ". " in items, M5/L2 (the 6 svelte-check warnings, fail CI on new ones) | S | 14 Dec | Chiesa's road, 14 Dec |
+| Auto-update from GitHub Releases | M | 14 Dec | the 13 Dec audit, stage 3 |
+| M4: robot tests in the real app on Windows (CI) | M | 14 Dec | the 13 Dec audit, stage 3 |
 | The Journal and shared parts (tabs, card heads, small buttons) on the Calendar's type scale (1.9.0), if Chiesa finds them hard to read | M | 9 Dec | 1.9.0 |
 
 ### Later
 | Item | Size | Since | From |
 |---|---|---|---|
-| The open report: the hit box on overlapped schedule items is hard to hover (10 Dec) | S | 10 Dec | `D:\Dashboard\Reports\REPORTS.md` |
 | `08` leftovers from the 14 Dec run: 21 (Credential Manager entries), 36 (a .txt dropped on the Report box) and 22's offline message, when convenient | — | 14 Dec | `08` |
-| Audit stage 3: M5/L2 (report paths, the 6 svelte-check warnings, fail CI on new ones) S · auto-update from GitHub Releases M · M4 end-to-end tests in the Tauri window on Windows M · M2 a file watcher M · M3 split `boot.svelte.ts` M · H5 fewer docs and GitHub Issues M (Chiesa to decide) | — | 14 Dec | the 13 Dec audit |
-| The Undone toast drops an item whose text has ". " in it ("Undone: Added" for "Call Dr. Rina"); give fixed messages their own undo name instead of guessing sentences (found in the PR #9 review) | S | 14 Dec | PR #9 review |
+| Audit stage 3, the rest: M2 a file watcher M · M3 split `boot.svelte.ts` M · H5 fewer docs and GitHub Issues M (Chiesa to decide) | — | 14 Dec | the 13 Dec audit |
 | Claude Code's GitHub Action reviewing every pull request (only if changes start coming from outside Claude chats) | S | 14 Dec | 14 Dec |
 | Calendar sign-in (Microsoft Graph or Google API), only if the office blocks the iCal link | M | 9 Dec | R11 §5, R12 D3 |
 | Notes: a notes list and a plain editor in `Notes/`, linked to days, found by Search (where "collections" go) | L | 18 Nov | parking lot, R9 §10 |

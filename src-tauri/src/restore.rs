@@ -106,8 +106,9 @@ fn by_fold(files: &BTreeMap<PathBuf, Vec<u8>>) -> BTreeMap<String, (&PathBuf, &V
     files.iter().map(|(p, b)| (fold(p), (p, b))).collect()
 }
 
+/// Journal lines ("- …", indented too), not the file's header ("mood:", "---").
 fn lines(bytes: &[u8]) -> usize {
-    String::from_utf8_lossy(bytes).lines().filter(|l| !l.trim().is_empty()).count()
+    String::from_utf8_lossy(bytes).lines().filter(|l| l.trim_start().starts_with("- ")).count()
 }
 
 /// The backups in the folder, by name (no ".zip"); the page sorts and words them.
@@ -286,7 +287,26 @@ fn apply(
         .map(|(_, p, b)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: Some(fingerprint(b)) })
         .chain(removes.iter().map(|(_, p)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: None }))
         .collect();
+    prune_copies(folder, &safety);
     Ok(Some(Restored { safety, touched }))
+}
+
+/// How many "before a restore" copies are kept: Undo only ever needs the newest.
+const COPIES_KEPT: usize = 10;
+
+/// Removes the oldest "before-restore-…" copies beyond the newest 10 (their names sort by time);
+/// never the one just made, never a daily or a "before-delete-…" zip.
+fn prune_copies(folder: &Path, keep: &str) {
+    let Ok(entries) = fs::read_dir(folder) else { return };
+    let mut copies: Vec<String> = entries
+        .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
+        .filter(|n| n.starts_with("before-restore-") && n.ends_with(".zip"))
+        .collect();
+    copies.sort();
+    let extra = copies.len().saturating_sub(COPIES_KEPT);
+    for name in copies.into_iter().take(extra).filter(|n| n.as_str() != format!("{keep}.zip")) {
+        let _ = fs::remove_file(folder.join(name));
+    }
 }
 
 /// Writes one file atomically: a temp file beside it, then renamed over it.
@@ -354,7 +374,7 @@ mod tests {
 
         let diff = compare(&read_backup(&folder.join("2026-12-13.zip")).unwrap(), &read_now(&root).unwrap());
         assert_eq!(diff, vec![
-            Difference { path: "Days/2026/2026-12-10.md".into(), then: Some(2), now: Some(1) },
+            Difference { path: "Days/2026/2026-12-10.md".into(), then: Some(2), now: Some(1) }, // "- " lines only
             Difference { path: "Days/2026/2026-12-14.md".into(), then: None, now: Some(1) },
         ]);
 
@@ -452,6 +472,17 @@ mod tests {
         assert!(run(&root, &folder, "b", None, "2026-12-14").is_err(), "only before-restore names");
         assert!(run(&root, &folder, "b", None, "before-restore-again").unwrap().is_none(), "same as now: nothing done");
         assert!(!folder.join("before-restore-again.zip").exists());
+
+        // Only the newest 10 copies stay; dailies and before-delete zips are never touched.
+        for i in 0..12 {
+            fs::write(folder.join(format!("before-restore-2026-01-01-0000{i:02}.zip")), "").unwrap();
+        }
+        fs::write(folder.join("before-delete-2026-01-01-0000.zip"), "").unwrap();
+        write(&root, "Days/2026/2026-12-10.md", "- changed again\n");
+        let done = run(&root, &folder, "b", None, "before-restore-2026-12-14-060000").unwrap().unwrap();
+        let copies = fs::read_dir(&folder).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().starts_with("before-restore-")).count();
+        assert_eq!(copies, 10);
+        assert!(folder.join(format!("{}.zip", done.safety)).exists() && folder.join("before-delete-2026-01-01-0000.zip").exists() && folder.join("b.zip").exists());
         fs::remove_dir_all(base).unwrap();
     }
 }

@@ -5,7 +5,7 @@
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import { backupShort, backupTitle, everythingNote, KIND_WORD, rows, sortBackups, type Backup, type Difference, type Row } from '../../core/rules/restore';
-  import { shortDate } from '../../core/rules/time';
+  import { journalDate, shortDate } from '../../core/rules/time';
   import { compareBackup, listBackups } from '../../platform/backups';
   import Icon from '../../ui/Icon.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -32,9 +32,21 @@
     }
   }
 
-  onMount(async () => {
-    backups = sortBackups(await listBackups());
-    if (backups[0]) await pick(backups[0]);
+  // Today's daily backup is usually the same as now, so the first pick is the newest other one (yesterday).
+  onMount(() => {
+    void (async () => {
+      backups = sortBackups(await listBackups());
+      const today = journalDate(new Date());
+      const first = backups.find((b) => !(b.kind === 'daily' && b.date === today)) ?? backups[0];
+      if (first) await pick(first);
+    })();
+    // A restore or its Undo (the toast, Ctrl+Z) changed the journal: compare again.
+    const again = () => void (async () => {
+      backups = sortBackups(await listBackups());
+      if (picked) await pick(backups.find((b) => b.name === picked?.name) ?? picked);
+    })();
+    addEventListener('journal-restored', again);
+    return () => removeEventListener('journal-restored', again);
   });
 
   async function restore() {
@@ -46,10 +58,6 @@
     asking = null;
     // Rust says itself whether it put everything back; an error before any change gets the sentence here.
     if (why) error = /Nothing was changed|couldn't be put back/.test(why) ? `Couldn't restore: ${why.replace(/\.?$/, '.')}` : `Couldn't restore: ${why.replace(/\.$/, '')}. Nothing was changed.`;
-    else {
-      backups = sortBackups(await listBackups());
-      await pick(picked);
-    }
   }
 </script>
 
@@ -87,7 +95,7 @@
 
         {#if asking}
           <div class="confirm" role="group" aria-label="Confirm the restore">
-            <p class="ask">{asking.row?.date ? `Restore ${shortDate(asking.row.date)} as it was on ${backupShort(picked)}?` : `Restore everything to ${backupTitle(picked)}?`}
+            <p class="ask">{asking.row?.date ? `Restore ${shortDate(asking.row.date)} from the backup of ${backupShort(picked)}?` : `Restore everything to ${backupTitle(picked)}?`}
               <small>{asking.row ? 'A copy of now is saved first.' : everythingNote(diffs ?? [])}</small></p>
             <button class="btn small main" disabled={busy} onclick={() => void restore()}>Restore</button>
             <button class="btn small quiet" disabled={busy} onclick={() => (asking = null)}>Cancel</button>
@@ -104,7 +112,7 @@
 
 <style>
   .split { display: grid; grid-template-columns: minmax(200px, 34%) 1fr; gap: var(--space-3); }
-  .list, .rows { display: grid; gap: var(--space-2); align-content: start; max-height: calc(var(--zone-panel-height) - 190px); overflow-y: auto; padding: 2px; }
+  .list, .rows { display: grid; grid-auto-rows: max-content; gap: var(--space-2); align-content: start; max-height: calc(var(--zone-panel-height) - 190px); overflow-y: auto; padding: 2px; }
   .backup { display: grid; gap: 2px; text-align: left; min-height: 32px; padding: 10px 12px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-primary); cursor: pointer; }
   .backup:hover { border-color: var(--accent-sky); }
   .backup.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); }

@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.13.1 · 14 Dec 2026 (Restore, after trying it on the PC)
+- **Restore from a backup** reads better: the small "daily" / "before …" labels are no longer cut off in a long list; it opens on yesterday's backup (today's is usually the same as now); a copy made later today sits above today's daily backup; line counts count journal lines only (an empty day said "7 lines"); the confirm says "Restore Mon 14 Dec from the backup of Sun 13 Dec?"; the page compares again after an Undo.
+- **"Before a restore" copies** keep only the newest 10 (each restore and each Undo makes one); daily and "before Delete all data" zips are untouched.
+- **Settings → Daily backup** says "last 14 Dec" (the full date wrapped over three lines).
+
 ## 1.13.0 · 14 Dec 2026 (restore from a backup)
 - **Settings → Files and safety → Restore…** (or Ctrl+K "Restore from a backup"): pick a backup and see which days differ from now; restore **one day** or **everything**, without the file manager.
 - Safe by design: a copy of now is saved first (`before-restore-….zip`, never thinned), the backup is checked before anything changes, files are replaced one by one, and if anything fails the ones already done are put back ("Nothing was changed"). The toast has **Undo**. Your settings and the app's logs stay as they are.

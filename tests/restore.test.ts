@@ -9,6 +9,15 @@ describe('restore from a backup (spec 2026-12-14)', () => {
     expect(backupTitle(parseBackup('before-delete-2026-11-27-0211')!)).toBe('Fri 27 Nov 2026 02.11');
   });
 
+  it('puts a copy made later in the day above that day\'s daily backup', () => {
+    expect(sortBackups(['2026-12-14', 'before-restore-2026-12-14-060338']).map((b) => b.name)).toEqual(['before-restore-2026-12-14-060338', '2026-12-14']);
+  });
+
+  it('counts journal lines, not the file\'s header', () => {
+    const empty = '---\nmood:\nclosed:\n---\n## Log\n';
+    expect(compareFiles({ 'Days/2026/2026-12-14.md': empty }, { 'Days/2026/2026-12-14.md': empty + '- one\n  - nested\n' })).toEqual([{ path: 'Days/2026/2026-12-14.md', then: 0, now: 2 }]);
+  });
+
   it('compares only the journal files, never .dashboard', () => {
     const then = { 'Days/2026/2026-12-10.md': '- a\n- b\n', 'Journal/Future.md': '- f', '.dashboard/settings.json': 'old', 'Other/x.md': 'a' };
     const now = { 'Days/2026/2026-12-10.md': '- a\n', 'Days/2026/2026-12-14.md': '- new', 'Journal/Future.md': '- f', '.dashboard/settings.json': 'new', 'Other/x.md': 'b' };
