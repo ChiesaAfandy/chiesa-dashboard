@@ -12,42 +12,42 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 ## 1. Start of a chat
 1. **Workspace:** a clone of the repo (attach it if the session doesn't have it), `git fetch origin && git switch -c <fix|feature|docs|tools>/<name> origin/main`, `npm ci`.
 2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first).
-3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Check it against `CHANGELOG.md` and the code first: say what's built, then what's left. **A report:** before any code, say in one line what happened as you read it and ask when it could mean two things.
+3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Before asking about or planning anything, check it against `CHANGELOG.md` and the code: say what's built first, then what's left. **A report:** before any code, say in one line what happened as you read it (what he did, what he expected) and ask when it could mean two things.
 4. **Size it** (compass §2): S, M or L. Say the size in the first reply.
 5. **Baseline:** `npm run check` before the first change (and `npm run flows -- interactions` for anything you click). A failure here is not yours: report it first.
 
 ## 2. S, M and L
 - **S (fix or polish in an existing pattern):** find the rule behind it, fix it everywhere the rule applies, add or adjust a test, `npm run check`, `npm run flows`, look at every touched screen (a Playwright script in the scratchpad, never with its cwd inside the repo). Patch version.
-- **M (new behaviour or feature):** interview Chiesa first with multiple-choice questions (each with a pick) until a one-page spec exists, from `docs/specs/_template.md`: `docs/specs/<yyyy-mm-dd>-<name>.md` (the problem in his words, the rule, **every word on screen, approved with the design before the build**, every screen it touches, what's out of scope, how it's checked, the decisions with dates). Figma first if anything new is visible (`03` §11). Then a **fresh chat** builds from the spec. Minor version.
+- **M (new behaviour or feature):** interview Chiesa first with multiple-choice questions (each with a pick) until a one-page spec exists, from `docs/specs/_template.md`: `docs/specs/<yyyy-mm-dd>-<name>.md` (the problem in his words, the rule, **every word on screen, approved with the design before the build**, every screen it touches, what's out of scope, how it's checked, the decisions with dates). Figma first if anything new is visible (`03` §11: Today first, at most three options, numbered changes, a pick). Then a **fresh chat** builds from the spec and checks the result against it. Minor version.
 - **L (new module or rethink):** M, plus research and a review in `docs/reviews/`, a checkpoint before (§6), the new-module checklist (`05` §8), and at the end a fresh reviewer (a subagent that never saw the work) checking the diff against the spec, "report gaps that affect correctness, skip style". Minor or major.
 
 ## 3. Writing it up (in the same pull request)
 - `CHANGELOG.md`: a `## <version> · <date> (<short name>)` heading, what Chiesa would notice, plain words.
-- `docs/BUILD-LOG.md`: newest first, `## <date> · <version> (<request in his words, time>)`: what was built, how it was checked (the commands and their result lines), what to test on Windows.
-- The docs the compass §12 table names, each by section; then move every doc's "Matches app" line to the new version after checking it.
+- `docs/BUILD-LOG.md`: newest first, `## <date> · <version> (<request in his words, time>)`: what was built (files), how it was checked (the commands and their result lines), what to test on Windows.
+- The docs the compass §12 table names for this kind of change, each by section; then move every doc's "Matches app" line to the new version after checking it: `sed -i 's/Matches app [0-9.]* ([^)]*)/Matches app <v> (<d Mon yyyy>)/' docs/README.md docs/0*.md`.
 - `npm run version -- <patch|minor|major>` (only when the built app changes; it refuses until the two entries above exist).
-- `07`: the item leaves Now (built → a line in `06`, a decision → the decision log), the next becomes Now, new ideas get a row.
-- A fixed report: tick it in `REPORTS.md` on the PC (`- [x] … _(done <date>, <version>: what changed)_`) and move it to `done\<yyyy-mm>.md`.
+- `07`: the item leaves Now (built → a line in `06`, a decision → the decision log), the next becomes Now, new ideas get a row with a status.
+- A fixed report: tick it in `REPORTS.md` on the PC (`- [x] … _(done <date>, <version>: what changed)_`) and move it to `done\<yyyy-mm>.md` beside it.
 
 ## 4. Pull request and release
 1. Commit, `git push -u origin <branch>` (never `main`: the pre-push hook refuses), open the pull request (`gh api repos/ChiesaAfandy/chiesa-dashboard/pulls -f title=… -f head=<branch> -f base=main -f body=…`). The body says what changed, the version, how it was checked, and what to test on Windows.
 2. Watch CI (`gh api repos/ChiesaAfandy/chiesa-dashboard/commits/<sha>/check-runs`): both jobs green. A red job is fixed on the branch, never worked around. The Windows job's installer is an artifact Chiesa can try before merging.
-3. **The Claude project copy:** `00-compass.md` and `07` only, and only when they changed: copy into the working directory, then `project_write` with `local_path`.
+3. **The Claude project copy:** `00-compass.md` and `07` only, and only when they changed: copy into the working directory, then `project_write` with `local_path`. Never copy the other docs: a refused write pastes the whole old doc into the chat.
 4. Tell Chiesa in a few lines: the pull request link, what changed, the version, what to test. **He merges.** For a new version he then runs GitHub → Actions → Release → Run workflow and installs from Releases.
 
 ## 5. End of a chat
-`07` is updated in the pull request; the reply ends with the sentence to start the next chat ("Next from 07: …"). One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up.
+`07` is updated in the pull request; the reply ends with the sentence to start the next chat ("Next from 07: …"). One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up (10 Dec: one chat ran out of room across four versions).
 
 ## 6. Checkpoint (before a new module, a big change, or when Chiesa asks)
-The latest release tag is the checkpoint (git keeps everything; no snapshot files). Write a review in `docs/reviews/R<n>-….md` (built since the last, learned, a plan with picks; its open items go to `07`'s list). Offer the Windows release check (`08`).
+The latest release tag is the checkpoint (git keeps everything; no snapshot files). Write a review in `docs/reviews/R<n>-….md` (built since the last, learned, a plan with picks; its open items go to `07`'s list, never kept in the review). Offer the Windows release check (`08`).
 
 ## 7. Pocket Journal import ("import my pocket journal")
-The phone page https://claude.ai/artifact/UwCaCtex9Tha2CBV8GzQDu keeps lines in its database collection `lines`. Read them, show Chiesa what will be added to which day, and after his yes append them to `D:\Dashboard\Journal\Days\<yyyy>\<date>.md` under `## Log` in the dashboard's line format (`- [ ] …`, `- (o) 19.00 …`, `- …`, `- = …`), never changing a line that's already there. Then delete only the imported rows. If the journal folder isn't connected, ask for it.
+The phone page https://claude.ai/artifact/UwCaCtex9Tha2CBV8GzQDu keeps lines in its database collection `lines`. Read them (ArtifactData list), show Chiesa what will be added to which day, and after his yes append them to `D:\Dashboard\Journal\Days\<yyyy>\<date>.md` under `## Log` in the dashboard's line format (`- [ ] …`, `- (o) 19.00 …`, `- …`, `- = …`), never changing a line that's already there. Then delete only the imported rows. If the journal folder isn't connected, ask for it.
 
 ## 8. Habits that keep it cheap and right
-- **Every step re-reads the whole chat, so the number of steps is the cost.** Merge reads, edits and checks into one call where they don't depend on each other; one `device_bash` call does several PC steps.
-- `npm run flows`, `npm run visual` and `npm run audit:layout` start the dev server on 5199 themselves. `npm run visual -- --only <scenes> --audit` lists A–D (cut, sticking out, on top) and E (text under 13 px): look before Chiesa does.
-- Read by section, find by grep, never re-read a file you just wrote. Screenshots only of touched screens.
-- The PC shell can't delete without permission: move to `_to_delete/` instead, unless Chiesa asks for a deletion.
+- **Every step re-reads the whole chat, so the number of steps is the cost.** Merge reads, edits and checks into one call where they don't depend on each other; scripts over step-by-step tool calls; one `device_bash` call does several PC steps.
+- `npm run flows`, `npm run visual` and `npm run audit:layout` start the dev server on 5199 themselves; `npm run dev:bg` leaves one running. `npm run visual -- --only <scenes> --audit` lists A–D (cut, sticking out, on top) and E (text under 13 px, anywhere): look before Chiesa does.
+- Read by section, find by grep, never re-read a file you just wrote. Screenshots only of touched screens (one theme unless colour changed); a report's pictures only when the words don't say enough.
+- The PC shell can't delete without permission: move to `_to_delete/` instead (ask for delete permission only when Chiesa asks for a deletion).
 - Evidence over claims: quote the result lines (`✓ npm run check (247 tests)`, `All flows pass.`, the CI check names and results).
 - Ask once with picks when the format or the reading is unclear; don't ask about anything that's in git or `07`.
