@@ -260,8 +260,9 @@ export function showToast(text: string, undo?: () => Promise<void>, action?: { l
 }
 
 /** A toast whose Undo isn't a command (a saved report): it goes on the same undo stack. */
-export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }): void {
-  remember(undo, text);
+/** `name`: what "Undone: …" says, when the toast's own text would be out of date after the undo (a count). */
+export function showUndoable(text: string, undo: () => Promise<void>, action?: { label: string; run: () => void }, name = text): void {
+  remember(undo, name);
   showToast(text, undo, action);
 }
 

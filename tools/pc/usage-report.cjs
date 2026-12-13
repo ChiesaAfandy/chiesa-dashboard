@@ -77,7 +77,10 @@ if (table.size) {
 }
 
 // Seen before this period, not opened in it: the keep/hide list.
-const gone = [...new Set(before.filter((l) => l.event === 'open').map(key))].filter((k) => !table.has(k));
+// Before 1.12.1 a tools sheet was logged as plain "panel · tools" / "peek · tools"; since then it
+// names the tool ("panel:settings · tools"), so the old keys never come back and aren't "unused".
+const legacy = (l) => l.module === 'tools' && (l.what === 'panel' || l.what === 'peek');
+const gone = [...new Set(before.filter((l) => l.event === 'open' && !legacy(l)).map(key))].filter((k) => !table.has(k));
 console.log('\nNot opened since then (keep or hide?):');
 console.log(gone.length ? gone.map((k) => `  ${k}`).join('\n') : '  nothing (or no earlier view log to compare with)');
 

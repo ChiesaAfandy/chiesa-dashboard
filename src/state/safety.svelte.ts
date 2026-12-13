@@ -28,16 +28,19 @@ export const safety = $state({
 export const backupFolder = () => safety.backupFolder;
 
 /** Today's zip, if it is not there yet. `name` is the date ("2026-11-17"). */
-export async function backupToday(today: string): Promise<void> {
-  if (!safety.vault || safety.backup.busy) return;
+/** The daily backup (once a day; `fresh`: Back up now, which makes today's zip again). True when it worked. */
+export async function backupToday(today: string, fresh = false): Promise<boolean> {
+  if (!safety.vault || safety.backup.busy) return false;
   safety.backup.busy = true;
   try {
-    await backupVault(today);
+    await backupVault(today, fresh);
     safety.backup.last = await lastBackup();
     safety.backup.error = '';
+    return true;
   } catch (error) {
     safety.backup.error = String(error);
     void logError(`Backup failed: ${error}`);
+    return false;
   } finally {
     safety.backup.busy = false;
   }

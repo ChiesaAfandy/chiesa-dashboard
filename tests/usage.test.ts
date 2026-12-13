@@ -33,6 +33,13 @@ describe('the view log (spec 2026-12-13)', () => {
     expect(opensBetween(withPeek('journal:day'), withPeek('journal:month'))).toEqual([]);
   });
 
+  it('the tools module carries its page: Settings and Help are different things', () => {
+    const settings = home(); settings.lanes.left.panel = { module: 'tools', page: 'settings' };
+    const help = home(); help.lanes.left.panel = { module: 'tools', page: 'keys' };
+    expect(opensBetween(home(), settings)).toEqual([{ event: 'open', what: 'panel:settings', module: 'tools' }]);
+    expect(opensBetween(settings, help)).toEqual([{ event: 'open', what: 'panel:keys', module: 'tools' }]);
+  });
+
   it('an expanded sheet is a panel', () => {
     const s = home();
     s.lanes.right.panel = { module: 'calendar' };

@@ -1,6 +1,6 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.12.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: none yet (1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.12.1 (14 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: **14 Dec 2026 on 1.12.0** (Claude on the PC and Chiesa): all ✓ except 33 (Back up now did nothing once the day's zip existed; fixed in 1.12.1); 21, 36 and the offline message in 22 not checked; 45 skipped (done before). Earlier: 1.5.2–1.5.7 piece by piece on 3–4 Dec. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Install
 1. Quit the running dashboard (tray → Quit). On GitHub → **Releases**, download `Chiesa Dashboard_<version>_x64-setup.exe` of the newest release and run it (it installs over the old one; to try a pull request before it's merged, take the installer from its Windows job's artifacts).
@@ -33,7 +33,7 @@ _Matches app 1.12.0 (13 Dec 2026). Some things only switch on in the installed a
 ## Tools
 15. ☐ **Ctrl+Alt+.** from another app: the capture box opens on that monitor; Enter adds the line, the box goes, and Home says "Added · Undo".
 16. ☐ **Ctrl+Alt+/**: the report box opens with a screenshot; Enter saves it to `D:\Dashboard\Reports\REPORTS.md`.
-17. ☐ Settings → Error log → **Open folder ›** opens a folder with a `.log` file in it.
+17. ☐ Help (**?**) → **Log folder** opens a folder with a `.log` file in it.
 
 ## Scaling
 18. ☐ Windows Settings → Display → Scale 125 %, then back to 100 %: the dashboard refits each time without a restart; popovers and the right-click menu appear where you clicked.
@@ -57,7 +57,7 @@ _Matches app 1.12.0 (13 Dec 2026). Some things only switch on in the installed a
 
 ## Places and permissions (1.10.0)
 32. ☐ First start after installing: the journal opens as before (no folder question); Settings → Files and safety shows `D:\Dashboard\Journal`, backups `D:\Dashboard\Backups`, reports `D:\Dashboard\Reports`.
-33. ☐ Back up now → a new zip in `D:\Dashboard\Backups`; each Open button (journal, backups, reports, Log folder) opens the right folder.
+33. ☐ Back up now → "Backup saved", and today's zip in `D:\Dashboard\Backups` has a new time; each Open button (journal, backups, reports, Log folder) opens the right folder.
 34. ☐ Ctrl+Alt+/ → a report with its screenshot saves to `D:\Dashboard\Reports`; Undo on the toast takes it out; Esc on another one leaves nothing in `%TEMP%` named `chiesa-report-…`.
 35. ☐ Tools → Reports: a picture chip opens the picture; REPORTS.md opens the file.
 36. ☐ Drop a .txt on the Report box: "Only pictures and videos can be added: …"; a .png drops in.
