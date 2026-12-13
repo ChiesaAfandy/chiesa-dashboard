@@ -5,7 +5,7 @@ _Matches app 1.9.2 (13 Dec 2026). The fixed rules and the way we work. This page
 ## 1. Where the truth is
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
 - **What's planned, open, parked or dropped:** only the list in `07`. **Decisions:** the decision log in `06`.
-- **The docs:** the PC folder (`D:\Project\Personal Dashboard`). The Claude project holds a copy of only `00-compass.md` and `07` (5 Dec); every other doc is read from the PC, by section.
+- **The docs:** the repo, `app/docs/` (13 Dec: docs, tools and the skill went into git with the code; the project folder keeps only big or private things outside git). The Claude project holds a copy of only `00-compass.md` and `07` (5 Dec); every other doc is read from the PC, by section.
 - **One chat per item** (a report batch, a fix, a feature step); each chat ends by updating `07`. **A landed delivery ends the chat** (10 Dec): the next version, even a small follow-up, starts a new chat.
 
 ## 2. How every request is handled
@@ -102,7 +102,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 7. Every action reachable by keyboard; a group is one Tab stop with arrows inside.
 
 ## 12. Keeping the docs right
-**The PC folder is the truth.** The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each delivery cost a tenth of a chat). Its other docs are older copies; read them from the PC.
+**The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each delivery cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
 **Every doc's first line under the title says which app version it matches** (`_Matches app 1.9.2 (13 Dec 2026)._`). A delivery isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 

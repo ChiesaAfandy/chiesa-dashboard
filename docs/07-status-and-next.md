@@ -3,6 +3,7 @@
 _Matches app 1.9.2 (13 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
+- **App 1.9.2** (13 Dec): a moved journal folder asks where it went (never an empty journal), Settings → Change… for the journal folder, backups in `Backups` next to it. Data now lives in one folder, `D:\Dashboard` (App, Journal, Backups synced to Google Drive, Reports). **Workflow cleanup in progress** from the 13 Dec independent audit (the doc "Chiesa Dashboard: independent audit" on claude.ai): steps 0–2 done (safety tag, off-disk backup, one repo).
 - **App 1.9.1** (9 Dec): the Calendar as one system ("3 planned" wording 1.9.1): overview + the picked day, type by job 16 · 14 · 13 px (1.9.0); readable (1.8.1); the Calendar as the reference point (1.7.0), its heads that never move and the app's own dropdowns (1.7.1), outside events once not twice, in Search, with optional reminders, and a crowded hour opening the day's list (1.8.0): outside calendars (Outlook, Google, holidays) read-only beside the journal; things at the same time (1.6.1). Built overnight from `reviews/R12-calendar-decisions.md`; **not yet tested on Windows** (`08` → Outside calendars; 1.7.0's new library needs `npm install` once). The Journal core is feature complete (Day, Timeline, Month as a record, Future, Someday, Routines, Close the day, Close the week, repeating tasks), plus Focus, Full · Compact · Hidden, overlay mode, click effects and toggles.
 - **Open reports: 1** (`D:\Dashboard\Reports\REPORTS.md`): the overlapped-schedule hit box (10 Dec).
 - **How we work:** the "dashboard" skill holds the procedure (start, sizes, spec, deliver, land, end); the compass holds the rules. Since 5 Dec: one chat per item, each ending by updating this page.
@@ -16,11 +17,12 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Chiesa tries 1.9.0 on Windows (`08` → Calendar 1.9.0) and says what still reads badly, by screen; the Journal and shared parts (tabs, card heads, small buttons) could follow the same type scale next | — | 9 Dec | 1.9.0 |
+| Workflow and pipeline cleanup, step 3 of 12 next (line endings, stray files); then CI on Windows, installer from GitHub, branches and pull requests, independent review; then the app fixes (permissions, safe saves + backup rotation 7 daily · 4 weekly · 12 monthly, reports default next to the journal) | L | 13 Dec | the 13 Dec audit |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
+| Chiesa tries 1.9.0 on Windows (`08` → Calendar 1.9.0) and says what still reads badly, by screen; the Journal and shared parts (tabs, card heads, small buttons) could follow the same type scale next | — | 9 Dec | 1.9.0 |
 | 1.8.0 on Windows is checked except the offline Refresh (Wi-Fi off, press Refresh: "Couldn't reach it (offline?) · showing the copy from …"); Chiesa skipped it on 9 Dec | — | 9 Dec | `08` → Outside calendars, step 4 |
 
 ### Later
@@ -36,7 +38,6 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
 | A full Windows release check (`08`), when Chiesa wants it | — | 20 Nov | R4e, R10 |
 | The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
-| Moving the data folder from Settings | M | 19 Nov | first reports |
 | Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
 
 ### Not now
