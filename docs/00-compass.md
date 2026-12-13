@@ -83,6 +83,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 - No instruction text on screens; nothing new to look at without a Figma pick (§2.4).
 - No module writing screen state, files outside its folder, or another module's code.
 - No deleting user data without a safety copy and Undo (Delete all data zips first).
+- No new version past an unticked `08` section, and no new module without a usage report (§10.6).
 - No push to `main` and no merge from Claude's side (13 Dec): Claude pushes branches and opens pull requests; Chiesa merges. Never share Chiesa's email with outside services.
 
 ## 10. Shipping and versions (13 Dec: replaces deliver, land, seed and `Push and build.cmd`; the steps are in `CLAUDE.md`)
@@ -91,6 +92,9 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 3. **Releases come from GitHub:** after the merge Chiesa runs Actions → Release → Run workflow. It refuses mismatched version files or a version already released, builds the installer and publishes it with the CHANGELOG notes; he installs from GitHub Releases. Every release is its own tag `v<version>`.
 4. **Version numbers** (Chiesa 3 Dec): every release that changes the built app gets its own number, and a released number is closed. Fix or polish: patch. A new feature or a change in how something works: minor. A big rethink or a change in how the data is stored: major. `npm run version -- <kind>` changes all five version files together and refuses until the CHANGELOG and BUILD-LOG name the new number. **No number** for changes that don't change the built app: docs, dev scripts, flow checks.
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
+6. **Two gates (Chiesa 13 Dec, instead of the audit's two-week feature freeze, H4):** work keeps its pace, but nothing runs ahead of its checks.
+   - **The Windows gate:** a new version isn't started until Chiesa has ticked the previous version's section of `08` on Windows (✗ items become the next fix). The backlog (1.7.0–1.11.0) is cleared by one full run of `08`. A fix for something that hurts his data or blocks use may go first, and is checked with the version it fixes.
+   - **The evidence gate (new modules, L):** before an L item starts, Claude runs `tools/pc/usage-report.cjs` over the view log and the action log (1.12.0) and Chiesa makes a keep/hide call on whatever went unopened since the last report. S and M work isn't gated by it.
 
 ## 11. Professional app rules (from `reviews/R4c-app-audit.md`)
 1. Every window function and app command is granted in its window's capability, and only that (`tests/capabilities.test.ts`; app commands since 1.10.0: `build.rs` names them all). Rust owns where files go (`places.rs`): the page never sends a path to read, write, delete or open.

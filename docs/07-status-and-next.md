@@ -4,7 +4,7 @@ _Matches app 1.11.0 (13 Dec 2026). Only the present. Every idea, plan and leftov
 
 ## Where it stands
 - **App 1.11.0** (13 Dec, cleanup step 9): safe saves (a save never writes over a change made in Obsidian since the read; a "Not saved" retry over one stops with Copy my version · Drop my version), backups kept 7 days · 4 weeks · 12 months, clippy warnings fail CI.
-- **App 1.9.2** (13 Dec): a moved journal folder asks where it went (never an empty journal), Settings → Change… for the journal folder, backups in `Backups` next to it. Data now lives in one folder, `D:\Dashboard` (App, Journal, Backups synced to Google Drive, Reports). **Workflow cleanup in progress** from the 13 Dec independent audit (the doc "Chiesa Dashboard: independent audit" on claude.ai): steps 0–9 done (safety tag, off-disk backup, one repo, line endings, CI on Linux and Windows, installer from GitHub Releases, branches and pull requests with a pre-push hook, an independent review on every pull request; step 8 = **1.10.0**: each window granted only its commands, file access only inside the journal, Backups and Reports, which Rust keeps in `places.json`; step 9 = **1.11.0**, above).
+- **App 1.9.2** (13 Dec): a moved journal folder asks where it went (never an empty journal), Settings → Change… for the journal folder, backups in `Backups` next to it. Data now lives in one folder, `D:\Dashboard` (App, Journal, Backups synced to Google Drive, Reports). **Workflow cleanup in progress** from the 13 Dec independent audit (step 10: no feature freeze, two gates instead, compass §10.6; the view log is specced) (the doc "Chiesa Dashboard: independent audit" on claude.ai): steps 0–9 done (safety tag, off-disk backup, one repo, line endings, CI on Linux and Windows, installer from GitHub Releases, branches and pull requests with a pre-push hook, an independent review on every pull request; step 8 = **1.10.0**: each window granted only its commands, file access only inside the journal, Backups and Reports, which Rust keeps in `places.json`; step 9 = **1.11.0**, above).
 - **App 1.9.1** (9 Dec): the Calendar as one system ("3 planned" wording 1.9.1): overview + the picked day, type by job 16 · 14 · 13 px (1.9.0); readable (1.8.1); the Calendar as the reference point (1.7.0), its heads that never move and the app's own dropdowns (1.7.1), outside events once not twice, in Search, with optional reminders, and a crowded hour opening the day's list (1.8.0): outside calendars (Outlook, Google, holidays) read-only beside the journal; things at the same time (1.6.1). Built overnight from `reviews/R12-calendar-decisions.md`; **not yet tested on Windows** (`08` → Outside calendars; 1.7.0's new library needs `npm install` once). The Journal core is feature complete (Day, Timeline, Month as a record, Future, Someday, Routines, Close the day, Close the week, repeating tasks), plus Focus, Full · Compact · Hidden, overlay mode, click effects and toggles.
 - **Open reports: 1** (`D:\Dashboard\Reports\REPORTS.md`): the overlapped-schedule hit box (10 Dec).
 - **How we work:** a branch and a pull request for every change, CI, an independent review, Chiesa merges, releases from GitHub (`app/CLAUDE.md`); the "dashboard" skill holds the chat steps (start, sizes, spec, end); the compass holds the rules. Since 5 Dec: one chat per item, each ending by updating this page.
@@ -18,7 +18,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Workflow and pipeline cleanup, step 10 of 12 next: H4, a feature freeze plus a local usage log, and `08` run once on Windows in full (1.11.0's safe saves and backups included) | L | 13 Dec | the 13 Dec audit |
+| Workflow cleanup step 10 of 12 (H4): build the view log as **1.12.0** from `specs/2026-12-13-view-log.md` (the gates are in the compass §10.6), then Chiesa runs `08` once in full on 1.12.0, which clears the Windows gate for 1.7.0–1.12.0 | M | 13 Dec | the 13 Dec audit; Chiesa's picks 13 Dec |
 
 ### Next
 | Item | Size | Since | From |
@@ -37,7 +37,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Finance: spending, instalments, debts; three owners (Chiesa, Taufik, Boenda Ida with per-event budgets and staged client payments); sample data only | L | 11 Nov | parking lot; "when there's a moment" (4 Dec) |
 | Phone capture (Android), into today's file; needs sync | L | 11 Nov | parking lot |
 | Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
-| A full Windows release check (`08`), when Chiesa wants it | — | 20 Nov | R4e, R10 |
+| The first usage report and keep/hide calls (`tools/pc/usage-report.cjs`): due before the next L item starts, ideally after two weeks of 1.12.0 | — | 13 Dec | compass §10.6 |
 | The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
 | Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
 
