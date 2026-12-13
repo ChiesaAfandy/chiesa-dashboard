@@ -1,0 +1,54 @@
+# Chiesa Dashboard · start here
+
+_Matches app 1.9.2 (13 Dec 2026). The repo (`app/` in the project folder, GitHub `ChiesaAfandy/chiesa-dashboard`) is the single source of truth: code, docs, tools and the skill, with history._
+
+## What this is
+A personal dashboard that lives on the right monitor (1920 × 1080), always open, on its own or as a see-through overlay over a game; Ctrl+Alt+M brings it to the main monitor for typing. At its heart is Chiesa's bullet journal on screen: today's Top 3 and log, Month, Future, Someday, Routines and the evening ritual "Close the day". Around it: a Calendar, a Focus timer, Capture from anywhere, Search with a command palette, and Help. Light by day, dark by night. Every word is stored as plain Markdown that Obsidian can open. Built with Tauri 2 + Svelte 5 + TypeScript by Claude, from designs decided in Figma.
+
+## Read in this order
+| File | What it answers |
+|---|---|
+| `docs/00-compass.md` | **Read first:** the rules, how every request is handled, checks, delivery |
+| `docs/07-status-and-next.md` | Where it stands now and **the one list** of everything planned, open, parked or dropped |
+| `D:\Dashboard\Reports\REPORTS.md` | Open reports (finished ones in `done\` beside it; outside git, they hold screenshots) |
+| `docs/01-product.md` | Why it exists, what it is and isn't |
+| `docs/02-how-it-works.md` | What the app does today, screen by screen, with every key |
+| `docs/03-design-system.md` | Colours (light and dark), type, parts, words, the Figma map and rules, module skins |
+| `docs/04-architecture.md` | Folders, the module contract, data files, commands, the window |
+| `docs/05-rules.md` | Layout zones, verbs, known exceptions |
+| `docs/06-history.md` | How we got here, day by day, **the decision log**, and what was tried and reverted |
+| `docs/08-release-check.md` | The Windows check before each release (for Chiesa) |
+| `docs/reviews/` | Finished reviews, kept for their reasoning; the latest is `R10-checkpoint.md` |
+| `CHANGELOG.md` · `docs/BUILD-LOG.md` | What changed per version · what each step built and how it was checked |
+
+## Folder map
+**In the repo** (`D:\Project\Personal Dashboard\app`, everything here has git history):
+| Folder | What's in it |
+|---|---|
+| `src/`, `src-tauri/`, `tests/` | The code. `npm run check` for every change, `npm run check:all` for layout or Rust, `npm run visual` for screenshots |
+| `docs/` | The documentation above, `reviews/`, `specs/`, `design-index.md` (the measured specs of the Figma screens), `archive/` (the 18 Nov docs) |
+| `tools/` | The checks (`flows/`, `visual-pass.cjs`, `layout-audit.cjs`), `deliver.cjs`; `pc/` for the PC side: `push-and-build.cjs`, `npm-state.cjs`, `land.cjs`, `seed.cjs`, `doc-check.cjs`, `dashboard-skill.md`; the Figma bridge (`figma-bridge/`, `figma-mcp-bridge/`) |
+
+**In the project folder, outside git** (big or private):
+| Folder | What's in it |
+|---|---|
+| `design/` | Figma exports (`screens/`, `system/`, `r3/`, `r4c/`, `r10/`, `dark/`); Figma is the source, with its own history |
+| `references/` | Visual references (games, the paper journal, the wallpaper, photos) |
+| `archive/` | Early explorations, the old snapshots (`archive/snapshots/`), old tools and packages (`archive/old-tools/`) |
+| `_to_delete/` | Safe to delete by hand |
+
+**Outside the project** (13 Dec, one folder `D:\Dashboard`): the app `D:\Dashboard\App`, the journal `D:\Dashboard\Journal` (open it in Obsidian), backups `D:\Dashboard\Backups` (synced to Google Drive), reports `D:\Dashboard\Reports`. The design is the Figma file "Chiesa Dashboard Design"; the phone stop-gap is the Pocket Journal page on claude.ai.
+
+## How we work
+- **Roles:** Claude researches, designs (Figma) and builds; Chiesa decides, tests on Windows, uses it and pushes to GitHub.
+- **One chat per item** (a report batch, a fix, a feature step), sized S / M / L (compass §2); each chat ends by updating `07`.
+- **The steps** (starting a chat, delivering, landing, ending, checkpoints, the Pocket Journal import) are in the "dashboard" skill; **the rules** are in the compass.
+- **Scripts that refuse when something's wrong:** `app/tools/deliver.cjs` (cloud), `tools/pc/land.cjs` and `tools/pc/seed.cjs` (PC), `tools/pc/doc-check.cjs`, `npm run flows` (click-through checks).
+
+## Keeping these docs right
+The rules are in `docs/00-compass.md` §12. In short:
+1. **One fact, one place;** the other docs link to it. The code wins over a doc; git wins over memory.
+2. **Every doc says which app version it matches**, and every delivery brings them all to the new version (updated, or checked and unchanged).
+3. **`node app/tools/pc/doc-check.cjs`** says which docs are behind; a delivery isn't done until it says "All docs match".
+4. **Nothing is deleted:** finished docs move to `docs/reviews/` or `archive/`, finished reports to `done\` beside `REPORTS.md`.
+5. The Claude project ("Build · Personal Dashboard") keeps a current copy of only the compass and `07` under `personal-dashboard/`; its other docs are older copies. When they differ, this folder wins.

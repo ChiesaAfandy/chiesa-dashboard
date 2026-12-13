@@ -1,0 +1,61 @@
+# 08 · Release check on Windows (for Chiesa)
+
+_Matches app 1.9.2 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+
+## Build and install
+1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
+2. Quit the dev version (tray → Quit). Install `src-tauri\target\release\bundle\nsis\Chiesa Dashboard_<version>_x64-setup.exe` (the name carries the version, today 1.5.7) (or run `src-tauri\target\release\*.exe` directly).
+3. Start it. ☐ It fills the right monitor, with no white flash and no error card.
+
+## The window
+4. ☐ Right-click on empty space shows **our** quick menu, not the browser menu (Back / Reload / Inspect).
+5. ☐ **F5**, **Ctrl+R**, **Ctrl+P**, **Ctrl+F**, **Ctrl+Plus/Minus** do nothing.
+6. ☐ **Alt+F4** hides the dashboard; it doesn't quit (the tray icon stays).
+7. ☐ Start the app again from the Start menu: the dashboard comes back, and there's still only one tray icon.
+
+## Hide and the tray
+8. ☐ **Ctrl+Alt+H** from another app (a browser, a game) hides it; again shows it.
+9. ☐ The strip's **Hide** key does the same; while hidden in overlay mode only a **Show** key stays, bottom right (red when something is late).
+10. ☐ **Left-click** the tray icon: hides / shows. Hovering it says the state.
+11. ☐ **Right-click** the tray: Show dashboard, ✓ Overlay mode, ✓ Hidden, ✓ On the main monitor, Capture, Settings…, Quit. Each one works, and the ticks match.
+12. ☐ Settings → Shortcuts: Capture, Report and Hide don't say "taken".
+
+## Main monitor and back
+12a. ☐ **Ctrl+Alt+M** (or the strip's **Monitor** key): the dashboard fills the main monitor and you can type straight away; the key now says **Back**. Again: it returns to the side monitor. The tray's ✓ On the main monitor matches.
+
+## Overlay
+13. ☐ Overlay mode on, a game behind: one click on the game works and changes nothing on the dashboard; **two clicks** step into Compact, and Full comes back about 5 s after the last click.
+14. ☐ Typing in the game never ends up in the dashboard unless you click a text field.
+14a. ☐ A video playing behind (a browser, a meeting) keeps playing while you use the dashboard, and the dashboard stays on the taskbar.
+14b. ☐ **Ctrl+Alt+C** from another app switches Compact and Full; in Compact a click on the small clock brings Full back.
+14c. ☐ A press outside an open sheet only closes it (it doesn't also click the app behind).
+
+## Tools
+15. ☐ **Ctrl+Alt+.** from another app: the capture box opens on that monitor; Enter adds the line, the box goes, and Home says "Added · Undo".
+16. ☐ **Ctrl+Alt+/**: the report box opens with a screenshot; Enter saves it to `feedback\REPORTS.md`.
+17. ☐ Settings → Error log → **Open folder ›** opens a folder with a `.log` file in it.
+
+## Scaling
+18. ☐ Windows Settings → Display → Scale 125 %, then back to 100 %: the dashboard refits each time without a restart; popovers and the right-click menu appear where you clicked.
+
+## Outside calendars (1.7.0)
+1. ☐ Settings → Calendar → **+ Indonesian public holidays**: "Updated …" appears, and the Month shows the next holiday by name.
+2. ☐ **+ Add a calendar** with your Outlook or Google iCal link: its events appear outlined on Month, Week and Agenda, in your colour, with its letter.
+3. ☐ Windows **Credential Manager** → Windows Credentials lists "Chiesa Dashboard calendars" entries; the link isn't in `D:\Dashboard\Journal`.
+4. ☐ Pull the network cable (or Wi-Fi off), press **Refresh**: it says "Couldn't reach it (offline?) · showing the copy from …", and the events stay.
+5. ☐ **Show on Home: Work hours**: after 17.00 or on Saturday its events leave the pill, the clock ring and This week; the Calendar pages still show them.
+6. ☐ Right-click an outside event → **Write in today's log**: a normal line appears in today's log; Ctrl+Z takes it back.
+7. ☐ **Remove**: it asks once; the calendar leaves, the journal is unchanged, and its Credential Manager entry is gone.
+8. ☐ (1.8.0) After step 6 the event shows **once** (your line) on the Month, This week and the pill. **Ctrl+K** with a meeting's name lists it under "Outside · Work"; Enter opens the Month on its day.
+9. ☐ (1.8.0) Settings → Calendar → **Remind me: 5 min before**: a notification comes 5 minutes before the next work meeting during work hours; back to **Off**, none come.
+
+## Calendar 1.9.0 (on the side monitor, from where you sit)
+10. ☐ Calendar → Month (full page): cells show titles without times; the day on the right lists the whole day at reading size, "Next" at its foot, no second This week card.
+11. ☐ Week → Show hours: today's column is wide; a crowded hour is one "3 things" block; a click picks the day (full page) or opens the Month on it (sheet).
+12. ☐ The **J Journal** chip hides your lines on the Calendar pages only; Home still shows them; it stays off after a restart.
+13. ☐ Small sheet → Week: up to three things a day, one per line; the sheet grows down to the dock.
+
+## Delete all data (only when you mean it)
+19. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+
+If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.
