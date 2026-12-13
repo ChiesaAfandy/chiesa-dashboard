@@ -19,6 +19,7 @@ const COMMANDS: &[&str] = &[
     "list_backups",
     "compare_backup",
     "restore_backup",
+    "undo_restore",
     "log_error",
     "get_autostart",
     "set_autostart",

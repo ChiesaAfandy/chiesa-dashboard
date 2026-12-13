@@ -38,5 +38,6 @@ describe('restore from a backup (spec 2026-12-14)', () => {
   it('names the copy of now down to the second, so an Undo right after gets its own', () => {
     expect(safetyName(new Date(2026, 11, 14, 2, 40, 5))).toBe('before-restore-2026-12-14-024005');
     expect(parseBackup('before-restore-2026-12-14-024005')?.kind).toBe('beforeRestore');
+    expect(parseBackup('before-restore-2026-12-14-024005-2')?.time).toBe('02.40');
   });
 });

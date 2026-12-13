@@ -13,7 +13,7 @@ import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } f
 import { monthPlace, placeOfPath, readPlace } from './core/places';
 import { addDays, journalDate } from './core/rules/time';
 import { safetyName } from './core/rules/restore';
-import { restoreBackup, usePreviewBackups } from './platform/backups';
+import { restoreBackup, undoRestore, usePreviewBackups } from './platform/backups';
 import { isClosed } from './core/format/day';
 import { queryOf, searchAll } from './core/search';
 import { MODULES } from './modules';
@@ -402,15 +402,21 @@ export const pageCtx: PageContext = {
     // Restore from a backup (spec 2026-12-14): Rust makes the copy of now, checks, replaces,
     // and changes nothing if a step fails. Undo restores from that copy the same way.
     restoreBackup: async (name, day, label) => {
-      const safety = safetyName(new Date());
+      let done;
       try {
-        await restoreBackup(name, day, safety);
+        done = await restoreBackup(name, day, safetyName(new Date()));
       } catch (error) {
         return String(error).replace(/^Error: /, '');
       }
+      if (!done) {
+        showToast('Same as now.'); // nothing differed: no copy, no Undo
+        return '';
+      }
       await reloadVault();
+      const restored = done;
+      // Undo puts back only what the restore changed, and refuses if any of it changed since.
       showUndoable(`Restored · ${label}`, async () => {
-        await restoreBackup(safety, day, safetyName(new Date()));
+        await undoRestore(restored, safetyName(new Date()));
         await reloadVault();
       });
       return '';

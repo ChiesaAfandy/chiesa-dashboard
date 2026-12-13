@@ -145,6 +145,7 @@ pub fn run() {
             restore::list_backups,
             restore::compare_backup,
             restore::restore_backup,
+            restore::undo_restore,
             safety::log_error,
             startup::get_autostart,
             startup::set_autostart,

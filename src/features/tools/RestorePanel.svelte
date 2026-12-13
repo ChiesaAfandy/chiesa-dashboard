@@ -44,7 +44,8 @@
     const why = await ctx.prefs.restoreBackup(picked.name, row?.date ?? null, row?.date ? shortDate(row.date) : backupShort(picked));
     busy = false;
     asking = null;
-    if (why) error = `Couldn't restore: ${why.replace(/\.?\s*Nothing was changed\.?$/, '')}. Nothing was changed.`;
+    // Rust says itself whether it put everything back; an error before any change gets the sentence here.
+    if (why) error = /Nothing was changed|couldn't be put back/.test(why) ? `Couldn't restore: ${why.replace(/\.?$/, '.')}` : `Couldn't restore: ${why.replace(/\.$/, '')}. Nothing was changed.`;
     else {
       backups = sortBackups(await listBackups());
       await pick(picked);

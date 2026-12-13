@@ -7,13 +7,13 @@
 //! `.dashboard/` (the logs and settings stay as they are now). The page sends names, never paths.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     fs,
     io::Read,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
 };
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use crate::{
@@ -33,6 +33,21 @@ fn restorable(relative: &Path) -> bool {
         && relative.extension().is_some_and(|e| e == "md")
 }
 
+/// Paths compare as Windows does: one kind of slash, letter case ignored
+/// ("Journal/future.md" renamed in Obsidian is the same file as "Journal/Future.md").
+fn fold(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/").to_lowercase()
+}
+
+/// A file's fingerprint (FNV-1a, as text: a u64 doesn't fit a JS number), for Undo's "changed since".
+fn fingerprint(bytes: &[u8]) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes {
+        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
 /// "Days/2026/2026-12-10.md" for a date, after checking it is one.
 fn day_path(date: &str) -> Result<PathBuf, String> {
     let b = date.as_bytes();
@@ -43,8 +58,8 @@ fn day_path(date: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from("Days").join(&date[..4]).join(format!("{date}.md")))
 }
 
-/// The backup's journal files, checked: every name inside the journal, every `.md` readable text.
-/// Anything wrong stops here, before a file is touched.
+/// The backup's journal files, checked: every name plainly inside the journal (no `..` anywhere,
+/// no root), every `.md` readable text. Anything wrong stops here, before a file is touched.
 fn read_backup(zip_path: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>, String> {
     let file = fs::File::open(zip_path).map_err(|e| format!("The backup can't be opened: {e}"))?;
     let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("The backup isn't a readable zip: {e}"))?;
@@ -54,7 +69,8 @@ fn read_backup(zip_path: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>, String> {
         if entry.is_dir() {
             continue;
         }
-        let Some(relative) = entry.enclosed_name() else {
+        let relative = entry.enclosed_name().filter(|r| r.components().all(|c| matches!(c, Component::Normal(_))));
+        let Some(relative) = relative else {
             return Err(format!("The backup has a file outside the journal: {}", entry.name()));
         };
         if !restorable(&relative) {
@@ -86,6 +102,10 @@ fn read_now(root: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>, String> {
     Ok(out)
 }
 
+fn by_fold(files: &BTreeMap<PathBuf, Vec<u8>>) -> BTreeMap<String, (&PathBuf, &Vec<u8>)> {
+    files.iter().map(|(p, b)| (fold(p), (p, b))).collect()
+}
+
 fn lines(bytes: &[u8]) -> usize {
     String::from_utf8_lossy(bytes).lines().filter(|l| !l.trim().is_empty()).count()
 }
@@ -113,77 +133,160 @@ pub struct Difference {
 #[tauri::command]
 pub fn compare_backup(places: State<Places>, name: String) -> Result<Vec<Difference>, String> {
     let zip = places.backups()?.join(format!("{}.zip", checked_name(&name)?));
-    compare(&read_backup(&zip)?, &read_now(&places.vault()?)?)
+    Ok(compare(&read_backup(&zip)?, &read_now(&places.vault()?)?))
 }
 
-fn compare(then: &BTreeMap<PathBuf, Vec<u8>>, now: &BTreeMap<PathBuf, Vec<u8>>) -> Result<Vec<Difference>, String> {
-    let mut paths: Vec<&PathBuf> = then.keys().chain(now.keys()).collect();
-    paths.sort();
-    paths.dedup();
-    Ok(paths
-        .into_iter()
-        .filter(|p| then.get(*p) != now.get(*p))
-        .map(|p| Difference {
-            path: p.to_string_lossy().replace('\\', "/"),
-            then: then.get(p).map(|b| lines(b)),
-            now: now.get(p).map(|b| lines(b)),
+fn compare(then: &BTreeMap<PathBuf, Vec<u8>>, now: &BTreeMap<PathBuf, Vec<u8>>) -> Vec<Difference> {
+    let (then, now) = (by_fold(then), by_fold(now));
+    let mut keys: Vec<&String> = then.keys().chain(now.keys()).collect();
+    keys.sort();
+    keys.dedup();
+    keys.into_iter()
+        .filter(|k| then.get(*k).map(|t| t.1) != now.get(*k).map(|n| n.1))
+        .map(|k| Difference {
+            path: then.get(k).or(now.get(k)).map(|(p, _)| p.to_string_lossy().replace('\\', "/")).unwrap_or_default(),
+            then: then.get(k).map(|(_, b)| lines(b)),
+            now: now.get(k).map(|(_, b)| lines(b)),
         })
-        .collect())
+        .collect()
 }
 
-/// Restores `name` (one `day`, or everything) after saving the journal to `<safety>.zip`.
-/// Returns the safety copy's name, which Undo restores from.
+/// A file a restore changed: what it holds after (`after`: its fingerprint; none = removed).
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Touched {
+    path: String,
+    after: Option<String>,
+}
+
+/// What a restore did: the copy of now it made first (Undo restores from it) and the files it changed.
+#[derive(Serialize, Debug)]
+pub struct Restored {
+    safety: String,
+    touched: Vec<Touched>,
+}
+
+/// Restores `name` (one `day`, or everything). `safety` names the copy of now
+/// ("before-restore-…"; a free name is picked if it's taken). None: nothing differed, nothing done.
 #[tauri::command]
-pub fn restore_backup(places: State<Places>, name: String, day: Option<String>, safety: String) -> Result<String, String> {
+pub fn restore_backup(places: State<Places>, name: String, day: Option<String>, safety: String) -> Result<Option<Restored>, String> {
     let folder = places.backups()?;
-    let zip = folder.join(format!("{}.zip", checked_name(&name)?));
-    restore(&places.vault()?, &folder, &zip, day.as_deref(), checked_name(&safety)?)?;
-    Ok(safety)
+    let then = read_backup(&folder.join(format!("{}.zip", checked_name(&name)?)))?;
+    let only = day.as_deref().map(day_path).transpose()?.map(|p| fold(&p));
+    apply(&places.vault()?, &folder, &then, |k| only.as_ref().is_none_or(|o| o == k), &safety, None)
 }
 
-fn restore(root: &Path, folder: &Path, zip: &Path, day: Option<&str>, safety: &str) -> Result<(), String> {
+/// Undo of a restore: puts back only the files it changed, from its copy of now, and only if
+/// none of them changed since (else nothing is done).
+#[tauri::command]
+pub fn undo_restore(places: State<Places>, safety: String, touched: Vec<Touched>, copy: String) -> Result<Option<Restored>, String> {
+    let folder = places.backups()?;
+    undo(&places.vault()?, &folder, &safety, &touched, &copy)
+}
+
+fn undo(root: &Path, folder: &Path, safety: &str, touched: &[Touched], copy: &str) -> Result<Option<Restored>, String> {
+    let then = read_backup(&folder.join(format!("{}.zip", checked_name(safety)?)))?;
+    let expected: HashMap<String, Option<String>> = touched.iter().map(|t| (fold(Path::new(&t.path)), t.after.clone())).collect();
+    apply(root, folder, &then, |k| expected.contains_key(k), copy, Some(&expected))
+}
+
+/// A free name for the copy of now: it must be a "before-restore-…" name, never an existing zip.
+fn free_name(folder: &Path, wanted: &str) -> Result<String, String> {
+    let wanted = checked_name(wanted)?;
+    if !wanted.starts_with("before-restore-") {
+        return Err(format!("Not a name for a copy before a restore: {wanted}"));
+    }
+    (1..100)
+        .map(|n| if n == 1 { wanted.to_owned() } else { format!("{wanted}-{n}") })
+        .find(|n| !folder.join(format!("{n}.zip")).exists())
+        .ok_or_else(|| "No free name for the copy of now".into())
+}
+
+fn apply(
+    root: &Path,
+    folder: &Path,
+    then: &BTreeMap<PathBuf, Vec<u8>>,
+    in_scope: impl Fn(&str) -> bool,
+    safety: &str,
+    expected: Option<&HashMap<String, Option<String>>>,
+) -> Result<Option<Restored>, String> {
     if !root.is_dir() {
         return Err(format!("The journal folder isn't there: {}", root.display()));
     }
-    let then = read_backup(zip)?; // checked before anything changes
+    if !checked_name(safety)?.starts_with("before-restore-") {
+        return Err(format!("Not a name for a copy before a restore: {safety}"));
+    }
     let _files = FILES.write().unwrap_or_else(|e| e.into_inner()); // the page's saves wait from here on
-    let now = read_now(root)?;
-    let only = day.map(day_path).transpose()?;
-    let in_scope = |p: &PathBuf| only.as_ref().is_none_or(|o| o == p);
+    let now_files = read_now(root)?;
+    let (then_f, now_f) = (by_fold(then), by_fold(&now_files));
 
-    // What changes: files to write (backup differs) and files to remove (not in the backup).
-    let mut writes: Vec<(&PathBuf, &Vec<u8>)> = then.iter().filter(|(p, b)| in_scope(p) && now.get(*p) != Some(*b)).collect();
-    writes.sort();
-    let removes: Vec<&PathBuf> = now.keys().filter(|p| in_scope(p) && !then.contains_key(*p)).collect();
-    if writes.is_empty() && removes.is_empty() {
-        return Ok(());
+    if let Some(expected) = expected {
+        for (key, after) in expected {
+            if now_f.get(key).map(|(_, b)| fingerprint(b)) != *after {
+                return Err("It was changed again since, so nothing was undone.".into());
+            }
+        }
     }
 
-    backup(root, folder, safety, false, Existing::Keep)?; // the copy of now, before anything changes
+    // What changes. A write keeps the file's name as it is now (its letter case); a remove is
+    // a file now that the backup doesn't have, compared without case, so a rename isn't lost.
+    let writes: Vec<(&String, PathBuf, &Vec<u8>)> = then_f
+        .iter()
+        .filter(|(k, (_, b))| in_scope(k) && now_f.get(*k).map(|n| n.1) != Some(*b))
+        .map(|(k, (p, b))| (k, now_f.get(k).map_or_else(|| (*p).clone(), |n| n.0.clone()), *b))
+        .collect();
+    let removes: Vec<(&String, &PathBuf)> = now_f.iter().filter(|(k, _)| in_scope(k) && !then_f.contains_key(*k)).map(|(k, (p, _))| (k, *p)).collect();
+    if writes.is_empty() && removes.is_empty() {
+        return Ok(None);
+    }
 
-    let mut done: Vec<&PathBuf> = Vec::new();
-    let result = (|| -> Result<(), String> {
-        for (relative, bytes) in &writes {
-            put(root, relative, bytes)?;
-            done.push(relative);
+    let safety = free_name(folder, safety)?;
+    backup(root, folder, &safety, false, Existing::Keep)?; // the name is free, so this is always a new copy
+
+    // Each file is checked against what was read just before: a change made meanwhile (Obsidian) stops it.
+    let unchanged = |key: &String, path: &Path| -> Result<(), String> {
+        if fs::read(root.join(path)).ok().as_ref() != now_f.get(key).map(|n| n.1) {
+            return Err(format!("{} changed in another app meanwhile", path.display()));
         }
-        for relative in &removes {
-            fs::remove_file(root.join(relative)).map_err(message)?;
-            done.push(relative);
+        Ok(())
+    };
+    let mut done: Vec<(&String, PathBuf)> = Vec::new();
+    let result = (|| -> Result<(), String> {
+        for (key, path, bytes) in &writes {
+            unchanged(key, path)?;
+            put(root, path, bytes)?;
+            done.push((key, path.clone()));
+        }
+        for (key, path) in &removes {
+            unchanged(key, path)?;
+            fs::remove_file(root.join(path)).map_err(message)?;
+            done.push((key, (*path).clone()));
         }
         Ok(())
     })();
     if let Err(error) = result {
-        // Put back what was already changed, from what was read before (the copy holds it too).
-        for relative in done {
-            let _ = match now.get(relative) {
-                Some(bytes) => put(root, relative, bytes),
-                None => fs::remove_file(root.join(relative)).map_err(message),
-            };
+        // Put back what was already changed, from what was read before.
+        let failed: Vec<String> = done
+            .into_iter()
+            .filter_map(|(key, path)| {
+                let back = match now_f.get(key) {
+                    Some((_, bytes)) => put(root, &path, bytes),
+                    None => fs::remove_file(root.join(&path)).map_err(message),
+                };
+                back.err().map(|_| path.to_string_lossy().replace('\\', "/"))
+            })
+            .collect();
+        if failed.is_empty() {
+            return Err(format!("{error}. Nothing was changed"));
         }
-        return Err(format!("{error}. Nothing was changed"));
+        return Err(format!("{error}. Some files couldn't be put back ({}); your journal as it was is in {safety}.zip", failed.join(", ")));
     }
-    Ok(())
+
+    let touched = writes
+        .iter()
+        .map(|(_, p, b)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: Some(fingerprint(b)) })
+        .chain(removes.iter().map(|(_, p)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: None }))
+        .collect();
+    Ok(Some(Restored { safety, touched }))
 }
 
 /// Writes one file atomically: a temp file beside it, then renamed over it.
@@ -232,6 +335,13 @@ mod tests {
         fs::read_to_string(root.join(rel)).ok()
     }
 
+    /// The command without Tauri: restore `name` (a day or everything).
+    fn run(root: &Path, folder: &Path, name: &str, day: Option<&str>, safety: &str) -> Result<Option<Restored>, String> {
+        let then = read_backup(&folder.join(format!("{name}.zip")))?;
+        let only = day.map(day_path).transpose()?.map(|p| fold(&p));
+        apply(root, folder, &then, |k| only.as_ref().is_none_or(|o| o == k), safety, None)
+    }
+
     #[test]
     fn everything_puts_back_the_backup_removes_new_days_and_keeps_dashboard() {
         let (base, root, folder) = place("all");
@@ -242,24 +352,36 @@ mod tests {
         write(&root, ".dashboard/settings.json", "{\"now\":1}");
         write(&root, "Other/notes.md", "mine");
 
-        let diff = compare(&read_backup(&folder.join("2026-12-13.zip")).unwrap(), &read_now(&root).unwrap()).unwrap();
+        let diff = compare(&read_backup(&folder.join("2026-12-13.zip")).unwrap(), &read_now(&root).unwrap());
         assert_eq!(diff, vec![
             Difference { path: "Days/2026/2026-12-10.md".into(), then: Some(2), now: Some(1) },
             Difference { path: "Days/2026/2026-12-14.md".into(), then: None, now: Some(1) },
         ]);
 
-        restore(&root, &folder, &folder.join("2026-12-13.zip"), None, "before-restore-2026-12-14-0240").unwrap();
+        let done = run(&root, &folder, "2026-12-13", None, "before-restore-2026-12-14-024000").unwrap().unwrap();
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- a\n- b\n"));
         assert_eq!(read(&root, "Days/2026/2026-12-14.md"), None, "a day made since is removed");
         assert_eq!(read(&root, ".dashboard/settings.json").as_deref(), Some("{\"now\":1}"), ".dashboard stays");
         assert_eq!(read(&root, "Other/notes.md").as_deref(), Some("mine"), "not the dashboard's: untouched");
-        let copy = read_backup(&folder.join("before-restore-2026-12-14-0240.zip")).unwrap();
-        assert!(copy.contains_key(Path::new("Days/2026/2026-12-14.md")), "the copy of now holds it");
+        assert_eq!(done.touched.len(), 2);
 
-        // Undo: a restore from the copy brings now back.
-        restore(&root, &folder, &folder.join("before-restore-2026-12-14-0240.zip"), None, "before-restore-2026-12-14-0241").unwrap();
+        // Undo: only the touched files come back from the copy.
+        undo(&root, &folder, &done.safety, &done.touched, "before-restore-2026-12-14-024001").unwrap().unwrap();
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- a\n"));
         assert_eq!(read(&root, "Days/2026/2026-12-14.md").as_deref(), Some("- new\n"));
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn undo_refuses_after_a_later_edit() {
+        let (base, root, folder) = place("later");
+        zip_of(&folder.join("b.zip"), &[("Days/2026/2026-12-10.md", "- old\n")]);
+        write(&root, "Days/2026/2026-12-10.md", "- now\n");
+        let done = run(&root, &folder, "b", None, "before-restore-x").unwrap().unwrap();
+        write(&root, "Days/2026/2026-12-10.md", "- old\n- written after the restore\n");
+        let error = undo(&root, &folder, &done.safety, &done.touched, "before-restore-y").unwrap_err();
+        assert!(error.contains("changed again since"), "{error}");
+        assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- old\n- written after the restore\n"));
         fs::remove_dir_all(base).unwrap();
     }
 
@@ -269,10 +391,10 @@ mod tests {
         zip_of(&folder.join("2026-12-13.zip"), &[("Days/2026/2026-12-10.md", "- old\n"), ("Days/2026/2026-12-11.md", "- old\n")]);
         write(&root, "Days/2026/2026-12-10.md", "- now\n");
         write(&root, "Days/2026/2026-12-11.md", "- now\n");
-        restore(&root, &folder, &folder.join("2026-12-13.zip"), Some("2026-12-10"), "before-restore-x").unwrap();
+        run(&root, &folder, "2026-12-13", Some("2026-12-10"), "before-restore-x").unwrap();
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- old\n"));
         assert_eq!(read(&root, "Days/2026/2026-12-11.md").as_deref(), Some("- now\n"));
-        assert!(restore(&root, &folder, &folder.join("2026-12-13.zip"), Some("../x"), "before-restore-y").is_err());
+        assert!(run(&root, &folder, "2026-12-13", Some("../x"), "before-restore-y").is_err());
         fs::remove_dir_all(base).unwrap();
     }
 
@@ -280,13 +402,15 @@ mod tests {
     fn a_bad_backup_changes_nothing() {
         let (base, root, folder) = place("bad");
         zip_of(&folder.join("evil.zip"), &[("Days/2026/2026-12-10.md", "- x\n"), ("../outside.md", "boo")]);
+        zip_of(&folder.join("inner.zip"), &[("Days/2026/2026-12-10.md", "- x\n"), ("Days/../.dashboard/settings.md", "boo")]);
         fs::write(folder.join("junk.zip"), "not a zip").unwrap();
         write(&root, "Days/2026/2026-12-10.md", "- now\n");
-        for name in ["evil", "junk"] {
-            assert!(restore(&root, &folder, &folder.join(format!("{name}.zip")), None, &format!("before-restore-{name}")).is_err());
+        for name in ["evil", "inner", "junk"] {
+            assert!(run(&root, &folder, name, None, &format!("before-restore-{name}")).is_err(), "{name}");
+            assert!(!folder.join(format!("before-restore-{name}.zip")).exists(), "refused before the copy");
         }
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- now\n"));
-        assert!(!folder.join("before-restore-evil.zip").exists(), "refused before the copy");
+        assert!(!root.join(".dashboard/settings.md").exists());
         fs::remove_dir_all(base).unwrap();
     }
 
@@ -298,9 +422,36 @@ mod tests {
         // The second file can't be written: its place is a folder.
         fs::create_dir_all(root.join("Days/2026/2026-12-11.md")).unwrap();
         fs::write(root.join("Days/2026/2026-12-11.md/x"), "").unwrap();
-        let error = restore(&root, &folder, &folder.join("b.zip"), None, "before-restore-h").unwrap_err();
+        let error = run(&root, &folder, "b", None, "before-restore-h").unwrap_err();
         assert!(error.ends_with("Nothing was changed"), "{error}");
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- now\n"), "put back");
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn a_page_renamed_in_another_case_is_restored_not_lost() {
+        let (base, root, folder) = place("case");
+        zip_of(&folder.join("b.zip"), &[("Journal/Future.md", "- then\n")]);
+        write(&root, "Journal/future.md", "- now\n");
+        let diff = compare(&read_backup(&folder.join("b.zip")).unwrap(), &read_now(&root).unwrap());
+        assert_eq!(diff.len(), 1, "one file, not a missing one and a new one");
+        run(&root, &folder, "b", None, "before-restore-c").unwrap();
+        assert_eq!(read(&root, "Journal/future.md").as_deref(), Some("- then\n"), "written over its own name");
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn the_copy_of_now_always_gets_a_free_name_and_nothing_to_do_makes_none() {
+        let (base, root, folder) = place("names");
+        zip_of(&folder.join("b.zip"), &[("Days/2026/2026-12-10.md", "- old\n")]);
+        write(&root, "Days/2026/2026-12-10.md", "- now\n");
+        fs::write(folder.join("before-restore-same.zip"), "taken").unwrap();
+        let done = run(&root, &folder, "b", None, "before-restore-same").unwrap().unwrap();
+        assert_eq!(done.safety, "before-restore-same-2");
+        assert_eq!(fs::read(folder.join("before-restore-same.zip")).unwrap(), b"taken", "never written over");
+        assert!(run(&root, &folder, "b", None, "2026-12-14").is_err(), "only before-restore names");
+        assert!(run(&root, &folder, "b", None, "before-restore-again").unwrap().is_none(), "same as now: nothing done");
+        assert!(!folder.join("before-restore-again.zip").exists());
         fs::remove_dir_all(base).unwrap();
     }
 }

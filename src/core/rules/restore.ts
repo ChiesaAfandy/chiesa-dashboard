@@ -16,7 +16,7 @@ export interface Backup {
 }
 
 const DAILY = /^(\d{4}-\d{2}-\d{2})$/;
-const BEFORE = /^before-(delete|restore)-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})?$/;
+const BEFORE = /^before-(delete|restore)-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})?(?:-\d+)?$/; // "-2": a second copy in the same second
 
 export function parseBackup(name: string): Backup | null {
   const daily = DAILY.exec(name);

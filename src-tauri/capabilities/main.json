@@ -29,6 +29,7 @@
     "allow-list-backups",
     "allow-compare-backup",
     "allow-restore-backup",
+    "allow-undo-restore",
     "allow-list-dir",
     "allow-log-error",
     "allow-modified",

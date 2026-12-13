@@ -76,7 +76,7 @@ _Matches app 1.13.0 (14 Dec 2026). Some things only switch on in the installed a
 ## Restore from a backup (1.13.0)
 45. ☐ Settings → Files and safety → **Restore…** lists your backups, newest first, with "daily" / "before Delete all data"; picking one shows **Compared with now** (or "Same as now.").
 46. ☐ With Obsidian open on today: add a line to today, then pick yesterday's backup → today's row → **Restore this day** → **Restore**. The line is gone in the dashboard and in Obsidian, the toast says "Restored · <today>", and `Backups` has a new `before-restore-….zip`.
-47. ☐ Undo on that toast: the line is back.
+47. ☐ Undo on that toast: the line is back. Then restore the day again, add a line to it, and press Ctrl+Z: "It was changed again since, so nothing was undone." and your new line stays.
 48. ☐ **Restore everything to <date>** → **Restore**, then Undo: the journal is as it was; `.dashboard\settings.json` didn't change either time.
 
 ## Delete all data (only when you mean it)

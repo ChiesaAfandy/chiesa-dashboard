@@ -25,16 +25,49 @@ export async function compareBackup(name: string): Promise<Difference[]> {
   return compareFiles(preview.get(name) ?? {}, snapshot());
 }
 
-/** Restores one day (`day`) or everything after saving now as `safety`; throws with the reason. */
-export async function restoreBackup(name: string, day: string | null, safety: string): Promise<void> {
+/** A file a restore changed: its fingerprint after (null = removed). Undo checks it didn't change since. */
+export interface Touched {
+  path: string;
+  after: string | null;
+}
+/** What a restore did: the copy of now it made first, and the files it changed. */
+export interface Restored {
+  safety: string;
+  touched: Touched[];
+}
+
+// The browser preview keeps the texts themselves as fingerprints.
+const previewApply = (then: Record<string, string>, scope: (p: string) => boolean, safety: string): Restored | null => {
+  const now = snapshot();
+  const { writes, removes } = planRestore(then, now, null);
+  const w = Object.entries(writes).filter(([p]) => scope(p));
+  const r = removes.filter(scope);
+  if (!w.length && !r.length) return null;
+  preview.set(safety, now);
+  for (const [path, text] of w) memory!.edit(path, text);
+  for (const path of r) memory!.files.delete(path);
+  return { safety, touched: [...w.map(([path, text]) => ({ path, after: text })), ...r.map((path) => ({ path, after: null }))] };
+};
+
+/** Restores one day (`day`) or everything after a copy of now (`safety`, a "before-restore-…" name).
+ *  Null: nothing differed, nothing done. Throws with the reason. */
+export async function restoreBackup(name: string, day: string | null, safety: string): Promise<Restored | null> {
+  if (isTauri()) return invoke<Restored | null>('restore_backup', { name, day, safety });
+  const then = preview.get(name);
+  if (!then || !memory) throw new Error("The backup isn't there");
+  return previewApply(then, (p) => !day || p === dayFile(day), safety);
+}
+
+/** Undo of a restore: only the files it changed, from its copy, and only if none changed since. */
+export async function undoRestore(done: Restored, copy: string): Promise<void> {
   if (isTauri()) {
-    await invoke('restore_backup', { name, day, safety });
+    await invoke('undo_restore', { safety: done.safety, touched: done.touched, copy });
     return;
   }
-  const then = preview.get(name);
-  if (!then || !memory) throw new Error('The backup isn\'t there');
-  preview.set(safety, snapshot());
-  const { writes, removes } = planRestore(then, snapshot(), day);
-  for (const [path, text] of Object.entries(writes)) memory.edit(path, text);
-  for (const path of removes) memory.files.delete(path);
+  const then = preview.get(done.safety);
+  if (!then || !memory) throw new Error("The copy isn't there");
+  const now = snapshot();
+  if (done.touched.some((t) => (now[t.path] ?? null) !== t.after)) throw new Error('It was changed again since, so nothing was undone.');
+  const paths = new Set(done.touched.map((t) => t.path));
+  previewApply(then, (p) => paths.has(p), copy);
 }
