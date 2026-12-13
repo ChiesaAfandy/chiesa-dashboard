@@ -432,7 +432,8 @@ function ownedStorage(storage: Storage, folders: string[]): Storage {
   };
   return {
     read: (path) => storage.read(check(path)),
-    write: (path, text) => storage.write(check(path), text),
+    write: (path, text, base) => storage.write(check(path), text, base),
+    seen: (path) => storage.seen?.(check(path)),
     append: (path, text) => storage.append(check(path), text),
     modified: (path) => storage.modified(check(path)),
     list: (path) => storage.list(check(path)),
@@ -443,7 +444,8 @@ function folderStorage(storage: Storage, folder: string): Storage {
   const inside = (path: string) => `${folder}/${safePath(path)}`;
   return {
     read: (path) => storage.read(inside(path)),
-    write: (path, text) => storage.write(inside(path), text),
+    write: (path, text, base) => storage.write(inside(path), text, base),
+    seen: (path) => storage.seen?.(inside(path)),
     append: (path, text) => storage.append(inside(path), text),
     modified: (path) => storage.modified(inside(path)),
     list: (path) => storage.list(inside(path)),

@@ -392,10 +392,10 @@ pub fn report_recent_recording() -> Option<Recording> {
 /// Esc: the box closes and its screenshot is thrown away.
 #[tauri::command]
 pub fn report_discard(shot: Option<String>) {
-    if let Some(shot) = shot {
-        if is_our_shot(Path::new(&shot)) {
-            let _ = fs::remove_file(shot);
-        }
+    if let Some(shot) = shot
+        && is_our_shot(Path::new(&shot))
+    {
+        let _ = fs::remove_file(shot);
     }
 }
 

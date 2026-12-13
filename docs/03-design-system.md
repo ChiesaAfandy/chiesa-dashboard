@@ -1,6 +1,6 @@
 # 03 · Design system
 
-_Matches app 1.10.0 (13 Dec 2026). The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree; when they differ, the code wins and this page is fixed. §2 lists the main colours, not every token (the file has them all). Figma's "2 · Design System" page holds the drawn version._
+_Matches app 1.11.0 (13 Dec 2026). The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree; when they differ, the code wins and this page is fixed. §2 lists the main colours, not every token (the file has them all). Figma's "2 · Design System" page holds the drawn version._
 
 ## 1. Direction
 - **References:** Voez is the skeleton (white canvas, thin line-zones, diamond buttons, one accent, calm fades). Stella Sora and Blue Archive are the behaviour (paper cards that settle in, row patterns, the navy title tag with an offset shadow). Chill with You is the setting (the app often floats over it).

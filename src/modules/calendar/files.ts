@@ -9,6 +9,8 @@ export const setCalendarFiles = (storage: Storage) => void (files = storage);
 /** Writes the month's activity as Markdown; returns the vault path. */
 export async function writeActivity(month: string, markdown: string): Promise<string> {
   if (!files) throw new Error('The Calendar is not started');
+  // An export replaces what's there: read it first, so the save knows which version it replaces.
+  await files.read(`Activity/${month}.md`);
   await files.write(`Activity/${month}.md`, markdown);
   return `Calendar/Activity/${month}.md`;
 }

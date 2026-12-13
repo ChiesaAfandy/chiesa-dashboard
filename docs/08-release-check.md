@@ -1,6 +1,6 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.10.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Build and install
 1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
@@ -62,6 +62,11 @@ _Matches app 1.10.0 (13 Dec 2026). Some things only switch on in the installed a
 4. ☐ Tools → Reports: a picture chip opens the picture; REPORTS.md opens the file.
 5. ☐ Drop a .txt on the Report box: "Only pictures and videos can be added: …"; a .png drops in.
 6. ☐ Capture (Ctrl+Alt+.) still writes a line; an outside calendar still refreshes.
+
+## Safe saves and backups (1.11.0)
+1. ☐ Open today's file in Obsidian, add a line and save; within 2 s the dashboard shows it. Tick something in the dashboard: Obsidian shows the tick **and** your line.
+2. ☐ Settings → Files and safety: "keeps 7 days, 4 weeks, 12 months". Back up now: older daily zips in `D:\Dashboard\Backups` are thinned to that (the newest 7, the last of each week and month); any `before-delete-….zip` is still there.
+3. ☐ The GitHub pull request's Windows job shows "Rust lint (any warning fails the job)" green.
 
 ## Delete all data (only when you mean it)
 19. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.

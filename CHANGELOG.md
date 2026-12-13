@@ -2,6 +2,13 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.11.0 · 13 Dec 2026 (safe saves and a year of backups)
+- **The dashboard never writes over a change you made in Obsidian.** Every action already read the file fresh, but in the split second between reading and saving an edit from Obsidian (or a sync) could be lost. Now the save is refused when the file changed since it was read, and the dashboard reads it again and makes its change on top. You won't see this happen; both changes are kept.
+- **A setting changed while settings.json was edited by hand** keeps both, the same way.
+- **The red "Not saved" chip, when a file changed meanwhile:** if a save had failed (a full disk, a locked file) and you then changed that file in Obsidian, the chip no longer tries again and writes over your edit. It says "Not saved · 1 file · changed in another app", and opened: "<file> was changed in another app since, so it wasn't written over." **Copy my version** puts the dashboard's text on the clipboard; **Drop my version** lets it go (it's written to the log file first).
+- **Saves reach the disk before they count:** a power cut right after a save can't leave an empty or half-written day.
+- **Backups keep a year:** the last 7 days, one per week for the last 4 weeks and one per month for the last 12 months (about 23 zips), instead of the newest 14. "before-delete" zips are never removed. Settings → Files and safety says "keeps 7 days, 4 weeks, 12 months".
+
 ## 1.10.0 · 13 Dec 2026 (the app only touches its own folders)
 - **Nothing you'd see changes in daily use.** Under the hood each window can now use only what it needs, and the app reads and writes only inside your journal folder, its Backups and its Reports. Before, a fault in the page could have asked the app for any file on the PC.
 - **Reports go to `Reports` next to the journal folder** (`D:\Dashboard\Reports`) unless you chose another folder in Settings. The app no longer looks for the project folder on D:.

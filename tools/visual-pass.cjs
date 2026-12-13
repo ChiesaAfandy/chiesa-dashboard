@@ -114,6 +114,10 @@ const SCENES = {
   'search-outside': { steps: [key('Control+k'), type('design')] },
   'palette': { steps: [key('Control+k'), type('mon')] },
   'type-to-capture': { steps: [(p) => p.mouse.click(960, 700), type('Call the venue tmr 15.00')] },
+  // The red "Not saved" chip, opened: a disk error (trying again) and a file changed in Obsidian (safe saves, 1.11.0).
+  'not-saved': { steps: [(p) => p.evaluate(() => (window.__safety.unsaved = [{ path: 'Days/2026/2026-11-20.md', text: '- [x] Call the vendor', reason: 'Error: There is not enough space on the disk. (os error 112)' }])), (p) => p.getByText('Not saved').click()] },
+  'not-saved-changed': { steps: [(p) => p.evaluate(() => (window.__safety.unsaved = [{ path: 'Days/2026/2026-11-20.md', text: '- [x] Call the vendor', reason: "2026-11-20.md was changed in another app since, so it wasn't written over.", changed: true }])), (p) => p.getByText('Not saved').click()] },
+  'settings-files': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click(), (p) => p.locator('.rail button').filter({ hasText: 'Files and safety' }).first().click()] },
   'settings': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click()] },
   'settings-calendar': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click(), (p) => p.locator('.rail button').filter({ hasText: 'Calendar' }).first().click()] },
   'settings-calendar-add': { steps: [(p) => p.getByRole('button', { name: 'Settings', exact: true }).last().click(), (p) => p.locator('.rail button').filter({ hasText: 'Calendar' }).first().click(), (p) => p.getByText('+ Add a calendar').click()] },

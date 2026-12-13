@@ -5,7 +5,7 @@
 
 import { DEFAULT_TAGS, type DevicePrefs, type Settings, type Tag } from '../core/model';
 import { DEFAULT_CLOCK } from '../core/rules/time';
-import type { Storage } from '../platform/storage';
+import { isChangedOnDisk, type Storage } from '../platform/storage';
 import { isThemeChoice } from '../core/rules/theme';
 
 export type { Settings };
@@ -38,6 +38,11 @@ export async function loadSettings(storage: Storage): Promise<boolean> {
     await storage.write(PATH, JSON.stringify(DEFAULTS, null, 2) + '\n');
     return true;
   }
+  useText(text);
+  return false;
+}
+
+function useText(text: string): void {
   try {
     const saved = JSON.parse(text);
     // Groups may list only what you changed; the rest keep their defaults.
@@ -50,13 +55,23 @@ export async function loadSettings(storage: Storage): Promise<boolean> {
     // A broken settings file must not stop the app; the defaults stay in use.
     console.error('settings.json could not be read; using the defaults');
   }
-  return false;
 }
 
 /** Changes settings and writes settings.json (the whole file, nicely indented). */
 export async function updateSettings(change: (s: Settings) => void): Promise<void> {
   change(settings);
-  if (saveTo) await saveTo.write(PATH, JSON.stringify($state.snapshot(settings), null, 2) + '\n');
+  if (!saveTo) return;
+  const write = () => saveTo!.write(PATH, JSON.stringify($state.snapshot(settings), null, 2) + '\n');
+  try {
+    await write();
+  } catch (error) {
+    if (!isChangedOnDisk(error)) throw error;
+    // settings.json was edited by hand since: take that in, make the change again on top.
+    const text = await saveTo.read(PATH);
+    if (text) useText(text);
+    change(settings);
+    await write();
+  }
 }
 
 export function tagOf(key: string | undefined): Tag | undefined {

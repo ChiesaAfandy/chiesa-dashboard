@@ -1,6 +1,7 @@
 # Checks on every push and pull request (step 4 of the 13 Dec cleanup).
 # - checks (Linux, fast): types, unit tests and the click-through flows in the browser preview.
-# - windows (the real target): types and tests again, Rust tests and lint, and a full installer build.
+# - windows (the real target): types and tests again, Rust tests, Rust lint (clippy, blocking since step 9)
+#   and a full installer build.
 # A red ✗ here means: don't merge, don't install.
 name: CI
 
@@ -59,10 +60,9 @@ jobs:
       - name: Rust tests
         working-directory: src-tauri
         run: cargo test --locked
-      - name: Rust lint (report only for now; made blocking in step 9)
+      - name: Rust lint (any warning fails the job)
         working-directory: src-tauri
-        continue-on-error: true
-        run: cargo clippy --locked --all-targets
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Build the installer
         run: npx tauri build --ci
       - name: Keep the installer for 14 days

@@ -312,7 +312,7 @@
       </span>
     </div>
     <div class="row">
-      <span class="name">Daily backup<small>{prefs.backup.folder || 'next to the journal folder'} · keeps 14 days</small></span>
+      <span class="name">Daily backup<small>{prefs.backup.folder || 'next to the journal folder'} · keeps 7 days, 4 weeks, 12 months</small></span>
       <span class="pills">
         <span class="value plain" class:bad={prefs.backup.error}>{prefs.backup.error ? 'failed' : backupDate ? `last ${backupDate}` : 'none yet'}</span>
         <button class="btn small" disabled={!prefs.vault || prefs.backup.busy} onclick={() => void prefs.backupNow()}>{prefs.backup.busy ? 'Backing up…' : 'Back up now'}</button>
