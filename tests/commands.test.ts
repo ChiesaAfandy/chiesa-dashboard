@@ -93,7 +93,7 @@ describe('entry.add', () => {
   });
   it('sees a change made in Obsidian between two commands', async () => {
     const { registry, storage, file } = setup();
-    await storage.write(dayPath(DATE), normal.replace('Buy vitamins', 'Buy vitamins and zinc'));
+    storage.edit(dayPath(DATE), normal.replace('Buy vitamins', 'Buy vitamins and zinc'));
     await registry.run('entry.done', { date: DATE, id: 'v1tam1' });
     expect(file()).toContain('- [x] Buy vitamins and zinc #me @18.45 ^v1tam1');
   });
@@ -103,7 +103,7 @@ describe('undo', () => {
   it('refuses when the file changed again since', async () => {
     const { registry, storage, file } = setup();
     const result = await registry.run('entry.done', { date: DATE, id: 'v1tam1' });
-    await storage.write(dayPath(DATE), file().replace('Room cleanup', 'Room cleanup!'));
+    storage.edit(dayPath(DATE), file().replace('Room cleanup', 'Room cleanup!'));
     await expect(result.undo!()).rejects.toThrow('changed again');
     expect(file()).toContain('Room cleanup!');
   });

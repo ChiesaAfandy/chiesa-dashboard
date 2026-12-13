@@ -27,7 +27,7 @@ import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
 import { startPlacement } from './state/placement.svelte';
-import { backupFolder, backupToday, deleteEverything, guarded, retryUnsaved, safety } from './state/safety.svelte';
+import { backupFolder, backupToday, deleteEverything, guarded, retryable, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { undoReport } from './platform/reports';
@@ -491,6 +491,8 @@ async function bootSteps(): Promise<void> {
     const memory = memoryStorage(sampleFiles(journalDate(new Date())));
     // The browser preview only: lets the visual checks read what the app wrote.
     if (import.meta.env.DEV) (window as unknown as { __files: Map<string, string> }).__files = memory.files;
+    // …and set up the red "Not saved" chip (scenes not-saved, not-saved-changed).
+    if (import.meta.env.DEV) (window as unknown as { __safety: typeof safety }).__safety = safety;
     await start(memory);
   }
 }
@@ -517,7 +519,7 @@ async function start(chosen: Storage): Promise<void> {
   // Failed writes are kept and tried again every 30 s (the red "Not saved" chip).
   storage = guarded(chosen);
   setInterval(() => {
-    if (safety.unsaved.length) void retryUnsaved(chosen);
+    if (retryable()) void retryUnsaved(chosen);
   }, 30_000);
   ui.starting = 'reading settings.json';
   ui.welcome = await loadSettings(storage);

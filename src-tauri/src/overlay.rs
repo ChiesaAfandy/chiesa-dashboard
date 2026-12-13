@@ -222,10 +222,8 @@ pub fn start(app: AppHandle) {
                 // Overlay just went off: this loop may have set "ignore the mouse" a moment after
                 // `set_overlay(false)` cleared it, which left a window nothing could click (report
                 // 27 Nov, Welcome after Delete all data). The loop clears its own flag.
-                if ignoring {
-                    if let Some(window) = app.get_webview_window("main") {
-                        let _ = window.set_ignore_cursor_events(false);
-                    }
+                if ignoring && let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_ignore_cursor_events(false);
                 }
                 ignoring = false;
                 continue;
@@ -247,12 +245,16 @@ pub fn start(app: AppHandle) {
             // still last tick's answer here): a click that closed a sheet takes the cover away
             // while the button is still held, and must not count a second time (Chiesa 2 Dec 23.58).
             let down = left_button_down();
-            if down && !was_down && ignoring {
-                if let Ok(size) = window.inner_size() {
-                    if x >= 0.0 && y >= 0.0 && x < size.width as f64 && y < size.height as f64 {
-                        let _ = window.emit("clicked-through", ());
-                    }
-                }
+            if down
+                && !was_down
+                && ignoring
+                && let Ok(size) = window.inner_size()
+                && x >= 0.0
+                && y >= 0.0
+                && x < size.width as f64
+                && y < size.height as f64
+            {
+                let _ = window.emit("clicked-through", ());
             }
             was_down = down;
 

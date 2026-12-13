@@ -111,16 +111,16 @@ pub fn run() {
         .manage(Shortcuts::default())
         // Closing never loses the app (compass §11 rule 4): ✕ or Alt+F4 hides it; Quit is in the tray.
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" {
-                    api.prevent_close();
-                    visibility::set_hidden(window.app_handle(), true);
-                }
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event
+                && window.label() == "main"
+            {
+                api.prevent_close();
+                visibility::set_hidden(window.app_handle(), true);
             }
-            if let tauri::WindowEvent::ScaleFactorChanged { .. } = event {
-                if let Some(main) = window.app_handle().get_webview_window("main") {
-                    placement::fill(&main);
-                }
+            if let tauri::WindowEvent::ScaleFactorChanged { .. } = event
+                && let Some(main) = window.app_handle().get_webview_window("main")
+            {
+                placement::fill(&main);
             }
         })
         .invoke_handler(tauri::generate_handler![

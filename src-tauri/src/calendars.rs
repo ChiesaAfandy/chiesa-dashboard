@@ -7,6 +7,7 @@
 //!   so the Calendar works offline and keeps showing it when a fetch fails (D8).
 //! - Which calendars there are (names, colours, Show on Home) is a small JSON
 //!   file next to the copies: it's this PC's, like the links.
+//!
 //! Nothing here can write to a calendar: there is only GET.
 
 use serde::Serialize;
@@ -78,7 +79,7 @@ fn reduced(text: &str) -> String {
             }
             continue;
         }
-        let name = line.split(|c| c == ';' || c == ':').next().unwrap_or("").trim().to_ascii_uppercase();
+        let name = line.split([';', ':']).next().unwrap_or("").trim().to_ascii_uppercase();
         dropping = DROP.contains(&name.as_str()) || name.starts_with("X-MS-OLK-");
         if !dropping {
             out.push_str(line);

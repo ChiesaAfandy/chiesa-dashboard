@@ -1,6 +1,7 @@
 //! Keeping the journal safe on this PC:
-//! - a daily zip of the whole vault in a folder outside it (not synced),
-//!   keeping the newest `keep` zips;
+//! - a daily zip of the whole vault in `Backups` next to it, kept in rotation:
+//!   the newest 7 days, the newest zip of each of the last 4 weeks and of the
+//!   last 12 months (audit 13 Dec, C1b); "before-delete-…" zips are never pruned;
 //! - an error log in the app's log folder;
 //! - where the journal and its backups are: `places.rs` (no path comes from the page);
 //! - "Delete all data" (Settings → Files and safety): one zip first, then the
@@ -34,21 +35,22 @@ fn files_under(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) -> std::io::Re
     Ok(())
 }
 
-/// Zips the vault into `<folder>/<name>.zip` (written to a temp name first,
-/// so a half-written zip never looks finished), then deletes the oldest
-/// zips beyond `keep`. Returns the zip's path. Does nothing if today's exists.
 /// A zip's name: letters, digits and dashes ("2026-12-13", "before-delete-2026-12-13-2010").
 fn checked_name(name: &str) -> Result<&str, String> {
     let ok = !name.is_empty() && name.len() <= 60 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if ok { Ok(name) } else { Err(format!("Not a backup name: {name}")) }
 }
 
+/// Today's zip (`name` is the date, "2026-12-13"), then the rotation. Returns the zip's path.
 #[tauri::command]
-pub fn backup_vault(places: State<Places>, name: String, keep: usize) -> Result<String, String> {
-    backup(&places.vault()?, &places.backups()?, &name, keep)
+pub fn backup_vault(places: State<Places>, name: String) -> Result<String, String> {
+    backup(&places.vault()?, &places.backups()?, &name, true)
 }
 
-fn backup(root: &Path, folder: &Path, name: &str, keep: usize) -> Result<String, String> {
+/// Zips the vault into `<folder>/<name>.zip` (written to a temp name first,
+/// so a half-written zip never looks finished); with `rotate`, then prunes the
+/// daily zips the rotation doesn't keep. Does nothing if the zip exists.
+fn backup(root: &Path, folder: &Path, name: &str, rotate: bool) -> Result<String, String> {
     let name = checked_name(name)?;
     fs::create_dir_all(folder).map_err(message)?;
     let target = folder.join(format!("{name}.zip"));
@@ -71,19 +73,74 @@ fn backup(root: &Path, folder: &Path, name: &str, keep: usize) -> Result<String,
     zip.finish().map_err(message)?;
     fs::rename(&temp, &target).map_err(message)?;
 
-    // Keep the newest daily ones (names are dates, so they sort by age).
-    // Other zips here ("before-delete-…") are never pruned.
-    let mut zips: Vec<PathBuf> = fs::read_dir(folder)
-        .map_err(message)?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "zip"))
-        .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(|c: char| c.is_ascii_digit())))
-        .collect();
-    zips.sort();
-    while zips.len() > keep {
-        let _ = fs::remove_file(zips.remove(0));
+    if rotate {
+        let names: Vec<String> = fs::read_dir(folder)
+            .map_err(message)?
+            .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
+            .collect();
+        for old in to_prune(&names) {
+            let _ = fs::remove_file(folder.join(old));
+        }
     }
     Ok(target.to_string_lossy().into_owned())
+}
+
+/// How many of each the rotation keeps.
+const KEEP_DAYS: usize = 7;
+const KEEP_WEEKS: usize = 4;
+const KEEP_MONTHS: usize = 12;
+
+/// "2026-12-13.zip" → (2026, 12, 13). Any other name (a before-delete zip, a file
+/// Chiesa put there) is not a daily zip, so the rotation never touches it.
+fn daily_date(name: &str) -> Option<(i64, u32, u32)> {
+    let stem = name.strip_suffix(".zip")?;
+    let b = stem.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return None;
+    }
+    let digits = |r: std::ops::Range<usize>| stem.get(r).filter(|t| t.bytes().all(|c| c.is_ascii_digit()))?.parse::<u32>().ok();
+    let (y, m, d) = (digits(0..4)?, digits(5..7)?, digits(8..10)?);
+    ((1..=12).contains(&m) && (1..=31).contains(&d)).then_some((y as i64, m, d))
+}
+
+/// Days since 1970-01-01 (a Thursday) for a calendar date (H. Hinnant's days_from_civil).
+fn days_since_1970(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m as i64 + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// The daily zips the rotation drops: it keeps the newest 7, plus the newest zip of
+/// each of the 4 newest weeks (Monday to Sunday) and of the 12 newest months that
+/// have a zip. Counting weeks and months that have a zip (not calendar time) means
+/// a PC that was off for a month still keeps its older history.
+fn to_prune(names: &[String]) -> Vec<String> {
+    let mut daily: Vec<(i64, &String, (i64, u32))> = names
+        .iter()
+        .filter_map(|n| daily_date(n).map(|(y, m, d)| (days_since_1970(y, m, d), n, (y, m))))
+        .collect();
+    daily.sort_by_key(|d| std::cmp::Reverse(d.0)); // newest first
+    let mut keep = std::collections::HashSet::new();
+    let (mut weeks, mut months) = (Vec::new(), Vec::new());
+    for (i, (day, name, month)) in daily.iter().enumerate() {
+        let week = (day + 3).div_euclid(7); // + 3: weeks start on Monday
+        if i < KEEP_DAYS {
+            keep.insert(*name);
+        }
+        if !weeks.contains(&week) && weeks.len() < KEEP_WEEKS {
+            weeks.push(week);
+            keep.insert(*name);
+        }
+        if !months.contains(month) && months.len() < KEEP_MONTHS {
+            months.push(*month);
+            keep.insert(*name);
+        }
+    }
+    daily.iter().filter(|(_, n, _)| !keep.contains(n)).map(|(_, n, _)| (*n).clone()).collect()
 }
 
 /// The folders the dashboard writes in the journal folder. "Delete all data"
@@ -102,7 +159,7 @@ fn delete_all(root: &Path, folder: &Path, name: &str) -> Result<String, String> 
     if !root.is_dir() {
         return Err(format!("The journal folder isn't there: {}", root.display()));
     }
-    let zip = backup(root, folder, name, usize::MAX)?;
+    let zip = backup(root, folder, name, false)?;
     for own in OWN_FOLDERS {
         let path = root.join(own);
         if path.is_dir() {
@@ -168,6 +225,87 @@ mod tests {
         assert!(!vault.join("Days").exists() && !vault.join("Journal").exists() && !vault.join(".dashboard").exists());
         assert!(vault.join("mine.rar").is_file() && vault.join(".obsidian").is_dir(), "files the dashboard didn't make stay");
         assert_eq!(newest(&backups), Some("2026-11-21.zip".into()), "the before-delete zip isn't the daily backup");
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    /// Every day from `from` for `count` days, as daily zip names.
+    fn days(from: (i64, u32, u32), count: i64) -> Vec<String> {
+        let start = days_since_1970(from.0, from.1, from.2);
+        (0..count)
+            .map(|i| {
+                // Back from days to a date (H. Hinnant's civil_from_days).
+                let z = start + i + 719_468;
+                let era = z.div_euclid(146_097);
+                let doe = z - era * 146_097;
+                let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+                let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+                let mp = (5 * doy + 2) / 153;
+                let d = doy - (153 * mp + 2) / 5 + 1;
+                let m = if mp < 10 { mp + 3 } else { mp - 9 };
+                let y = yoe + era * 400 + i64::from(m <= 2);
+                format!("{y:04}-{m:02}-{d:02}.zip")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn rotation_keeps_7_days_4_weeks_12_months() {
+        // Every day from 1 Jan 2025 to Sun 13 Dec 2026, plus zips that are not daily ones.
+        let mut names = days((2025, 1, 1), 712);
+        assert_eq!(names.last().unwrap(), "2026-12-13.zip");
+        names.extend(["before-delete-2025-03-01-2010.zip", "notes.txt", "2026-13-01.zip"].map(String::from));
+
+        let pruned = to_prune(&names);
+        let mut kept: Vec<&String> = names.iter().filter(|n| !pruned.contains(n)).collect();
+        kept.sort();
+        let kept: Vec<&str> = kept.iter().map(|n| n.as_str()).collect();
+        assert_eq!(
+            kept,
+            [
+                // 12 months: the newest zip of each (Dec 2026 is today's)
+                "2026-01-31.zip", "2026-02-28.zip", "2026-03-31.zip", "2026-04-30.zip", "2026-05-31.zip",
+                "2026-06-30.zip", "2026-07-31.zip", "2026-08-31.zip", "2026-09-30.zip", "2026-10-31.zip",
+                // 4 weeks: Sundays 22 Nov, 29 Nov, 6 Dec; this week's is today's (30 Nov: the newest of November)
+                "2026-11-22.zip", "2026-11-29.zip", "2026-11-30.zip", "2026-12-06.zip",
+                // 7 days
+                "2026-12-07.zip", "2026-12-08.zip", "2026-12-09.zip", "2026-12-10.zip",
+                "2026-12-11.zip", "2026-12-12.zip", "2026-12-13.zip",
+                // never touched
+                "2026-13-01.zip", "before-delete-2025-03-01-2010.zip", "notes.txt",
+            ]
+        );
+    }
+
+    #[test]
+    fn rotation_with_gaps_counts_weeks_and_months_that_have_a_zip() {
+        // Three zips months apart, a PC that was mostly off: all kept.
+        let names: Vec<String> = ["2026-01-05.zip", "2026-06-10.zip", "2026-12-13.zip"].map(String::from).to_vec();
+        assert!(to_prune(&names).is_empty());
+        // Fewer than 7 zips in all: nothing goes.
+        assert!(to_prune(&days((2026, 12, 9), 5)).is_empty());
+    }
+
+    #[test]
+    fn a_backup_rotates_but_never_prunes_before_delete_zips() {
+        let base = std::env::temp_dir().join(format!("dash-rotate-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let (vault, backups) = (base.join("data"), base.join("backups"));
+        fs::create_dir_all(vault.join("Days")).unwrap();
+        fs::write(vault.join("Days/2026-12-13.md"), "- [ ] a line").unwrap();
+        fs::create_dir_all(&backups).unwrap();
+        for name in days((2026, 11, 1), 42) {
+            fs::write(backups.join(name), "").unwrap();
+        }
+        fs::write(backups.join("before-delete-2026-11-02-0900.zip"), "").unwrap();
+
+        backup(&vault, &backups, "2026-12-13", true).unwrap();
+
+        let mut left: Vec<String> = fs::read_dir(&backups).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        left.sort();
+        assert!(left.contains(&"before-delete-2026-11-02-0900.zip".into()));
+        assert!(left.contains(&"2026-11-30.zip".into()), "the newest of November");
+        assert!(!left.contains(&"2026-11-01.zip".into()) && !left.contains(&"2026-11-10.zip".into()));
+        assert_eq!(left.len(), 7 + 4 + 1, "7 days (7–13 Dec), Sundays 6 Dec, 29 and 22 Nov, 30 Nov (the month), the before-delete zip");
         fs::remove_dir_all(base).unwrap();
     }
 

@@ -6,7 +6,7 @@ describe('safety', () => {
   it('keeps a failed write, and writes it when the disk is back', async () => {
     const real = memoryStorage({});
     let broken = true;
-    const flaky = { ...real, write: async (path: string, text: string) => (broken ? Promise.reject(new Error('disk full')) : real.write(path, text)) };
+    const flaky = { ...real, write: async (path: string, text: string, base?: number | null) => (broken ? Promise.reject(new Error('disk full')) : real.write(path, text, base)) };
     const storage = guarded(flaky);
     await expect(storage.write('Days/2026/2026-11-17.md', 'one')).rejects.toThrow('disk full');
     await expect(storage.write('Days/2026/2026-11-17.md', 'two')).rejects.toThrow();

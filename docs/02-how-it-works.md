@@ -1,6 +1,6 @@
 # 02 · How it works
 
-_Matches app 1.10.0 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
+_Matches app 1.11.0 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
@@ -220,9 +220,10 @@ Each module suggests, and the lowest rank wins:
 - **Problems:** a friendly card ("That didn't work") with Details, Copy details, Open log folder, Reload and Dismiss. Details go to the log file too.
 - **Event reminders:** 15 min before by default. A card top right (Snooze 5 min · Open Day) plus a Windows notification. They only fire while the app runs.
 - **Safety:**
-  - **Daily backup:** a zip of the whole journal to `D:\Dashboard\Backups`, the newest 14 kept, made at start and at each new day.
+  - **Daily backup:** a zip of the whole journal to `D:\Dashboard\Backups`, made at start and at each new day. Kept in rotation (1.11.0): the last 7 days, one per week for the last 4 weeks, one per month for the last 12 months (counting weeks and months that have a zip). `before-delete` zips are never removed.
   - **Journal folder (1.9.2):** Settings → Files and safety → Journal folder → Change… picks another folder and restarts. If the saved folder is missing at start (moved, renamed, a drive not plugged in), the app says "Your journal folder isn't there" with the old path and asks for the new one; it never starts an empty journal. Backups go to `Backups` next to the journal folder.
-  - **"Not saved":** a red chip if a file can't be written; the app retries every 30 s and nothing typed is lost.
+  - **Safe saves (1.11.0):** a save never writes over a file changed since the app read it (Obsidian, a sync). Actions and settings read the file again and make their change on top, unseen; Undo says "It was changed again since, so nothing was undone."
+  - **"Not saved":** a red chip if a file can't be written; the app retries every 30 s and nothing typed is lost. If the file was changed in another app before the retry worked, the chip stops trying: "Not saved · 1 file · changed in another app", opened "<file> was changed in another app since, so it wasn't written over." with **Copy my version** (the app's text to the clipboard) and **Drop my version** (written to the log file first).
   - **Delete all data** (Settings → Start over, since 22 Nov): the row opens a box; type **delete** to unlock the button. A zip of everything goes to the backups folder first (`before-delete-<date>-<time>.zip`, never pruned; if the zip fails nothing is deleted). Then `Days/`, `Months/`, `Journal/` and `.dashboard/` go, this PC's settings are cleared (the journal folder's place and the PC name stay) and the app restarts at the Welcome screen. Files the dashboard didn't make (a .rar, `.obsidian/`) stay, as do the backups and the reports. Start with Windows stays as Windows has it.
   - **Log:** errors and app events go to the app's log file (1 MB, one old copy kept); Settings and the problem card open the folder.
 - **Files changed outside the app** (Obsidian) show up within about 2 seconds.
