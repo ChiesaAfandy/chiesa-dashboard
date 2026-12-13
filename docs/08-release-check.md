@@ -1,11 +1,11 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once. Full runs: none yet (1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: none yet (1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Install
 1. Quit the running dashboard (tray → Quit). On GitHub → **Releases**, download `Chiesa Dashboard_<version>_x64-setup.exe` of the newest release and run it (it installs over the old one; to try a pull request before it's merged, take the installer from its Windows job's artifacts).
-2. ☐ Help (**?**) shows "Chiesa Dashboard <the new version>" at its foot.
-3. ☐ Start it: it fills the right monitor, with no white flash and no error card.
+2. ☐ Start it: it fills the right monitor, with no white flash and no error card.
+3. ☐ Help (**?**) shows "Chiesa Dashboard <the new version>" at its foot.
 
 ## The window
 4. ☐ Right-click on empty space shows **our** quick menu, not the browser menu (Back / Reload / Inspect).

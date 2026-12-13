@@ -24,7 +24,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Item | Size | Since | From |
 |---|---|---|---|
 | Chiesa tries 1.9.0 on Windows (`08` → Calendar 1.9.0) and says what still reads badly, by screen; the Journal and shared parts (tabs, card heads, small buttons) could follow the same type scale next | — | 9 Dec | 1.9.0 |
-| 1.8.0 on Windows is checked except the offline Refresh (Wi-Fi off, press Refresh: "Couldn't reach it (offline?) · showing the copy from …"); Chiesa skipped it on 9 Dec | — | 9 Dec | `08` → Outside calendars, step 4 |
+| 1.8.0 on Windows is checked except the offline Refresh (Wi-Fi off, press Refresh: "Couldn't reach it (offline?) · showing the copy from …"); Chiesa skipped it on 9 Dec | — | 9 Dec | `08` → Outside calendars, step 22 |
 
 ### Later
 | Item | Size | Since | From |
