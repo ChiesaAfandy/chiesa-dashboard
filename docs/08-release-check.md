@@ -1,11 +1,11 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. Run it before tagging a release or a checkpoint (the last full run isn't recorded; 1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: none yet (1.5.2–1.5.7 were tested piece by piece on 3–4 Dec). Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
-## Build and install
-1. In `app\`, run `npm run tauri build`. It takes a few minutes the first time.
-2. Quit the dev version (tray → Quit). Install `src-tauri\target\release\bundle\nsis\Chiesa Dashboard_<version>_x64-setup.exe` (the name carries the version, today 1.5.7) (or run `src-tauri\target\release\*.exe` directly).
-3. Start it. ☐ It fills the right monitor, with no white flash and no error card.
+## Install
+1. Quit the running dashboard (tray → Quit). On GitHub → **Releases**, download `Chiesa Dashboard_<version>_x64-setup.exe` of the newest release and run it (it installs over the old one; to try a pull request before it's merged, take the installer from its Windows job's artifacts).
+2. ☐ Start it: it fills the right monitor, with no white flash and no error card.
+3. ☐ Help (**?**) shows "Chiesa Dashboard <the new version>" at its foot.
 
 ## The window
 4. ☐ Right-click on empty space shows **our** quick menu, not the browser menu (Back / Reload / Inspect).
@@ -39,36 +39,36 @@ _Matches app 1.11.0 (13 Dec 2026). Some things only switch on in the installed a
 18. ☐ Windows Settings → Display → Scale 125 %, then back to 100 %: the dashboard refits each time without a restart; popovers and the right-click menu appear where you clicked.
 
 ## Outside calendars (1.7.0)
-1. ☐ Settings → Calendar → **+ Indonesian public holidays**: "Updated …" appears, and the Month shows the next holiday by name.
-2. ☐ **+ Add a calendar** with your Outlook or Google iCal link: its events appear outlined on Month, Week and Agenda, in your colour, with its letter.
-3. ☐ Windows **Credential Manager** → Windows Credentials lists "Chiesa Dashboard calendars" entries; the link isn't in `D:\Dashboard\Journal`.
-4. ☐ Pull the network cable (or Wi-Fi off), press **Refresh**: it says "Couldn't reach it (offline?) · showing the copy from …", and the events stay.
-5. ☐ **Show on Home: Work hours**: after 17.00 or on Saturday its events leave the pill, the clock ring and This week; the Calendar pages still show them.
-6. ☐ Right-click an outside event → **Write in today's log**: a normal line appears in today's log; Ctrl+Z takes it back.
-7. ☐ **Remove**: it asks once; the calendar leaves, the journal is unchanged, and its Credential Manager entry is gone.
-8. ☐ (1.8.0) After step 6 the event shows **once** (your line) on the Month, This week and the pill. **Ctrl+K** with a meeting's name lists it under "Outside · Work"; Enter opens the Month on its day.
-9. ☐ (1.8.0) Settings → Calendar → **Remind me: 5 min before**: a notification comes 5 minutes before the next work meeting during work hours; back to **Off**, none come.
+19. ☐ Settings → Calendar → **+ Indonesian public holidays**: "Updated …" appears, and the Month shows the next holiday by name.
+20. ☐ **+ Add a calendar** with your Outlook or Google iCal link: its events appear outlined on Month, Week and Agenda, in your colour, with its letter.
+21. ☐ Windows **Credential Manager** → Windows Credentials lists "Chiesa Dashboard calendars" entries; the link isn't in `D:\Dashboard\Journal`.
+22. ☐ Pull the network cable (or Wi-Fi off), press **Refresh**: it says "Couldn't reach it (offline?) · showing the copy from …", and the events stay.
+23. ☐ **Show on Home: Work hours**: after 17.00 or on Saturday its events leave the pill, the clock ring and This week; the Calendar pages still show them.
+24. ☐ Right-click an outside event → **Write in today's log**: a normal line appears in today's log; Ctrl+Z takes it back.
+25. ☐ **Remove**: it asks once; the calendar leaves, the journal is unchanged, and its Credential Manager entry is gone.
+26. ☐ (1.8.0) After step 24 the event shows **once** (your line) on the Month, This week and the pill. **Ctrl+K** with a meeting's name lists it under "Outside · Work"; Enter opens the Month on its day.
+27. ☐ (1.8.0) Settings → Calendar → **Remind me: 5 min before**: a notification comes 5 minutes before the next work meeting during work hours; back to **Off**, none come.
 
 ## Calendar 1.9.0 (on the side monitor, from where you sit)
-10. ☐ Calendar → Month (full page): cells show titles without times; the day on the right lists the whole day at reading size, "Next" at its foot, no second This week card.
-11. ☐ Week → Show hours: today's column is wide; a crowded hour is one "3 things" block; a click picks the day (full page) or opens the Month on it (sheet).
-12. ☐ The **J Journal** chip hides your lines on the Calendar pages only; Home still shows them; it stays off after a restart.
-13. ☐ Small sheet → Week: up to three things a day, one per line; the sheet grows down to the dock.
+28. ☐ Calendar → Month (full page): cells show titles without times; the day on the right lists the whole day at reading size, "Next" at its foot, no second This week card.
+29. ☐ Week → Show hours: today's column is wide; a crowded hour is one "3 things" block; a click picks the day (full page) or opens the Month on it (sheet).
+30. ☐ The **J Journal** chip hides your lines on the Calendar pages only; Home still shows them; it stays off after a restart.
+31. ☐ Small sheet → Week: up to three things a day, one per line; the sheet grows down to the dock.
 
 ## Places and permissions (1.10.0)
-1. ☐ First start after installing: the journal opens as before (no folder question); Settings → Files and safety shows `D:\Dashboard\Journal`, backups `D:\Dashboard\Backups`, reports `D:\Dashboard\Reports`.
-2. ☐ Back up now → a new zip in `D:\Dashboard\Backups`; each Open button (journal, backups, reports, Log folder) opens the right folder.
-3. ☐ Ctrl+Alt+/ → a report with its screenshot saves to `D:\Dashboard\Reports`; Undo on the toast takes it out; Esc on another one leaves nothing in `%TEMP%` named `chiesa-report-…`.
-4. ☐ Tools → Reports: a picture chip opens the picture; REPORTS.md opens the file.
-5. ☐ Drop a .txt on the Report box: "Only pictures and videos can be added: …"; a .png drops in.
-6. ☐ Capture (Ctrl+Alt+.) still writes a line; an outside calendar still refreshes.
+32. ☐ First start after installing: the journal opens as before (no folder question); Settings → Files and safety shows `D:\Dashboard\Journal`, backups `D:\Dashboard\Backups`, reports `D:\Dashboard\Reports`.
+33. ☐ Back up now → a new zip in `D:\Dashboard\Backups`; each Open button (journal, backups, reports, Log folder) opens the right folder.
+34. ☐ Ctrl+Alt+/ → a report with its screenshot saves to `D:\Dashboard\Reports`; Undo on the toast takes it out; Esc on another one leaves nothing in `%TEMP%` named `chiesa-report-…`.
+35. ☐ Tools → Reports: a picture chip opens the picture; REPORTS.md opens the file.
+36. ☐ Drop a .txt on the Report box: "Only pictures and videos can be added: …"; a .png drops in.
+37. ☐ Capture (Ctrl+Alt+.) still writes a line; an outside calendar still refreshes.
 
 ## Safe saves and backups (1.11.0)
-1. ☐ Open today's file in Obsidian, add a line and save; within 2 s the dashboard shows it. Tick something in the dashboard: Obsidian shows the tick **and** your line.
-2. ☐ Settings → Files and safety: "keeps 7 days, 4 weeks, 12 months". Back up now: older daily zips in `D:\Dashboard\Backups` are thinned to that (the newest 7, the last of each week and month); any `before-delete-….zip` is still there.
-3. ☐ The GitHub pull request's Windows job shows "Rust lint (any warning fails the job)" green.
+38. ☐ Open today's file in Obsidian, add a line and save; within 2 s the dashboard shows it. Tick something in the dashboard: Obsidian shows the tick **and** your line.
+39. ☐ Settings → Files and safety: "keeps 7 days, 4 weeks, 12 months". Back up now: older daily zips in `D:\Dashboard\Backups` are thinned to that (the newest 7, the last of each week and month); any `before-delete-….zip` is still there.
+40. ☐ The GitHub pull request's Windows job shows "Rust lint (any warning fails the job)" green.
 
 ## Delete all data (only when you mean it)
-19. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+41. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.

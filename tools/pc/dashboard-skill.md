@@ -12,7 +12,7 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 ## 1. Start of a chat
 1. **Workspace:** a clone of the repo (attach it if the session doesn't have it), `git fetch origin && git switch -c <fix|feature|docs|tools>/<name> origin/main`, `npm ci`.
 2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first).
-3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Before asking about or planning anything, check it against `CHANGELOG.md` and the code: say what's built first, then what's left. **A report:** before any code, say in one line what happened as you read it (what he did, what he expected) and ask when it could mean two things.
+3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Before asking about or planning anything, check it against `CHANGELOG.md` and the code: say what's built first, then what's left. **The gates (compass §10.6):** a new version waits until the last one's `08` section is ticked on Windows; an L item waits for a usage report (the script that comes with 1.12.0) and Chiesa's keep/hide call. **A report:** before any code, say in one line what happened as you read it (what he did, what he expected) and ask when it could mean two things.
 4. **Size it** (compass §2): S, M or L. Say the size in the first reply.
 5. **Baseline:** `npm run check` before the first change (and `npm run flows -- interactions` for anything you click). A failure here is not yours: report it first.
 
