@@ -2,6 +2,10 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.13.0 · 14 Dec 2026 (restore from a backup)
+- **Settings → Files and safety → Restore…** (or Ctrl+K "Restore from a backup"): pick a backup and see which days differ from now; restore **one day** or **everything**, without the file manager.
+- Safe by design: a copy of now is saved first (`before-restore-….zip`, never thinned), the backup is checked before anything changes, files are replaced one by one, and if anything fails the ones already done are put back ("Nothing was changed"). The toast has **Undo**. Your settings and the app's logs stay as they are.
+
 ## 1.12.1 · 14 Dec 2026 (Back up now, from the Windows check)
 - **Settings → Back up now** makes today's backup again from your journal as it is now and says "Backup saved". Before, it did nothing once the day's backup existed (no new zip, no message). It also thins the old backups to 7 days, 4 weeks and 12 months, as the daily backup does.
 - **Undo on a saved report** says "Undone: Report saved" (it said "2 open" when one was left).

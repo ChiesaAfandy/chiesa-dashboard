@@ -6,6 +6,7 @@ mod overlay;
 mod places;
 mod placement;
 mod report;
+mod restore;
 mod safety;
 mod startup;
 mod tray;
@@ -141,6 +142,9 @@ pub fn run() {
             safety::backup_vault,
             safety::last_backup,
             safety::delete_all_data,
+            restore::list_backups,
+            restore::compare_backup,
+            restore::restore_backup,
             safety::log_error,
             startup::get_autostart,
             startup::set_autostart,

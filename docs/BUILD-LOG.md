@@ -4,6 +4,12 @@ Newest first, from 1.1.1 on. Each entry: what was built, how it was checked, wha
 
 
 
+## 14 Dec 2026 · 1.13.0 (Chiesa 00.42: "easy backup data access … everything is in app right away, basically restore backup stuff"; spec `specs/2026-12-14-restore.md`, picks 02.3x)
+- **Before building on Windows: nothing new to install.**
+- **Built:** Rust `src-tauri/src/restore.rs` (`list_backups`, `compare_backup`, `restore_backup`; `read_backup` checks every entry with `enclosed_name` and UTF-8 before anything changes; the copy of now via `safety::backup`; `put` = temp + `replace`; roll-back of what was done on any error); `files.rs` `FILES` RwLock (restore writes, `write_file`/`append_file` read); `safety.rs` helpers made `pub(crate)`; commands in `lib.rs`, `build.rs`, `capabilities/main.json`. Page: `src/core/rules/restore.ts` (names, words, `compareFiles`, `planRestore`, `rows`, `everythingNote`, `safetyName` with seconds), `src/platform/backups.ts` (Tauri, or the browser preview's one sample backup), `features/tools/RestorePanel.svelte` (Reports' layout), the `restore` tools page, a Ctrl+K command, Settings' **Restore…**, `prefs.restoreBackup` in `boot.svelte.ts` (reloads the days and pages on screen, toast with Undo), one Help line. Spec changes in the build: the confirm sits in the page (like Delete all data) instead of a modal; "It changed in the last minute" dropped (safe saves cover it).
+- **Checked:** `npm run check` → svelte-check 0 errors (6 old warnings), Tests 282 passed (282), 4 new in `tests/restore.test.ts`; `npm run flows` → calendar 33/33, interactions 10/10, journal 32/32, older 28/28, restore 8/8 (new), usage 5/5, "All flows pass."; `cargo test --locked` (Linux) → 21 passed (4 new: everything + Undo + `.dashboard` kept, one day only, a bad backup changes nothing, a failure halfway puts back); `cargo clippy --locked --all-targets -- -D warnings` clean.
+- **Test on Windows:** `08` → Restore from a backup (1.13.0), steps 45–48.
+
 ## 14 Dec 2026 · 1.12.1 (the full `08` run on 1.12.0, Claude and Chiesa 00.23–00.42: "tray works… overlay work well")
 - **Before building on Windows: nothing new to install.**
 - **The run:** Claude checked steps 3–9, 12–17, 19, 20, 26, 28–35, 37–43 on the PC (computer use plus reading the files); Chiesa 10, 11, 13–14a, 18, 22 (data stays; the offline message not seen), 23–25, 27, 44. ✗ 33 only. Not checked: 21 (Credential Manager), 36 (drop a .txt). 45 skipped (done before). Run recorded at the top of `08`.

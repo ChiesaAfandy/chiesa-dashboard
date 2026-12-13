@@ -83,7 +83,12 @@ pub fn write_text(places: State<Places>, path: String, text: String, expected: O
     write_file(&full(&places, &path)?, &text, expected)
 }
 
+/// A restore holds this for writing while it replaces files; the page's own saves and appends
+/// wait for it (restore.rs), so nothing is written halfway through a restore.
+pub(crate) static FILES: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
 fn write_file(target: &Path, text: &str, expected: Option<u64>) -> Result<u64, String> {
+    let _files = FILES.read().unwrap_or_else(|e| e.into_inner());
     let now = version_now(target)?;
     if now != expected {
         return Err(format!("{CHANGED}: {}", target.file_name().unwrap_or_default().to_string_lossy()));
@@ -117,6 +122,7 @@ pub fn append_text(places: State<Places>, path: String, text: String) -> Result<
 }
 
 fn append_file(path: &Path, text: &str) -> Result<Appended, String> {
+    let _files = FILES.read().unwrap_or_else(|e| e.into_inner());
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder).map_err(message)?;
     }

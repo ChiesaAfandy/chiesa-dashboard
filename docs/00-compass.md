@@ -1,6 +1,6 @@
 # 00 · Compass: read this before adding or changing anything
 
-_Matches app 1.12.1 (14 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
+_Matches app 1.13.0 (14 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
 
 ## 1. Where the truth is
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
@@ -70,8 +70,8 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 8. Checks
 | When | Run (in `app/`) | Time |
 |---|---|---|
-| **Every change** | `npm run check` (types + 278 tests) | ~1–2 min |
-| **Every pull request** (CI runs it too) | `npm run flows` (108 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
+| **Every change** | `npm run check` (types + 282 tests) | ~1–2 min |
+| **Every pull request** (CI runs it too) | `npm run flows` (116 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
 | Layout or Rust changed | `npm run check:all` (adds `audit:layout`, ~50 Home combinations, and `cargo check`) | ~6 min |
 | Anything visible | `npm run visual -- --only <scenes> [--theme dark] [--audit] [--size 1536x864]`, then look at each picture; `--audit` lists text cut off, things sticking out of their box, things on top of each other and text under 13 px anywhere (E) | ~1 min |
 | Windows-only things (tray, overlay, keys, scaling) | Chiesa, `08-release-check.md` | 10 min |
@@ -108,7 +108,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 12. Keeping the docs right
 **The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
-**Every doc's first line under the title says which app version it matches** (`_Matches app 1.12.1 (14 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
+**Every doc's first line under the title says which app version it matches** (`_Matches app 1.13.0 (14 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 
 **Which doc each kind of change touches:**
 | The change | Update |

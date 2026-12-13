@@ -26,6 +26,7 @@
     'Right-click an outside event → Write in today\'s log makes it your own normal journal line, with Undo.',
     'Your iCal link: Outlook on the web → Settings → Calendar → Shared calendars → Publish a calendar → ICS. Google → Settings → your calendar → Integrate calendar → Secret address in iCal format. Only the https link works.',
     'Routines: a filled diamond is a done day; today is the highlighted column.',
+    'Settings → Restore… puts back one day or the whole journal from a backup. A copy of now is saved first, and Undo brings it back.',
     'A Focus session is written under its task in the Journal. The timer keeps running in the clock when the card is closed.',
     'Nothing is ever deleted. Archive (in edit) keeps a line out of the way, and every change has Undo.',
     'The Report box: Tab switches between a problem and an idea, Ctrl+V pastes pictures and videos, Enter saves.',
