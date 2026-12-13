@@ -1,0 +1,10 @@
+#!/bin/sh
+# Changes reach main only through a pull request with green checks (compass §10). GitHub Free can't protect a
+# private branch, so this hook does it on every machine that ran `npm install` (tools/hooks/install.cjs).
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "✗ Push to main refused: push a branch and open a pull request instead (compass §10)." >&2
+    exit 1
+  fi
+done
+exit 0
