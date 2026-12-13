@@ -1,6 +1,6 @@
 # 04 · Architecture
 
-_Matches app 1.11.0 (13 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
+_Matches app 1.12.0 (13 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
 
 ## 1. Stack
 | Part | Choice |
@@ -86,6 +86,7 @@ Journal/Archive/2026-11.md       archived lines with from: and archived:
 Calendar/Activity/2026-11.md     Activity exports (written only when you press Export)
 .dashboard/settings.json         tags, day clock, intentions, reminders, focus, modules (shared)
 .dashboard/history/2026-11.<device>.jsonl   the action log, one line per change
+.dashboard/usage/2026-12.<device>.jsonl     the view log (1.12.0): start, shown/hidden, view, open; read by tools/pc/usage-report.cjs
 ```
 - **Outside calendars** (1.7.0) live only on this PC, never in the journal folder: the links in **Windows Credential Manager** (service "Chiesa Dashboard calendars", one entry per calendar id), the list and the last good copies in the app's data folder (`calendars/calendars.json`, `calendars/<id>.ics`, `calendars/<id>.at`). `src-tauri/src/calendars.rs`: `calendars_list` · `calendars_save` · `calendar_set_link` · `calendar_has_link` · `calendar_forget` · `calendar_cached` · `calendar_fetch` (GET only, 25 s timeout, 15 MB cap, must contain BEGIN:VCALENDAR). Read with `ical.js` (`modules/calendar/outside/ics.ts`; Windows zone names mapped in `zones.ts`).
 - **Per-device things** live in the app's own data folder, not the journal: overlay, always on top, reduce motion, backup folder, card sides, the running Focus timer.

@@ -30,7 +30,8 @@ import { startPlacement } from './state/placement.svelte';
 import { backupFolder, backupToday, deleteEverything, guarded, retryable, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
-import { undoReport } from './platform/reports';
+import { appVersion, undoReport } from './platform/reports';
+import { startUsage } from './state/usage.svelte';
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
@@ -562,6 +563,8 @@ async function start(chosen: Storage): Promise<void> {
   watchDays(storage, () => void runBackground());
   setInterval(() => void runBackground(), 15_000);
   ui.stage = 'ready';
+  // The view log (what was on screen; spec 2026-12-13): the plain storage, so a failed write never shows.
+  startUsage(chosen, await appVersion().catch(() => 'unknown'));
 }
 
 /**

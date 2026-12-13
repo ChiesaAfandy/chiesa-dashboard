@@ -1,6 +1,6 @@
 # 02 · How it works
 
-_Matches app 1.11.0 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
+_Matches app 1.12.0 (13 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
