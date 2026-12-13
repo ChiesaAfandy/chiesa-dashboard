@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Doc check (compass §12): are the docs up to date with the app?
 // Run from anywhere:  node app/tools/pc/doc-check.cjs   (since 13 Dec the docs live in the repo, app/docs)
-// It changes nothing. Exit code 1 when something is behind, so a delivery can't be reported done.
+// It changes nothing. Exit code 1 when something is behind, so a pull request can't be reported ready.
 const fs = require('fs');
 const path = require('path');
 
@@ -74,10 +74,10 @@ for (const f of fs.existsSync(path.join(root, 'docs/specs')) ? fs.readdirSync(pa
   if (/^\d{4}-\d\d-\d\d-/.test(f) && f.slice(0, 10) >= '2026-12-10' && !/^## Words on screen$/m.test(read(`docs/specs/${f}`))) problems.push(`docs/specs/${f}: no "## Words on screen" section (see docs/specs/_template.md)`);
 }
 
-// 4c. Docs that can't be written (10 Dec: R12 was read-only and a delivery couldn't update it). Only a warning.
+// 4c. Docs that can't be written (10 Dec: R12 was read-only and a change couldn't update it). Only a warning.
 const readOnly = [...docs, ...fs.readdirSync(path.join(root, 'docs/reviews')).map((f) => `docs/reviews/${f}`)]
   .filter((f) => { try { fs.accessSync(path.join(root, f), fs.constants.W_OK); return false; } catch { return true; } });
-if (readOnly.length) notes.push(`⚠ read-only, a delivery can't update: ${readOnly.join(', ')}`);
+if (readOnly.length) notes.push(`⚠ read-only, can't be updated: ${readOnly.join(', ')}`);
 
 console.log(`App ${version} · ${docs.length} docs · ${notes.join(' · ')}`);
 if (!problems.length) {

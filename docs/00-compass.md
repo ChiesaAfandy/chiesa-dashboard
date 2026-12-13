@@ -6,7 +6,7 @@ _Matches app 1.9.2 (13 Dec 2026). The fixed rules and the way we work. This page
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
 - **What's planned, open, parked or dropped:** only the list in `07`. **Decisions:** the decision log in `06`.
 - **The docs:** the repo, `app/docs/` (13 Dec: docs, tools and the skill went into git with the code; the project folder keeps only big or private things outside git). The Claude project holds a copy of only `00-compass.md` and `07` (5 Dec); every other doc is read from the PC, by section.
-- **One chat per item** (a report batch, a fix, a feature step); each chat ends by updating `07`. **A landed delivery ends the chat** (10 Dec): the next version, even a small follow-up, starts a new chat.
+- **One chat per item** (a report batch, a fix, a feature step); each chat ends by updating `07`. **A merged pull request ends the chat** (10 Dec, as "a landed delivery" until 13 Dec): the next version, even a small follow-up, starts a new chat.
 
 ## 2. How every request is handled
 **Size it first** (it decides which steps apply; when unsure, ask):
@@ -71,7 +71,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 | When | Run (in `app/`) | Time |
 |---|---|---|
 | **Every change** | `npm run check` (types + 239 tests) | ~1–2 min |
-| **Every delivery** | `npm run flows` (91 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
+| **Every pull request** (CI runs it too) | `npm run flows` (91 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
 | Layout or Rust changed | `npm run check:all` (adds `audit:layout`, ~50 Home combinations, and `cargo check`) | ~6 min |
 | Anything visible | `npm run visual -- --only <scenes> [--theme dark] [--audit] [--size 1536x864]`, then look at each picture; `--audit` lists text cut off, things sticking out of their box, things on top of each other and text under 13 px anywhere (E) | ~1 min |
 | Windows-only things (tray, overlay, keys, scaling) | Chiesa, `08-release-check.md` | 10 min |
@@ -83,14 +83,14 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 - No instruction text on screens; nothing new to look at without a Figma pick (§2.4).
 - No module writing screen state, files outside its folder, or another module's code.
 - No deleting user data without a safety copy and Undo (Delete all data zips first).
-- No git push from Claude's side; Chiesa pushes. Never share Chiesa's email with outside services.
+- No push to `main` and no merge from Claude's side (13 Dec): Claude pushes branches and opens pull requests; Chiesa merges. Never share Chiesa's email with outside services.
 
-## 10. Delivery and versions (the rules; the steps are `deliver` and `land`, in the skill)
-1. **Claude builds in a cloud copy; the PC gets a package; the checksum must match on both sides** before anything is committed on the PC. `deliver` and `land` do this and refuse otherwise.
-2. **Claude never pushes;** Chiesa double-clicks `Push and build.cmd` in the project folder (10 Dec): it lands any package waiting in `_to_delete\deliveries\` (so a delivery doesn't need Claude to reach the PC), runs `git push`, `npm install` only when `app\` needs it, and `npm run tauri build`, then opens the installer folder. He installs.
-3. **Version numbers** (Chiesa 3 Dec): every delivery that changes the built app gets its own number, and a number that reached the PC is closed. Fix or polish: patch. A new feature or a change in how something works: minor. A big rethink or a change in how the data is stored: major. All five version files change together (`deliver` does it). **No number** for changes that don't change the built app: docs, dev scripts, flow checks.
-4. **Your edits are safe:** `land` refuses to overwrite a file with uncommitted changes on the PC, and never deletes (removed files go to `_to_delete/`; git's stale lock files are moved aside).
-5. **Checkpoints** before a big change or a new module: tags `v<version>` and `checkpoint-<date>`, a snapshot in `archive/old-tools/snapshots/` (the older one to `archive/snapshots/`), a review in `docs/reviews/`.
+## 10. Shipping and versions (13 Dec: replaces deliver, land, seed and `Push and build.cmd`; the steps are in `CLAUDE.md`)
+1. **Every change is a branch and a pull request** on GitHub. Nothing reaches `main` any other way: the pre-push hook (`tools/hooks/pre-push`, set up by `npm install`) refuses pushes to `main`, because GitHub Free can't protect a private branch.
+2. **CI decides "it works":** every pull request runs check + flows on Linux and check, cargo test and the installer build on Windows. Both green before Chiesa merges; the Windows job's installer can be tried before merging. Claude never merges.
+3. **Releases come from GitHub:** after the merge Chiesa runs Actions → Release → Run workflow. It refuses mismatched version files or a version already released, builds the installer and publishes it with the CHANGELOG notes; he installs from GitHub Releases. Every release is its own tag `v<version>`.
+4. **Version numbers** (Chiesa 3 Dec): every release that changes the built app gets its own number, and a released number is closed. Fix or polish: patch. A new feature or a change in how something works: minor. A big rethink or a change in how the data is stored: major. `npm run version -- <kind>` changes all five version files together and refuses until the CHANGELOG and BUILD-LOG name the new number. **No number** for changes that don't change the built app: docs, dev scripts, flow checks.
+5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 
 ## 11. Professional app rules (from `reviews/R4c-app-audit.md`)
 1. Every window function is granted in its window's capability, and only that (`tests/capabilities.test.ts`).
@@ -102,14 +102,14 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 7. Every action reachable by keyboard; a group is one Tab stop with arrows inside.
 
 ## 12. Keeping the docs right
-**The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each delivery cost a tenth of a chat). Its other docs are older copies; read them from the repo.
+**The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
-**Every doc's first line under the title says which app version it matches** (`_Matches app 1.9.2 (13 Dec 2026)._`). A delivery isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
+**Every doc's first line under the title says which app version it matches** (`_Matches app 1.9.2 (13 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 
 **Which doc each kind of change touches:**
 | The change | Update |
 |---|---|
-| Any delivery | `app/CHANGELOG.md` (what you'd notice) · `app/docs/BUILD-LOG.md` (how, checked how, what to test) · `07` (the version, what's next) · the "Matches" line everywhere |
+| Any new version | `app/CHANGELOG.md` (what you'd notice) · `app/docs/BUILD-LOG.md` (how, checked how, what to test) · `07` (the version, what's next) · the "Matches" line everywhere |
 | Something you'd see or do differently | `02` (that screen's section; keys in §11) |
 | A colour, size, motion or part | `03` |
 | Folders, files, the data format, commands, the window | `04` (data format change = major version) |
@@ -129,4 +129,4 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 
 **Check before asking (5 Dec):** before an item goes into a question, a plan or a "next" list, check it against `app/CHANGELOG.md` and the code (grep). If part of it is built, say what's built first, then exactly what's left.
 
-**The doc check** (`node app/tools/pc/doc-check.cjs` in the project folder, at every delivery): lists every doc whose "Matches" line is behind `app/package.json`, a CHANGELOG or BUILD-LOG without the version, finished reports still in `REPORTS.md`, links to files that don't exist, a `07` list that isn't in shape (its five sections, one item in Now), and leftover "later" lines in reviews. It must say "All docs match" before a delivery is reported.
+**The doc check** (`node app/tools/pc/doc-check.cjs` in the project folder, in every pull request): lists every doc whose "Matches" line is behind `app/package.json`, a CHANGELOG or BUILD-LOG without the version, finished reports still in `REPORTS.md`, links to files that don't exist, a `07` list that isn't in shape (its five sections, one item in Now), and leftover "later" lines in reviews. It must say "All docs match" before a pull request is ready to merge.

@@ -9,7 +9,7 @@ _Matches app 1.9.2 (13 Dec 2026). What the code is, today. The rules for adding 
 | UI | **Svelte 5** + **TypeScript** + **Vite** (no SvelteKit), plain CSS with tokens |
 | Tests | **Vitest** (212 tests in 27 files) + `svelte-check`; `npm run audit:layout`; `npm run visual` (Playwright screenshots of 26 screens) |
 | Data | Markdown files (truth) + a JSONL action log + `settings.json` |
-| Installer | NSIS, per-user, identifier `com.chiesa.dashboard`; the version is in five files that change together (compass §10.3; `app/tools/deliver.cjs` changes them together) |
+| Installer | NSIS, per-user, identifier `com.chiesa.dashboard`; the version is in five files that change together (compass §10.4; `npm run version` changes them together) |
 | Repo | `app/` on GitHub `ChiesaAfandy/chiesa-dashboard` (code only) |
 
 **Commands:** `npm run tauri dev` (the app, live reload) · `npm run dev` (UI only, in a browser; `?off=journal` starts with a module off) · `npm test` · `npm run check` · `npm run audit:layout` · `npm run visual [-- --theme dark] [-- --only a,b] [-- --css draft.css]` · `npm run tauri build` (installer).
@@ -175,5 +175,5 @@ The check tiers and times are in `00-compass.md` §8: `npm run check` (types + 2
 
 The tests cover format round trips, every command + undo, moves, rituals, routines, the date spine, capture routing, search, Focus, the action log, the clock face, surfaces, ranks, the module rules, window permissions, themes, time format, the command list, and design rules (no raw colours, no text under 12 px, no glyph icons, no hand-made tabs, no instruction lines).
 
-## 10. Delivery (how code reaches the PC)
-The rules are in `00-compass.md` §10; the steps are `app/tools/deliver.cjs` (cloud) and `tools/pc/land.cjs` (PC), described in the "dashboard" skill. The click-through checks are `app/tools/flows/` (`npm run flows`). After installing a new build, restart the app (Settings → Modules → Restart now).
+## 10. Shipping (how code reaches the PC)
+The rules are in `00-compass.md` §10; the steps are in `app/CLAUDE.md`: a branch and a pull request, CI on Linux and Windows (`.github/workflows/ci.yml`), Chiesa merges, and the Release workflow (`.github/workflows/release.yml`) publishes the installer on GitHub Releases. The pre-push hook `tools/hooks/pre-push` refuses pushes to `main`. The click-through checks are `app/tools/flows/` (`npm run flows`). After installing a new build, restart the app (Settings → Modules → Restart now).

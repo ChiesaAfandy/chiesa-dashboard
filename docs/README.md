@@ -8,7 +8,7 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 ## Read in this order
 | File | What it answers |
 |---|---|
-| `docs/00-compass.md` | **Read first:** the rules, how every request is handled, checks, delivery |
+| `docs/00-compass.md` | **Read first:** the rules, how every request is handled, checks, shipping |
 | `docs/07-status-and-next.md` | Where it stands now and **the one list** of everything planned, open, parked or dropped |
 | `D:\Dashboard\Reports\REPORTS.md` | Open reports (finished ones in `done\` beside it; outside git, they hold screenshots) |
 | `docs/01-product.md` | Why it exists, what it is and isn't |
@@ -27,7 +27,7 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 |---|---|
 | `src/`, `src-tauri/`, `tests/` | The code. `npm run check` for every change, `npm run check:all` for layout or Rust, `npm run visual` for screenshots |
 | `docs/` | The documentation above, `reviews/`, `specs/`, `design-index.md` (the measured specs of the Figma screens), `archive/` (the 18 Nov docs) |
-| `tools/` | The checks (`flows/`, `visual-pass.cjs`, `layout-audit.cjs`), `deliver.cjs`; `pc/` for the PC side: `push-and-build.cjs`, `npm-state.cjs`, `land.cjs`, `seed.cjs`, `doc-check.cjs`, `dashboard-skill.md`; the Figma bridge (`figma-bridge/`, `figma-mcp-bridge/`) |
+| `tools/` | The checks (`flows/`, `visual-pass.cjs`, `layout-audit.cjs`), `version.cjs` (the five version files), `hooks/` (refuses pushes to `main`); `pc/`: `doc-check.cjs`, `make-sample-month.py`, `dashboard-skill.md`; the Figma bridge (`figma-bridge/`, `figma-mcp-bridge/`) |
 
 **In the project folder, outside git** (big or private):
 | Folder | What's in it |
@@ -40,15 +40,15 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 **Outside the project** (13 Dec, one folder `D:\Dashboard`): the app `D:\Dashboard\App`, the journal `D:\Dashboard\Journal` (open it in Obsidian), backups `D:\Dashboard\Backups` (synced to Google Drive), reports `D:\Dashboard\Reports`. The design is the Figma file "Chiesa Dashboard Design"; the phone stop-gap is the Pocket Journal page on claude.ai.
 
 ## How we work
-- **Roles:** Claude researches, designs (Figma) and builds; Chiesa decides, tests on Windows, uses it and pushes to GitHub.
+- **Roles:** Claude researches, designs (Figma) and builds; Chiesa decides, tests on Windows, uses it, and merges pull requests on GitHub.
 - **One chat per item** (a report batch, a fix, a feature step), sized S / M / L (compass §2); each chat ends by updating `07`.
-- **The steps** (starting a chat, delivering, landing, ending, checkpoints, the Pocket Journal import) are in the "dashboard" skill; **the rules** are in the compass.
-- **Scripts that refuse when something's wrong:** `app/tools/deliver.cjs` (cloud), `tools/pc/land.cjs` and `tools/pc/seed.cjs` (PC), `tools/pc/doc-check.cjs`, `npm run flows` (click-through checks).
+- **The steps** (starting a chat, sizing, ending, checkpoints, the Pocket Journal import) are in the "dashboard" skill; **the rules** are in the compass.
+- **Shipping:** a branch and a pull request, CI on Linux and Windows, Chiesa merges, the Release workflow publishes the installer (steps in `app/CLAUDE.md`). **Scripts that refuse when something's wrong:** `npm run version`, `tools/pc/doc-check.cjs`, `npm run flows`, the pre-push hook.
 
 ## Keeping these docs right
 The rules are in `docs/00-compass.md` §12. In short:
 1. **One fact, one place;** the other docs link to it. The code wins over a doc; git wins over memory.
-2. **Every doc says which app version it matches**, and every delivery brings them all to the new version (updated, or checked and unchanged).
-3. **`node app/tools/pc/doc-check.cjs`** says which docs are behind; a delivery isn't done until it says "All docs match".
+2. **Every doc says which app version it matches**, and every new version brings them all to the new version (updated, or checked and unchanged).
+3. **`node app/tools/pc/doc-check.cjs`** says which docs are behind; a pull request isn't ready until it says "All docs match".
 4. **Nothing is deleted:** finished docs move to `docs/reviews/` or `archive/`, finished reports to `done\` beside `REPORTS.md`.
 5. The Claude project ("Build · Personal Dashboard") keeps a current copy of only the compass and `07` under `personal-dashboard/`; its other docs are older copies. When they differ, this folder wins.

@@ -14,7 +14,9 @@
     "test": "vitest run",
     "audit:layout": "node tools/layout-audit.cjs",
     "visual": "node tools/visual-pass.cjs",
-    "flows": "node tools/flows/run.cjs"
+    "flows": "node tools/flows/run.cjs",
+    "version": "node tools/version.cjs",
+    "prepare": "node tools/hooks/install.cjs"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",
