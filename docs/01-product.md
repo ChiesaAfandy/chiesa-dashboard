@@ -1,6 +1,6 @@
 # 01 · Product: why, what, and the principles
 
-_Matches app 1.9.2 (13 Dec 2026); the why and the principles are from 18 Nov and haven't changed. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
+_Matches app 1.10.0 (13 Dec 2026); the why and the principles are from 18 Nov and haven't changed. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
 
 ## Why it exists
 - **The bullet journal works, but the book got opened less and less.** The device is always open, so the journal moves there.

@@ -2,7 +2,7 @@
 //! - a daily zip of the whole vault in a folder outside it (not synced),
 //!   keeping the newest `keep` zips;
 //! - an error log in the app's log folder;
-//! - "Open folder" for Settings;
+//! - where the journal and its backups are: `places.rs` (no path comes from the page);
 //! - "Delete all data" (Settings → Files and safety): one zip first, then the
 //!   folders the dashboard writes are removed. Nothing else in the folder is touched.
 
@@ -12,7 +12,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, State};
+
+use crate::places::Places;
 use zip::{write::SimpleFileOptions, ZipWriter};
 
 fn message(error: impl std::fmt::Display) -> String {
@@ -35,18 +37,27 @@ fn files_under(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) -> std::io::Re
 /// Zips the vault into `<folder>/<name>.zip` (written to a temp name first,
 /// so a half-written zip never looks finished), then deletes the oldest
 /// zips beyond `keep`. Returns the zip's path. Does nothing if today's exists.
+/// A zip's name: letters, digits and dashes ("2026-12-13", "before-delete-2026-12-13-2010").
+fn checked_name(name: &str) -> Result<&str, String> {
+    let ok = !name.is_empty() && name.len() <= 60 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    if ok { Ok(name) } else { Err(format!("Not a backup name: {name}")) }
+}
+
 #[tauri::command]
-pub fn backup_vault(vault: String, folder: String, name: String, keep: usize) -> Result<String, String> {
-    let folder = PathBuf::from(folder);
-    fs::create_dir_all(&folder).map_err(message)?;
+pub fn backup_vault(places: State<Places>, name: String, keep: usize) -> Result<String, String> {
+    backup(&places.vault()?, &places.backups()?, &name, keep)
+}
+
+fn backup(root: &Path, folder: &Path, name: &str, keep: usize) -> Result<String, String> {
+    let name = checked_name(name)?;
+    fs::create_dir_all(folder).map_err(message)?;
     let target = folder.join(format!("{name}.zip"));
     if target.exists() {
         return Ok(target.to_string_lossy().into_owned());
     }
 
-    let root = PathBuf::from(&vault);
     let mut files = Vec::new();
-    files_under(&root, &root, &mut files).map_err(message)?;
+    files_under(root, root, &mut files).map_err(message)?;
 
     let temp = folder.join(format!(".{name}.zip.tmp"));
     let mut zip = ZipWriter::new(fs::File::create(&temp).map_err(message)?);
@@ -62,7 +73,7 @@ pub fn backup_vault(vault: String, folder: String, name: String, keep: usize) ->
 
     // Keep the newest daily ones (names are dates, so they sort by age).
     // Other zips here ("before-delete-…") are never pruned.
-    let mut zips: Vec<PathBuf> = fs::read_dir(&folder)
+    let mut zips: Vec<PathBuf> = fs::read_dir(folder)
         .map_err(message)?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|x| x == "zip"))
@@ -83,12 +94,15 @@ const OWN_FOLDERS: [&str; 4] = ["Days", "Months", "Journal", ".dashboard"];
 /// `<folder>/<name>.zip` first, then removes the dashboard's own folders.
 /// Stops before deleting anything if the zip fails. Returns the zip's path.
 #[tauri::command]
-pub fn delete_all_data(vault: String, folder: String, name: String) -> Result<String, String> {
-    let root = PathBuf::from(&vault);
+pub fn delete_all_data(places: State<Places>, name: String) -> Result<String, String> {
+    delete_all(&places.vault()?, &places.backups()?, &name)
+}
+
+fn delete_all(root: &Path, folder: &Path, name: &str) -> Result<String, String> {
     if !root.is_dir() {
-        return Err(format!("The journal folder isn't there: {vault}"));
+        return Err(format!("The journal folder isn't there: {}", root.display()));
     }
-    let zip = backup_vault(vault, folder, name, usize::MAX)?;
+    let zip = backup(root, folder, name, usize::MAX)?;
     for own in OWN_FOLDERS {
         let path = root.join(own);
         if path.is_dir() {
@@ -100,7 +114,11 @@ pub fn delete_all_data(vault: String, folder: String, name: String) -> Result<St
 
 /// The newest backup's file name (e.g. "2026-11-17.zip"), if any.
 #[tauri::command]
-pub fn last_backup(folder: String) -> Option<String> {
+pub fn last_backup(places: State<Places>) -> Option<String> {
+    newest(&places.backups().ok()?)
+}
+
+fn newest(folder: &Path) -> Option<String> {
     let mut names: Vec<String> = fs::read_dir(folder)
         .ok()?
         .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
@@ -125,18 +143,6 @@ pub fn log_error(app: AppHandle, text: String) -> Result<(), String> {
     writeln!(file, "{text}\n").map_err(message)
 }
 
-/// Opens a folder in Explorer: the vault, the backups, or "logs".
-#[tauri::command]
-pub fn open_folder(app: AppHandle, path: String) -> Result<(), String> {
-    let path = if path == "logs" { log_folder(&app)? } else { PathBuf::from(path) };
-    #[cfg(target_os = "windows")]
-    let opener = "explorer";
-    #[cfg(not(target_os = "windows"))]
-    let opener = "xdg-open";
-    std::process::Command::new(opener).arg(path).spawn().map_err(message)?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,12 +162,18 @@ mod tests {
         fs::create_dir_all(&backups).unwrap();
         fs::write(backups.join("2026-11-21.zip"), "").unwrap();
 
-        let zip = delete_all_data(vault.to_string_lossy().into(), backups.to_string_lossy().into(), "before-delete-test".into()).unwrap();
+        let zip = delete_all(&vault, &backups, "before-delete-test").unwrap();
 
         assert!(Path::new(&zip).is_file(), "the zip is made first");
         assert!(!vault.join("Days").exists() && !vault.join("Journal").exists() && !vault.join(".dashboard").exists());
         assert!(vault.join("mine.rar").is_file() && vault.join(".obsidian").is_dir(), "files the dashboard didn't make stay");
-        assert_eq!(last_backup(backups.to_string_lossy().into()), Some("2026-11-21.zip".into()), "the before-delete zip isn't the daily backup");
+        assert_eq!(newest(&backups), Some("2026-11-21.zip".into()), "the before-delete zip isn't the daily backup");
         fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn backup_names_stay_in_the_folder() {
+        assert!(checked_name("2026-12-13").is_ok() && checked_name("before-delete-2026-12-13-2010").is_ok());
+        assert!(checked_name("../2026").is_err() && checked_name("a/b").is_err() && checked_name("").is_err());
     }
 }

@@ -2,30 +2,28 @@
 // (src-tauri/src/report.rs). Outside Tauri (the browser preview) these do nothing.
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getVersion } from '@tauri-apps/api/app';
-import { open } from '@tauri-apps/plugin-dialog';
-import { device, setDevice } from '../state/settings.svelte';
 import { openFolder } from './native';
-import { savedVault } from './vault';
+import { pickPlace } from './vault';
 
 export type ReportPlace = { folder: string; list: string; open: number };
 
 /** Where reports go on this PC, REPORTS.md, and how many are open. */
 export async function reportPlace(): Promise<ReportPlace | null> {
   if (!isTauri()) return null;
-  return invoke<ReportPlace>('report_place', { folder: device.reportsFolder || null, vault: savedVault() });
+  return invoke<ReportPlace>('report_place');
 }
 
 /** Lets you pick another reports folder (Cancel keeps the current one). */
 export async function chooseReportFolder(): Promise<void> {
   if (!isTauri()) return;
-  const folder = await open({ directory: true, title: 'Where should reports go?' });
-  if (typeof folder === 'string') setDevice({ reportsFolder: folder });
+  await pickPlace('reports');
 }
 
-export const openReports = (path: string) => openFolder(path); // Explorer opens a file with its own app
+/** REPORTS.md, with its own app. */
+export const openReportList = () => openFolder('report-list');
 export const openReportBox = () => (isTauri() ? invoke('report_open') : Promise.resolve());
 export const openCaptureBox = () => (isTauri() ? invoke('capture_open') : Promise.resolve());
-export const undoReport = (list: string, head: string) => invoke<number>('report_undo', { list, head });
+export const undoReport = (head: string) => invoke<number>('report_undo', { head });
 export const appVersion = () => (isTauri() ? getVersion() : Promise.resolve('dev'));
 
 // ── The report manager (Tools → Reports) ──
@@ -39,7 +37,7 @@ const SAMPLE: ReportFile[] = [
 
 export async function reportFiles(): Promise<ReportFile[]> {
   if (!isTauri()) return SAMPLE.map((f) => ({ ...f }));
-  return invoke<ReportFile[]>('report_files', { folder: device.reportsFolder || null, vault: savedVault() });
+  return invoke<ReportFile[]>('report_files');
 }
 
 export async function writeReportFile(name: string, text: string): Promise<void> {
@@ -49,11 +47,11 @@ export async function writeReportFile(name: string, text: string): Promise<void>
     else SAMPLE.push({ name, text });
     return;
   }
-  await invoke('report_write', { folder: device.reportsFolder || null, vault: savedVault(), name, text });
+  await invoke('report_write', { name, text });
 }
 
 /** Opens a report's picture or video with its own app. */
 export async function openShot(name: string): Promise<void> {
   if (!isTauri()) return;
-  await openFolder(await invoke<string>('report_shot', { folder: device.reportsFolder || null, vault: savedVault(), name }));
+  await openFolder('shot', name);
 }

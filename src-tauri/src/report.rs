@@ -16,7 +16,9 @@ use std::{
 };
 
 use base64::Engine;
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindowBuilder};
+
+use crate::places::{inside, shot_type, Places};
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
 use xcap::{
     image::{imageops, ImageFormat, Rgba, RgbaImage},
@@ -31,10 +33,6 @@ const HEIGHT: f64 = 600.0;
 pub fn shortcut() -> Shortcut {
     Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Slash)
 }
-
-/// The project folder on this PC: reports go into its `feedback` folder when it exists,
-/// so Claude can read them there. Otherwise "Dashboard reports" next to the journal folder.
-const PROJECT_FOLDER: &str = r"D:\Project\Personal Dashboard";
 
 /// What the box shows: the screenshot (kept in the temp folder until saved), a small copy, and where it was taken.
 #[derive(Clone, serde::Serialize)]
@@ -175,22 +173,6 @@ fn millis() -> u128 {
         .unwrap_or_default()
 }
 
-/// Where reports go: the folder chosen in Settings (this PC), else the project's
-/// `feedback` folder when it exists, else "Dashboard reports" next to the journal folder.
-fn folder(chosen: Option<String>, vault: Option<String>) -> PathBuf {
-    if let Some(chosen) = chosen.filter(|c| !c.trim().is_empty()) {
-        return PathBuf::from(chosen);
-    }
-    let project = Path::new(PROJECT_FOLDER);
-    if project.is_dir() {
-        return project.join("feedback");
-    }
-    match vault.as_deref().map(Path::new).and_then(Path::parent) {
-        Some(parent) => parent.join("Dashboard reports"),
-        None => std::env::temp_dir().join("Dashboard reports"),
-    }
-}
-
 /// One report, as the box sends it. `entry` is the Markdown to add; a line
 /// holding `{files}` becomes one line per picture or video (or is dropped when there are none).
 #[derive(serde::Deserialize)]
@@ -199,9 +181,6 @@ pub struct Report {
     entry: String,
     file_name: String,
     files: Vec<Attachment>,
-    vault: Option<String>,
-    /// The folder chosen in Settings (empty = the default).
-    folder: Option<String>,
 }
 
 /// A picture or video: a file on disk (the screenshot, a dropped or picked file,
@@ -228,16 +207,25 @@ const HEADER: &str = "# Reports\n\n_Written by the dashboard (Ctrl+Alt+/ or righ
 
 const VIDEO: [&str; 6] = ["mp4", "mkv", "webm", "mov", "avi", "wmv"];
 
-fn is_temp(path: &Path) -> bool {
-    path.starts_with(std::env::temp_dir())
+/// Only the box's own screenshot may be deleted: `chiesa-report-<digits>.png` directly
+/// in the temp folder (`take` above). `starts_with(temp)` let `<temp>\..\anything` through (audit 13 Dec).
+fn is_our_shot(path: &Path) -> bool {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+    let digits = name.strip_prefix("chiesa-report-").and_then(|n| n.strip_suffix(".png")).unwrap_or_default();
+    path.parent() == Some(std::env::temp_dir().as_path()) && !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())
 }
 
 /// Copies each attachment into shots/ (temp screenshots are then removed; your own files are left alone)
 /// and adds the report to REPORTS.md; returns how many reports are still open.
 #[tauri::command]
-pub fn report_save(report: Report) -> Result<Saved, String> {
-    let folder = folder(report.folder, report.vault);
+pub fn report_save(places: State<Places>, report: Report) -> Result<Saved, String> {
+    let folder = places.reports();
     let shots = folder.join("shots");
+    // The name the box makes ("2026-12-13_2010-05"): nothing else, so no copy lands outside shots/ (review 13 Dec).
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
+    if report.file_name.is_empty() || report.file_name.len() > 60 || !report.file_name.chars().all(plain) {
+        return Err(format!("Not a report name: {}", report.file_name));
+    }
     fs::create_dir_all(&shots).map_err(|e| e.to_string())?;
 
     let mut links = Vec::new();
@@ -248,16 +236,19 @@ pub fn report_save(report: Report) -> Result<Saved, String> {
             let bytes = base64::engine::general_purpose::STANDARD
                 .decode(raw)
                 .map_err(|e| e.to_string())?;
-            let ext: String = file.ext.as_deref().unwrap_or("png").chars().filter(char::is_ascii_alphanumeric).collect();
-            let name = format!("{stem}.{}", if ext.is_empty() { "png" } else { &ext });
+            // Pictures and videos only: Open hands a shot to its own app.
+            let ext = shot_type(&format!("x.{}", file.ext.as_deref().unwrap_or("png"))).unwrap_or_else(|| "png".into());
+            let name = format!("{stem}.{ext}");
             fs::write(shots.join(&name), bytes).map_err(|e| e.to_string())?;
             name
         } else if let Some(path) = file.path.as_deref().map(Path::new) {
-            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("bin").to_lowercase();
+            let Some(ext) = shot_type(&path.to_string_lossy()) else {
+                return Err(format!("Only pictures and videos can be added: {}", path.display()));
+            };
             let name = format!("{stem}.{ext}");
             // copy (the temp folder may be on another drive)
             fs::copy(path, shots.join(&name)).map_err(|e| format!("{}: {e}", path.display()))?;
-            if is_temp(path) {
+            if is_our_shot(path) {
                 let _ = fs::remove_file(path);
             }
             name
@@ -320,8 +311,8 @@ pub struct Place {
 }
 
 #[tauri::command]
-pub fn report_place(folder: Option<String>, vault: Option<String>) -> Place {
-    let folder = self::folder(folder, vault);
+pub fn report_place(places: State<Places>) -> Place {
+    let folder = places.reports();
     let list = folder.join("REPORTS.md");
     Place {
         open: open_count(&list),
@@ -333,8 +324,8 @@ pub fn report_place(folder: Option<String>, vault: Option<String>) -> Place {
 /// Undo on the "Report saved" toast: takes that report out of REPORTS.md and
 /// deletes the copies of its pictures and videos (your own files are untouched).
 #[tauri::command]
-pub fn report_undo(list: String, head: String) -> Result<usize, String> {
-    let list = PathBuf::from(list);
+pub fn report_undo(places: State<Places>, head: String) -> Result<usize, String> {
+    let list = places.reports().join("REPORTS.md");
     let text = fs::read_to_string(&list).map_err(|e| e.to_string())?;
     let Some(start) = text.rfind(&format!("\n{head}\n")) else {
         return Err("That report isn't in the list any more.".into());
@@ -344,8 +335,9 @@ pub fn report_undo(list: String, head: String) -> Result<usize, String> {
     let block = &text[start..end];
     let shots = list.parent().unwrap_or(Path::new(".")).join("shots");
     for part in block.split("(shots/").skip(1) {
-        if let Some(name) = part.split(')').next().filter(|n| !n.contains(['/', '\\'])) {
-            let _ = fs::remove_file(shots.join(name));
+        // Only a picture or video inside shots/ (a name like `C:x.png` would leave it, review 13 Dec).
+        if let Some(path) = part.split(')').next().filter(|n| shot_type(n).is_some()).and_then(|n| inside(&shots, n).ok()) {
+            let _ = fs::remove_file(path);
         }
     }
     let kept = format!("{}{}", &text[..start], &text[end..]);
@@ -401,7 +393,7 @@ pub fn report_recent_recording() -> Option<Recording> {
 #[tauri::command]
 pub fn report_discard(shot: Option<String>) {
     if let Some(shot) = shot {
-        if is_temp(Path::new(&shot)) {
+        if is_our_shot(Path::new(&shot)) {
             let _ = fs::remove_file(shot);
         }
     }
@@ -426,8 +418,8 @@ fn report_path(folder: &Path, name: &str) -> Result<PathBuf, String> {
 
 /// Every report file, for the manager: REPORTS.md first, then done/ newest first.
 #[tauri::command]
-pub fn report_files(folder: Option<String>, vault: Option<String>) -> Vec<ReportFile> {
-    let folder = self::folder(folder, vault);
+pub fn report_files(places: State<Places>) -> Vec<ReportFile> {
+    let folder = places.reports();
     let mut files = vec![ReportFile { name: "REPORTS.md".into(), text: fs::read_to_string(folder.join("REPORTS.md")).unwrap_or_default() }];
     let mut done: Vec<String> = fs::read_dir(folder.join("done"))
         .map(|dir| dir.flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|n| n.ends_with(".md")).collect())
@@ -443,22 +435,13 @@ pub fn report_files(folder: Option<String>, vault: Option<String>) -> Vec<Report
 
 /// Saves one report file (ticked, edited, archived from or into).
 #[tauri::command]
-pub fn report_write(folder: Option<String>, vault: Option<String>, name: String, text: String) -> Result<(), String> {
-    let folder = self::folder(folder, vault);
+pub fn report_write(places: State<Places>, name: String, text: String) -> Result<(), String> {
+    let folder = places.reports();
     let path = report_path(&folder, &name)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::write(path, text).map_err(|e| e.to_string())
-}
-
-/// Opens a picture or video of a report with its own app.
-#[tauri::command]
-pub fn report_shot(folder: Option<String>, vault: Option<String>, name: String) -> Result<String, String> {
-    if name.contains(['/', '\\']) || name.contains("..") {
-        return Err("Not a report picture".into());
-    }
-    Ok(self::folder(folder, vault).join("shots").join(name).to_string_lossy().into_owned())
 }
 
 #[cfg(test)]
@@ -472,5 +455,16 @@ mod manager_tests {
         assert!(report_path(folder, "../x.md").is_err());
         assert!(report_path(folder, "done/../../x.md").is_err());
         assert!(report_path(folder, "shots/a.png").is_err());
+    }
+
+    #[test]
+    fn only_the_box_screenshot_is_thrown_away() {
+        let temp = std::env::temp_dir();
+        assert!(is_our_shot(&temp.join("chiesa-report-1765631000123.png")));
+        assert!(!is_our_shot(&temp.join("..").join("chiesa-report-1.png")));
+        assert!(!is_our_shot(&temp.join("sub").join("chiesa-report-1.png")));
+        assert!(!is_our_shot(&temp.join("..").join("Users").join("me").join("notes.md")));
+        assert!(!is_our_shot(&temp.join("chiesa-report-.png")));
+        assert!(!is_our_shot(&temp.join("chiesa-report-1.png.lnk")));
     }
 }

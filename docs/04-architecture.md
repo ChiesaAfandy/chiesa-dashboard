@@ -1,6 +1,6 @@
 # 04 · Architecture
 
-_Matches app 1.9.2 (13 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
+_Matches app 1.10.0 (13 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
 
 ## 1. Stack
 | Part | Choice |
@@ -43,7 +43,7 @@ modules/                journal/, calendar/, focus/ (+ index.ts: the module list
 platform/               storage (Tauri files, or memory + sample data in the browser), overlay, native calls
 src-tauri/src/          lib.rs, files.rs, overlay.rs (click-through; a tool window so videos behind keep playing), visibility.rs (Hidden),
                         placement.rs (main monitor and back), capture.rs, report.rs, notify.rs, safety.rs, startup.rs, tray.rs
-src-tauri/capabilities/ main.json, capture.json, report.json: what each window may call (tests/capabilities.test.ts)
+src-tauri/capabilities/ main.json, capture.json, report.json: what each window may call, window functions and app commands (tests/capabilities.test.ts)
 ```
 
 ## 3. Modules
@@ -163,7 +163,8 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
 - **Views** (`core/rules/view.ts`, `state/view.svelte.ts`, compass §4): Full · Compact · Hidden. Hidden is `visibility.rs` (the Hide key, a tray left-click, Ctrl+Alt+H, or closing the window; in overlay mode only a Show key stays, as a window it minimises). Ctrl+Alt+C switches Compact and Full from any app.
 - **Videos behind keep playing** (`overlay.rs` `not_a_cover`, 1.5.2): in overlay mode the window is a tool window (WS_EX_TOOLWINDOW), which Chromium's occlusion check skips; a window subclass puts the bit back each time tao rewrites the style.
 - **Tray:** left-click hides or shows; menu: Show dashboard · ✓ Overlay mode · ✓ Hidden · ✓ On the main monitor · Capture · Settings… · Quit. Only one copy can run (starting it again shows it).
-- **Professional shell:** permissions per window (`capabilities/`), no browser behaviour in the installed app (`tauri-plugin-prevent-default`), a strict CSP and `freezePrototype`, a log file (`tauri-plugin-log`).
+- **Places** (`places.rs`, 1.10.0, audit H3 + M5): Rust keeps where the journal, Backups and Reports are (`places.json` in the app's config folder; Backups and Reports default to next to the journal). The page never sends a path to read, write, zip, delete or open: file commands take paths inside the journal folder (`inside`), backups and reports use their place, `open_place` opens a place by name. A folder changes only through `place_pick` (the folder picker, run in Rust); `places_adopt` took over the old page-kept folders once.
+- **Professional shell:** permissions per window (`capabilities/`; since 1.10.0 every app command too: `build.rs` names them all, so a window can call only those its capability grants), no browser behaviour in the installed app (`tauri-plugin-prevent-default`), a strict CSP and `freezePrototype`, a log file (`tauri-plugin-log`).
 - **Placement** (`placement.rs`): the window fills the side monitor's work area; Ctrl+Alt+M, the Monitor key and the tray move it to the main monitor and back.
 - **Capture window:** Ctrl+Alt+. (global), a small box on the active monitor.
 - **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` / `report_save` / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `boot.svelte.ts`).

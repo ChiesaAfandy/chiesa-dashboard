@@ -19,7 +19,7 @@
   import { showTime } from '../../core/rules/showtime.svelte';
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
-  import { chooseReportFolder, openCaptureBox, openReportBox, openReports, reportPlace, type ReportPlace } from '../../platform/reports';
+  import { chooseReportFolder, openCaptureBox, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
   import { loaded } from '../../boot.svelte';
 
   let { ctx }: PageProps = $props();
@@ -323,7 +323,7 @@
       <span class="name">Reports<small>{place?.folder ?? 'in the browser: not saved'}</small></span>
       <span class="pills">
         <button class="btn small" onclick={() => ctx.open('tools', 'reports')}>See reports</button>
-        <button class="btn small" disabled={!place} onclick={() => place && void openReports(place.folder)}>Open folder</button>
+        <button class="btn small" disabled={!place} onclick={() => prefs.openFolder('reports')}>Open folder</button>
         <button class="btn small" disabled={!place} onclick={() => void chooseReportFolder().then(refreshPlace)}>Change…</button>
       </span>
     </div>

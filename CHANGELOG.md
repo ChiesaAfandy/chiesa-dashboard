@@ -2,6 +2,13 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.10.0 · 13 Dec 2026 (the app only touches its own folders)
+- **Nothing you'd see changes in daily use.** Under the hood each window can now use only what it needs, and the app reads and writes only inside your journal folder, its Backups and its Reports. Before, a fault in the page could have asked the app for any file on the PC.
+- **Reports go to `Reports` next to the journal folder** (`D:\Dashboard\Reports`) unless you chose another folder in Settings. The app no longer looks for the project folder on D:.
+- **Your folders are remembered by the app itself now**, not by the page. On the first start of 1.10.0 it takes over the journal folder and reports folder you already chose, so nothing asks you again.
+- **The Report box takes pictures and videos only.** Another kind of file dropped on it says "Only pictures and videos can be added: <name>".
+- **A calendar link that answers with something huge stops at 15 MB** while reading, instead of filling memory first.
+
 ## 1.9.2 · 13 Dec 2026 (the journal folder can move)
 - **A moved journal folder no longer starts an empty journal.** If the folder you chose was moved, renamed or is on a drive that isn't connected, the app now says so and asks where it is, instead of quietly making a new empty folder at the old place.
 - **Settings → Files and safety → Journal folder → Change…** picks another folder; the app restarts with it. Nothing is moved or copied for you: move the folder first, then point the app at it.

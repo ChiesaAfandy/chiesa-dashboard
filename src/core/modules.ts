@@ -203,7 +203,7 @@ export interface PrefsApi {
   changeVault(): Promise<void>;
   /** "Delete all data": a zip first, then the journal and this PC's settings go; the app restarts. */
   deleteAll(): Promise<void>;
-  openFolder(which: 'vault' | 'backups' | 'logs'): void;
+  openFolder(which: 'vault' | 'backups' | 'reports' | 'logs'): void;
   /** Start with Windows (read from Windows itself). */
   getAutostart(): Promise<boolean>;
   setAutostart(on: boolean): Promise<void>;

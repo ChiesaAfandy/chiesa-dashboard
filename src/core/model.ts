@@ -94,12 +94,8 @@ export interface DevicePrefs {
   overlay: boolean;
   alwaysOnTop: boolean;
   reduceMotion: boolean;
-  /** Where the daily backup zips go. Empty = next to the vault ("Backups"). */
-  backupFolder: string;
   /** Home layout: widget id → side, when moved from where its module puts it. */
   widgetSides: Record<string, 'left' | 'right'>;
-  /** Where reports go (Ctrl+Alt+/). Empty = the project's feedback folder, or next to the vault. */
-  reportsFolder: string;
   /** Overlay mode: two clicks on the app behind step into Compact for this many seconds after
    *  the last one (0 = off, -1 = until you come back). */
   fadeBehind: number;
