@@ -65,8 +65,9 @@ export async function deleteEverything(now: Date): Promise<void> {
  * text of each file.
  */
 export function guarded(storage: Storage): Storage {
+  // A "changed in another app" entry stays until Copy or Drop, whatever happens to its file.
   const keep = (path: string, text: string, error: unknown, base: Version | undefined) => {
-    safety.unsaved = [...safety.unsaved.filter((u) => u.path !== path), { path, text, reason: String(error), base }];
+    safety.unsaved = [...safety.unsaved.filter((u) => u.path !== path || u.changed), { path, text, reason: String(error), base }];
     void logError(`Not saved: ${path}: ${error}`);
   };
   return {
@@ -75,7 +76,12 @@ export function guarded(storage: Storage): Storage {
       const against = base !== undefined ? base : storage.seen?.(path);
       try {
         await storage.write(path, text, base);
-        safety.unsaved = safety.unsaved.filter((u) => u.path !== path);
+        // A newer save of this file went through: an older failed one for it is replaced
+        // (it was made on an older read); its text goes to the log, so nothing silently disappears.
+        for (const old of safety.unsaved.filter((u) => u.path === path && !u.changed && u.text !== text)) {
+          void logError(`Replaced by a newer save: ${path}\n${old.text}`);
+        }
+        safety.unsaved = safety.unsaved.filter((u) => u.path !== path || u.changed);
       } catch (error) {
         // Refused because the file changed on disk: the caller reads again and redoes it
         // (or says so), so there is nothing to keep and try again.

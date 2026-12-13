@@ -99,6 +99,25 @@ describe('entry.add', () => {
   });
 });
 
+describe('safe saves through a command', () => {
+  it('an Obsidian edit between the command\'s read and its write is kept, and the tick lands on top', async () => {
+    const storage = memoryStorage({ [dayPath(DATE)]: normal });
+    let reads = 0;
+    // Obsidian saves right after the command read the day (before Undo's own read and the write).
+    const racy = {
+      ...storage,
+      async read(path: string) {
+        if (path === dayPath(DATE) && ++reads === 2) storage.edit(path, normal.replace('Buy vitamins', 'Buy vitamins and zinc'));
+        return storage.read(path);
+      },
+    };
+    const registry = createRegistry({ files: racy, now: () => new Date(2026, 10, 17, 18, 45), today: () => DATE, changed: () => {} });
+    entryCommands.forEach((c) => registry.add(c));
+    await registry.run('entry.done', { date: DATE, id: 'v1tam1' });
+    expect(storage.files.get(dayPath(DATE))).toContain('- [x] Buy vitamins and zinc #me @18.45 ^v1tam1');
+  });
+});
+
 describe('undo', () => {
   it('refuses when the file changed again since', async () => {
     const { registry, storage, file } = setup();

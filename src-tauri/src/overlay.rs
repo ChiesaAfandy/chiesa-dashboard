@@ -197,10 +197,10 @@ mod not_a_cover {
             use tauri::Manager;
             let handle = app.clone();
             let _ = app.run_on_main_thread(move || {
-                if let Some(window) = handle.get_webview_window("main") {
-                    if let Ok(hwnd) = window.hwnd() {
-                        win::apply(hwnd.0 as *mut std::ffi::c_void, on);
-                    }
+                if let Some(window) = handle.get_webview_window("main")
+                    && let Ok(hwnd) = window.hwnd()
+                {
+                    win::apply(hwnd.0, on);
                 }
             });
         }

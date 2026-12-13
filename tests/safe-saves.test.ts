@@ -92,6 +92,22 @@ describe('safe saves', () => {
     expect(safety.unsaved).toHaveLength(0);
   });
 
+  it('a newer save of the same file never clears "changed in another app"', async () => {
+    const files = memoryStorage({ [DAY]: 'one\n' });
+    let broken = true;
+    const flaky: Storage = { ...files, write: (p, t, b) => (broken ? Promise.reject(new Error('disk full')) : files.write(p, t, b)) };
+    const storage = guarded(flaky);
+    await storage.read(DAY);
+    await expect(storage.write(DAY, 'mine\n')).rejects.toThrow('disk full');
+    files.edit(DAY, 'theirs\n');
+    broken = false;
+    await retryUnsaved(flaky);
+    await storage.read(DAY);
+    await storage.write(DAY, 'theirs\nand a tick\n'); // a new action on the same day
+    expect(safety.unsaved).toHaveLength(1);
+    expect(changedText()).toBe('mine\n');
+  });
+
   it('an append keeps the version when it was ours, and forgets it when not', async () => {
     const files = memoryStorage({ 'log.md': 'a\n' });
     await files.read('log.md');

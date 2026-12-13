@@ -33,9 +33,9 @@ fn message(error: std::io::Error) -> String {
 }
 
 /// A file's version: its modified time in microseconds since 1970 (fits a JS number).
+/// A time before 1970 (Windows shows a zero time as 1601; some unzip and sync tools set it) is 0.
 fn version_of(time: SystemTime) -> Result<u64, String> {
-    let since_1970 = time.duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?;
-    Ok(since_1970.as_micros() as u64)
+    Ok(time.duration_since(UNIX_EPOCH).map_or(0, |since| since.as_micros() as u64))
 }
 
 /// The version of the file at `path` now; nothing when it does not exist.
@@ -120,8 +120,10 @@ fn append_file(path: &Path, text: &str) -> Result<Appended, String> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder).map_err(message)?;
     }
-    let before = version_now(path)?;
+    let existed = path.exists();
     let mut file = fs::OpenOptions::new().create(true).append(true).open(path).map_err(message)?;
+    // `before` from the open file, so a change just before the open can't be taken for ours.
+    let before = if existed { Some(version_of(file.metadata().and_then(|m| m.modified()).map_err(message)?)?) } else { None };
     file.write_all(text.as_bytes()).map_err(message)?;
     file.sync_all().map_err(message)?;
     drop(file);

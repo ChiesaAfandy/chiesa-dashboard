@@ -18,11 +18,16 @@ export async function tracked(
 
   const files: Storage = {
     read: (path) => ctx.files.read(path),
+    seen: (path) => ctx.files.seen?.(path),
     modified: (path) => ctx.files.modified(path),
     list: (folder) => ctx.files.list(folder),
-    async write(path, text) {
+    async write(path, text, base) {
+      // Safe saves: the version the command's own read saw, taken before `remember` reads the
+      // file again (that read would otherwise make an Obsidian edit in between look seen).
+      // Never read: expect no file.
+      const against = base !== undefined ? base : ctx.files.seen ? (ctx.files.seen(path) ?? null) : undefined;
       await remember(path);
-      await ctx.files.write(path, text);
+      await ctx.files.write(path, text, against);
     },
     async append(path, text) {
       await remember(path);
