@@ -1,0 +1,91 @@
+// The usage report (compass §10.6, the evidence gate; spec docs/specs/2026-12-13-view-log.md rule 6).
+// Reads the view log (.dashboard/usage) and the action log (.dashboard/history) of a journal folder
+// and prints what was opened, how often, and what wasn't. Reads only; writes nothing.
+//   node tools/pc/usage-report.cjs "D:\Dashboard\Journal"                 the last 14 days
+//   node tools/pc/usage-report.cjs "D:\Dashboard\Journal" --since 2026-12-14
+const fs = require('fs');
+const path = require('path');
+
+const args = process.argv.slice(2);
+const folder = args.find((a) => !a.startsWith('--'));
+if (!folder) { console.error('Usage: node tools/pc/usage-report.cjs <journal folder> [--since yyyy-mm-dd]'); process.exit(2); }
+const sinceArg = args[args.indexOf('--since') + 1];
+const since = args.includes('--since') && /^\d{4}-\d{2}-\d{2}$/.test(sinceArg ?? '')
+  ? new Date(`${sinceArg}T00:00:00`) : new Date(Date.now() - 14 * 86400_000);
+const day = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+function readLines(dir) {
+  const full = path.join(folder, '.dashboard', dir);
+  if (!fs.existsSync(full)) return [];
+  const out = [];
+  for (const name of fs.readdirSync(full).filter((n) => n.endsWith('.jsonl')).sort()) {
+    const device = name.replace(/\.jsonl$/, '').split('.').slice(1).join('.') || '?';
+    for (const line of fs.readFileSync(path.join(full, name), 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try { out.push({ ...JSON.parse(line), device }); } catch { /* a cut line from a crash: skipped */ }
+    }
+  }
+  return out.filter((l) => l.at).sort((a, b) => a.at.localeCompare(b.at));
+}
+
+const views = readLines('usage');
+const changes = readLines('history');
+const inRange = (l) => new Date(l.at) >= since;
+const now = views.filter(inRange);
+const before = views.filter((l) => !inRange(l));
+const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
+
+console.log(`Usage since ${day(since.toISOString())} · ${folder}`);
+if (!views.length) console.log('\nNo view log yet (it starts with 1.12.0).');
+
+// Time on screen: from start or shown to hidden; a quit (no event) ends at the last event before the next start.
+if (now.length) {
+  // One timeline per PC (each file is one device): one PC's start never ends another's session.
+  const shown = new Map();
+  for (const device of new Set(now.map((l) => l.device))) {
+    let from = null; let last = null;
+    const close = (end) => { if (from && end > from) shown.set(day(from.toISOString()), (shown.get(day(from.toISOString())) ?? 0) + (end - from) / 60000); from = null; };
+    for (const l of now.filter((x) => x.device === device)) {
+      const t = new Date(l.at);
+      if (l.event === 'start') { close(last ?? t); from = t; }
+      else if (l.event === 'hidden') close(t);
+      else if (l.event === 'shown') { if (!from) from = t; }
+      last = t;
+    }
+    close(last);
+  }
+  const days = [...new Set(now.map((l) => day(l.at)))];
+  console.log(`\nOn screen: ${days.length} days with the app open`);
+  for (const [d, m] of [...shown].sort()) console.log(`  ${d}  about ${fmtMin(m)}`);
+  const compact = now.filter((l) => l.event === 'view' && l.what === 'compact').length;
+  console.log(`  Compact: ${compact} times`);
+}
+
+// What was opened.
+const key = (l) => [l.what, l.module].filter(Boolean).join(' · ');
+const table = new Map();
+for (const l of now.filter((x) => x.event === 'open')) {
+  const k = key(l);
+  const t = table.get(k) ?? { opens: 0, days: new Set(), last: '' };
+  t.opens += 1; t.days.add(day(l.at)); t.last = l.at;
+  table.set(k, t);
+}
+if (table.size) {
+  console.log('\nOpened (most days first):');
+  const rows = [...table].sort((a, b) => b[1].days.size - a[1].days.size || b[1].opens - a[1].opens);
+  for (const [k, t] of rows) console.log(`  ${String(t.days.size).padStart(3)} days  ${String(t.opens).padStart(4)} opens  last ${day(t.last)}  ${k}`);
+}
+
+// Seen before this period, not opened in it: the keep/hide list.
+const gone = [...new Set(before.filter((l) => l.event === 'open').map(key))].filter((k) => !table.has(k));
+console.log('\nNot opened since then (keep or hide?):');
+console.log(gone.length ? gone.map((k) => `  ${k}`).join('\n') : '  nothing (or no earlier view log to compare with)');
+
+// Rituals and changes (the action log).
+const done = changes.filter(inRange);
+const count = (name) => done.filter((l) => l.command === name).length;
+console.log(`\nChanges: ${done.length} on ${new Set(done.map((l) => day(l.at))).size} days`);
+console.log(`  Close the day ${count('day.close')} · Close the week ${count('week.close')} · Start the month ${count('month.start')} · routine ticks ${count('routine.tick')} · Focus ${count('focus.log')}`);
+const byCommand = new Map();
+for (const l of done) byCommand.set(l.command, (byCommand.get(l.command) ?? 0) + 1);
+console.log(`  ${[...byCommand].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(' · ') || 'none'}`);

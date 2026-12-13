@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.12.0 · 13 Dec 2026 (the view log)
+- **The dashboard now notes what you look at, not only what you change.** When it's shown or hidden (overlay Hidden, or minimised in window mode), Full or Compact, and each sheet, full page, tool, card or ritual you open, as one short line in `.dashboard\usage\` in your journal folder (one file per month and PC). No text from your journal, no clicks or keys, nothing sent anywhere; Obsidian doesn't show the folder. Nothing on screen changed.
+- **Why:** before a new module starts, a usage report shows what you open daily and what you never open, so you decide what to keep or hide from facts (compass §10.6, the evidence gate). Changes and finished rituals were already in the action log; the report reads both.
+- **Tray → Quit** now waits a moment so the last lines are written.
+
 ## 1.11.0 · 13 Dec 2026 (safe saves and a year of backups)
 - **The dashboard never writes over a change you made in Obsidian.** Every action already read the file fresh, but in the split second between reading and saving an edit from Obsidian (or a sync) could be lost. Now the save is refused when the file changed since it was read, and the dashboard reads it again and makes its change on top. You won't see this happen; both changes are kept.
 - **A setting changed while settings.json was edited by hand** keeps both, the same way.

@@ -117,6 +117,10 @@ pub fn run() {
                 api.prevent_close();
                 visibility::set_hidden(window.app_handle(), true);
             }
+            // The view log: window-mode minimise and restore (visibility.rs).
+            if matches!(event, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_)) {
+                visibility::watch_minimised(window);
+            }
             if let tauri::WindowEvent::ScaleFactorChanged { .. } = event
                 && let Some(main) = window.app_handle().get_webview_window("main")
             {

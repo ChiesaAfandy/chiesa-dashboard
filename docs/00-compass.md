@@ -1,6 +1,6 @@
 # 00 · Compass: read this before adding or changing anything
 
-_Matches app 1.11.0 (13 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
+_Matches app 1.12.0 (13 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
 
 ## 1. Where the truth is
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
@@ -65,13 +65,13 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 7. Architecture
 - The core owns frames, surfaces, verbs, files, settings, the command list, layout, the clock and the dock. Modules fill them.
 - Modules register through slots (`05` §4), talk through offers (`ctx.ask`), change data only through commands (logged, with Undo), change the screen only through verbs (`ctx.view` is read-only), and import only `core/`, `ui/`, `kit/` and their own folder.
-- Data: one Markdown file per day; Month, Future, Someday, Routines, Archive in `Journal/`; line IDs `^abc123`; unknown lines are never touched; per-PC choices in device prefs.
+- Data: one Markdown file per day; Month, Future, Someday, Routines, Archive in `Journal/`; line IDs `^abc123`; unknown lines are never touched; per-PC choices in device prefs. Two logs in `.dashboard/`: `history/` what changed, `usage/` what was on screen (1.12.0).
 
 ## 8. Checks
 | When | Run (in `app/`) | Time |
 |---|---|---|
-| **Every change** | `npm run check` (types + 239 tests) | ~1–2 min |
-| **Every pull request** (CI runs it too) | `npm run flows` (91 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
+| **Every change** | `npm run check` (types + 276 tests) | ~1–2 min |
+| **Every pull request** (CI runs it too) | `npm run flows` (108 click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
 | Layout or Rust changed | `npm run check:all` (adds `audit:layout`, ~50 Home combinations, and `cargo check`) | ~6 min |
 | Anything visible | `npm run visual -- --only <scenes> [--theme dark] [--audit] [--size 1536x864]`, then look at each picture; `--audit` lists text cut off, things sticking out of their box, things on top of each other and text under 13 px anywhere (E) | ~1 min |
 | Windows-only things (tray, overlay, keys, scaling) | Chiesa, `08-release-check.md` | 10 min |
@@ -94,7 +94,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 6. **Two gates (Chiesa 13 Dec, instead of the audit's two-week feature freeze, H4):** work keeps its pace, but nothing runs ahead of its checks.
    - **The Windows gate:** a new version isn't started until Chiesa has ticked the previous version's section of `08` on Windows (✗ items become the next fix). The backlog is cleared by one full run of `08` on **1.12.0**, the one exception: 1.12.0 (the view log, which the evidence gate needs) is built before that run, and the run clears 1.7.0–1.12.0. A fix for something that hurts his data or blocks use may go first, and is checked with the version it fixes.
-   - **The evidence gate (every L item, a new module or not):** before an L item starts, Claude runs the usage report (the script that comes with 1.12.0) over the view log and the action log (1.12.0) and Chiesa makes a keep/hide call on whatever went unopened since the last report. S and M work isn't gated by it.
+   - **The evidence gate (every L item, a new module or not):** before an L item starts, Claude runs `tools/pc/usage-report.cjs` over the view log and the action log (1.12.0) and Chiesa makes a keep/hide call on whatever went unopened since the last report. S and M work isn't gated by it.
 
 ## 11. Professional app rules (from `reviews/R4c-app-audit.md`)
 1. Every window function and app command is granted in its window's capability, and only that (`tests/capabilities.test.ts`; app commands since 1.10.0: `build.rs` names them all). Rust owns where files go (`places.rs`): the page never sends a path to read, write, delete or open.
@@ -108,7 +108,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 12. Keeping the docs right
 **The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
-**Every doc's first line under the title says which app version it matches** (`_Matches app 1.11.0 (13 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
+**Every doc's first line under the title says which app version it matches** (`_Matches app 1.12.0 (13 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 
 **Which doc each kind of change touches:**
 | The change | Update |

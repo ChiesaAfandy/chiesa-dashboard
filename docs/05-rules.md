@@ -1,6 +1,6 @@
 # 05 · Rules: how new things fit without fighting
 
-_Matches app 1.11.0 (13 Dec 2026). Merged 18 Nov from the Home layout rules and the Rulebook. The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
+_Matches app 1.12.0 (13 Dec 2026). Merged 18 Nov from the Home layout rules and the Rulebook. The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
 
 ## 0. Three principles
 1. **The core owns frames and verbs; modules fill them.** The core draws every card shell, peek, panel, full page, Close button and level control, and owns every action that changes the screen. A module provides content and calls those actions.

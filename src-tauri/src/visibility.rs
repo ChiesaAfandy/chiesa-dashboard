@@ -18,6 +18,36 @@ use crate::{overlay::Overlay, tray};
 #[derive(Default)]
 pub struct Visibility {
     pub(crate) hidden: Mutex<bool>,
+    /// Window mode: whether the main window was minimised when last looked at (the view log).
+    pub(crate) minimised: Mutex<bool>,
+}
+
+/// The change to report, if any: only when the value changed.
+pub fn minimised_change(was: bool, now: bool) -> Option<bool> {
+    (was != now).then_some(now)
+}
+
+/// Tauri 2 has no "minimised" event, and `hidden-changed` covers overlay mode only, so the
+/// main window's resize and focus events are checked here; the page logs `hidden` / `shown`
+/// (spec docs/specs/2026-12-13-view-log.md, rule 4).
+pub fn watch_minimised(window: &tauri::Window) {
+    if window.label() != "main" {
+        return;
+    }
+    let now = window.is_minimized().unwrap_or(false);
+    let app = window.app_handle();
+    let change = {
+        let state = app.state::<Visibility>();
+        let mut was = state.minimised.lock().unwrap();
+        let change = minimised_change(*was, now);
+        if let Some(value) = change {
+            *was = value;
+        }
+        change
+    }; // the lock is let go before anything is sent
+    if let Some(value) = change {
+        let _ = app.emit("minimised-changed", value);
+    }
 }
 
 /// Ctrl+Alt+H, from any app.
@@ -74,4 +104,17 @@ pub fn toggle_hidden(app: AppHandle) {
 #[tauri::command]
 pub fn show_dashboard(app: AppHandle) {
     set_hidden(&app, false);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::minimised_change;
+
+    #[test]
+    fn minimised_reports_only_a_change() {
+        assert_eq!(minimised_change(false, false), None);
+        assert_eq!(minimised_change(true, true), None);
+        assert_eq!(minimised_change(false, true), Some(true));
+        assert_eq!(minimised_change(true, false), Some(false));
+    }
 }

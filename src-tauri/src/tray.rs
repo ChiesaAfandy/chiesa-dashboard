@@ -53,7 +53,15 @@ pub fn create(app: &App) -> tauri::Result<()> {
                 visibility::set_hidden(app, false);
                 let _ = app.emit("open-settings", ());
             }
-            "quit" => app.exit(0),
+            "quit" => {
+                // The page writes the view log's last events, then the app quits.
+                let _ = app.emit("quitting", ());
+                let app = app.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(400));
+                    app.exit(0);
+                });
+            }
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
