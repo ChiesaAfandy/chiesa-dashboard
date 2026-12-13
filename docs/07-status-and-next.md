@@ -1,8 +1,9 @@
 # 07 · Status and plan
 
-_Matches app 1.12.1 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
+_Matches app 1.13.0 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
+- **App 1.13.0** (14 Dec): restore from a backup in the app (Settings → Restore…: one day or everything, a copy of now first, Undo). **Not yet checked on Windows:** `08` steps 45–48.
 - **App 1.12.1** (14 Dec): Back up now makes today's zip again (the one ✗ of the full `08` run on 1.12.0, 14 Dec; the Windows gate is clear).
 - **App 1.12.0** (13 Dec, cleanup step 10): the view log (`.dashboard/usage/`: shown/hidden, Full/Compact, what was opened) and `tools/pc/usage-report.cjs`; no feature freeze, two gates instead (compass §10.6).
 - **App 1.11.0** (13 Dec, cleanup step 9): safe saves (a save never writes over a change made in Obsidian since the read; a "Not saved" retry over one stops with Copy my version · Drop my version), backups kept 7 days · 4 weeks · 12 months, clippy warnings fail CI.
@@ -20,7 +21,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Restore from a backup inside the app (pick a backup, see what it holds, restore it without the file manager; Chiesa: "basically restore backup stuff"): interview and spec first | M | 14 Dec | Chiesa, 14 Dec 00.42 |
+| Chiesa checks 1.13.0 on Windows: `08` → Restore from a backup, steps 45–48 (the Windows gate) | — | 14 Dec | 1.13.0 |
 
 ### Next
 | Item | Size | Since | From |

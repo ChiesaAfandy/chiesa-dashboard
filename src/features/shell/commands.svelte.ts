@@ -33,6 +33,8 @@ export function commands(): Command[] {
       run: () => void undoLast() },
     { id: 'reports', name: 'See reports', icon: 'list-checks', group: 'On the dashboard', words: 'bugs ideas feedback list export tick',
       run: () => ctx.open('tools', 'reports') },
+    { id: 'restore', name: 'Restore from a backup', icon: 'arrow-counter-clockwise', group: 'On the dashboard', words: 'backup back up zip undo old version recover',
+      run: () => ctx.open('tools', 'restore') },
     { id: 'help', name: 'Help and shortcuts', icon: 'question', keys: '?', group: 'On the dashboard', menu: 32, words: 'keys keyboard how',
       run: () => ctx.open('tools', 'keys') },
     { id: 'compact', name: ui.view === 'compact' ? 'Full: show everything' : 'Compact: just the clock', icon: ui.view === 'compact' ? 'arrows-out-simple' : 'arrows-in-simple', keys: 'Ctrl+Alt+C', group: 'From any app', menu: 19, words: 'small clock quiet mini minimize cards full home tidy',

@@ -23,7 +23,7 @@ fn message(error: impl std::fmt::Display) -> String {
 }
 
 /// Every file under `dir`, as paths relative to `root`.
-fn files_under(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) -> std::io::Result<()> {
+pub(crate) fn files_under(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) -> std::io::Result<()> {
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
         if path.is_dir() {
@@ -36,7 +36,7 @@ fn files_under(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) -> std::io::Re
 }
 
 /// A zip's name: letters, digits and dashes ("2026-12-13", "before-delete-2026-12-13-2010").
-fn checked_name(name: &str) -> Result<&str, String> {
+pub(crate) fn checked_name(name: &str) -> Result<&str, String> {
     let ok = !name.is_empty() && name.len() <= 60 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if ok { Ok(name) } else { Err(format!("Not a backup name: {name}")) }
 }
@@ -50,7 +50,7 @@ pub fn backup_vault(places: State<Places>, name: String, fresh: Option<bool>) ->
 
 /// What a backup does when today's zip is already there.
 #[derive(Clone, Copy, PartialEq)]
-enum Existing {
+pub(crate) enum Existing {
     /// The daily backup at start-up: once a day is enough.
     Keep,
     /// "Back up now": today's zip is made again from the journal as it is now (08 step 33, 14 Dec).
@@ -61,7 +61,7 @@ enum Existing {
 /// so a half-written zip never looks finished); with `rotate`, then prunes the
 /// daily zips the rotation doesn't keep. An existing zip is kept or replaced (`when`);
 /// a replaced one stays whole until the new one is finished.
-fn backup(root: &Path, folder: &Path, name: &str, rotate: bool, when: Existing) -> Result<String, String> {
+pub(crate) fn backup(root: &Path, folder: &Path, name: &str, rotate: bool, when: Existing) -> Result<String, String> {
     let name = checked_name(name)?;
     fs::create_dir_all(folder).map_err(message)?;
     let target = folder.join(format!("{name}.zip"));
@@ -107,7 +107,7 @@ fn write_zip(root: &Path, files: &[std::path::PathBuf], temp: &Path) -> Result<(
 
 /// Puts the finished zip in place (over today's, for Back up now). A sync client such as
 /// Google Drive can hold the old zip for a moment, so a refused rename is tried once more.
-fn replace(temp: &Path, target: &Path) -> Result<(), String> {
+pub(crate) fn replace(temp: &Path, target: &Path) -> Result<(), String> {
     fs::rename(temp, target).or_else(|_| {
         std::thread::sleep(std::time::Duration::from_millis(300));
         fs::rename(temp, target)
@@ -174,7 +174,7 @@ fn to_prune(names: &[String]) -> Vec<String> {
 
 /// The folders the dashboard writes in the journal folder. "Delete all data"
 /// removes these and nothing else (a .rar or an Obsidian folder there stays).
-const OWN_FOLDERS: [&str; 4] = ["Days", "Months", "Journal", ".dashboard"];
+pub(crate) const OWN_FOLDERS: [&str; 4] = ["Days", "Months", "Journal", ".dashboard"];
 
 /// Settings → "Delete all data": zips the whole journal folder to
 /// `<folder>/<name>.zip` first, then removes the dashboard's own folders.

@@ -11,7 +11,9 @@ import { createBoard } from './core/connections';
 import { between, loggedDays } from './core/dates';
 import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
 import { monthPlace, placeOfPath, readPlace } from './core/places';
-import { journalDate } from './core/rules/time';
+import { addDays, journalDate } from './core/rules/time';
+import { safetyName } from './core/rules/restore';
+import { restoreBackup, undoRestore, usePreviewBackups } from './platform/backups';
 import { isClosed } from './core/format/day';
 import { queryOf, searchAll } from './core/search';
 import { MODULES } from './modules';
@@ -397,6 +399,28 @@ export const pageCtx: PageContext = {
       // Today's zip is made again from the journal as it is now, and says so (08 step 33, 14 Dec).
       if (await backupToday(vault.today, true)) showToast('Backup saved');
     },
+    // Restore from a backup (spec 2026-12-14): Rust makes the copy of now, checks, replaces,
+    // and changes nothing if a step fails. Undo restores from that copy the same way.
+    restoreBackup: async (name, day, label) => {
+      let done;
+      try {
+        done = await restoreBackup(name, day, safetyName(new Date()));
+      } catch (error) {
+        return String(error).replace(/^Error: /, '');
+      }
+      if (!done) {
+        showToast('Same as now.'); // nothing differed: no copy, no Undo
+        return '';
+      }
+      await reloadVault();
+      const restored = done;
+      // Undo puts back only what the restore changed, and refuses if any of it changed since.
+      showUndoable(`Restored · ${label}`, async () => {
+        await undoRestore(restored, safetyName(new Date()));
+        await reloadVault();
+      });
+      return '';
+    },
     // Another journal folder (Settings → Files and safety): remembered, then the app restarts with it.
     async changeVault() {
       await flushUsage(); // into the folder it happened in, before Rust switches to the new one
@@ -502,6 +526,8 @@ async function bootSteps(): Promise<void> {
     if (import.meta.env.DEV) (window as unknown as { __files: Map<string, string> }).__files = memory.files;
     // …and set up the red "Not saved" chip (scenes not-saved, not-saved-changed).
     if (import.meta.env.DEV) (window as unknown as { __safety: typeof safety }).__safety = safety;
+    const today = journalDate(new Date());
+    usePreviewBackups(memory, today, addDays(today, -1)); // Settings → Restore… has something to show
     await start(memory);
   }
 }
@@ -583,6 +609,14 @@ async function start(chosen: Storage): Promise<void> {
  * the close-the-day pop-up), then today's dated items for the clock ring,
  * next-up and reminders.
  */
+/** Reads every day and page on screen again (after a restore), then refreshes like any change. */
+async function reloadVault(): Promise<void> {
+  for (const date of Object.keys(vault.days)) await loadDay(storage, date);
+  for (const place of Object.keys(vault.pages)) await loadPage(storage, place);
+  vault.version++;
+  await runBackground();
+}
+
 async function runBackground(): Promise<void> {
   for (const job of loaded.modules.flatMap((m) => m.background)) {
     try {

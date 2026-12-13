@@ -316,6 +316,7 @@
       <span class="pills">
         <span class="value plain" class:bad={prefs.backup.error}>{prefs.backup.error ? 'failed' : backupDate ? `last ${backupDate}` : 'none yet'}</span>
         <button class="btn small" disabled={!prefs.vault || prefs.backup.busy} onclick={() => void prefs.backupNow()}>{prefs.backup.busy ? 'Backing up…' : 'Back up now'}</button>
+        <button class="btn small" disabled={!prefs.vault} onclick={() => ctx.open('tools', 'restore')}>Restore…</button>
         <button class="btn small" disabled={!prefs.vault} onclick={() => prefs.openFolder('backups')}>Open</button>
       </span>
     </div>
