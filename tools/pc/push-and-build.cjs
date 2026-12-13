@@ -25,8 +25,10 @@ const waiting = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => f.
 step('1/4', waiting.length ? `land ${waiting.join(', ')}` : 'land (nothing waiting)');
 for (const f of waiting) if (!run(process.execPath, [path.join(__dirname, 'land.cjs'), `_to_delete/deliveries/${f}`], root)) stop(`${f} didn't land (the line above says why). Tell Claude.`);
 
-step('2/4', 'git push');
-if (!run('git', ['push'])) stop('git push failed. Fix it and run me again.');
+step('2/4', 'git push (every branch and tag)');
+// 13 Dec: tags and side branches (checkpoints, project-history) used to stay on this PC only; push them all.
+if (!run('git', ['push', '--all', 'origin'])) stop('git push failed. Fix it and run me again.');
+if (!run('git', ['push', '--tags', 'origin'])) stop('git push of the tags failed. Fix it and run me again.');
 
 const install = require('./npm-state.cjs')(app);
 step('3/4', install ? 'npm install' : 'npm install (not needed, skipped)');
