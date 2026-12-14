@@ -1,8 +1,9 @@
 # 07 · Status and plan
 
-_Matches app 1.13.1 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
+_Matches app 1.13.2 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
+- **App 1.13.2** (14 Dec): small fixes: the clock's overlapping marks are one target (the report of 10 Dec), Undo keeps an item's name, no code warnings (audit L2; new ones fail the checks).
 - **App 1.13.1** (14 Dec): Restore polished after Claude tried 1.13.0 on the PC (one day, Undo and everything all worked).
 - **App 1.13.0** (14 Dec): restore from a backup in the app (Settings → Restore…: one day or everything, a copy of now first, Undo).
 - **App 1.12.1** (14 Dec): Back up now makes today's zip again (the one ✗ of the full `08` run on 1.12.0, 14 Dec; the Windows gate is clear).
@@ -10,7 +11,7 @@ _Matches app 1.13.1 (14 Dec 2026). Only the present. Every idea, plan and leftov
 - **App 1.11.0** (13 Dec, cleanup step 9): safe saves (a save never writes over a change made in Obsidian since the read; a "Not saved" retry over one stops with Copy my version · Drop my version), backups kept 7 days · 4 weeks · 12 months, clippy warnings fail CI.
 - **App 1.9.2** (13 Dec): a moved journal folder asks where it went (never an empty journal), Settings → Change… for the journal folder, backups in `Backups` next to it. Data now lives in one folder, `D:\Dashboard` (App, Journal, Backups synced to Google Drive, Reports). **Workflow cleanup in progress** from the 13 Dec independent audit (the doc "Chiesa Dashboard: independent audit" on claude.ai): step 10 done (no feature freeze, two gates instead, compass §10.6; the view log is 1.12.0; `08` run in full on 14 Dec); steps 0–9 done (safety tag, off-disk backup, one repo, line endings, CI on Linux and Windows, installer from GitHub Releases, branches and pull requests with a pre-push hook, an independent review on every pull request; step 8 = **1.10.0**: each window granted only its commands, file access only inside the journal, Backups and Reports, which Rust keeps in `places.json`; step 9 = **1.11.0**, above).
 - **App 1.9.1** (9 Dec): the Calendar as one system ("3 planned" wording 1.9.1): overview + the picked day, type by job 16 · 14 · 13 px (1.9.0); readable (1.8.1); the Calendar as the reference point (1.7.0), its heads that never move and the app's own dropdowns (1.7.1), outside events once not twice, in Search, with optional reminders, and a crowded hour opening the day's list (1.8.0): outside calendars (Outlook, Google, holidays) read-only beside the journal; things at the same time (1.6.1). Built overnight from `reviews/R12-calendar-decisions.md`; checked on Windows in the full `08` run (14 Dec). The Journal core is feature complete (Day, Timeline, Month as a record, Future, Someday, Routines, Close the day, Close the week, repeating tasks), plus Focus, Full · Compact · Hidden, overlay mode, click effects and toggles.
-- **Open reports: 1** (`D:\Dashboard\Reports\REPORTS.md`): the overlapped-schedule hit box (10 Dec).
+- **Open reports: 0** (`D:\Dashboard\Reports\REPORTS.md`).
 - **How we work:** a branch and a pull request for every change, CI, an independent review, Chiesa merges, releases from GitHub (`app/CLAUDE.md`); the "dashboard" skill holds the chat steps (start, sizes, spec, end); the compass holds the rules. Since 5 Dec: one chat per item, each ending by updating this page.
 - **Going back:** tags `v1.0`, `v1.1.0`–`v1.1.2`, `v1.5.7`, `v1.6.0`, `checkpoint-*` in `app/`; the latest snapshot `archive/old-tools/snapshots/2026-12-09-checkpoint-1.6.0.tgz`, older ones in `archive/snapshots/`.
 - **Pocket Journal** (a stop-gap until sync): https://claude.ai/artifact/UwCaCtex9Tha2CBV8GzQDu ("Import my pocket journal": the skill has the steps).
@@ -22,13 +23,11 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Chiesa installs 1.13.1 and glances at Restore (`08` 45–48; Claude already ran them on 1.13.0) | — | 14 Dec | 1.13.1 |
+| Auto-update from GitHub Releases (step 2 of Chiesa's road) | M | 14 Dec | the 13 Dec audit, stage 3 |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
-| Small fixes as one version: the overlapped-schedule hit box (the open report), the Undone toast and ". " in items, M5/L2 (the 6 svelte-check warnings, fail CI on new ones) | S | 14 Dec | Chiesa's road, 14 Dec |
-| Auto-update from GitHub Releases | M | 14 Dec | the 13 Dec audit, stage 3 |
 | M4: robot tests in the real app on Windows (CI) | M | 14 Dec | the 13 Dec audit, stage 3 |
 | The Journal and shared parts (tabs, card heads, small buttons) on the Calendar's type scale (1.9.0), if Chiesa finds them hard to read | M | 9 Dec | 1.9.0 |
 

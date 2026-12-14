@@ -180,7 +180,6 @@
   .mood { display: flex; align-items: center; gap: 16px; }
   .felt-in { height: 40px; margin-top: 8px; padding: 0 14px; border: 1px solid var(--line-default); border-radius: 12px; background: var(--bg-surface); font: 400 15px var(--font-text); color: var(--ink-primary); user-select: text; }
   .felt-in:focus-visible { border-color: var(--tone); outline: none; }
-  .mood .note { margin: 0; }
   .mood :global(.moods) { flex: 1; max-width: 330px; }
 
   .open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; }

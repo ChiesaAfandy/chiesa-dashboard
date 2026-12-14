@@ -1,6 +1,6 @@
 # 04 · Architecture
 
-_Matches app 1.13.1 (14 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
+_Matches app 1.13.2 (14 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
 
 ## 1. Stack
 | Part | Choice |

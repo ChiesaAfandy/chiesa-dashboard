@@ -167,7 +167,6 @@
   .swatch::before { content: ''; position: absolute; left: 5px; top: 9px; width: 13px; height: 13px; transform: rotate(45deg); border-radius: 2px; border: 2px solid var(--c); background: transparent; transition: background var(--motion-fast); }
   .swatch.on::before, .swatch:hover::before { background: var(--c); }
   .swatch:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
-  .confirm { display: inline-flex; align-items: center; gap: 8px; }
   .add { display: grid; grid-template-columns: 160px 1fr; gap: 10px 12px; align-items: end; margin: 4px 4px 10px; padding: 12px; border: 1px solid var(--line-default); border-radius: 10px; background: var(--bg-canvas); }
   .add label { display: grid; gap: 4px; font: 600 12px var(--font-text); color: var(--ink-secondary); }
   .field { height: 32px; padding: 0 10px; border: 1px solid var(--line-default); border-radius: 8px; background: var(--bg-surface); font: 500 14px var(--font-text); color: var(--ink-primary); }

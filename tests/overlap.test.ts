@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brackets, clashing, lanes, overlaps, spanOf } from '../src/core/rules/overlap';
+import { brackets, clashGroups, clashing, lanes, overlaps, spanOf } from '../src/core/rules/overlap';
 
 describe('overlap rule (R12 D16–D19)', () => {
   it('a thing without an end lasts an hour; back to back is not a clash', () => {
@@ -52,5 +52,9 @@ describe('groups (1.9.0 A: a crowded hour is one block)', () => {
   });
   it('a chain joins, a gap splits, no time is left out', () => {
     expect(groups([at('09.00–10.00'), at('09.30–11.00'), at('10.30–12.00'), at('13.00'), { title: 'x' }]).map((g) => g.items.length)).toEqual([3, 1]);
+  });
+  it('groups things joined by overlapping, for one shared hover on the clock (report 10 Dec)', () => {
+    expect(clashGroups([{ time: '14.00' }, { time: '14.00', end: '15.00' }, { time: '16.00' }, { time: '14.30', end: '16.30' }])).toEqual([[0, 1, 2, 3]]); // joined through 14.30–16.30
+    expect(clashGroups([{ time: '09.00' }, { time: '11.00' }])).toEqual([[0], [1]]);
   });
 });

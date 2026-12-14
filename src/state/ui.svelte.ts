@@ -271,19 +271,18 @@ export function showUndoable(text: string, undo: () => Promise<void>, action?: {
 export function noteResult(result: Result): void {
   state.lastChange = Date.now();
   if (result.undo) {
-    remember(result.undo, result.toast ?? 'the last change');
+    remember(result.undo, result.undoName ?? result.toast ?? 'the last change');
   }
   if (result.toast) showToast(result.toast, result.undo);
   // A change without its own toast: an older toast's Undo would now take back this change, so it goes.
   else if (result.undo && ui.toast?.undo) ui.toast = null;
 }
 
-/** What the undo toast names: the change's own toast without its glyph and without
- *  whole sentences ("Day closed · tomorrow's top 3 is ready. Good night." → "Day closed"). */
+/** What the undo toast names: the change's own toast without its glyph. A command whose
+ *  toast is a message names itself (`Result.undoName`), so an item's own text is never cut
+ *  ("Added · Call Dr. Rina" stays whole; 14 Dec, the PR #9 review). */
 export function undoneName(what: string): string {
-  const parts = what.replace(/^[✓✕›◆◇]\s*/, '').split(' · ');
-  const kept = parts.filter((part, i) => i === 0 || !/\.(\s|$)/.test(part));
-  return kept.join(' · ');
+  return what.replace(/^[✓✕›◆◇]\s*/, '');
 }
 
 export async function undoLast(): Promise<void> {
