@@ -1,6 +1,6 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.13.2 (14 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: **14 Dec 2026 on 1.12.0** (Claude on the PC and Chiesa): all ✓ except 33 (Back up now did nothing once the day's zip existed; fixed in 1.12.1); 21, 36 and the offline message in 22 not checked; 45 skipped (done before). Earlier: 1.5.2–1.5.7 piece by piece on 3–4 Dec. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.14.0 (14 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: **14 Dec 2026 on 1.12.0** (Claude on the PC and Chiesa): all ✓ except 33 (Back up now did nothing once the day's zip existed; fixed in 1.12.1); 21, 36 and the offline message in 22 not checked; 45 skipped (done before). Earlier: 1.5.2–1.5.7 piece by piece on 3–4 Dec. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Install
 1. Quit the running dashboard (tray → Quit). On GitHub → **Releases**, download `Chiesa Dashboard_<version>_x64-setup.exe` of the newest release and run it (it installs over the old one; to try a pull request before it's merged, take the installer from its Windows job's artifacts).
@@ -79,7 +79,12 @@ _Matches app 1.13.2 (14 Dec 2026). Some things only switch on in the installed a
 47. ☐ Undo on that toast: the line is back. Then restore the day again, add a line to it, and press Ctrl+Z: "It was changed again since, so nothing was undone." and your new line stays.
 48. ☐ **Restore everything to <date>** → **Restore**, then Undo: the journal is as it was; `.dashboard\settings.json` didn't change either time.
 
+## Auto-update (1.14.0)
+49. ☐ Settings → This PC → **Updates** says "Version 1.14.0 · …" and, after **Check now**, "Up to date".
+50. ☐ When the next version is released (1.14.1), **Check now** (or wait up to 6 hours): a toast "Version 1.14.1 is ready · Restart", and Settings shows **Restart to update**.
+51. ☐ Press it: a small installer window, the dashboard comes back as 1.14.1 (Help shows it), `Backups` has today's zip with a new time, the journal is as it was.
+
 ## Delete all data (only when you mean it)
-49. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+52. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.

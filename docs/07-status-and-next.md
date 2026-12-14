@@ -1,8 +1,9 @@
 # 07 · Status and plan
 
-_Matches app 1.13.2 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
+_Matches app 1.14.0 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
+- **App 1.14.0** (14 Dec): auto-update (asks first, a backup before; checks a minute after start and every 6 hours; Settings → This PC → Updates). Needs Chiesa's one-time setup (the public repo, the signing key, three secrets) before its merge.
 - **App 1.13.2** (14 Dec): small fixes: the clock's overlapping marks are one target (the report of 10 Dec), Undo keeps an item's name, no code warnings (audit L2; new ones fail the checks).
 - **App 1.13.1** (14 Dec): Restore polished after Claude tried 1.13.0 on the PC (one day, Undo and everything all worked).
 - **App 1.13.0** (14 Dec): restore from a backup in the app (Settings → Restore…: one day or everything, a copy of now first, Undo).
@@ -23,12 +24,12 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Auto-update from GitHub Releases (step 2 of Chiesa's road) | M | 14 Dec | the 13 Dec audit, stage 3 |
+| Chiesa installs 1.14.0 by hand (the last time) and checks it: `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover | — | 14 Dec | 1.14.0 |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
-| M4: robot tests in the real app on Windows (CI) | M | 14 Dec | the 13 Dec audit, stage 3 |
+| M4: robot tests in the real app on Windows (CI); step 3 of Chiesa's road | M | 14 Dec | the 13 Dec audit, stage 3 |
 | The Journal and shared parts (tabs, card heads, small buttons) on the Calendar's type scale (1.9.0), if Chiesa finds them hard to read | M | 9 Dec | 1.9.0 |
 
 ### Later

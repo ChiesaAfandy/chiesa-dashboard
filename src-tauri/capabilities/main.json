@@ -30,6 +30,8 @@
     "allow-compare-backup",
     "allow-restore-backup",
     "allow-undo-restore",
+    "allow-update-check",
+    "allow-update-install",
     "allow-list-dir",
     "allow-log-error",
     "allow-modified",

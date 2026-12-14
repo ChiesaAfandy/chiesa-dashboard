@@ -10,6 +10,7 @@ mod restore;
 mod safety;
 mod startup;
 mod tray;
+mod updates;
 mod visibility;
 
 use tauri::{Emitter, Manager};
@@ -78,6 +79,7 @@ pub fn run() {
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepOne)
                 .build(),
         )
+        .plugin(tauri_plugin_updater::Builder::new().build()) // auto-update (src/updates.rs)
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(
@@ -108,6 +110,7 @@ pub fn run() {
         )
         .manage(overlay::Overlay::default())
         .manage(visibility::Visibility::default())
+        .manage(updates::Updates::default())
         .manage(placement::Placement::default())
         .manage(Shortcuts::default())
         // Closing never loses the app (compass §11 rule 4): ✕ or Alt+F4 hides it; Quit is in the tray.
@@ -146,6 +149,8 @@ pub fn run() {
             restore::compare_backup,
             restore::restore_backup,
             restore::undo_restore,
+            updates::update_check,
+            updates::update_install,
             safety::log_error,
             startup::get_autostart,
             startup::set_autostart,

@@ -1,6 +1,6 @@
 [package]
 name = "chiesa-dashboard"
-version = "1.13.2"
+version = "1.14.0"
 description = "Chiesa Dashboard"
 authors = ["Chiesa"]
 license = ""
@@ -28,6 +28,7 @@ tauri-plugin-log = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-autostart = "2"
+tauri-plugin-updater = "2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 # Report (Ctrl+Alt+/): the screenshot of the monitor under the mouse, and its small copy for the box
 xcap = "0.9"
