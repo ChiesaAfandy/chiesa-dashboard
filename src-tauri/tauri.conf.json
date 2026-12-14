@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Chiesa Dashboard",
-  "version": "1.13.2",
+  "version": "1.14.0",
   "identifier": "com.chiesa.dashboard",
   "build": {
     "frontendDist": "../dist",
@@ -36,8 +36,16 @@
       "freezePrototype": true
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "REPLACE_WITH_THE_PUBLIC_KEY_FROM_tauri_signer_generate",
+      "endpoints": ["https://github.com/ChiesaAfandy/chiesa-dashboard-updates/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": [
       "nsis"
     ],

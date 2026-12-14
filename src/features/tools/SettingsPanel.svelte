@@ -13,6 +13,7 @@
   // Shared choices go to settings.json in the vault; overlay, always on top,
   // reduce motion and the backup folder belong to this PC only.
   import { onMount } from 'svelte';
+  import { appVersion } from '../../platform/reports';
   import type { PageProps } from '../../core/modules';
   import Icon from '../../ui/Icon.svelte';
   import { applyTheme } from '../../ui/theme.svelte';
@@ -26,6 +27,8 @@
   let { ctx }: PageProps = $props();
 
   const prefs = $derived(ctx.prefs);
+  let version = $state('');
+  onMount(() => void appVersion().then((v) => (version = v)).catch(() => {}));
   const pad = (h: number) => showTime(`${String(h).padStart(2, '0')}.00`);
   const THEME_HINT: Record<ThemeChoice, string> = $derived({
     daynight: `Light from ${pad(LIGHT_FROM)}, dark from ${pad(DARK_FROM)}`,
@@ -220,6 +223,16 @@
     <div class="row">
       <span class="name">Start with Windows<small>The dashboard opens by itself on the side monitor when you log in</small></span>
       <button class="switch" class:on={autostart} role="switch" aria-checked={autostart} aria-label="Start with Windows" onclick={() => void toggleAutostart()}></button>
+    </div>
+    <div class="row">
+      <span class="name">Updates<small>Version {version || '…'} · checks at start and every 6 hours; a backup is made before it installs</small></span>
+      {#if prefs.updates.status === 'ready'}
+        <span class="value plain">{prefs.updates.version} is ready</span>
+        <button class="btn small main" onclick={() => void prefs.restartToUpdate()}>Restart to update</button>
+      {:else}
+        <span class="value plain" class:bad={prefs.updates.status === 'failed'}>{prefs.updates.status === 'checking' ? 'Checking…' : prefs.updates.status === 'installing' ? 'Updating…' : prefs.updates.status === 'current' ? 'Up to date' : prefs.updates.status === 'failed' ? `Couldn't check: ${prefs.updates.error}` : ''}</span>
+        <button class="btn small" disabled={!isTauri() || prefs.updates.status === 'checking' || prefs.updates.status === 'installing'} onclick={() => void prefs.checkForUpdates()}>Check now</button>
+      {/if}
     </div>
 
     </div>

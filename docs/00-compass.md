@@ -1,6 +1,6 @@
 # 00 · Compass: read this before adding or changing anything
 
-_Matches app 1.13.2 (14 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
+_Matches app 1.14.0 (14 Dec 2026). The fixed rules and the way we work. This page decides; the other docs explain. When a rule changes, change it here, add one line to `06-history.md`, and tell Chiesa._
 
 ## 1. Where the truth is
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
@@ -89,7 +89,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 10. Shipping and versions (13 Dec: replaces deliver, land, seed and `Push and build.cmd`; the steps are in `CLAUDE.md`)
 1. **Every change is a branch and a pull request** on GitHub. Nothing reaches `main` any other way: the pre-push hook (`tools/hooks/pre-push`, set up by `npm install`) refuses pushes to `main`, because GitHub Free can't protect a private branch.
 2. **CI decides "it works", and a separate reviewer reads every change** (13 Dec, audit L3): before asking for the merge, a fresh subagent that never saw the work reviews the diff against `CLAUDE.md` (and the spec); its findings fill the pull request's "Independent review" section, each fixed or answered. An automatic GitHub reviewer (Claude Code's GitHub Action) was weighed and skipped for now: a one-person app where Chiesa reads every pull request. On every pull request CI runs check + flows on Linux and check, cargo test, clippy (any warning fails, since 1.11.0) and the installer build on Windows. Both green before Chiesa merges; the Windows job's installer can be tried before merging. Claude never merges.
-3. **Releases come from GitHub:** after the merge Chiesa runs Actions → Release → Run workflow. It refuses mismatched version files or a version already released, builds the installer and publishes it with the CHANGELOG notes; he installs from GitHub Releases. Every release is its own tag `v<version>`.
+3. **Releases come from GitHub:** after the merge Chiesa runs Actions → Release → Run workflow. It refuses mismatched version files or a version already released, builds and signs the installer and publishes it with the CHANGELOG notes, and the update files to the public `chiesa-dashboard-updates` repo; since 1.14.0 the app finds it within 6 hours (or Settings → Check now) and installs it when he presses Restart. Every release is its own tag `v<version>`.
 4. **Version numbers** (Chiesa 3 Dec): every release that changes the built app gets its own number, and a released number is closed. Fix or polish: patch. A new feature or a change in how something works: minor. A big rethink or a change in how the data is stored: major. `npm run version -- <kind>` changes all five version files together and refuses until the CHANGELOG and BUILD-LOG name the new number. **No number** for changes that don't change the built app: docs, dev scripts, flow checks.
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 6. **Two gates (Chiesa 13 Dec, instead of the audit's two-week feature freeze, H4):** work keeps its pace, but nothing runs ahead of its checks.
@@ -108,7 +108,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 ## 12. Keeping the docs right
 **The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
 
-**Every doc's first line under the title says which app version it matches** (`_Matches app 1.13.2 (14 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
+**Every doc's first line under the title says which app version it matches** (`_Matches app 1.14.0 (14 Dec 2026)._`). A release isn't finished until every doc matches the new version: either the doc was updated, or it was checked and nothing in it changed, and only its line moves.
 
 **Which doc each kind of change touches:**
 | The change | Update |

@@ -20,6 +20,8 @@ const COMMANDS: &[&str] = &[
     "compare_backup",
     "restore_backup",
     "undo_restore",
+    "update_check",
+    "update_install",
     "log_error",
     "get_autostart",
     "set_autostart",

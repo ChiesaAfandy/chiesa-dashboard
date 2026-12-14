@@ -34,6 +34,7 @@ import { device, intentionFor, loadSettings, setDevice, settings, updateSettings
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { appVersion, undoReport } from './platform/reports';
 import { flushUsage, startUsage } from './state/usage.svelte';
+import { checkForUpdates, installUpdate, startUpdateChecks, updates } from './state/updates.svelte';
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
@@ -401,6 +402,9 @@ export const pageCtx: PageContext = {
     },
     // Restore from a backup (spec 2026-12-14): Rust makes the copy of now, checks, replaces,
     // and changes nothing if a step fails. Undo restores from that copy the same way.
+    updates,
+    checkForUpdates,
+    restartToUpdate,
     restoreBackup: async (name, day, label) => {
       let done;
       try {
@@ -604,6 +608,8 @@ async function start(chosen: Storage): Promise<void> {
   ui.stage = 'ready';
   // The view log (what was on screen; spec 2026-12-13): the plain storage, so a failed write never shows.
   startUsage(chosen, await appVersion().catch(() => 'unknown'));
+  // Auto-update: a newer version waits downloaded; Restart makes a backup first (spec 2026-12-14).
+  startUpdateChecks((version) => showToast(`Version ${version} is ready`, undefined, { label: 'Restart', run: () => void restartToUpdate() }));
 }
 
 /**
@@ -611,6 +617,14 @@ async function start(chosen: Storage): Promise<void> {
  * the close-the-day pop-up), then today's dated items for the clock ring,
  * next-up and reminders.
  */
+/** Restart to update: today's backup made again from the journal as it is now, the logs written, then the installer. */
+async function restartToUpdate(): Promise<void> {
+  await installUpdate(async () => {
+    await backupToday(vault.today, true);
+    await flushUsage();
+  });
+}
+
 /** Reads every day and page on screen again (after a restore), then refreshes like any change. */
 async function reloadVault(): Promise<void> {
   for (const date of Object.keys(vault.days)) await loadDay(storage, date);

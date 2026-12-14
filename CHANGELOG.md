@@ -2,6 +2,10 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.14.0 · 14 Dec 2026 (auto-update)
+- **The dashboard updates itself.** It checks a minute after it starts and every 6 hours; a new version downloads quietly, then a toast says "Version … is ready · Restart". Nothing changes until you press it, and today's backup is made again just before the installer runs. Settings → This PC → **Updates** shows where it stands, with **Check now**.
+- This is the last version you install by hand (it also brings 1.13.2's fixes).
+
 ## 1.13.2 · 14 Dec 2026 (small fixes)
 - **The clock:** things at the same time are one wide target. Hovering any of them lights them all and says "1.30 PM · 3 planned"; before, the marks sat on top of each other and were hard to hover (report of 10 Dec).
 - **Undo** keeps an item's own name: "Undone: Added · Call Dr. Rina" (a full stop in the text cut it to "Added").

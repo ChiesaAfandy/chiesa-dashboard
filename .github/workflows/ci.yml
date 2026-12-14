@@ -64,7 +64,8 @@ jobs:
         working-directory: src-tauri
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Build the installer
-        run: npx tauri build --ci
+        # Pull requests have no signing key, so no update files (src-tauri/tauri.ci.conf.json).
+        run: npx tauri build --ci --config src-tauri/tauri.ci.conf.json
       - name: Keep the installer for 14 days
         uses: actions/upload-artifact@v4
         with:

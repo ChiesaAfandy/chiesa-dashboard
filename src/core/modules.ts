@@ -202,6 +202,10 @@ export interface PrefsApi {
   /** Restores one day (`day`) or the whole journal from a backup, after a copy of now; the toast has Undo.
    *  `label` names it in the toast ("Sat 13 Dec"). Returns why it failed, or "". */
   restoreBackup(name: string, day: string | null, label: string): Promise<string>;
+  /** Auto-update (state/updates.svelte.ts): where it stands, Check now, Restart to update. */
+  readonly updates: { status: 'idle' | 'checking' | 'current' | 'ready' | 'failed' | 'installing'; version: string; error: string };
+  checkForUpdates(): Promise<void>;
+  restartToUpdate(): Promise<void>;
   /** Picks another journal folder; the app restarts with it (nothing is moved or copied). */
   changeVault(): Promise<void>;
   /** "Delete all data": a zip first, then the journal and this PC's settings go; the app restarts. */
