@@ -29,7 +29,7 @@ const check = (name, ok, seen = '') => { results.push({ name, ok: !!ok, seen });
   await p.screenshot({ path: `${OUT}/restore-page.png` });
 
   await row.getByText('Restore this day').click(); await p.waitForTimeout(300);
-  check('Restore this day asks first', await page.getByText(/as it was on/).isVisible().catch(() => false));
+  check('Restore this day asks first', await page.getByText(/from the backup of/).isVisible().catch(() => false));
   await page.getByRole('button', { name: 'Restore', exact: true }).click(); await p.waitForTimeout(900);
   const after = await today();
   check('The day is back as it was in the backup (one line less)', after.lines === before.lines - 1, `${before.lines} → ${after.lines}`);

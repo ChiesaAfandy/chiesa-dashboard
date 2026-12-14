@@ -1,6 +1,6 @@
 # Chiesa Dashboard · start here
 
-_Matches app 1.13.0 (14 Dec 2026). The repo (`app/` in the project folder, GitHub `ChiesaAfandy/chiesa-dashboard`) is the single source of truth: code, docs, tools and the skill, with history._
+_Matches app 1.13.1 (14 Dec 2026). The repo (`app/` in the project folder, GitHub `ChiesaAfandy/chiesa-dashboard`) is the single source of truth: code, docs, tools and the skill, with history._
 
 ## What this is
 A personal dashboard that lives on the right monitor (1920 × 1080), always open, on its own or as a see-through overlay over a game; Ctrl+Alt+M brings it to the main monitor for typing. At its heart is Chiesa's bullet journal on screen: today's Top 3 and log, Month, Future, Someday, Routines and the evening ritual "Close the day". Around it: a Calendar, a Focus timer, Capture from anywhere, Search with a command palette, and Help. Light by day, dark by night. Every word is stored as plain Markdown that Obsidian can open. Built with Tauri 2 + Svelte 5 + TypeScript by Claude, from designs decided in Figma.

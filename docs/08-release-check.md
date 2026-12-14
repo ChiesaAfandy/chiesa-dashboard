@@ -1,6 +1,6 @@
 # 08 · Release check on Windows (for Chiesa)
 
-_Matches app 1.13.0 (14 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: **14 Dec 2026 on 1.12.0** (Claude on the PC and Chiesa): all ✓ except 33 (Back up now did nothing once the day's zip existed; fixed in 1.12.1); 21, 36 and the offline message in 22 not checked; 45 skipped (done before). Earlier: 1.5.2–1.5.7 piece by piece on 3–4 Dec. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
+_Matches app 1.13.1 (14 Dec 2026). Some things only switch on in the installed app: the security policy, the blocked browser keys, the log file and the tray. Claude can't run Windows, so this list is for you. It takes about 10 minutes. **The Windows gate (compass §10.6):** a new version's section is ticked before Claude starts the next version; a full run clears everything at once (the backlog run is on 1.12.0, the one exception, compass §10.6). Full runs: **14 Dec 2026 on 1.12.0** (Claude on the PC and Chiesa): all ✓ except 33 (Back up now did nothing once the day's zip existed; fixed in 1.12.1); 21, 36 and the offline message in 22 not checked; 45 skipped (done before). Earlier: 1.5.2–1.5.7 piece by piece on 3–4 Dec. Write "✗" next to anything that fails, or use Ctrl+Alt+/ to report it with a screenshot._
 
 ## Install
 1. Quit the running dashboard (tray → Quit). On GitHub → **Releases**, download `Chiesa Dashboard_<version>_x64-setup.exe` of the newest release and run it (it installs over the old one; to try a pull request before it's merged, take the installer from its Windows job's artifacts).
@@ -75,7 +75,7 @@ _Matches app 1.13.0 (14 Dec 2026). Some things only switch on in the installed a
 
 ## Restore from a backup (1.13.0)
 45. ☐ Settings → Files and safety → **Restore…** lists your backups, newest first, with "daily" / "before Delete all data"; picking one shows **Compared with now** (or "Same as now.").
-46. ☐ With Obsidian open on today: add a line to today, then pick yesterday's backup → today's row → **Restore this day** → **Restore**. The line is gone in the dashboard and in Obsidian, the toast says "Restored · <today>", and `Backups` has a new `before-restore-….zip`.
+46. ☐ With Obsidian open on today: add a line to today, then pick **today's** backup (yesterday's doesn't have today yet) → today's row → **Restore this day** → **Restore**. The line is gone in the dashboard and in Obsidian, the toast says "Restored · <today>", and `Backups` has a new `before-restore-….zip`.
 47. ☐ Undo on that toast: the line is back. Then restore the day again, add a line to it, and press Ctrl+Z: "It was changed again since, so nothing was undone." and your new line stays.
 48. ☐ **Restore everything to <date>** → **Restore**, then Undo: the journal is as it was; `.dashboard\settings.json` didn't change either time.
 

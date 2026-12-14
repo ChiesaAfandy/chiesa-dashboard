@@ -20,21 +20,38 @@
   let error = $state('');
   const shown = $derived(diffs ? rows(diffs) : []);
 
+  let asked = 0; // only the newest pick's answer is shown (a slower earlier one is dropped)
   async function pick(b: Backup) {
+    const mine = ++asked;
     picked = b;
     diffs = null;
     asking = null;
     error = '';
     try {
-      diffs = await compareBackup(b.name);
+      const found = await compareBackup(b.name);
+      if (mine === asked) diffs = found;
     } catch (e) {
-      error = `Couldn't read this backup: ${String(e).replace(/^Error: /, '')}`;
+      if (mine === asked) error = `Couldn't read this backup: ${String(e).replace(/^Error: /, '')}`;
     }
   }
+  // Today's daily backup is usually the same as now, so the first pick is the newest other one (yesterday).
+  const firstPick = () => backups.find((b) => !(b.kind === 'daily' && b.date === ctx.today)) ?? backups[0];
 
-  onMount(async () => {
-    backups = sortBackups(await listBackups());
-    if (backups[0]) await pick(backups[0]);
+  onMount(() => {
+    void (async () => {
+      backups = sortBackups(await listBackups());
+      const first = firstPick();
+      if (first) await pick(first);
+    })();
+    // A restore or its Undo (the toast, Ctrl+Z) changed the journal: compare again
+    // (the same backup if it's still there, else the first pick).
+    const again = () => void (async () => {
+      backups = sortBackups(await listBackups());
+      const same = backups.find((b) => b.name === picked?.name) ?? firstPick();
+      if (same) await pick(same);
+    })();
+    addEventListener('journal-restored', again);
+    return () => removeEventListener('journal-restored', again);
   });
 
   async function restore() {
@@ -46,10 +63,6 @@
     asking = null;
     // Rust says itself whether it put everything back; an error before any change gets the sentence here.
     if (why) error = /Nothing was changed|couldn't be put back/.test(why) ? `Couldn't restore: ${why.replace(/\.?$/, '.')}` : `Couldn't restore: ${why.replace(/\.$/, '')}. Nothing was changed.`;
-    else {
-      backups = sortBackups(await listBackups());
-      await pick(picked);
-    }
   }
 </script>
 
@@ -87,7 +100,7 @@
 
         {#if asking}
           <div class="confirm" role="group" aria-label="Confirm the restore">
-            <p class="ask">{asking.row?.date ? `Restore ${shortDate(asking.row.date)} as it was on ${backupShort(picked)}?` : `Restore everything to ${backupTitle(picked)}?`}
+            <p class="ask">{asking.row?.date ? `Restore ${shortDate(asking.row.date)} from the backup of ${backupShort(picked)}?` : `Restore everything to ${backupTitle(picked)}?`}
               <small>{asking.row ? 'A copy of now is saved first.' : everythingNote(diffs ?? [])}</small></p>
             <button class="btn small main" disabled={busy} onclick={() => void restore()}>Restore</button>
             <button class="btn small quiet" disabled={busy} onclick={() => (asking = null)}>Cancel</button>
@@ -104,7 +117,7 @@
 
 <style>
   .split { display: grid; grid-template-columns: minmax(200px, 34%) 1fr; gap: var(--space-3); }
-  .list, .rows { display: grid; gap: var(--space-2); align-content: start; max-height: calc(var(--zone-panel-height) - 190px); overflow-y: auto; padding: 2px; }
+  .list, .rows { display: grid; grid-auto-rows: max-content; gap: var(--space-2); align-content: start; max-height: calc(var(--zone-panel-height) - 190px); overflow-y: auto; padding: 2px; }
   .backup { display: grid; gap: 2px; text-align: left; min-height: 32px; padding: 10px 12px; border: 1px solid var(--line-default); border-radius: var(--radius-row); background: var(--bg-surface); color: var(--ink-primary); cursor: pointer; }
   .backup:hover { border-color: var(--accent-sky); }
   .backup.on { border-color: var(--accent-sky); background: var(--accent-sky-soft); }

@@ -106,19 +106,33 @@ fn by_fold(files: &BTreeMap<PathBuf, Vec<u8>>) -> BTreeMap<String, (&PathBuf, &V
     files.iter().map(|(p, b)| (fold(p), (p, b))).collect()
 }
 
+/// Journal lines ("- …", indented too), not the file's header ("mood:", "---").
 fn lines(bytes: &[u8]) -> usize {
-    String::from_utf8_lossy(bytes).lines().filter(|l| !l.trim().is_empty()).count()
+    String::from_utf8_lossy(bytes).lines().filter(|l| l.trim_start().starts_with("- ")).count()
 }
 
-/// The backups in the folder, by name (no ".zip"); the page sorts and words them.
+/// A backup: its name (no ".zip") and when the zip was written (ms since 1970), which orders
+/// them truly (a daily zip is named by journal day, a copy by the clock).
+#[derive(Serialize, Debug)]
+pub struct BackupFile {
+    name: String,
+    at: u64,
+}
+
+fn written_ms(path: &Path) -> u64 {
+    fs::metadata(path).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64)
+}
+
+/// The backups in the folder; the page sorts and words them.
 #[tauri::command]
-pub fn list_backups(places: State<Places>) -> Result<Vec<String>, String> {
+pub fn list_backups(places: State<Places>) -> Result<Vec<BackupFile>, String> {
     let folder = places.backups()?;
     let Ok(entries) = fs::read_dir(&folder) else { return Ok(vec![]) };
     Ok(entries
         .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
         .filter_map(|n| n.strip_suffix(".zip").map(str::to_owned))
         .filter(|n| checked_name(n).is_ok())
+        .map(|name| BackupFile { at: written_ms(&folder.join(format!("{name}.zip"))), name })
         .collect())
 }
 
@@ -172,7 +186,7 @@ pub fn restore_backup(places: State<Places>, name: String, day: Option<String>, 
     let folder = places.backups()?;
     let then = read_backup(&folder.join(format!("{}.zip", checked_name(&name)?)))?;
     let only = day.as_deref().map(day_path).transpose()?.map(|p| fold(&p));
-    apply(&places.vault()?, &folder, &then, |k| only.as_ref().is_none_or(|o| o == k), &safety, None)
+    apply(&places.vault()?, &folder, &then, |k| only.as_ref().is_none_or(|o| o == k), &safety, None, &name)
 }
 
 /// Undo of a restore: puts back only the files it changed, from its copy of now, and only if
@@ -184,9 +198,13 @@ pub fn undo_restore(places: State<Places>, safety: String, touched: Vec<Touched>
 }
 
 fn undo(root: &Path, folder: &Path, safety: &str, touched: &[Touched], copy: &str) -> Result<Option<Restored>, String> {
-    let then = read_backup(&folder.join(format!("{}.zip", checked_name(safety)?)))?;
+    let zip = folder.join(format!("{}.zip", checked_name(safety)?));
+    if !zip.exists() {
+        return Err("The copy this Undo needs isn't in Backups any more, so nothing was undone.".into());
+    }
+    let then = read_backup(&zip)?;
     let expected: HashMap<String, Option<String>> = touched.iter().map(|t| (fold(Path::new(&t.path)), t.after.clone())).collect();
-    apply(root, folder, &then, |k| expected.contains_key(k), copy, Some(&expected))
+    apply(root, folder, &then, |k| expected.contains_key(k), copy, Some(&expected), safety)
 }
 
 /// A free name for the copy of now: it must be a "before-restore-…" name, never an existing zip.
@@ -208,6 +226,7 @@ fn apply(
     in_scope: impl Fn(&str) -> bool,
     safety: &str,
     expected: Option<&HashMap<String, Option<String>>>,
+    source: &str,
 ) -> Result<Option<Restored>, String> {
     if !root.is_dir() {
         return Err(format!("The journal folder isn't there: {}", root.display()));
@@ -286,7 +305,34 @@ fn apply(
         .map(|(_, p, b)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: Some(fingerprint(b)) })
         .chain(removes.iter().map(|(_, p)| Touched { path: p.to_string_lossy().replace('\\', "/"), after: None }))
         .collect();
+    prune_copies(folder, &[&safety, source], std::time::SystemTime::now());
     Ok(Some(Restored { safety, touched }))
+}
+
+/// How many "before a restore" copies are kept, at least.
+const COPIES_KEPT: usize = 10;
+/// A copy from the last day is always kept: an Undo still on the stack may need it.
+const COPIES_RECENT: std::time::Duration = std::time::Duration::from_secs(24 * 60 * 60);
+
+/// Removes "before-restore-…" copies beyond the newest 10 that are also over a day old;
+/// never one named in `keep` (the copy just made, the backup restored from), never a daily
+/// or a "before-delete-…" zip.
+fn prune_copies(folder: &Path, keep: &[&str], now: std::time::SystemTime) {
+    let Ok(entries) = fs::read_dir(folder) else { return };
+    let mut copies: Vec<(u64, String)> = entries
+        .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().into_owned()))
+        .filter_map(|n| n.strip_prefix("before-restore-").and_then(|r| r.strip_suffix(".zip")).map(|_| n.clone()))
+        .map(|n| (written_ms(&folder.join(&n)), n))
+        .collect();
+    copies.sort(); // oldest first, by when written
+    let cutoff = now.checked_sub(COPIES_RECENT).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
+    let extra = copies.len().saturating_sub(COPIES_KEPT);
+    for (at, name) in copies.into_iter().take(extra) {
+        let base = name.trim_end_matches(".zip");
+        if at < cutoff && !keep.contains(&base) {
+            let _ = fs::remove_file(folder.join(&name));
+        }
+    }
 }
 
 /// Writes one file atomically: a temp file beside it, then renamed over it.
@@ -339,7 +385,7 @@ mod tests {
     fn run(root: &Path, folder: &Path, name: &str, day: Option<&str>, safety: &str) -> Result<Option<Restored>, String> {
         let then = read_backup(&folder.join(format!("{name}.zip")))?;
         let only = day.map(day_path).transpose()?.map(|p| fold(&p));
-        apply(root, folder, &then, |k| only.as_ref().is_none_or(|o| o == k), safety, None)
+        apply(root, folder, &then, |k| only.as_ref().is_none_or(|o| o == k), safety, None, name)
     }
 
     #[test]
@@ -354,7 +400,7 @@ mod tests {
 
         let diff = compare(&read_backup(&folder.join("2026-12-13.zip")).unwrap(), &read_now(&root).unwrap());
         assert_eq!(diff, vec![
-            Difference { path: "Days/2026/2026-12-10.md".into(), then: Some(2), now: Some(1) },
+            Difference { path: "Days/2026/2026-12-10.md".into(), then: Some(2), now: Some(1) }, // "- " lines only
             Difference { path: "Days/2026/2026-12-14.md".into(), then: None, now: Some(1) },
         ]);
 
@@ -381,6 +427,8 @@ mod tests {
         write(&root, "Days/2026/2026-12-10.md", "- old\n- written after the restore\n");
         let error = undo(&root, &folder, &done.safety, &done.touched, "before-restore-y").unwrap_err();
         assert!(error.contains("changed again since"), "{error}");
+        let gone = undo(&root, &folder, "before-restore-missing", &done.touched, "before-restore-z").unwrap_err();
+        assert!(gone.contains("isn't in Backups any more"), "{gone}");
         assert_eq!(read(&root, "Days/2026/2026-12-10.md").as_deref(), Some("- old\n- written after the restore\n"));
         fs::remove_dir_all(base).unwrap();
     }
@@ -452,6 +500,28 @@ mod tests {
         assert!(run(&root, &folder, "b", None, "2026-12-14").is_err(), "only before-restore names");
         assert!(run(&root, &folder, "b", None, "before-restore-again").unwrap().is_none(), "same as now: nothing done");
         assert!(!folder.join("before-restore-again.zip").exists());
+
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn old_copies_beyond_ten_go_recent_and_named_ones_stay() {
+        let (base, _root, folder) = place("prune");
+        for i in 0..14 {
+            fs::write(folder.join(format!("before-restore-2026-01-01-0000{i:02}.zip")), "").unwrap();
+        }
+        fs::write(folder.join("before-delete-2026-01-01-0000.zip"), "").unwrap();
+        fs::write(folder.join("2026-01-01.zip"), "").unwrap();
+        let count = || fs::read_dir(&folder).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().starts_with("before-restore-")).count();
+
+        prune_copies(&folder, &[], std::time::SystemTime::now());
+        assert_eq!(count(), 14, "all written in the last day: an Undo may need them");
+
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(2 * 24 * 60 * 60);
+        prune_copies(&folder, &["before-restore-2026-01-01-000000"], later);
+        assert_eq!(count(), 11, "the newest 10, plus the one kept by name");
+        assert!(folder.join("before-restore-2026-01-01-000000.zip").exists());
+        assert!(folder.join("before-delete-2026-01-01-0000.zip").exists() && folder.join("2026-01-01.zip").exists());
         fs::remove_dir_all(base).unwrap();
     }
 }

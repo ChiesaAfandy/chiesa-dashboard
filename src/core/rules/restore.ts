@@ -26,10 +26,20 @@ export function parseBackup(name: string): Backup | null {
   return { name, kind: before[1] === 'delete' ? 'beforeDelete' : 'beforeRestore', date: before[2], time: `${before[3]}.${before[4]}` };
 }
 
-/** Known backups, newest first (a daily zip counts as the end of its day). */
-export function sortBackups(names: string[]): Backup[] {
-  const when = (b: Backup) => `${b.date} ${b.time || '24.00'}`;
-  return names.map(parseBackup).filter((b): b is Backup => !!b).sort((a, b) => when(b).localeCompare(when(a)));
+/** A zip in Backups and when it was written (ms; Rust reads the file's time). */
+export interface BackupFile {
+  name: string;
+  at: number;
+}
+
+/** Known backups, newest written first: a daily zip is named by journal day, a copy by the
+ *  clock, so their names alone don't order them (review of PR #11). */
+export function sortBackups(files: BackupFile[]): Backup[] {
+  return files
+    .map((f) => ({ b: parseBackup(f.name), at: f.at }))
+    .filter((x): x is { b: Backup; at: number } => !!x.b)
+    .sort((x, y) => y.at - x.at || y.b.name.localeCompare(x.b.name))
+    .map((x) => x.b);
 }
 
 export const KIND_WORD: Record<BackupKind, string> = { daily: 'daily', beforeDelete: 'before Delete all data', beforeRestore: 'before a restore' };
@@ -49,7 +59,8 @@ export interface Difference {
 /** The files a restore puts back: the dashboard's own folders, never `.dashboard/` (Rust: `restorable`). */
 export const restorable = (path: string) => /^(Days|Months|Journal)\//.test(path) && path.endsWith('.md');
 
-const lineCount = (text: string) => text.split('\n').filter((l) => l.trim()).length;
+/** Journal lines ("- …", indented too), not the file's header (Rust: `lines`). */
+const lineCount = (text: string) => text.split('\n').filter((l) => /^\s*- /.test(l)).length;
 
 export function compareFiles(then: Record<string, string>, now: Record<string, string>): Difference[] {
   const paths = [...new Set([...Object.keys(then), ...Object.keys(now)])].filter(restorable).sort();
