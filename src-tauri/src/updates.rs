@@ -32,8 +32,9 @@ pub async fn update_check(app: AppHandle, updates: State<'_, Updates>) -> Result
 /// Runs the downloaded installer (Windows closes the app; the installer starts it again).
 #[tauri::command]
 pub fn update_install(updates: State<'_, Updates>) -> Result<(), String> {
-    let Some((update, bytes)) = updates.0.lock().unwrap().take() else {
+    let Some((update, bytes)) = updates.0.lock().unwrap().clone() else {
         return Err("No update is downloaded".into());
     };
-    update.install(bytes).map_err(|e| e.to_string())
+    // On success Windows ends the app here; on failure the download stays for another try.
+    update.install(&bytes).map_err(|e| e.to_string())
 }

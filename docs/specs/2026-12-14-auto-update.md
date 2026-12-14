@@ -20,9 +20,15 @@ A newer version is found and downloaded in the background, then waits. Nothing c
 - **App:** Rust `updates.rs`: `update_check` (check + download, keeps it), `update_install` (runs the installer, NSIS passive: a small progress window; Windows closes the app and the installer starts it again). The page: `state/updates.svelte.ts` (status, the schedule), Restart = `backupToday(fresh)` + `flushUsage()` + `update_install`. The page never sees a URL or a file.
 - **Data:** the installer only replaces `D:\Dashboard\App`; the journal, backups and reports are untouched (and backed up first).
 
+## After the independent review (14 Dec)
+- Restart installs only after a fresh backup: it waits for a daily backup still running, and refuses (nothing installs) if the backup fails or a change is still "Not saved" after one more try.
+- A downloaded update keeps its Restart button while a later check runs or fails.
+- A failed install says "Couldn't update: <reason>" and keeps the download, so Restart can be tried again.
+- The release checks the updates repo and its token before publishing anything, so a missing secret never leaves a release without its update. The updates repo must have a first commit (a README).
+
 ## Words on screen
 - Toast: **Version 1.14.1 is ready** · **Restart**
-- Settings → This PC → **Updates** · small **Version 1.14.0 · checks at start and every 6 hours; a backup is made before it installs** · one of **Up to date** · **Checking…** · **1.14.1 is ready** + **Restart to update** · **Updating…** · **Couldn't check: <reason>** · button **Check now**.
+- Settings → This PC → **Updates** · small **Version 1.14.0 · checks at start and every 6 hours; a backup is made before it installs** · one of **Up to date** · **Checking…** · **1.14.1 is ready** + **Restart to update** · **Updating…** · **Couldn't check: <reason>** · **Couldn't update: <reason>** (with Restart to update again) · button **Check now**.
 
 ## Out of scope
 Release notes shown in the app; choosing a channel (beta); updating without asking; macOS/Linux.

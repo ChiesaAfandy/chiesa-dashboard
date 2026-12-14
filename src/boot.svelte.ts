@@ -42,6 +42,8 @@ import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
 let registry: Registry | undefined;
 let storage: Storage;
+/** The same storage without the "Not saved" guard (retries, the view log). */
+let plain: Storage;
 /** Where modules offer things to each other (core/connections.ts). */
 const board = createBoard();
 
@@ -562,6 +564,7 @@ export async function chooseVault(): Promise<void> {
 async function start(chosen: Storage): Promise<void> {
   // Failed writes are kept and tried again every 30 s (the red "Not saved" chip).
   storage = guarded(chosen);
+  plain = chosen;
   setInterval(() => {
     if (retryable()) void retryUnsaved(chosen);
   }, 30_000);
@@ -620,7 +623,11 @@ async function start(chosen: Storage): Promise<void> {
 /** Restart to update: today's backup made again from the journal as it is now, the logs written, then the installer. */
 async function restartToUpdate(): Promise<void> {
   await installUpdate(async () => {
-    await backupToday(vault.today, true);
+    // The installer ends the app: nothing waiting to be saved may be lost, and the backup must be fresh.
+    if (safety.unsaved.length) await retryUnsaved(plain);
+    if (safety.unsaved.length) throw new Error("some changes aren't saved yet (see the Not saved chip)");
+    for (let i = 0; i < 20 && safety.backup.busy; i++) await new Promise((r) => setTimeout(r, 250)); // a daily backup still running
+    if (!(await backupToday(vault.today, true))) throw new Error(safety.backup.error || "the backup didn't finish");
     await flushUsage();
   });
 }

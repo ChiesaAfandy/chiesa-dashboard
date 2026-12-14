@@ -203,7 +203,7 @@ export interface PrefsApi {
    *  `label` names it in the toast ("Sat 13 Dec"). Returns why it failed, or "". */
   restoreBackup(name: string, day: string | null, label: string): Promise<string>;
   /** Auto-update (state/updates.svelte.ts): where it stands, Check now, Restart to update. */
-  readonly updates: { status: 'idle' | 'checking' | 'current' | 'ready' | 'failed' | 'installing'; version: string; error: string };
+  readonly updates: { status: 'idle' | 'checking' | 'current' | 'ready' | 'failed' | 'installing' | 'notInstalled'; version: string; error: string };
   checkForUpdates(): Promise<void>;
   restartToUpdate(): Promise<void>;
   /** Picks another journal folder; the app restarts with it (nothing is moved or copied). */

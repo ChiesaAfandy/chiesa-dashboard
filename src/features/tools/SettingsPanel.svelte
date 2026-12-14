@@ -226,8 +226,8 @@
     </div>
     <div class="row">
       <span class="name">Updates<small>Version {version || '…'} · checks at start and every 6 hours; a backup is made before it installs</small></span>
-      {#if prefs.updates.status === 'ready'}
-        <span class="value plain">{prefs.updates.version} is ready</span>
+      {#if prefs.updates.status === 'ready' || prefs.updates.status === 'notInstalled'}
+        <span class="value plain" class:bad={prefs.updates.status === 'notInstalled'}>{prefs.updates.status === 'notInstalled' ? `Couldn't update: ${prefs.updates.error}` : `${prefs.updates.version} is ready`}</span>
         <button class="btn small main" onclick={() => void prefs.restartToUpdate()}>Restart to update</button>
       {:else}
         <span class="value plain" class:bad={prefs.updates.status === 'failed'}>{prefs.updates.status === 'checking' ? 'Checking…' : prefs.updates.status === 'installing' ? 'Updating…' : prefs.updates.status === 'current' ? 'Up to date' : prefs.updates.status === 'failed' ? `Couldn't check: ${prefs.updates.error}` : ''}</span>

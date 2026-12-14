@@ -40,6 +40,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
@@ -51,7 +52,12 @@ jobs:
           if gh release view "v$version" >/dev/null 2>&1; then echo "::error::A release v$version already exists: bump the version first"; exit 1; fi
           awk -v v="$version" '$0 ~ "^## "v"( |$)" {on=1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::CHANGELOG.md has no '## $version' section"; exit 1; }
-          # Auto-update (1.14.0): the app checks updates against this key, so it must be the real one.
+          # Auto-update (1.14.0): everything the update step needs is checked before anything is published,
+          # so a missing secret never leaves a private release without its update.
+          [ -n "$UPDATES_TOKEN" ] || { echo "::error::The UPDATES_TOKEN secret is missing (Settings → Secrets and variables → Actions)"; exit 1; }
+          GH_TOKEN="$UPDATES_TOKEN" gh release list --repo ChiesaAfandy/chiesa-dashboard-updates --limit 1 >/dev/null || { echo "::error::UPDATES_TOKEN can't read ChiesaAfandy/chiesa-dashboard-updates (does it exist, with a README, and does the token have Contents: Read and write on it?)"; exit 1; }
+          if GH_TOKEN="$UPDATES_TOKEN" gh release view "v$version" --repo ChiesaAfandy/chiesa-dashboard-updates >/dev/null 2>&1; then echo "::error::The updates repo already has v$version"; exit 1; fi
+          # The app checks updates against this key, so it must be the real one.
           if grep -q 'REPLACE_WITH_THE_PUBLIC_KEY' src-tauri/tauri.conf.json; then echo "::error::Put the public key from 'tauri signer generate' in tauri.conf.json (plugins.updater.pubkey) first"; exit 1; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Releasing $version"; cat notes.md
