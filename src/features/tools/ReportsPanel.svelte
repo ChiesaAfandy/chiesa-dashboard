@@ -5,7 +5,7 @@
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import { openShot, openReportList, reportFiles, reportPlace, writeReportFile, type ReportFile } from '../../platform/reports';
-  import { showToast } from '../../state/ui.svelte';
+  import { showToast, showUndoable } from '../../state/ui.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -44,7 +44,8 @@
       showToast(`Couldn't save the reports: ${error}`);
     }
     await load();
-    showToast(toast, async () => {
+    // On the undo stack, so the toast's Undo (and Ctrl+Z) takes back this report change (review of PR #12).
+    showUndoable(toast, async () => {
       for (const [name, value] of Object.entries(before)) await writeReportFile(name, value);
       await load();
     });

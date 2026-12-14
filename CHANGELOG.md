@@ -5,6 +5,7 @@ Versions (decided 3 Dec): every build that reaches the PC gets its own number, a
 ## 1.13.2 · 14 Dec 2026 (small fixes)
 - **The clock:** things at the same time are one wide target. Hovering any of them lights them all and says "1.30 PM · 3 planned"; before, the marks sat on top of each other and were hard to hover (report of 10 Dec).
 - **Undo** keeps an item's own name: "Undone: Added · Call Dr. Rina" (a full stop in the text cut it to "Added").
+- **Reports page:** Undo after Marked done, Reopened or Report changed takes back that change (it took back your last journal change instead).
 - Under the hood: the 6 old code warnings are gone, including a day picker that read its starting month in a fragile way, and a new warning now fails the checks.
 
 ## 1.13.1 · 14 Dec 2026 (Restore, after trying it on the PC)

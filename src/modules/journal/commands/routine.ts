@@ -141,7 +141,7 @@ const pause: Command<{ id: string }> = {
         paused = !isPaused;
       });
     });
-    return { undo, toast: undo ? (paused ? '✓ Paused · it waits under Paused' : '✓ Running again') : undefined };
+    return { undo, undoName: paused ? 'Paused' : 'Running again', toast: undo ? (paused ? '✓ Paused · it waits under Paused' : '✓ Running again') : undefined };
   },
   async log({ id }, { find }) {
     const e = await find('routines', id);

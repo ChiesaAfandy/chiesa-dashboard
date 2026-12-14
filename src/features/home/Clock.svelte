@@ -49,7 +49,7 @@
     const groups = clashGroups(timed);
     const named = (g: number[]) => {
       if (g.length === 1) { const i = timed[g[0]]; return `${showTime(i.time)} ${i.title}${i.outside ? ` · ${i.outside.name}` : ''}`; }
-      const first = g.map((n) => timed[n].time!).sort()[0];
+      const first = g.map((n) => timed[n].time!).sort((a, b) => minutesOf(a) - minutesOf(b))[0]; // "9.00" before "10.00"
       return `${showTime(first)} · ${g.length} planned`;
     };
     return timed.flatMap((i, n) => {
