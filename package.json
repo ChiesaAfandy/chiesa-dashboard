@@ -1,14 +1,14 @@
 {
   "name": "chiesa-dashboard",
   "private": true,
-  "version": "1.13.1",
+  "version": "1.13.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:bg": "node tools/dev-server.cjs",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json --threshold warning && vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json --threshold warning --fail-on-warnings && vitest run",
     "check:all": "npm run check && npm run audit:layout && cd src-tauri && cargo check",
     "tauri": "tauri",
     "test": "vitest run",

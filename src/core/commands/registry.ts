@@ -22,6 +22,9 @@ export interface Result {
   undo?: () => Promise<void>;
   /** Shown as a toast, with an Undo button when `undo` exists. */
   toast?: string;
+  /** What "Undone: …" says, when the toast is a message rather than "verb · item"
+   *  ("Day closed" for "✓ Day closed · tomorrow is ready. Good night."). */
+  undoName?: string;
   /** What the action log says about it (core/activity.ts), when the command knows best. */
   log?: LogNote;
 }

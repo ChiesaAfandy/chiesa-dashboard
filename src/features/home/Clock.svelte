@@ -15,7 +15,7 @@
   import { pageCtx } from '../../boot.svelte';
   import { clockReading, CORNERS, pieces, pointAt, skyAt, sunHeight } from '../../core/rules/clockface';
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
-  import { lanes } from '../../core/rules/overlap';
+  import { clashGroups, lanes } from '../../core/rules/overlap';
   import { minutesOf } from '../../core/rules/time';
   import { sheetOpen } from '../../core/rules/sheets';
   import { clock } from '../../state/clock.svelte';
@@ -43,11 +43,21 @@
     // Outside calendars (1.7.0): only those shown on Home now, drawn thin in their colour (R12 D10–D13).
     const timed = vault.items.filter((i) => i.time && (i.kind === 'event' || i.kind === 'task') && !i.ritual && !i.nudge && (!i.outside || i.outside.home));
     const at = lanes(timed);
+    // Things at the same time share one hover (report 10 Dec: "hovering on the overlapped
+    // schedule is kinda difficult"): a clash group lights up together and is named
+    // "14.00 · 2 planned", like the Calendar; one thing alone keeps its own name.
+    const groups = clashGroups(timed);
+    const named = (g: number[]) => {
+      if (g.length === 1) { const i = timed[g[0]]; return `${showTime(i.time)} ${i.title}${i.outside ? ` · ${i.outside.name}` : ''}`; }
+      const first = g.map((n) => timed[n].time!).sort()[0];
+      return `${showTime(first)} · ${g.length} planned`;
+    };
     return timed.flatMap((i, n) => {
       const from = minutesOf(i.time!);
       const to = i.end ? minutesOf(i.end) : from + 60;
       const inner = (at[n]?.lane ?? 0) > 0;
-      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), inner, outside: i.outside?.colour, past: to <= minutes, title: `${showTime(i.time)} ${i.title}${i.outside ? ` · ${i.outside.name}` : ''}` }));
+      const group = groups.find((g) => g.includes(n)) ?? [n];
+      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), hit: p, inner, outside: i.outside?.colour, past: to <= minutes, title: named(group) }));
     });
   });
   const nudges = $derived(vault.items.filter((i) => i.time && i.nudge).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
@@ -128,7 +138,8 @@
       {#each nudges as n}<circle class="nudge" cx={n.x} cy={n.y} r="3.5" />{/each}
       {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
       <!-- Wide invisible areas over the marks, so a hover finds them and names them. -->
-      {#each blocks as b}<line role="presentation" x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} class="hit" onpointerenter={() => (hint = hot = b.title)} onpointerleave={() => (hint = hot = null)} />{/each}
+      <!-- On the outer band for every lane, so things at the same time are one wide target. -->
+      {#each blocks as b}<line role="presentation" x1={b.hit.x1} y1={b.hit.y1} x2={b.hit.x2} y2={b.hit.y2} class="hit" onpointerenter={() => (hint = hot = b.title)} onpointerleave={() => (hint = hot = null)} />{/each}
       {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = hot = m.title)} onpointerleave={() => (hint = hot = null)} />{/each}
       <circle class="now" cx={sun.x} cy={sun.y} r="7" />
 
@@ -172,7 +183,7 @@
   .block.outside.past { stroke: var(--line-strong); }
   .block.inner.hot { stroke-width: 7; }
   .nudge { fill: var(--bg-surface); stroke: var(--accent-sky); stroke-width: 2; }
-  .hit { fill: transparent; stroke: transparent; stroke-width: 18; pointer-events: all; }
+  .hit { fill: transparent; stroke: transparent; stroke-width: 24; pointer-events: all; }
   .date.hint { max-width: calc(var(--k) * 150px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-sky-deep); }
   .ritual { fill: var(--ritual-purple); stroke: var(--bg-surface); stroke-width: 1.5; }
   .now { fill: var(--special-gold); stroke: var(--bg-surface); stroke-width: 2.5; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--shadow-tint) 30%, transparent)); }

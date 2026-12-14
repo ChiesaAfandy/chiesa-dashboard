@@ -249,7 +249,7 @@
                   <button class="time" class:skip={where === 'skip'} aria-label="{r.text}: {where === 'skip' ? 'skipped' : where === 'list' ? `${word(month)}'s list` : shortDate(where)}, change"
                     onclick={() => (pop = pop === `r${r.id}${o.key}` ? null : `r${r.id}${o.key}`)}>{where === 'skip' ? 'skipped' : where === 'list' ? `${word(month)}'s list` : shortDate(where)}<Icon name="caret-down" size={12} weight="bold" /></button>
                   {#if pop === `r${r.id}${o.key}`}
-                    <Popover title="{r.text}" width={330} onclose={() => (pop = null)}>
+                    <Popover title={r.text} width={330} onclose={() => (pop = null)}>
                       <DateDiamonds {month} today={ctx.today} size={32} selected={where !== 'skip' && where !== 'list' ? where : undefined} onpick={(d) => { placed[`${r.id}|${o.key}`] = d; pop = null; }} />
                       <div class="popkeys">
                         {#if !o.date}<button class:on={where === 'list'} onclick={() => { placed[`${r.id}|${o.key}`] = 'list'; pop = null; }}>{word(month)}'s list</button>{/if}

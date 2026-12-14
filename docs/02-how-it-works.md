@@ -1,6 +1,6 @@
 # 02 · How it works
 
-_Matches app 1.13.1 (14 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
+_Matches app 1.13.2 (14 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
@@ -22,7 +22,7 @@ _Matches app 1.13.1 (14 Dec 2026). What the code does today, not plans. Sizes an
 - **The main clock** (bottom left), a diamond:
   - **Ring:** a 24-hour day (top 00 · right 06 · bottom 12 · left 18). The part of the day already gone is coloured like the sky at that hour; today's events are blocks on the ring (two at the same time: the second on a thinner inner band, 1.6.1; outside calendars' events thin in their colour, 1.7.0); Close the day is a purple diamond; now is a sun (a moon at night).
   - **Inside:** a small horizon with the sun rising and setting, a seconds ring, and the time with ":ss" (12 or 24 h, set in Settings).
-  - **Click (Full):** opens the Calendar (Month), a second click closes it. While Focus runs it is the timer, and a click shows or hides the Focus card. **In Compact** a click on the small clock always brings Full back. Hover lights the clock's frame; a mark on the ring under the pointer lights up and says what it is under the time ("9.00 AM Drink my medicine"). Reminders are small dots, events blocks.
+  - **Click (Full):** opens the Calendar (Month), a second click closes it. While Focus runs it is the timer, and a click shows or hides the Focus card. **In Compact** a click on the small clock always brings Full back. Hover lights the clock's frame; a mark on the ring under the pointer lights up and says what it is under the time ("9.00 AM Drink my medicine"). Reminders are small dots, events blocks. **Things at the same time share one wide hover (1.13.2):** the whole group lights up and reads "1.30 PM · 3 planned", like the Calendar; a click opens the Calendar on today.
 - **The pill** beside the clock ("what's next"): the most pressing thing, from any module. A click opens the one place it came from, a second closes it (§7).
 - **The dock** (bottom centre):
   - **Reminder key:** "6 open" by day; "Close day" (purple) from 21:00; "Late" (red); "Month"; "N days" (quiet days); "Closed".

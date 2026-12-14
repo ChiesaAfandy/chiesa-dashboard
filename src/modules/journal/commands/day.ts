@@ -108,7 +108,7 @@ const close: Command<CloseParams> = {
     const count = (c: OpenChoice) => Object.values(choices).filter((x) => x === c).length;
     const said = [[count('done'), 'done'], [count('tomorrow'), 'to tomorrow'], [count('future') + count('someday'), 'moved on'], [count('drop'), 'dropped']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
     const log = { kind: 'closed' as const, detail: [params.mood, ...said].filter(Boolean).join(' · ') || undefined, where: date, matters: true };
-    return { undo, log, toast: params.ranks ? '✓ Day closed · tomorrow is ready. Good night.' : "✓ Day closed · tomorrow's top 3 is ready. Good night." };
+    return { undo, log, undoName: 'Day closed', toast: params.ranks ? '✓ Day closed · tomorrow is ready. Good night.' : "✓ Day closed · tomorrow's top 3 is ready. Good night." };
   },
 };
 

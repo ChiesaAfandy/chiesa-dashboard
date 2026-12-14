@@ -86,7 +86,6 @@
      stepping months or weeks never moves the arrows under the mouse; a view without them keeps their room. */
   h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; font: 500 21px/1 var(--font-title); white-space: nowrap; }
   .ghost { visibility: hidden; }
-  .grow { flex: 1; }
   .body { flex: 1; min-height: 0; position: relative; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 </style>

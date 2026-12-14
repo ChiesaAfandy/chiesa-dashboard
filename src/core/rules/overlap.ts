@@ -113,3 +113,14 @@ export function groups<T extends Timed>(items: T[]): { items: T[]; start: number
   }
   return out;
 }
+
+/** The clash groups among `items`, as lists of their indexes: things joined by overlapping
+ *  (directly or through another), in order. One thing alone is a group of one. */
+export function clashGroups(items: Timed[]): number[][] {
+  const group = items.map((_, n) => n);
+  const root = (n: number): number => (group[n] === n ? n : (group[n] = root(group[n])));
+  items.forEach((a, i) => items.forEach((b, j) => { if (j > i && overlaps(a, b)) group[root(j)] = root(i); }));
+  const out = new Map<number, number[]>();
+  items.forEach((_, n) => out.set(root(n), [...(out.get(root(n)) ?? []), n]));
+  return [...out.values()];
+}

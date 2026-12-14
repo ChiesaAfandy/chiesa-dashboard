@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.13.2 · 14 Dec 2026 (small fixes)
+- **The clock:** things at the same time are one wide target. Hovering any of them lights them all and says "1.30 PM · 3 planned"; before, the marks sat on top of each other and were hard to hover (report of 10 Dec).
+- **Undo** keeps an item's own name: "Undone: Added · Call Dr. Rina" (a full stop in the text cut it to "Added").
+- Under the hood: the 6 old code warnings are gone, including a day picker that read its starting month in a fragile way, and a new warning now fails the checks.
+
 ## 1.13.1 · 14 Dec 2026 (Restore, after trying it on the PC)
 - **Restore from a backup** reads better: the small "daily" / "before …" labels are no longer cut off in a long list; it opens on yesterday's backup (today's is usually the same as now); the list is in the order the backups were made; line counts count journal lines only (an empty day said "7 lines"); the confirm says "Restore Mon 14 Dec from the backup of Sun 13 Dec?"; the page compares again after an Undo.
 - **"Before a restore" copies** no longer pile up: beyond the newest 10, copies over a day old are removed (each restore and each Undo makes one; anything an Undo might still need stays). Daily and "before Delete all data" zips are untouched.
