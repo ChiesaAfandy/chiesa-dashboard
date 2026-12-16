@@ -24,11 +24,12 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Chiesa installs 1.14.0 by hand (the last time) and checks it: `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover | — | 14 Dec | 1.14.0 |
+| **Rewrite the foundation.** Step 1: map how modular the app really is today, from the code (every module, the four levels card · small sheet · expanded sheet · full page, the clock, dock, menu and commands, and where the code skips the rules). Step 2: interview Chiesa (multiple choice, with picks). Step 3: one short foundation doc with diagrams, each rule with its reason and a test where possible; it replaces the rules in the compass and `05` and takes in the docs cleanup (the rules lost on 4 Dec, one home per procedure, the decision log brought up to date, no "Matches" lines, the stale claude.ai project copies). Step 4: each gap becomes a row here. Start in a fresh chat | L | 16 Dec | Chiesa, 16 Dec |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
+| Chiesa installs 1.14.0 by hand (the last time) and checks it: `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover | — | 14 Dec | 1.14.0 |
 | M4: robot tests in the real app on Windows (CI); step 3 of Chiesa's road | M | 14 Dec | the 13 Dec audit, stage 3 |
 | The Journal and shared parts (tabs, card heads, small buttons) on the Calendar's type scale (1.9.0), if Chiesa finds them hard to read | M | 9 Dec | 1.9.0 |
 
@@ -36,7 +37,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Item | Size | Since | From |
 |---|---|---|---|
 | `08` leftovers from the 14 Dec run: 21 (Credential Manager entries), 36 (a .txt dropped on the Report box) and 22's offline message, when convenient | — | 14 Dec | `08` |
-| Audit stage 3, the rest: M2 a file watcher M · M3 split `boot.svelte.ts` M · H5 fewer docs and GitHub Issues M (Chiesa to decide) | — | 14 Dec | the 13 Dec audit |
+| Audit stage 3, the rest: M2 a file watcher M · M3 split `boot.svelte.ts` M (the docs half of H5 is in the foundation rewrite, Now; reports as GitHub Issues: Chiesa to decide, Claude's pick is to keep the in-app report box) | — | 14 Dec | the 13 Dec audit |
 | Claude Code's GitHub Action reviewing every pull request (only if changes start coming from outside Claude chats) | S | 14 Dec | 14 Dec |
 | Calendar sign-in (Microsoft Graph or Google API), only if the office blocks the iCal link | M | 9 Dec | R11 §5, R12 D3 |
 | Notes: a notes list and a plain editor in `Notes/`, linked to days, found by Search (where "collections" go) | L | 18 Nov | parking lot, R9 §10 |
