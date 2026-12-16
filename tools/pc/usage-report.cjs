@@ -76,12 +76,12 @@ if (table.size) {
   for (const [k, t] of rows) console.log(`  ${String(t.days.size).padStart(3)} days  ${String(t.opens).padStart(4)} opens  last ${day(t.last)}  ${k}`);
 }
 
-// Seen before this period, not opened in it: the keep/hide list.
+// Seen before this period, not opened in it: shown as input to the work, never a reason to cut (compass §10.6, 16 Dec).
 // Before 1.12.1 a tools sheet was logged as plain "panel · tools" / "peek · tools"; since then it
 // names the tool ("panel:settings · tools"), so the old keys never come back and aren't "unused".
 const legacy = (l) => l.module === 'tools' && (l.what === 'panel' || l.what === 'peek');
 const gone = [...new Set(before.filter((l) => l.event === 'open' && !legacy(l)).map(key))].filter((k) => !table.has(k));
-console.log('\nNot opened since then (keep or hide?):');
+console.log('\nNot opened since then (input only: built features stay):');
 console.log(gone.length ? gone.map((k) => `  ${k}`).join('\n') : '  nothing (or no earlier view log to compare with)');
 
 // Rituals and changes (the action log).
