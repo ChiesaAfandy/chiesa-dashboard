@@ -24,7 +24,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| **Rewrite the foundation.** Gates first (compass §2, §10.5–6): the checkpoint is tag `v1.14.0`, and step 1 runs the usage report over what 1.12.0 has logged so far, with Chiesa's keep/hide calls, since what gets used is input to the foundation. Step 1: map how modular the app really is today, from the code, written as a review in `docs/reviews/` (every module, the four levels card · small sheet · expanded sheet · full page, the clock, dock, menu and commands, and where the code skips the rules). Step 2: interview Chiesa (multiple choice, with picks). Step 3: one short foundation doc with diagrams, each rule with its reason and a test where possible; it replaces the rules in the compass and `05` and takes in the docs cleanup (the rules lost on 4 Dec, one home per procedure, the decision log brought up to date, no "Matches" lines, the stale claude.ai project copies). Step 4: each gap becomes a row here. Start in a fresh chat | L | 16 Dec | Chiesa, 16 Dec |
+| **Rewrite the foundation.** The checkpoint is tag `v1.14.0`. **Step 1 done 16 Dec:** `docs/reviews/R13-modularity-map.md` (the usage report, Chiesa: keep everything, usage informs and never cuts; every module at every level; 10 kinds of head; gaps G1–G11; five questions). **Step 2 next:** interview Chiesa on R13 §5 (multiple choice, with picks): is a line core or the Journal's, who draws the frame at each level, what every module must have, how a module reaches the clock, pill and command list, what the usage log records. Step 3: one short foundation doc with diagrams, each rule with its reason and a test where possible; it replaces the rules in the compass and `05` and takes in the docs cleanup (the rules lost on 4 Dec, one home per procedure, the decision log brought up to date, no "Matches" lines, the stale claude.ai project copies). Step 4: each gap becomes a row here. Each step in a fresh chat | L | 16 Dec | Chiesa, 16 Dec |
 
 ### Next
 | Item | Size | Since | From |
@@ -47,7 +47,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Finance: spending, instalments, debts; three owners (Chiesa, Taufik, Boenda Ida with per-event budgets and staged client payments); sample data only | L | 11 Nov | parking lot; "when there's a moment" (4 Dec) |
 | Phone capture (Android), into today's file; needs sync | L | 11 Nov | parking lot |
 | Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
-| The first usage report and keep/hide calls (`node tools/pc/usage-report.cjs "D:\Dashboard\Journal"`): due before the next L item starts, ideally after two weeks of 1.12.0 | — | 13 Dec | compass §10.6 |
+| The second usage report (`node tools/pc/usage-report.cjs "D:\Dashboard\Journal"`), ~30 Dec after two weeks of 1.12.0: read with Chiesa as input to the foundation, never to cut (16 Dec); needs R13 G11 for per-page answers | — | 16 Dec | R13 §0 |
 | The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
 | Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
 
