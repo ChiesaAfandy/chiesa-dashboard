@@ -199,6 +199,7 @@ _Matches app 1.14.0 (14 Dec 2026). Day by day, from the restart to now. One line
 _One line per decision that still shapes the work, newest first. A decision is never edited: a new line **supersedes** it. Older reasoning: the reviews and the days above._
 | Date | Decision | Supersedes |
 |---|---|---|
+| 16 Dec | **The foundation first:** rewrite the rules as a foundation (what a module is, the four levels, what the frame owns, how modules talk) before the next new module; it takes in the docs cleanup; M4 waits behind it | the rules as they grew from each request |
 | 13 Dec | **Gates, not a freeze:** the next version waits until the last one's `08` section is ticked on Windows; a new module waits for a usage report and a keep/hide call; a view log (`.dashboard/usage/`, spec `specs/2026-12-13-view-log.md`) supplies it (compass §10.6) | the audit's two-week feature freeze (H4), never adopted |
 | 10 Dec | **Deliveries land without Claude on the PC:** `Push and build.cmd` lands what's waiting; **words on screen are approved in the spec**, before the build; **a landed delivery ends the chat** | 5 Dec: Claude lands every delivery itself |
 | 5 Dec | **The Timeline is a schedule:** a line with a When sits at its time, ticked or not; a range going on shows start above now, "ends" below | 5 Dec: past open tasks at the top of Still to come |
