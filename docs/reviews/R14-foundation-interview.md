@@ -58,5 +58,6 @@ _Chiesa's answers are added here as they come._
 - **The module design kit first:** one Figma page with the frame at each of the four levels, the top bar, the shared parts and a blank module template, copied from the code's tokens and parts. A new module designs only its body and skin.
 - **The phone: rules now, design later.** The foundation says what each level becomes on a phone (card → widget, small sheet → bottom sheet, half and full page → a screen); no phone screens yet.
 - **The Figma file: Kit · Decided · Open · Archive,** every frame named the same way, and a Figma section in the foundation (the design/Figma bridge).
+- **Never delete a Figma page; repurpose it** (Chiesa, 16 Dec 21.59: the Figma bridge used before could work with several pages at once). The four sections are made by renaming and reusing the pages that exist, extra pages get a job (one per module, the phone, …), and nothing is removed. Step 3 lists today's pages and proposes a job for each, for Chiesa's pick.
 
 Step 2 done 16 Dec; the decisions are in `06`; step 3 (the foundation doc) is next, in the same chat at Chiesa's wish.
