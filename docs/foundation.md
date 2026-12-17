@@ -2,7 +2,7 @@
 
 _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.md`, `R14-foundation-interview.md`, `R15-rules-inventory.md`; decisions in `06`, 16–17 Dec). This is the one home for the rules about how the app is built and how it behaves. Why the app exists is in `01`; the exact colours, sizes and parts are in `03`; how we work (sizes, pull requests, checks) is in the compass. When this doc and the code disagree, the code is a gap to fix (Part G), unless the rule is marked "not built yet"._
 
-**How a rule is written here.** Each rule has a number (B4.2 = Part B, section 4, rule 2), one line saying it, **Why** (so nobody bends it by accident), **Checked by** (a test, a script, or "eye" when nothing checks it yet) and, where it moved from somewhere else, **Was** (its old place; the full list is the index at the end). "Not built yet" means the rule is decided and the code doesn't follow it yet; Part G says when it will.
+**How a rule is written here.** Each rule has a number (B4.2 = Part B, section 4, rule 2), one line saying it, **Why** (so nobody bends it by accident), **Checked by** (a test, a script, or "eye" when nothing checks it yet) and, where it moved from somewhere else, **Was** (its old place as it stood on 16 Dec; `05` is now archived as `docs/archive/05-rules-retired-2026-12-17.md`; the full list is the index at the end). "Not built yet" means the rule is decided and the code doesn't follow it yet; Part G says when it will.
 
 ---
 
@@ -155,7 +155,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 
 ### C4 · What a module registers
 - **C4.1 · Through the slots only:** pages (one per page, at every level), a card, actions (B4.3), the roles it fills and asks for, date items, search results, capture routes, rituals, settings, pill suggestions, dock reminders. Why: everything a module adds is listed in one place, so switching it off removes it all. Checked by: types. Was: 05 §4.
-- **C4.2 · A module's card and sheets toggle** (`use:cardPress`, `toggleSheet`); a trigger that toggles a sheet carries `data-module`. Why: B6.6 everywhere. Checked by: `card-toggle.test`. Was: 05 §5, CLAUDE.md.
+- **C4.2 · A module's card and sheets toggle** (`use:cardPress`, `toggleSheet`); a pill suggestion gives `isOpen()`, `close()` and `module` so the pill can toggle it too; a trigger that toggles a sheet carries `data-module`. Why: B6.6 everywhere. Checked by: `card-toggle.test`. Was: 05 §5, CLAUDE.md.
 - **C4.3 · A module's sheet pages work at 200 px tall.** Why: a small sheet shrinks to fit above or below its card. Checked by: `audit:layout`. Was: 05 §8.
 
 ### C5 · The new-module recipe (cheap on AI usage)
@@ -171,7 +171,7 @@ Why: a known recipe means less exploring, fewer mistakes, and less usage per mod
 
 ### C6 · Growing
 - **C6.1 · A big module adds pages, roles and actions;** it doesn't change the core. If it truly needs something new from the core, that's a new slot or role, added with a decision, a version step (B3.4) and a test. Why: "big modules, small core changes" (R15). Checked by: the review on every pull request. New.
-- **C6.2 · A rule changes on purpose, never around it:** a decision in `docs/decisions/` (from step 3b), this doc updated, the test changed. Why: firm and fluid at the same time. Checked by: the review. New.
+- **C6.2 · A rule changes on purpose, never around it:** a decision in `docs/decisions/`, this doc updated, the test changed. Why: firm and fluid at the same time. Checked by: the review. New.
 
 ---
 
@@ -183,7 +183,7 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 - **D4 · Contrast 4.5:1 for text, 3:1 for large text** (24 px, or 18.5 px bold) and for controls' edges. Quiet text still passes 4.5:1. **Named exception:** white words on bright sky, Blue Archive style (bold, never small, a thin deep-sky edge), 2.25:1 on purpose; checked in Figma for balance first. Why: readable when tired; the exception is a deliberate look. Checked by: axe (by hand). Was: compass §6, 03 §2, D 9 Dec, D 17 Dec.
 - **D5 · Style never beats readability.** When a look and readability disagree, readability wins (the one exception is D4's, by choice). Why: a dashboard you squint at gets closed. Checked by: eye. Was: lost 4 Dec.
 - **D6 · Each colour has one job:** sky = the day and actions; purple = rituals; red = late or destructive only; gold = special moments; tag colours = life areas. Why: colour means something only if it always means the same. Checked by: eye. Was: 03 §1.
-- **D7 · Targets 32 px** (an invisible area where the look is smaller); controls 32 px tall, big ones 40; rows 40; icons 12 · 16 · 20; a 4/8 px grid. Why: easy to hit, calm to look at. Checked by: `design.test` (the Journal; others with G8). Was: compass §6.
+- **D7 · Targets 32 px** (an invisible area where the look is smaller); controls 32 px tall, big ones 40; rows 40; icons 12 · 16 · 20; numbers optically centred in their shapes; a 4/8 px grid. Why: easy to hit, calm to look at. Checked by: `design.test` (the Journal; others with G8). Was: compass §6.
 - **D8 · Icons are Phosphor only, never text characters** (› ✓ typed as text). An icon alone only when it can't be misread (✓ ✕ ↑ ↓ #); icon + word otherwise (Priority, When, Move to…). Why: icons render the same everywhere; a misread icon costs a mistake. Checked by: `design.test` (icons); R-clear: eye. Was: compass §6, 03 §9.
 - **D9 · Only the app's own tooltip:** it names icon-only controls (name + key), shows on keyboard focus, hides on any key or press. No browser tooltips. Why: the browser's can't be reached by keyboard. Checked by: a test that no raw `title` reaches the screen (not built yet, G8). Was: lost 4 Dec.
 - **D10 · Motion answers an action:** a press answers on the next frame (in 80 ms, back 160 ms, scale 0.97); hover changes colour and shadow, never position; transitions 150–250 ms, easing out; input never waits for an animation, and a press while a sheet is still growing or shrinking lands on the page itself, never on what was under it (`pressDuringMorph`); Reduce motion turns it off; nothing cross-fades the whole screen. Why: calm by default, quick to the touch. Checked by: eye. Was: compass §6, 03 §4.

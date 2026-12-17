@@ -170,7 +170,7 @@
   // One time format everywhere (audit R4c 7): the 12/24-hour setting reaches every list.
   $effect(() => { timeFormat.hour24 = !!settings.clock.hour24; });
 
-  // Home's zones as CSS variables (core/rules/layout.ts, docs/05-rules.md in the project folder).
+  // Home's zones as CSS variables (core/rules/layout.ts, docs/foundation.md).
   applyLayoutVars();
 
   // It fits any monitor (compass §11 rule 6): the screen is designed at 1920 × 1080 CSS px;

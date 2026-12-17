@@ -1,4 +1,4 @@
-// A4 (05 §4): "open a day" has one way, ctx.openDay (the other side follows when linked,
+// A4 (foundation B1.0): "open a day" has one way, ctx.openDay (the other side follows when linked,
 // else the Journal's Day panel, else the Calendar's Month). Places don't code it themselves.
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';

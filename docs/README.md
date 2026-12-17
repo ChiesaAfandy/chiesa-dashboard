@@ -1,6 +1,6 @@
 # Chiesa Dashboard · start here
 
-_Matches app 1.14.0 (14 Dec 2026). The repo (`app/` in the project folder, GitHub `ChiesaAfandy/chiesa-dashboard`) is the single source of truth: code, docs, tools and the skill, with history._
+_The repo (`app/` in the project folder, GitHub `ChiesaAfandy/chiesa-dashboard`) is the single source of truth: code, docs, tools and the skill, with history._
 
 ## What this is
 A personal dashboard that lives on the right monitor (1920 × 1080), always open, on its own or as a see-through overlay over a game; Ctrl+Alt+M brings it to the main monitor for typing. At its heart is Chiesa's bullet journal on screen: today's Top 3 and log, Month, Future, Someday, Routines and the evening ritual "Close the day". Around it: a Calendar, a Focus timer, Capture from anywhere, Search with a command palette, and Help. Light by day, dark by night. Every word is stored as plain Markdown that Obsidian can open. Built with Tauri 2 + Svelte 5 + TypeScript by Claude, from designs decided in Figma.
@@ -8,17 +8,18 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 ## Read in this order
 | File | What it answers |
 |---|---|
-| `docs/00-compass.md` | **Read first:** the rules, how every request is handled, checks, shipping |
+| `docs/00-compass.md` | **Read first:** how we work: how every request is handled, checks, shipping, versions, keeping the docs right |
+| `docs/foundation.md` | **How the app is built and behaves:** Part A is a plain-words overview; then every rule with its number, why and its check |
 | `docs/07-status-and-next.md` | Where it stands now and **the one list** of everything planned, open, parked or dropped |
 | `D:\Dashboard\Reports\REPORTS.md` | Open reports (finished ones in `done\` beside it; outside git, they hold screenshots) |
 | `docs/01-product.md` | Why it exists, what it is and isn't |
 | `docs/02-how-it-works.md` | What the app does today, screen by screen, with every key |
 | `docs/03-design-system.md` | Colours (light and dark), type, parts, words, the Figma map and rules, module skins |
-| `docs/04-architecture.md` | Folders, the module contract, data files, commands, the window |
-| `docs/05-rules.md` | Layout zones, verbs, known exceptions |
-| `docs/06-history.md` | How we got here, day by day, **the decision log**, and what was tried and reverted |
+| `docs/04-architecture.md` | What the code is today: folders, modules, data files, commands, the window |
+| `docs/06-history.md` | How we got here, day by day, **the decision log** (the index of `docs/decisions/`), and what was tried and reverted |
+| `docs/decisions/` | One file per decision since 16 Dec: the question, the options, the pick, why |
 | `docs/08-release-check.md` | The Windows check before each release (for Chiesa) |
-| `docs/reviews/` | Finished reviews, kept for their reasoning; the latest is `R10-checkpoint.md` |
+| `docs/reviews/` | Finished reviews, kept for their reasoning; the latest are `R13`–`R15` (the foundation interview) |
 | `CHANGELOG.md` · `docs/BUILD-LOG.md` | What changed per version · what each step built and how it was checked |
 
 ## Folder map
@@ -26,7 +27,7 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 | Folder | What's in it |
 |---|---|
 | `src/`, `src-tauri/`, `tests/` | The code. `npm run check` for every change, `npm run check:all` for layout or Rust, `npm run visual` for screenshots |
-| `docs/` | The documentation above, `reviews/`, `specs/`, `design-index.md` (the measured specs of the Figma screens), `archive/` (the 18 Nov docs) |
+| `docs/` | The documentation above, `reviews/`, `specs/`, `decisions/`, `archive/` (the 18 Nov docs, `05-rules` retired 17 Dec, the 16–17 Nov design index) |
 | `tools/` | The checks (`flows/`, `visual-pass.cjs`, `layout-audit.cjs`), `version.cjs` (the five version files), `hooks/` (refuses pushes to `main`); `pc/`: `doc-check.cjs`, `make-sample-month.py`, `dashboard-skill.md`; the Figma bridge (`figma-bridge/`, `figma-mcp-bridge/`) |
 
 **In the project folder, outside git** (big or private):

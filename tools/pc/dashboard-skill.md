@@ -19,12 +19,12 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 ## 2. S, M and L
 - **S (fix or polish in an existing pattern):** find the rule behind it, fix it everywhere the rule applies, add or adjust a test, `npm run check`, `npm run flows`, look at every touched screen (a Playwright script in the scratchpad, never with its cwd inside the repo). Patch version.
 - **M (new behaviour or feature):** interview Chiesa first with multiple-choice questions (each with a pick) until a one-page spec exists, from `docs/specs/_template.md`: `docs/specs/<yyyy-mm-dd>-<name>.md` (the problem in his words, the rule, **every word on screen, approved with the design before the build**, every screen it touches, what's out of scope, how it's checked, the decisions with dates). Figma first if anything new is visible (`03` §11: Today first, at most three options, numbered changes, a pick). Then a **fresh chat** builds from the spec and checks the result against it. Minor version.
-- **L (new module or rethink):** M, plus research and a review in `docs/reviews/`, a checkpoint before (§6), the new-module checklist (`05` §8), and at the end a fresh reviewer (a subagent that never saw the work) checking the diff against the spec, "report gaps that affect correctness, skip style". Minor or major.
+- **L (new module or rethink):** M, plus research and a review in `docs/reviews/`, a checkpoint before (§6), the new-module recipe (foundation C5), and at the end a fresh reviewer (a subagent that never saw the work) checking the diff against the spec, "report gaps that affect correctness, skip style". Minor or major.
 
 ## 3. Writing it up (in the same pull request)
 - `CHANGELOG.md`: a `## <version> · <date> (<short name>)` heading, what Chiesa would notice, plain words.
 - `docs/BUILD-LOG.md`: newest first, `## <date> · <version> (<request in his words, time>)`: what was built (files), how it was checked (the commands and their result lines), what to test on Windows.
-- The docs the compass §12 table names for this kind of change, each by section; then move every doc's "Matches app" line to the new version after checking it: `sed -i 's/Matches app [0-9.]* ([^)]*)/Matches app <v> (<d Mon yyyy>)/' docs/README.md docs/0*.md`.
+- The docs the compass §12 table names for this kind of change, each by section (no "Matches app" lines since 17 Dec).
 - `npm run version -- <patch|minor|major>` (only when the built app changes; it refuses until the two entries above exist).
 - `07`: the item leaves Now (built → a line in `06`, a decision → the decision log), the next becomes Now, new ideas get a row with a status.
 - A fixed report: tick it in `REPORTS.md` on the PC (`- [x] … _(done <date>, <version>: what changed)_`) and move it to `done\<yyyy-mm>.md` beside it.

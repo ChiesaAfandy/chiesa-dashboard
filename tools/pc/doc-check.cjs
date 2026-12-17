@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Doc check (compass §12): are the docs up to date with the app?
+// Doc check (compass §12): are the docs in shape?
 // Run from anywhere:  node app/tools/pc/doc-check.cjs   (since 13 Dec the docs live in the repo, app/docs)
 // It changes nothing. Exit code 1 when something is behind, so a pull request can't be reported ready.
 const fs = require('fs');
@@ -16,14 +16,8 @@ const notes = [];
 
 const version = JSON.parse(read('package.json')).version;
 
-// 1. Every doc says which app version it matches, near the top.
-const docs = ['docs/README.md', ...fs.readdirSync(path.join(root, 'docs')).filter((f) => /^\d\d-.*\.md$/.test(f)).map((f) => `docs/${f}`)];
-for (const doc of docs) {
-  const head = read(doc).split('\n').slice(0, 6).join('\n');
-  const m = /Matches app (\d+\.\d+\.\d+)/.exec(head);
-  if (!m) problems.push(`${doc}: no "Matches app x.y.z" line near the top`);
-  else if (m[1] !== version) problems.push(`${doc}: matches ${m[1]}, the app is ${version} (update it, or check it and move its line)`);
-}
+// 1. The living docs. (Until 17 Dec each had to say which app version it matched; git shows that now, foundation 3b.)
+const docs = ['docs/README.md', 'docs/foundation.md', ...fs.readdirSync(path.join(root, 'docs')).filter((f) => /^\d\d-.*\.md$/.test(f)).map((f) => `docs/${f}`)];
 
 // 2. The version is written up where versions are kept.
 if (!new RegExp(`^## ${version.replace(/\./g, '\\.')}\\b`, 'm').test(read('CHANGELOG.md'))) problems.push(`CHANGELOG.md: no "## ${version}" heading`);
@@ -55,16 +49,22 @@ for (const f of fs.readdirSync(path.join(root, 'docs/reviews'))) {
 // 4. Paths named in the docs exist. Only clear project paths in backticks are checked.
 const tops = ['docs', 'src', 'tests', 'tools', 'src-tauri', 'app', 'design', 'archive', 'references'];
 const outside = ['design', 'archive', 'references']; // checked in the project folder, outside the repo
-for (const doc of docs) {
-  const text = read(doc);
+const here = Object.fromEntries(outside.map((t) => [t, fs.existsSync(path.join(project, t))])); // false in a cloud clone: those paths can't be checked there
+if (!Object.values(here).some(Boolean)) notes.push('project folder not here: paths in design/, archive/, references/ not checked');
+const decisionDocs = fs.existsSync(path.join(root, 'docs/decisions')) ? fs.readdirSync(path.join(root, 'docs/decisions')).filter((f) => f.endsWith('.md')).map((f) => `docs/decisions/${f}`) : [];
+for (const doc of [...docs, ...decisionDocs]) {
+  // 06's day-by-day history names files removed since, on purpose: only its decision log (the index of docs/decisions/) is checked.
+  const text = doc === 'docs/06-history.md' ? (read(doc).split(/^## Decision log$/m)[1] || '').split(/^## /m)[0] : read(doc);
   for (const [, raw] of text.matchAll(/`([^`\s]+)`/g)) {
     let p = raw.replace(/[),.:;]+$/, '').replace(/^\.\.\//, '');
     if (/[<>*{}…|–]|\.\.\.|^\.\//.test(p)) continue; // patterns and placeholders
-    if (/^reviews\/|^\d\d-[a-z-]+\.md$/.test(p)) p = `docs/${p}`;
+    if (/^(reviews|decisions|specs)\/|^\d\d-[a-z-]+\.md$|^foundation\.md$/.test(p)) p = `docs/${p}`;
     if (p.startsWith('app/')) p = p.slice(4);
     if (!tops.some((t) => p === t || p.startsWith(`${t}/`))) continue;
     if (p.endsWith('/')) p = p.slice(0, -1);
-    const there = outside.some((t) => p === t || p.startsWith(`${t}/`)) ? fs.existsSync(path.join(project, p)) : exists(p);
+    const isOutside = outside.some((t) => p === t || p.startsWith(`${t}/`));
+    if (isOutside && !here[p.split('/')[0]]) continue;
+    const there = isOutside ? fs.existsSync(path.join(project, p)) : exists(p);
     if (!there) problems.push(`${doc}: names \`${raw}\`, which doesn't exist`);
   }
 }

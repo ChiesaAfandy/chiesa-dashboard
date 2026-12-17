@@ -1,6 +1,6 @@
 # 01 · Product: why, what, and the principles
 
-_Matches app 1.14.0 (14 Dec 2026); the why and the principles are from 18 Nov and haven't changed. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
+_The why and the principles are from 18 Nov and haven't changed. Sources: Reset Canvas, One Real Day, Journal System, Master Plan (all in the archive), and the decisions since._
 
 ## Why it exists
 - **The bullet journal works, but the book got opened less and less.** The device is always open, so the journal moves there.
@@ -35,7 +35,7 @@ _Matches app 1.14.0 (14 Dec 2026); the why and the principles are from 18 Nov an
 6. **No punishing streaks:** coming back after a gap is easy and guilt-free (Quiet days, Welcome back).
 7. **Evening is the ritual, mornings need nothing.** Close the day reviews today and sets up tomorrow.
 8. **Left-heavy:** daily things sit on the left of the right monitor, nearest the main monitor (looking further right strains the neck).
-9. **Design before building:** Figma first; the app follows Figma and doesn't drift from it.
+9. **Design before building:** Figma decides what's new; once it's built, the code is the truth and Figma mirrors it (17 Dec; foundation E1–E2).
 10. **Small working steps:** each step works on its own before the next one.
 
 ## The journal system (the rules of the journal)

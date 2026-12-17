@@ -1,6 +1,6 @@
 # 02 · How it works
 
-_Matches app 1.14.0 (14 Dec 2026). What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in 05. Per-version detail: `app/CHANGELOG.md`._
+_What the code does today, not plans. Sizes and colours are in 03, the rules behind the layout in `foundation.md`. Per-version detail: `app/CHANGELOG.md`._
 
 ## 1. Home
 ```
@@ -52,7 +52,7 @@ _Matches app 1.14.0 (14 Dec 2026). What the code does today, not plans. Sizes an
 - **Centre tools** (Search, Capture) open in the middle and take no side; whatever is open stays open under them.
 - **Linked day:** with both sides open, "⇄ linked" shows on the sheets. Picking a day in the Calendar (Agenda, Week, Month, or the This week card) makes the Journal's Timeline or Day show that day ("‹ Back to today" returns). Open panels follow too. Click ⇄ to unlink.
 - **A day on the This week card** (unlinked, since R4d S1) opens the Calendar's small Week sheet with that day marked, like every other card opens its small sheet.
-- **Closing (`00-compass.md` §4):** sheets, centre tools, the add line and the menu are *light*: a press anywhere outside closes them and the press still does its job. A press on a card closes only that card's side; a press inside one side keeps the other side. Panels and Settings close the same way (since 20 Nov), except while you're writing in them. In overlay mode the press that closes a sheet lands on the dashboard and doesn't also reach the app behind (1.5.0); the next one does.
+- **Closing (`foundation.md` B6.1):** sheets, centre tools, the add line and the menu are *light*: a press anywhere outside closes them and the press still does its job. A press on a card closes only that card's side; a press inside one side keeps the other side. Panels and Settings close the same way (since 20 Nov), except while you're writing in them. In overlay mode the press that closes a sheet lands on the dashboard and doesn't also reach the app behind (1.5.0); the next one does.
 - **Esc order:** Welcome → the add line → a ritual → a centre tool → the side opened last → the other side → a full page (it brings back what was open before it). Only the Close button Esc will close shows the `Esc` key.
 
 ## 4. Journal (module)

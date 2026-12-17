@@ -35,7 +35,7 @@ export interface PageContext {
   /** Opens a page (of any module) in the Panel. Does nothing when its module is off. */
   open(module: string, page: string, date?: string): void;
   /**
-   * "Open a day" (05 §4, A4: one way everywhere): the other side follows it when both are
+   * "Open a day" (foundation B1.0, A4: one way everywhere): the other side follows it when both are
    * open and linked; otherwise the Journal's Day panel on that date; with the Journal off,
    * the Calendar's Month on that date.
    */
@@ -260,7 +260,7 @@ export interface Page {
    */
   frame?: 'panel' | 'own';
   /**
-   * Where its panel goes (docs/05-rules.md in the project folder). "side" (default): a lane, on
+   * Where its panel goes (docs/foundation.md). "side" (default): a lane, on
    * its widget's side (left without one), covering that column. "centre": a
    * tool between the columns (Search, Capture); it takes no lane, so the peeks
    * and panels on both sides stay as they are.
