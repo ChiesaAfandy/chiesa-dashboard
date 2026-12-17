@@ -18,11 +18,12 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| Chiesa installs 1.14.0 by hand (the last time) and checks it: `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover. **The Windows gate:** G2 waits for this, and each later G that changes the app waits for the previous version's `08` section (compass §10.6) | — | 14 Dec | 1.14.0 |
+| Chiesa checks 1.14.0 (installed by hand a few days before 17 Dec, so no reinstall): `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover (is the overlap one easy target now? The wording itself is the hover-list row in Next). **The Windows gate:** the hover list and G2 wait for this, and each later G that changes the app waits for the previous version's `08` section (compass §10.6) | — | 14 Dec | 1.14.0 |
 
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
+| **What's behind a count: the hover list** (spec `specs/2026-12-17-hover-list.md`, Chiesa 17 Dec: "let me know what each are… at a glance without opening the calendar or journal"): hovering a count shows what it is, up to 5 rows then "+N more", as one shared part on the clock's clashes and This week's day counts. Figma first (the look), then the build in its own chat; a minor version, so after the Windows gate (Now). Before the G steps, by Chiesa's call | M | 17 Dec | report 17 Dec on 1.13.2 |
 | **G2 · Roles:** the offers become the roles list (one at a time / many at once); the clock, the pill, Home, Settings and Open a day move to roles one by one, with "Used for…" in Settings; the contract gets a version; the roles "what links here", "capture into" and "pick an item to link" are reserved (decision 0018) (B3, B5.5, B5.6) | M | 17 Dec | foundation G2; R13 G1 naming, G5 |
 | **G3 · Actions:** each module declares its actions into the one list; the hard-coded ones move into their modules; right-click per decision 0014 (B4.3, B4.4, B4.6) | M | 17 Dec | foundation G3; R13 G6 |
 | Switching a module off and on starts it clean: module state kept in file-level variables (the Calendar's files, context and day start; Focus's `focusUi`) is reset by the module's own setup (C1.4) | S | 17 Dec | R13 G7 |
