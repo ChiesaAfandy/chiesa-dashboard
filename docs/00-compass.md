@@ -19,10 +19,11 @@ _Matches app 1.14.0 (14 Dec 2026). The fixed rules and the way we work. This pag
 **Always:**
 1. **A rule, not a screen:** restate it as a rule ("light surfaces close on a press outside") and build it everywhere it applies.
 2. **Check it against** the principles (§3), the limits (§9) and the decision log (`06`). Think like a tired human with little time: fewer clicks, nothing to remember, calm until something needs you. A past decision may change when research shows a better way: say what was decided, what the research says, the better version.
-3. **Ask first** when the affected screens are surprising, the request contradicts a rule, or there are two readings. Options always come with a clear pick. **A report:** before any code, say in one line what happened as you read it ("you logged a class that had already finished, and…") and ask if it could mean two things (5 Dec: a misread report cost a whole fix).
-4. **Figma first** for anything new to look at (`03` §11); small visual fixes in an existing pattern are built straight away and shown as screenshots.
-5. **Done means checked:** `npm run check` and `npm run flows` pass, every touched screen looked at, the result shown as evidence (the command and its result lines, the screenshot).
-6. **Few, big steps:** every step re-reads the whole chat, so the count of steps is the cost. One PC call for several PC things, one shell call for several checks, screenshots only of touched screens.
+3. **Research first** for M and L items that change habits, rituals or how something is used (decided 17 Dec, R15 §10); not for S fixes.
+4. **Ask first** when the affected screens are surprising, the request contradicts a rule, or there are two readings. Options always come with a clear pick. **A report:** before any code, say in one line what happened as you read it ("you logged a class that had already finished, and…") and ask if it could mean two things (5 Dec: a misread report cost a whole fix).
+5. **Figma first** for anything new to look at (`03` §11); small visual fixes in an existing pattern are built straight away and shown as screenshots.
+6. **Done means checked:** `npm run check` and `npm run flows` pass, every touched screen looked at, the result shown as evidence (the command and its result lines, the screenshot).
+7. **Few, big steps:** every step re-reads the whole chat, so the count of steps is the cost. One PC call for several PC things, one shell call for several checks, screenshots only of touched screens.
 
 ## 3. Product principles (from `01-product.md`; they win)
 1. **The lazy-day test:** worth opening on a lazy day, or it makes that day easier.
@@ -80,7 +81,7 @@ Everything that opens is one of four kinds, and **the kind alone decides how it 
 
 ## 9. Limits (never, unless Chiesa changes this page)
 - No new level, side or surface kind; no feature built for one screen when its rule covers others.
-- No instruction text on screens; nothing new to look at without a Figma pick (§2.4).
+- No instruction text on screens; nothing new to look at without a Figma pick (§2.5).
 - No module writing screen state, files outside its folder, or another module's code.
 - No deleting user data without a safety copy and Undo (Delete all data zips first).
 - No new version past an unticked `08` section, and no L item without a usage report (§10.6).
