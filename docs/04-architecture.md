@@ -52,7 +52,7 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
   - **Imports:** only `core/`, `ui/`, `kit/` and its own folder (checked by `tests/modules.test.ts`).
   - **Files:** the journal's files (`Days/`, `Journal/`) are core data that any module reaches through the core's data and commands (foundation B2.1); a module's own files stay in its own folder (Calendar: `Calendar/`). Today only the Journal reads and writes `Days/` and `Journal/`.
   - **Talking to other modules:** only through the **connections board** (`ctx.ask('offer')`), which returns `undefined` when the other module is off.
-- **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. The purpose of modules, though, is that **new modules can be added on top and talk correctly**, not switching them off.
+- **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. Modules are meant to be added, removed or swapped like apps without breaking anything (foundation C1.4, decision 0004); today they talk through the connections board, which becomes roles in G2 and links in G11.
 
 | Module | Reads and writes today (the data is core, foundation B2.1) | Registers | Offers |
 |---|---|---|---|
