@@ -57,9 +57,9 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
    services (data, commands + Undo, dates, settings, roles, actions, logs)
    parts (ui/, kit/: tokens, buttons, tabs, rows…)
 ```
-- **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side); a layers test or an import-boundary lint rule (not built yet, G1). Was: compass §7, 05 §4.
-- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: a guard test that starts from today's list (~44 lines, R13 G5) and only shrinks (not built yet, G1). New.
-- **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: not built yet (G1). New.
+- **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side), `guards.test` (every layer; today's upward imports from shared parts only shrink). Was: compass §7, 05 §4.
+- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: `guards.test` (how many times each file names a module, 62 in 25 files with the look-alike words, only shrinks). New.
+- **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: `guards.test` (a front door is a file directly in `core/` or a `core/<service>/index.ts`; today's 17 insides that modules reach only shrink, as G6 adds the doors). New.
 - **B1.4 · The module list in `modules/index.ts` is the only place that knows which modules exist.** Why: adding a module is one line there. Checked by: `modules.test`. Was: 04 §3.
 
 ### B2 · Services (what every module uses and none brings its own of)
@@ -225,7 +225,7 @@ Each line is a small pull request; the app works after every one. Visible change
 
 | # | What | Rules it makes true | Gaps (R13) |
 |---|---|---|---|
-| G1 | **The guards:** a layers test; a "no module names outside `modules/`" test starting from today's list; one front door per service; click-through checks for the everyday loop (the day log, Close the day, routines, the month; 0015) | B1.1–B1.3 | G5 |
+| G1 | **The guards** (done 17 Dec, `guards.test`, `tools/flows/everyday.cjs`): a layers test; a "no module names outside `modules/`" test starting from today's list; one front door per service; click-through checks for the everyday loop (the day log, Close the day, routines, the month; 0015) | B1.1–B1.3 | G5 |
 | G2 | **Roles:** offers become the roles list (one / many); the clock, the pill, Home, Settings and Open a day move to roles one by one; the contract gets a version | B3, B5.5, B5.6 | G1 (naming), G5 |
 | G3 | **Actions:** the action list becomes one each module declares into; the hard-coded entries move into their modules | B4.3, B4.6 | G6 |
 | G4 | **One frame:** one top bar and one frame per level; the Calendar, Focus and the tools move onto it, one per pull request; Settings to the centre; the same pages at every level; focus handling in rituals and sheets; Home order and hiding in Settings | C2.2, C3.1, B5.3, B5.9, B6.7 | G3, G4, G9 |
@@ -243,9 +243,9 @@ Each line is a small pull request; the app works after every one. Visible change
 | Rule | Checked by | Was |
 |---|---|---|
 | B1.0 one way to do each thing | the review, `open-day.test` | 05 §0.2 |
-| B1.1 layers | `modules.test`; layers test (G1) | compass §7, 05 §4 |
-| B1.2 no module names | guard (G1) | new (R13 G5) |
-| B1.3 one front door | (G1) | new |
+| B1.1 layers | `modules.test`, `guards.test` | compass §7, 05 §4 |
+| B1.2 no module names | `guards.test` | new (R13 G5) |
+| B1.3 one front door | `guards.test` | new |
 | B1.4 the module list | `modules.test` | 04 §3 |
 | B2.1 the core owns the data | `format.test`, `commands.test` | D 16 Dec |
 | B2.2 plain Markdown, round trip, IDs | `format.test` | compass §3 §7, 01 |
