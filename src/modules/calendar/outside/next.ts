@@ -33,5 +33,6 @@ export function outsideNext(ctx: PageContext): NextUp | null {
     isOpen: () => sheetOpen(ctx.view.lanes, 'calendar', 'glance'),
     close: () => ctx.close('calendar'),
     module: 'calendar',
+    outside: true,
   };
 }

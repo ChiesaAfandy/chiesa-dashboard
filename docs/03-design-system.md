@@ -37,6 +37,7 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
 | `--accent-sky` | #33B9EE | main action, active tab, focus ring, countdown |
 | `--accent-sky-soft` | #E4F7FD | hover, selected row, Top 3 rows, info chips |
 | `--accent-sky-deep` | #0877A3 (was #0B8DC2 until 21 Nov) | link text, text on sky-soft (never sky text on white); ≥ 4.5:1 on both. Key edges keep #0B8DC2 (`--action-edge`) |
+| `--accent-violet` | #7366EE (dark #8A7FF5) | Focus's skin (`--action` in `[data-skin='focus']`) and Focus's colour on its items in a many-at-once role (foundation B3.2; since 1.15.0) |
 | `--ritual-purple` / `-deep` / `-soft` | #8A7BEF / #5F51D4 / #EFEDFD | rituals, Focus done, breaks |
 | `--signal-red` / `-soft` | #EF4A5B / #FDE4E7 | late, "moved 3×", destructive |
 | `--special-gold` | #E3A13B | the sun on the clock, a reached goal |
@@ -136,7 +137,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
   - `.btn.on` (selected);
   - `.segmented > .btn` (switch).
 - **States:** hover lightens; pressed pushes the key down (the 3 px edge disappears; 80 ms in, 160 ms out); focus ring; disabled at 45 %.
-- **Skins:** Focus is violet (`#7366ee`) on its card, sheets and full page; Journal and Calendar are sky.
+- **Skins:** Focus is violet (`--accent-violet`, #7366ee) on its card, sheets and full page; Journal and Calendar are sky.
 - **Outside calendars (1.7.0, R12 D9–D10): outlined, never filled.** Journal things are filled (a mark, a filled time chip, a tag); an outside calendar's event is drawn hollow: its letter in an outlined chip (`modules/calendar/OutsideMark`), the time chip outlined in its colour (`ListRow` `outline`), hollow cards and hour blocks, a thin clock-ring stroke; free time dashed. Six calm colours, apart from the tag colours, kept as data like the tags (`outside/feeds.svelte.ts` `PALETTE`: Teal `#1F8A96`, Indigo `#5B6CD6`, Rose `#C2577D`, Olive `#7A8A2E`, Amber `#B07D12`, Slate `#5D7186`), lifted in dark mode with `--tag-lift` like tags.
 - **Choices from a list (1.7.1):** `kit/Select` everywhere a dropdown is needed (never the browser's `<select>`): closed it reads like a Settings value (sky words + a caret), open it's the popover card with ✓ on the chosen. **Groups of buttons** (colours, days, chips) take one Tab stop with arrows inside: `use:arrowGroup` (`ui/arrowGroup.ts`). A closed-day ✓ in a tight date grid sits on the diamond's corner (`DateMark tight`).
 - **Heads with arrows (1.7.1):** controls you press again and again are anchored (right edge) and never move with the title's width.

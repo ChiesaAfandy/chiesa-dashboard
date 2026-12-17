@@ -30,7 +30,7 @@ export async function itemsBetween(ctx: PageContext, from: string, to: string, h
 
 /** Every day from `from` to `to`, with its items and whether it was closed (asked from the Journal, if it is on). */
 export async function daysBetween(ctx: PageContext, from: string, to: string, home = false): Promise<Record<string, DayInfo>> {
-  const [items, closed] = await Promise.all([itemsBetween(ctx, from, to, home), ctx.ask('closedDays')?.(from, to) ?? Promise.resolve([])]);
+  const [items, closed] = await Promise.all([itemsBetween(ctx, from, to, home), ctx.roles('days-closed')(from, to)]);
   const days: Record<string, DayInfo> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) days[d] = { date: d, items: [], closed: closed.includes(d) };
   for (const item of items) if (!item.nudge) days[item.date]?.items.push(item); // reminders' nudges stay on the clock

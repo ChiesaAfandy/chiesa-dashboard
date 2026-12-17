@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createRegistry } from '../src/core/commands/registry';
 import { defineModule, loadModules } from '../src/core/modules';
+import { createRoleBoard } from '../src/core/roles';
 import { memoryStorage } from '../src/platform/storage.memory';
 
 const root = join(import.meta.dirname, '../src/modules');
@@ -54,7 +55,7 @@ describe('modules stay detachable', () => {
     const registry = createRegistry({ files: storage, now: () => new Date(), today: () => '2026-11-17', changed: () => {} });
     let escaped = false;
     const finance = defineModule({
-      id: 'finance', name: 'Finance', icon: 'wallet', folder: 'Finance',
+      id: 'finance', name: 'Finance', icon: 'wallet', folder: 'Finance', contract: 1,
       setup(api) {
         api.pages.add({ id: 'month', name: 'This month', icon: 'calendar' });
         void api.files.write('2026-11.md', 'hello');
@@ -71,5 +72,20 @@ describe('modules stay detachable', () => {
     expect(storage.files.get('Finance/2026-11.md')).toBe('hello');
     expect(escaped).toBe(true);
     expect(loadModules([finance], { finance: false }, { storage, registry })).toEqual([]);
+  });
+
+  it('switched off, everything it filled is gone and the askers still work (B3.3, C1.4)', async () => {
+    const storage = memoryStorage();
+    const registry = createRegistry({ files: storage, now: () => new Date(), today: () => '2026-11-17', changed: () => {} });
+    const giver = defineModule({ id: 'giver', name: 'Giver', icon: 'x', folder: 'Giver', contract: 1, setup(api) {
+      api.roles.fill('timer', { show: () => {}, toggle: () => {}, open: false });
+      api.roles.fill('days-closed', async () => ['2026-11-16']);
+    } });
+    for (const on of [true, false]) {
+      const loaded = loadModules([giver], { giver: on }, { storage, registry });
+      const board = createRoleBoard(() => loaded.map((m) => ({ id: m.def.id, name: m.def.name, colour: '', fills: m.fills })), () => undefined);
+      expect(!!board.role('timer')).toBe(on);
+      expect(await board.roles('days-closed')('2026-11-01', '2026-11-30')).toEqual(on ? ['2026-11-16'] : []);
+    }
   });
 });

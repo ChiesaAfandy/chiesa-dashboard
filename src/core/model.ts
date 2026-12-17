@@ -74,6 +74,8 @@ export interface Settings {
   name: string;
   /** Module id → switched on? A module that is not listed is on. */
   modules: Record<string, boolean>;
+  /** "Used for…": which module fills a one-at-a-time role when two can (B3.2). Missing = the default. */
+  roles?: Record<string, string>;
   tags: Tag[];
   clock: DayClock;
   /** One of these is shown each day, in turn. */

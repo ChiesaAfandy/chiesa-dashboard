@@ -27,6 +27,7 @@ export function outsideSearch(ctx: PageContext): SearchSource {
         entry: { mark: 'event', state: 'open', text: item.title, indent: 0 },
         note: `${shortDate(item.date).replace(/ \w+$/, '')}${item.time ? ` · ${showTime(item.time)}` : ''}`,
         open: () => ctx.open('calendar', 'month', item.date),
+        outside: true,
       });
     }
     // Coming ones first, nearest first; then the past, newest first.

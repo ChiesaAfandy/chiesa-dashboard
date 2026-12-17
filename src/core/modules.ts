@@ -13,7 +13,7 @@ import type { Command, Registry } from './commands/registry';
 import type { SearchHit, SearchSource } from './search';
 import type { FocusMode, FocusState, FocusTask } from './rules/focus';
 import type { Mark } from './model';
-import type { OfferName, Offers } from './connections';
+import { CONTRACT, type Combined, type Fill, type Filled, type Filler, type ManyRole, type OneRole, type RoleName, type Roles, type Source } from './roles';
 
 /**
  * What a page or ritual on screen gets from the app. Reading through it is
@@ -89,8 +89,12 @@ export interface PageContext {
   alert(on: boolean): void;
   /** The day the two Home sides share (Calendar picks Thu 19, the Journal follows). */
   readonly linked: LinkedDay;
-  /** Asks another module for something it offers; undefined when that module is off. */
-  ask<K extends OfferName>(name: K): Offers[K] | undefined;
+  /** A one-at-a-time role (B3): who does this job now, or undefined when nobody does (core/roles.ts). */
+  role<K extends OneRole>(role: K): Filled<Roles[K]> | undefined;
+  /** A many-at-once role: every module's part, combined by the role's one rule; empty when nobody fills it. */
+  roles<K extends ManyRole>(role: K): Combined[K];
+  /** Every module filling a role, labelled, in module order (Settings' "Used for…", the timer's note). */
+  fillers<K extends RoleName>(role: K): Filler<Roles[K]>[];
   /** Where a captured line goes (asks the modules that take captures); null = nowhere. */
   routeCapture(text: string, options?: { page?: string; date?: string; mark?: Mark }): CaptureRoute | null;
   /** A Windows notification. */
@@ -330,6 +334,10 @@ export interface NextUp {
   close?(): void;
   /** The module whose sheet it opens: a press on the pill keeps that sheet, so its click can close it. */
   module?: string;
+  /** From an outside calendar (read-only): left out when it matches one you wrote yourself. */
+  outside?: boolean;
+  /** Who suggested it (the role board adds it, B3.2). */
+  from?: Source;
 }
 export type NextSource = (ctx: PageContext) => NextUp | null;
 
@@ -359,6 +367,8 @@ export interface DateItem {
   outside?: { id: string; name: string; colour: string; mark: string; home: boolean; free?: boolean };
   /** Where (an outside event's LOCATION). */
   place?: string;
+  /** Who has it on that date (the role board adds it, B3.2). */
+  from?: Source;
 }
 export type DateSource = (from: string, to: string) => Promise<DateItem[]>;
 
@@ -367,14 +377,10 @@ export interface ModuleApi {
   commands: { add(command: Command): void; run(name: string, params?: unknown): Promise<unknown> };
   /** Files inside the module's own vault folder only. */
   files: Storage;
-  dates: { provide(source: DateSource): void };
   rituals: { add(ritual: Ritual): void };
-  search: { provide(source: SearchSource): void };
   /** The module's card(s) on Home, under the date (level 0: the widget). */
   home: {
     widget(component: Component<SlotProps>, options?: { id?: string; name?: string; side?: 'left' | 'right'; shown?: () => boolean; dock?: 'clock' }): void;
-    /** Suggestions for the chip beside the clock; the core shows the most pressing one. */
-    next(suggest: NextSource): void;
   };
   /** Pages of the peek (level 1). */
   peek: { add(page: PeekPage): void };
@@ -382,15 +388,14 @@ export interface ModuleApi {
   dock: { reminder(component: Component<SlotProps>): void };
   /** The module's part of Settings. */
   settings: { section(component: Component<SlotProps>): void };
-  /** Where captured lines go (the Capture box, the Ctrl+Alt+. window, the Book's bar). */
-  capture: { route(router: CaptureRouter): void };
-  /** Offers something to other modules on the connections board. */
-  offer<K extends OfferName>(name: K, impl: Offers[K]): void;
+  /** The roles it fills (B3, core/roles.ts): things on a date, what's next, search results, capture,
+   *  the calendar view, the day page, the timer… Other modules ask for the role, never for this module. */
+  roles: { fill<K extends RoleName>(role: K, impl: Roles[K]): void };
   /** Runs now and then (every 15 s and after every change): background checks. */
   background(job: (ctx: PageContext) => void | Promise<void>): void;
   /** Files outside the module's folder that it owns too (the Journal: "Days"). Full vault paths. */
   vault: Storage;
-  /** The page context, for offers and sources that run later (after start). */
+  /** The page context, for roles and sources that run later (after start). */
   readonly ctx: PageContext;
 }
 
@@ -406,6 +411,12 @@ export interface ModuleDef {
   side?: 'left' | 'right';
   /** Joins another menu entry's shelf instead of having its own diamond ("tools"). */
   menu?: string;
+  /** The roles contract it was written for (B3.4, `CONTRACT` in core/roles.ts); a newer one isn't loaded. */
+  contract: number;
+  /** Its colour, marking what it adds to a many-at-once role (B3.2): its skin's accent (C3.3). */
+  colour?: string;
+  /** One line about it in Settings → Modules. */
+  note?: string;
   setup(api: ModuleApi): void;
 }
 
@@ -417,15 +428,13 @@ export function defineModule(def: ModuleDef): ModuleDef {
 export interface LoadedModule {
   def: ModuleDef;
   pages: Page[];
-  dateSources: DateSource[];
   rituals: Ritual[];
-  searchSources: SearchSource[];
   widgets: Widget[];
-  nextSources: NextSource[];
   peeks: PeekPage[];
   dockReminders: Component<SlotProps>[];
   settingsSections: Component<SlotProps>[];
-  captureRouters: CaptureRouter[];
+  /** The roles it fills (core/roles.ts). */
+  fills: Fill[];
   background: Array<(ctx: PageContext) => void | Promise<void>>;
 }
 
@@ -459,18 +468,23 @@ function folderStorage(storage: Storage, folder: string): Storage {
   };
 }
 
-/** Runs `setup` for every module that is switched on. */
+/** Runs `setup` for every module that is switched on. A module written for a newer roles contract than
+ *  the core's (B3.4) isn't loaded: `refused` hears of it (the action log, Settings' restart notice). */
 export function loadModules(
   defs: ModuleDef[],
   enabled: Record<string, boolean>,
-  services: { storage: Storage; registry: Registry; board: { offer<K extends OfferName>(name: K, impl: Offers[K]): void }; ctx?: PageContext },
+  services: { storage: Storage; registry: Registry; ctx?: PageContext; refused?: (def: ModuleDef) => void },
 ): LoadedModule[] {
   return defs
     .filter((def) => enabled[def.id] !== false)
+    .filter((def) => {
+      if (def.contract <= CONTRACT) return true;
+      services.refused?.(def);
+      return false;
+    })
     .map((def) => {
       const loaded: LoadedModule = {
-        def, pages: [], dateSources: [], rituals: [], searchSources: [],
-        widgets: [], nextSources: [], peeks: [], dockReminders: [], settingsSections: [], captureRouters: [], background: [],
+        def, pages: [], rituals: [], widgets: [], peeks: [], dockReminders: [], settingsSections: [], fills: [], background: [],
       };
       def.setup({
         pages: { add: (page) => loaded.pages.push(page) },
@@ -479,15 +493,12 @@ export function loadModules(
           run: (name, params) => services.registry.run(name, params),
         },
         files: folderStorage(services.storage, def.folder),
-        dates: { provide: (source) => loaded.dateSources.push(source) },
         rituals: { add: (ritual) => loaded.rituals.push(ritual) },
-        search: { provide: (source) => loaded.searchSources.push(source) },
-        home: { widget: (component, o = {}) => loaded.widgets.push({ id: o.id ?? def.id, name: o.name ?? def.name, side: o.side ?? 'left', shown: o.shown, dock: o.dock, component }), next: (suggest) => loaded.nextSources.push(suggest) },
+        home: { widget: (component, o = {}) => loaded.widgets.push({ id: o.id ?? def.id, name: o.name ?? def.name, side: o.side ?? 'left', shown: o.shown, dock: o.dock, component }) },
         peek: { add: (page) => loaded.peeks.push(page) },
         dock: { reminder: (component) => loaded.dockReminders.push(component) },
         settings: { section: (component) => loaded.settingsSections.push(component) },
-        capture: { route: (router) => loaded.captureRouters.push(router) },
-        offer: (name, impl) => services.board.offer(name, impl),
+        roles: { fill: (role, impl) => void loaded.fills.push({ role, impl }) },
         background: (job) => loaded.background.push(job),
         vault: ownedStorage(services.storage, [def.folder, ...(def.owns ?? [])]),
         get ctx() {

@@ -23,7 +23,7 @@
   $effect(() => {
     void ctx.version;
     void ctx.actions(month).then((found) => (actions = found));
-    void (ctx.ask('closedDays')?.(`${month}-01`, lastOfMonth(month)) ?? Promise.resolve([])).then((found) => (closed = found));
+    void ctx.roles('days-closed')(`${month}-01`, lastOfMonth(month)).then((found) => (closed = found));
   });
   const counts = $derived(actions.filter((a) => a.matters).reduce<Record<string, number>>((c, a) => {
     const d = actionDay(a, ctx.clock.dayStartsAt);

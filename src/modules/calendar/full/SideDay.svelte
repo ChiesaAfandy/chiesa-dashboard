@@ -23,7 +23,7 @@
     void itemsBetween(ctx, back, back).then((found) => (yearAgo = found));
   });
   const items = $derived(info?.items ?? []);
-  const journal = $derived(ctx.has('journal', 'day'));
+  const journal = $derived(!!ctx.role('day-page'));
   const weekday = $derived(dateOf(day).toLocaleDateString('en-GB', { weekday: 'long' }));
   const openDay = () => journal && ctx.openDay(day);
   let next = $state<Next>(null);
@@ -63,7 +63,7 @@
   {#if next}
     <p class="next"><b>Next</b> · {next.date === ctx.today ? 'Today' : shortDate(next.date).replace(/ \w+$/, '')} {showTime(next.time)} {next.title}{#if next.from}<span> · {next.from}</span>{/if}</p>
   {/if}
-  {#if journal}<button class="open" onclick={openDay}>Open {weekday.slice(0, 3)} {Number(day.slice(8))} in the Journal ›</button>{/if}
+  {#if journal}<button class="open" onclick={openDay}>Open {weekday.slice(0, 3)} {Number(day.slice(8))} in the {ctx.role('day-page')?.name} ›</button>{/if}
 </section>
 
 

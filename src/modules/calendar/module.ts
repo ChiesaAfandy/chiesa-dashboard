@@ -7,7 +7,7 @@
 //   The level control (‹ Peek ◆◆◇ Full page ›) moves between them, same page.
 // It never writes journal lines: things are added in the Journal or with Capture.
 // Outside calendars (Outlook, Google, holidays: outside/) are read the same way, never written.
-// It asks the Journal (if on) which days were closed.
+// It asks the "days closed" role (the Journal, if on) which days were closed, and fills the calendar view.
 
 import { defineModule } from '../../core/modules';
 import ActivityView from './ActivityView.svelte';
@@ -28,12 +28,17 @@ import OutsideSettings from './outside/OutsideSettings.svelte';
 import { setWriter } from './outside/write';
 import { outsideSearch } from './outside/search';
 import WeekView from './WeekView.svelte';
+import { CONTRACT } from '../../core/roles';
+import { sheetOpen } from '../../core/rules/sheets';
 
 export default defineModule({
   id: 'calendar',
   name: 'Calendar',
   icon: 'calendar',
   folder: 'Calendar',
+  contract: CONTRACT,
+  colour: 'var(--accent-sky)',
+  note: 'Month · Week · Agenda, and the clock opens it',
   setup(api) {
     setCalendarFiles(api.files);
     api.pages.add({ id: 'month', name: 'Month', icon: 'calendar', panel: MonthView, frame: 'own', full: MonthFull, fullFrame: 'own' });
@@ -41,18 +46,26 @@ export default defineModule({
     api.pages.add({ id: 'agenda', name: 'Agenda', icon: 'list', panel: AgendaView, frame: 'own', full: AgendaFull, fullFrame: 'own' });
     api.pages.add({ id: 'activity', name: 'Activity', icon: 'list', panel: ActivityView, frame: 'own', full: ActivityFull, fullFrame: 'own' });
 
-    api.home.next(calendarNext); // the chip: the first thing in the coming week, once today is done
+    api.roles.fill('whats-next', calendarNext); // the chip: the first thing in the coming week, once today is done
     // Outside calendars (R12, 1.7.0): read-only events on the date spine, the pill, Settings.
     void load();
     setWriter(api.ctx);
     setDayStart(() => minutesOf(api.ctx.clock.dayStartsAt));
-    api.dates.provide((from, to) => outsideItems(from, to));
-    api.home.next(outsideNext);
+    api.roles.fill('things-on-date', (from, to) => outsideItems(from, to));
+    api.roles.fill('whats-next', outsideNext);
     api.settings.section(OutsideSettings);
-    api.search.provide(outsideSearch(api.ctx));
+    api.roles.fill('search-results', { find: outsideSearch(api.ctx) }); // its hits open through their own `open`
     api.background(() => void refreshDue()); // not awaited: a slow link never holds up the Journal's jobs
-    api.offer('outsideCalendars', { get count() { return outside.feeds.length; }, refresh: () => refreshDue(0),
+    api.roles.fill('outside-calendars', { get count() { return outside.feeds.length; }, refresh: () => refreshDue(0),
       get journalHidden() { return outside.journalHidden; }, toggleJournal: () => setJournalHidden(!outside.journalHidden) });
+    // The calendar view (the clock, the pill's clash, the reminder card, Open a day's last way).
+    api.roles.fill('calendar-view', {
+      toggle: () => (sheetOpen(api.ctx.view.lanes, 'calendar') ? api.ctx.close('calendar') : api.ctx.open('calendar', 'month')),
+      open: (date) => api.ctx.open('calendar', 'month', date),
+      glance: () => (sheetOpen(api.ctx.view.lanes, 'calendar', 'glance') ? api.ctx.close('calendar') : api.ctx.peek('calendar', 'glance')),
+      list: () => api.ctx.open('calendar', 'agenda'),
+      get isOpen() { return sheetOpen(api.ctx.view.lanes, 'calendar'); },
+    });
     api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });
     // The peek pages in the same order as the tabs; the widget opens Agenda (3 of 4).
     // The sheet grows with its content as far as the dock (1.9.0 G); the core caps it at the room there is.

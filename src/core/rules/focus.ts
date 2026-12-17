@@ -18,6 +18,8 @@ export interface FocusTask {
   id?: string;
   text: string;
   tag?: string;
+  /** The module it came from ("today's tasks" role): the session's line goes back there. */
+  module?: string;
 }
 
 export interface FocusState {
@@ -36,7 +38,7 @@ export interface FocusState {
   session: number;
   /** After done or stopped: what was written, and the line's id (Edit time). */
   /** The line written in the log; `note` is "what got done", added after. */
-  logged?: { minutes: number; date: string; id: string; text?: string; note?: string };
+  logged?: { minutes: number; date: string; id: string; text?: string; note?: string; module?: string; under?: boolean };
 }
 
 export const SESSIONS = 4;

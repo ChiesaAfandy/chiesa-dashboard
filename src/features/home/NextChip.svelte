@@ -2,7 +2,7 @@
   import { showTime } from '../../core/rules/showtime.svelte';
   // The chip beside the clock: the clock's caption. The ring shows today's
   // timed marks; this says the most pressing thing in words. Modules suggest
-  // (api.home.next; the Journal: next event, Close the day, a Top 3 task);
+  // through the "what's next" role (the Journal: next event, Close the day, a Top 3 task);
   // the core shows the lowest rank, and a click opens what it came from.
   //
   // Little reminders (Settings → Notifications: "Drink some water"…) come only at
@@ -13,31 +13,30 @@
   // reminders away for a while (at least 30 min) and shows what is next.
   import { fly } from 'svelte/transition';
   import type { NextUp } from '../../core/modules';
-  import { loaded, pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../../boot.svelte';
   import { clock } from '../../state/clock.svelte';
   import { device, settings } from '../../state/settings.svelte';
   import { NUDGE_ABOVE, RANK } from '../../core/rules/ranks';
   import { overlaps } from '../../core/rules/overlap';
   import { sameThing } from '../../core/rules/copies';
-  import { sheetOpen } from '../../core/rules/sheets';
   import { ui } from '../../state/ui.svelte';
 
   // With no module suggesting anything (the Journal off), the chip still says
   // something, so putting a reminder away never leaves it empty.
   const ALL_CLEAR: NextUp = { rank: RANK.allClear, kind: 'quiet', text: 'All clear', side: 'nothing waiting', open: () => {} };
   const offered = $derived.by(() => {
-    const all = loaded.modules.flatMap((m) => m.nextSources).map((suggest) => suggest(pageCtx)).filter((s) => s !== null);
-    // The same event from two modules (written into the journal from a calendar) is one suggestion: the journal's (1.8.0).
-    return all
-      .filter((s) => !(s.kind === 'event' && s.module !== 'journal' && all.some((o) => o !== s && o.kind === 'event' && o.module === 'journal' && sameThing(o, s))))
-      .sort((a, b) => a.rank - b.rank);
+    const all = pageCtx.roles('whats-next')(pageCtx); // lowest rank first
+    // The same event twice (an outside one you also wrote into the journal) is one suggestion: yours (1.8.0).
+    return all.filter((s) => !(s.kind === 'event' && s.outside && all.some((o) => o !== s && o.kind === 'event' && !o.outside && sameThing(o, s))));
   });
   const best = $derived(offered[0] ?? ALL_CLEAR);
   // Things at the same time (R12 D16): no cycling. The first one and "+n"; another module's
   // event at that time counts too, and then a click opens the Calendar's day, which lists them all.
   const elsewhere = $derived(best.kind === 'event' && best.time ? offered.filter((o) => o !== best && o.kind === 'event' && o.module !== best.module && overlaps(best, o)).length : 0);
   const more = $derived((best.also ?? 0) + elsewhere);
-  const together = $derived(elsewhere > 0 && pageCtx.has('calendar', 'month'));
+  // The calendar view's glance lists everything at that time.
+  const calendarView = $derived(pageCtx.role('calendar-view'));
+  const together = $derived(elsewhere > 0 && !!calendarView?.glance);
 
   const nudges = $derived(settings.reminders.nudges.map((n) => n.trim()).filter(Boolean));
   const minute = $derived(Math.floor(clock.now.getTime() / 60_000));
@@ -67,14 +66,14 @@
 
   function onclick() {
     if (nudge) putAway = Math.max(nudge.until, minute + Math.max(30, settings.reminders.nudgeEvery));
-    else if (together) sheetOpen(pageCtx.view.lanes, 'calendar', 'glance') ? pageCtx.close('calendar') : pageCtx.peek('calendar', 'glance');
+    else if (together) calendarView?.glance?.();
     else if (best?.isOpen?.()) best.close?.(); // a second click closes what the first opened (3 Dec)
     else best?.open();
   }
 </script>
 
 {#if shown}
-  <button class="chip label-m" data-hit data-module={nudge ? undefined : together ? 'calendar' : best?.module} {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
+  <button class="chip label-m" data-hit data-module={nudge ? undefined : together ? calendarView?.module : best?.module} {onclick} title={nudge ? 'A little reminder · click to put it away' : 'What is next'}>
     {#key shown.key}
       <span class="line" in:fly={{ y: 14, duration: roll }} out:fly={{ y: -14, duration: roll }}>
         <span class="dot {shown.kind}"></span>

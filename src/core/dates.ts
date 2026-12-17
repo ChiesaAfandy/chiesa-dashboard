@@ -1,5 +1,5 @@
 // The date spine: "what is on these dates?" Every module can answer through
-// `api.dates.provide`; the day files answer here, in core, because dated
+// the "things on a date" role; the day files answer here, in core, because dated
 // plans always live in their day file (Decision 4).
 // Users: Month's "Coming up", Future's dated items, the Calendar panel,
 // the clock ring and the Timeline.

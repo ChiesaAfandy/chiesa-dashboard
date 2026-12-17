@@ -22,7 +22,9 @@
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
   import { chooseReportFolder, openCaptureBox, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
-  import { loaded } from '../../boot.svelte';
+  import { loaded, pageCtx } from '../../boot.svelte';
+  import { MODULES as BUILT_IN } from '../../modules';
+  import { ROLES, type OneRole } from '../../core/roles';
 
   let { ctx }: PageProps = $props();
 
@@ -111,12 +113,17 @@
   const toggleModule = (id: string) => {
     void prefs.update((s) => void (s.modules[id] = s.modules[id] === false));
   };
-  const MODULES = [
-    { id: 'journal', name: 'Journal', note: 'Day, Month, Future, Someday, Routines, Close the day, and the Today card' },
-    { id: 'calendar', name: 'Calendar', note: 'Month · Week · Agenda, and the clock opens it' },
-    { id: 'focus', name: 'Focus', note: 'Pomodoro, Timer and Stopwatch, in Tools' },
-  ];
-  const restart = $derived(MODULES.some((m) => (shared.modules[m.id] !== false) !== loaded.modules.some((l) => l.def.id === m.id)));
+  // Every built-in module, on or off (its own name and note); a module refused for a newer roles contract never waits for a restart.
+  const MODULES = BUILT_IN.map((d) => ({ id: d.id, name: d.name, note: d.note ?? '' }));
+  const restart = $derived(MODULES.some((m) => !loaded.refused.includes(m.id) && (shared.modules[m.id] !== false) !== loaded.modules.some((l) => l.def.id === m.id)));
+  // "Used for…" (B3.2): only for a one-at-a-time role that two or more modules fill. Changing it never touches data.
+  const usedFor = $derived(
+    (Object.keys(ROLES) as OneRole[])
+      .filter((role) => ROLES[role].kind === 'one' && !('temporary' in ROLES[role]))
+      .map((role) => ({ role, name: ROLES[role].name, fillers: pageCtx.fillers(role), current: pageCtx.role(role)?.module }))
+      .filter((r) => r.fillers.length > 1),
+  );
+  const useFor = (role: string, module: string) => void prefs.update((s) => void (s.roles = { ...s.roles, [role]: module }));
   const homeWidgets = $derived(loaded.modules.flatMap((m) => m.widgets.map((w) => ({ ...w, module: m.def.name }))));
   const sections = $derived(loaded.modules.flatMap((m) => m.settingsSections.map((Section) => ({ name: m.def.name, icon: m.def.icon, Section }))));
 
@@ -352,6 +359,13 @@
         <span class="name">{m.name}<small>{m.note}</small></span>
         <button class="switch" class:on={shared.modules[m.id] !== false} role="switch" aria-checked={shared.modules[m.id] !== false} aria-label={m.name}
           onclick={() => toggleModule(m.id)}></button>
+      </div>
+    {/each}
+    {#each usedFor as u (u.role)}
+      <div class="row">
+        <span class="name">{u.name} · Used for</span>
+        <Select label="{u.name} · Used for" value={u.current ?? ''} onchange={(v) => useFor(u.role, v)}
+          options={u.fillers.map((f) => ({ value: f.module, label: f.name }))} />
       </div>
     {/each}
     <div class="row restart" class:due={restart} role={restart ? 'status' : undefined}>

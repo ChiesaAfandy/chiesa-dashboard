@@ -31,7 +31,7 @@
   function pick(d: string) {
     if (d.slice(0, 7) !== month) return ctx.open('calendar', 'month', d);
     if (picked === d || (!picked && d === day)) {
-      if (ctx.has('journal', 'day')) ctx.openDay(d);
+      if (!!ctx.role('day-page')) ctx.openDay(d);
       else ctx.openFull('month', d, undefined, 'calendar');
     } else picked = d;
   }
@@ -52,7 +52,7 @@
       <DateMark num={Number(day.slice(8))} picked size={28} closed={days[day]?.closed} />
       <div class="what">
         <p class="head"><b>{longDate(day).replace(/ \d{4}$/, '')}</b><span>· {mine(items).length ? `${mine(items).length} planned` : 'nothing planned'}{day === ctx.today ? ' · today' : ''}</span>
-          <button class="link" onclick={() => (ctx.has('journal', 'day') ? ctx.openDay(day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {ctx.has('journal', 'day') ? 'in the Journal' : 'full page'} ›</button>
+          <button class="link" onclick={() => (!!ctx.role('day-page') ? ctx.openDay(day) : ctx.openFull('month', day, undefined, 'calendar'))}>Open {!!ctx.role('day-page') ? `in the ${ctx.role('day-page')?.name}` : 'full page'} ›</button>
         </p>
         <div class="items">
           {#each items as item, i (`${item.outside?.id ?? item.module}:${item.title}:${item.time ?? ''}:${i}`)}

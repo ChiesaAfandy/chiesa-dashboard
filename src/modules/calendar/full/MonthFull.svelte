@@ -36,7 +36,7 @@
   const daysSoFar = $derived(month === ctx.today.slice(0, 7) ? Number(ctx.today.slice(8)) - 1 : Number(lastOfMonth(month).slice(8)));
 
 
-  const journal = $derived(ctx.has('journal', 'day'));
+  const journal = $derived(!!ctx.role('day-page'));
   function pick(d: string) {
     if (d.slice(0, 7) !== month) return ctx.openFull('month', d, undefined, 'calendar');
     if (d === day && journal) ctx.openDay(d);

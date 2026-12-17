@@ -19,8 +19,8 @@ _What the code is, today. The rules for adding to it are in `foundation.md`. The
 main.ts, App.svelte     start-up; the hosts (Home, Book, panels, tools, rituals, toasts)
 boot.svelte.ts          loads the modules and builds the PageContext (what modules get)
 core/                   no UI: the rules and contracts
-  modules.ts            the module contract (ModuleDef, PageContext, Page, Widget, NextUp…)
-  connections.ts        the connections board (offers between modules)
+  modules.ts            the module contract (ModuleDef with `contract`, PageContext, Page, Widget, NextUp…)
+  roles.ts              the roles (foundation B3): the one list, `CONTRACT`, how many combine, the role board
   model.ts              Settings, DevicePrefs, shared types
   activity.ts           the action log read back as sentences + Markdown
   dates.ts              the date spine ("what is on these dates?")
@@ -47,18 +47,18 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 ```
 
 ## 3. Modules
-- **What a module is:** a folder under `modules/` with a `module.ts` that calls `setup(api)`. It registers pages, peeks, a Home card, suggestions for the pill, date items, search, capture routes, rituals, a settings section, offers and commands.
+- **What a module is:** a folder under `modules/` with a `module.ts` that calls `setup(api)`. It says which roles contract it was written for (`contract: CONTRACT`), its colour and its Settings note, and registers pages, peeks, a Home card, rituals, a settings section, commands, and the roles it fills (`api.roles.fill`: things on a date, what's next, search results, capture into, the day page…).
 - **What a module can reach:**
   - **Imports:** only `core/`, `ui/`, `kit/` and its own folder (checked by `tests/modules.test.ts`).
   - **Files:** the journal's files (`Days/`, `Journal/`) are core data that any module reaches through the core's data and commands (foundation B2.1); a module's own files stay in its own folder (Calendar: `Calendar/`). Today only the Journal reads and writes `Days/` and `Journal/`.
-  - **Talking to other modules:** only through the **connections board** (`ctx.ask('offer')`), which returns `undefined` when the other module is off.
-- **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. Modules are meant to be added, removed or swapped like apps without breaking anything (foundation C1.4, decision 0004); today they talk through the connections board, which becomes roles in G2 and links in G11.
+  - **Talking to other modules:** only through **roles** (`core/roles.ts`, foundation B3): `ctx.role('timer')` for one at a time (undefined when nobody fills it), `ctx.roles('days-closed')` for many at once (combined, empty when nobody fills it). A module never names another.
+- **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. Modules are meant to be added, removed or swapped like apps without breaking anything (foundation C1.4, decision 0004); they talk through roles (G2), and links come in G11.
 
-| Module | Reads and writes today (the data is core, foundation B2.1) | Registers | Offers |
+| Module | Reads and writes today (the data is core, foundation B2.1) | Registers | Roles it fills |
 |---|---|---|---|
-| **Journal** | `Days/`, `Journal/` | pages Timeline · Day · Month · Future · Someday · Routines (panel, Book page, Book widget each); peeks for each; Today card (left); pill suggestions; dock reminder; rituals closeDay · catchUp · monthStart · weekClose; date items; search; capture routes; settings section; commands `day.*`, `top3.*`, `routine.*`, `month.*`, `week.close`, `someday.*`, `focus.*` | `tasks`, `noteUnder`, `editNote`, `closedDays` |
-| **Calendar** | `Calendar/` (exports only) | pages Month · Week · Agenda · Activity (own panel frame, own full page); 4 peeks; This week card (right); pill suggestion (coming week) | — |
-| **Focus** | nothing (history = action log) | page Focus (own panel + full page); peeks Today · Week; Focus card (`dock: 'clock'`); settings section | `focusCard` (show, toggle, open) |
+| **Journal** | `Days/`, `Journal/` | pages Timeline · Day · Month · Future · Someday · Routines (panel, Book page, Book widget each); peeks for each; Today card (left); pill suggestions; dock reminder; rituals closeDay · catchUp · monthStart · weekClose; date items; search; capture routes; settings section; commands `day.*`, `top3.*`, `routine.*`, `month.*`, `week.close`, `someday.*`, `focus.*` | the day page, things on a date, what's next, search results (and opening its hits), capture into, today's tasks (with notes under them), days closed |
+| **Calendar** | `Calendar/` (exports only) | pages Month · Week · Agenda · Activity (own panel frame, own full page); 4 peeks; This week card (right); outside calendars' settings | the calendar view, things on a date (outside), what's next (coming week, outside), search results (outside), outside calendars (temporary, until G3) |
+| **Focus** | nothing (history = action log) | page Focus (own panel + full page); peeks Today · Week; Focus card (`dock: 'clock'`); settings section | the timer (show, toggle, open) |
 | **Tools** (core, `features/tools`) | — | Capture and Search (`place: 'centre'`), Settings (left panel) | — |
 
 **Known exception (foundation G5):** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked.
@@ -69,7 +69,7 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 | Data | `today`, `now`, `clock` (day clock), `day(date)`, `ensureDay`, `page(place)`, `ensurePage`, `between(from, to, { outside? })` (date spine; outside calendars only when asked), `loggedDays`, `intentionFor` |
 | Change | `run(command, params)` (undoable, logged), `log(action, note)`, `actions(month)` |
 | Screen verbs | `peek(module, page?)`, `open(module, page, date?)`, `openDay(date)` (1.6.1), `openFull(page, date?, ritual?, module?)`, `ritual(id, …)`, `close(module?)`, `level.go/can(n, module)`, `linked.pick(date)` |
-| Asking | `ask(offer)`, `has(module, page)`, `sideOf(module)` |
+| Asking | `role(name)` (one at a time), `roles(name)` (many at once, combined), `fillers(name)` (who fills it, labelled), `has(module, page)`, `sideOf(module)` |
 | Shared parts | `MainClock`, `focus` (see the exception above), `search`, `openHit`, `routeCapture`, `notify`, `snoozedUntil`, `prefs` (settings + device prefs), `toggleOverlay` |
 | View state | `view` (read: lanes, esc, adding, ritual, book…). Modules read it and never write it (the type is read-only; foundation B6.8) |
 

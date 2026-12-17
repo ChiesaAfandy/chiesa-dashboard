@@ -11,7 +11,7 @@ describe('Calendar days', () => {
         { date: '2026-12-02', time: '09.00', title: 'Drink my medicine', nudge: true },
         { date: '2026-12-02', time: '11.30', title: 'Client call' },
       ],
-      ask: () => async () => ['2026-12-01'],
+      roles: () => async () => ['2026-12-01'],
       clock: DEFAULT_CLOCK, // the Calendar sorts by the journal's day (1.7.1)
     } as unknown as PageContext;
     const days = await daysBetween(ctx, '2026-12-01', '2026-12-02');

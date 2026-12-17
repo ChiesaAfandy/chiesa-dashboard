@@ -26,6 +26,8 @@
   --accent-sky: #33b9ee;
   --accent-sky-soft: #e4f7fd;
   --accent-sky-deep: #0877a3; /* text on white and on sky-soft ≥ 4.5:1 (axe, 21 Nov; was #0b8dc2) */
+  /* violet = Focus's skin (C3.3); also marks Focus's items in a many-at-once role (B3.2) */
+  --accent-violet: #7366ee;
 
   /* purple = rituals, red = late */
   --ritual-purple: #8a7bef;
@@ -187,7 +189,7 @@
 /* Module skins (decided 20 Nov: A · Light touch = accent + motif only).
    Journal and Calendar keep sky; Focus takes its own violet (not the ritual purple). */
 [data-skin='focus'] {
-  --action: #7366ee;
+  --action: var(--accent-violet);
   --action-strong: #5246cc;
   --action-soft: #eeecfd;
   --action-edge: #5246cc;
@@ -261,6 +263,7 @@ button, input { font: inherit; color: inherit; }
   /* sky: the same key colour; soft fills darker, text on them lighter, key edges deep */
   --accent-sky-soft: #173750;
   --accent-sky-deep: #74d3f8;
+  --accent-violet: #8a7ff5;
   --action-edge: #1580ad;
   --sky-50: #1a2a45;
   --sky-200: #1f4a66;
@@ -302,7 +305,7 @@ button, input { font: inherit; color: inherit; }
   --shadow-key: 0 3px 8px color-mix(in srgb, #000 35%, transparent);
 }
 :root[data-theme='dark'] [data-skin='focus'] {
-  --action: #8a7ff5;
+  --action: var(--accent-violet);
   --action-strong: #bdb5ff;
   --action-soft: #2b2856;
   --action-edge: #5a4fd6;
