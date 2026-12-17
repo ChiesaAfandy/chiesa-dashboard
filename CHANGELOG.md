@@ -2,6 +2,12 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.17.0 · 18 Dec 2026 (actions)
+- **Help shows each module's actions in its own group.** After "From any app" and "On the dashboard" come **Journal** (Close the day, then "On a line": Done, Make it a priority, Move to…, Tag…, Edit and the rest, each with its key), **Calendar** (Outside calendars…, Refresh, Show / Hide the Journal on the Calendar, then "On an outside event": Write in today's log) and **Focus**. A switched-off module's group isn't there. The old "On a line" keys are now "Between lines" (↑ ↓ and Double-click).
+- **Ctrl+K can act on the selected line.** Pick a line on Home, press Ctrl+K: its actions come first under **The selected line**, the same ones its right-click offers.
+- **Show / Hide the Journal on the Calendar** is in Ctrl+K only while the Calendar is open (it's the Calendar's own chip).
+- **Modules now bring their own actions.** Under the hood, the Journal, the Calendar and Focus each add theirs (a line's right-click items too), so switching one off takes them all away, and a test checks no two keys clash. The right-click menu looks exactly as before.
+
 ## 1.16.0 · 18 Dec 2026 (the hover list)
 - **A count on Home now says what it is.** Hover the clock where things overlap ("1.30 PM · 3 planned"): a list beside the clock names each one at once, with its time and tag (an outside calendar's event with its calendar, "· Work"). The date stays under the time.
 - **This week:** hover a day (or move to it with Tab and ← →) and a short list shows that day's own things: timed ones in time order, then the to-dos ("to do"). Up to 5, then "+N more". Outside calendars stay out, as the number leaves them out.

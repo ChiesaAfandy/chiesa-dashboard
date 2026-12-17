@@ -197,7 +197,8 @@ Each module suggests, and the lowest rank wins:
   - **What it searches:** every journal page; "show archived" adds the Archive; outside calendars (1.8.0, `§6`). Every typed word must appear (any order, accents and capitals ignored). Results are grouped by page, days newest first.
   - **Using a result:** ↑ ↓ pick. **Enter** opens it in the small sheet with the line lit up (a day, Future, Someday or this month in the Journal's sheet); **Shift+Enter** opens the full page (since R4d S2). Another month or an archived line always opens the full page.
   - **Typed text:** two rows under the results, "Log … to today" and "Keep … as an idea in Someday". Enter always does the highlighted row; nothing is saved unless you pick it.
-  - **Before you type:** Recent and Quick (Capture, Close the day, Focus, Hide the dashboard, Settings; from the command list).
+  - **Before you type:** Recent and Quick (Capture, Close the day, Focus, Hide the dashboard, Settings; the actions with a place in Search's first rows).
+  - **A selected line** (picked on Home, G3): its actions come first under **The selected line** (the same ones right-click on it offers: Done, Make it a priority, Move to…, Tag…, Edit…), before you type and while you type. Search remembers the line when it opens, so clicking a row in Search still acts on it. On the full page Ctrl+K is the capture bar, so this is Home only.
 - **Reports** (Help → "N open reports", Settings → Reports → See reports, Ctrl+K "See reports"; 1.1.2): Open · Done · All; tick or reopen, change the words (the note Claude added stays), archive (moved to done/archived.md), open a picture or video, copy the tab as Markdown. Every change has Undo.
 - **Settings** (a panel on the left; a rail of sections down its left side, a card per section, 1.1.2). **Intentions** (Days and tags): one per line, Home shows one a day, taking turns:
   - **Look:** **Theme** (per PC): **Day and night** (default: light from 06.00, dark from 18.00; Windows has no schedule of its own) · Follow Windows · Light · Dark. The switch fades over a second (instant with Reduce motion) and works in every window, Capture and Report too. Reduce motion.
@@ -246,10 +247,10 @@ Each module suggests, and the lowest rank wins:
 | Ctrl+Alt+H | Hide or show the dashboard (from any app) |
 | Ctrl+Alt+M | Move the dashboard to the main monitor and back (from any app) |
 | Ctrl+Alt+C | Compact ⇄ Full (from any app; while Hidden it shows the dashboard first) |
-| Right-click | the quick menu: Report this… · Capture a line · Search · Focus · Compact: just the clock / Full: show everything · Overlay mode · Hide the dashboard · Settings · Help and shortcuts (from the command list, each with its key; ↑ ↓ Enter) |
+| Right-click | Report this…, then on a journal line or an outside event its own actions (from the module's actions: a line's Done · Make it a priority · Move to… · Tag… · Edit…; an outside event's Write in today's log), then the quick menu: Capture a line · Search · Focus · Compact: just the clock / Full: show everything · Overlay mode · Hide the dashboard · Settings · Help and shortcuts (from the action list, each with its key; ↑ ↓ Enter) |
 | Ctrl+Z | undo the last change (the last 20, one per press; only when the dashboard has the keyboard and you're not typing; the toast says what was undone) |
-| Ctrl+K | Search (on Home); focuses the capture bar on the full page. In Search: Enter small sheet, Shift+Enter full page |
-| ? | **Help** (since R6): every key (generated from the command list, the ones that do something can be tried), how lines work ("Good to know"), Report a bug or idea, open reports, the log folder, the version |
+| Ctrl+K | Search (on Home; with a line selected, its actions first under "The selected line"); focuses the capture bar on the full page. In Search: Enter small sheet, Shift+Enter full page |
+| ? | **Help** (since R6): "From any app" and "On the dashboard" (the core's keys), then one group per module with all its actions, key or not (G3: Journal with "On a line", Calendar with "On an outside event", Focus; a switched-off module's group isn't there), the reference keys ("Between lines" holds ↑ ↓ and Double-click), how lines work ("Good to know"), Report a bug or idea, open reports, the log folder, the version. Generated from the action list; the ones that can run now can be tried |
 | A letter on Home | **Type to capture** (R5): opens Capture with what you typed (not on the full page, not while something has the keyboard) |
 | Esc | closes the top thing (order in §3) |
 | ← → | flip the sheet's tabs (the side Esc would close; not while typing) · compass on the full page (with ↑ ↓) |
