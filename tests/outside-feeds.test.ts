@@ -41,7 +41,7 @@ describe('outside calendars: rules', () => {
 
   it('the Journal reads the date spine without outside events (ctx.between filters them)', () => {
     const boot = readFileSync('src/boot.svelte.ts', 'utf8');
-    expect(boot).toMatch(/options\.outside \? all : all\.filter\(\(i\) => !i\.outside\)/);
+    expect(boot).toMatch(/withOutside\(all, options\.outside\)/); // the filter itself: roles.test (B3.5)
     // the Journal never asks for them, except Close the week's meeting count
     const asks = (f: string) => /between\([^)]*outside: true/.test(readFileSync(f, 'utf8'));
     expect(asks('src/modules/journal/CloseWeekBook.svelte')).toBe(true);

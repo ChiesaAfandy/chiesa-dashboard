@@ -56,7 +56,7 @@ const UPWARD_TODAY = [
 // ones by line). Only shrinks.
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
-  'boot.svelte.ts': 10,
+  'boot.svelte.ts': 4,
   'core/activity.ts': 3,
   'core/commands/entry.ts': 2,
   'core/dates.ts': 3,
@@ -67,20 +67,44 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'core/rules/surfaces.ts': 1,
   'core/rules/usage.ts': 3,
   'features/book/Book.svelte': 1,
-  'features/home/Clock.svelte': 3,
-  'features/home/Home.svelte': 3,
-  'features/home/NextChip.svelte': 7,
+  'features/home/Home.svelte': 2,
   'features/home/Peek.svelte': 1,
-  'features/home/ReminderCard.svelte': 3,
   'features/home/Welcome.svelte': 1,
   'features/shell/commands.svelte.ts': 2,
   'features/tools/SearchPanel.svelte': 1,
-  'features/tools/SettingsPanel.svelte': 3,
   'platform/sample.ts': 3,
   'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
   'ui/Mark.svelte': 1,
 };
+
+// C1.3 · a module never quotes another module's id (G2, spec 2026-12-17-roles): it asks for a role instead.
+// What's left on 17 Dec is the same words used for other things: the focus mark, the "focus" action kind, the
+// calendar icon, the window's focus event. Counted per file. Only shrinks.
+const CROSS_NAMES_TODAY: Record<string, number> = {
+  'modules/calendar/ActivityLog.svelte': 1,
+  'modules/calendar/full/ActivityFull.svelte': 2,
+  'modules/calendar/home/CalendarPeek.svelte': 2,
+  'modules/calendar/items.ts': 1,
+  'modules/calendar/outside/feeds.svelte.ts': 1,
+  'modules/journal/CloseWeekBook.svelte': 3,
+  'modules/journal/DayPanel.svelte': 1,
+  'modules/journal/MonthStartBook.svelte': 6,
+  'modules/journal/book/TimelineFull.svelte': 1,
+  'modules/journal/commands/focus.ts': 3,
+  'modules/journal/commands/month.ts': 3,
+  'modules/journal/home/JournalPeek.svelte': 1,
+  'modules/journal/home/JournalSettings.svelte': 2,
+  'modules/journal/module.ts': 1,
+  'modules/journal/parts/JournalRow.svelte': 7,
+  'modules/journal/parts/Row.svelte': 1,
+  'modules/journal/parts/ThisMonth.svelte': 2,
+  'modules/journal/parts/focused.ts': 1,
+  'modules/journal/search.ts': 2,
+  'modules/journal/widgets/ComingWidget.svelte': 1,
+  'modules/journal/widgets/MonthWidget.svelte': 1,
+};
+const MODULE_IDS = ['journal', 'calendar', 'focus'];
 
 // B1.3 · a module enters the core only by its front doors: a file directly in core/ (core/modules, core/dates…) or a
 // core/<service>/index.ts. These are the insides modules reach today; G6 splits the core into services with front
@@ -141,6 +165,25 @@ describe('the guards (foundation B1)', () => {
       if (count < today) problems.push(`${file.name}: down to ${count} from ${today}, lower the list`);
     }
     for (const name of Object.keys(MODULE_NAMES_TODAY)) if (!all.some((f) => f.name === name)) problems.push(`${name} is gone, take it off the list`);
+    expect(problems).toEqual([]);
+  });
+
+  it('B3 · modules help each other only through roles: no offers board, no asking a module for something', () => {
+    expect(all.some((f) => f.name === 'core/connections.ts')).toBe(false);
+    expect(all.filter((f) => /\b(ask|offer)\(\s*['"]/.test(f.text)).map((f) => f.name)).toEqual([]);
+  });
+
+  it("C1.3 · a module never quotes another module's id (today's count per file only shrinks)", () => {
+    const problems: string[] = [];
+    for (const file of all.filter((f) => f.name.startsWith('modules/') && f.name.split('/').length > 2)) {
+      const own = file.name.split('/')[1];
+      const others = MODULE_IDS.filter((m) => m !== own).join('|');
+      const count = (file.text.match(new RegExp(`['"\`](${others})['"\`]`, 'g')) || []).length;
+      const today = CROSS_NAMES_TODAY[file.name] ?? 0;
+      if (count > today) problems.push(`${file.name}: names another module ${count} times, the list allows ${today} (ask for a role instead, B3)`);
+      if (count < today) problems.push(`${file.name}: down to ${count} from ${today}, lower the list`);
+    }
+    for (const name of Object.keys(CROSS_NAMES_TODAY)) if (!all.some((f) => f.name === name)) problems.push(`${name} is gone, take it off the list`);
     expect(problems).toEqual([]);
   });
 

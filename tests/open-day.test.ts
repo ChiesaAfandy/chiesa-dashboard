@@ -7,8 +7,9 @@ import { join } from 'node:path';
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
 
-// The Day panel's own ‹ › steps move within the panel; boot.svelte.ts is where openDay lives.
-const ALLOWED = ['DayPanel.svelte', 'boot.svelte.ts'];
+// The Day panel's own ‹ › steps move within the panel; boot.svelte.ts is where openDay lives; the Journal's
+// module.ts fills "the day page" role (G2), which openDay asks for.
+const ALLOWED = ['DayPanel.svelte', 'boot.svelte.ts', 'journal/module.ts'];
 
 describe('open a day (A4)', () => {
   it('nothing opens a dated Journal day by hand: it calls ctx.openDay', () => {
