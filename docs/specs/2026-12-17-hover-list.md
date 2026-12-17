@@ -1,4 +1,4 @@
-# What's behind a count: the hover list (spec for the next minor version)
+# What's behind a count: the hover list (spec for the minor version after G2)
 
 _17 Dec 2026 · M · built in a fresh chat and checked against this page. Figma: drawn first in that chat (Chiesa picked option 1 on 17 Dec; the look still gets his pick in Figma before code, compass §9)._
 
