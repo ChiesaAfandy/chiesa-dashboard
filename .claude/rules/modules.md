@@ -9,5 +9,5 @@ The rules are `docs/foundation.md` Part C; these are the ones most often broken.
 - A module fills roles, it isn't named by others (B3): nothing outside `src/modules/` may name it (B1.2; the guard test with today's list, which only shrinks, comes with G1).
 - The core draws the frame and the top bar (C3); a module brings its body and its skin (accent, motif, one hero element).
 - The same pages in the same order at every level; moving between levels zooms, never navigates (C2.2–C2.3).
-- Actions: from anywhere → the command list (Ctrl+K); on one item → its right-click (its own actions first, then the common commands); the rest stays inside (B4.4, decision 0014).
+- Actions: from anywhere → the command list (Ctrl+K); on one item → its right-click (after Report this…, which stays first; then the quick menu's commands); the rest stays inside (B4.4, decision 0014).
 - A new module follows the recipe in C5: spec, Figma from the kit, file format and round-trip test, then the build.
