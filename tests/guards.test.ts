@@ -171,6 +171,10 @@ describe('the guards (foundation B1)', () => {
     expect(all.filter((f) => /\b(ask|offer)\(\s*['"]/.test(f.text)).map((f) => f.name)).toEqual([]);
   });
 
+  it('B4.3 · right-click items come from the one action list: no offerMenu or takeMenu left (G3)', () => {
+    expect(all.filter((f) => /\b(offerMenu|takeMenu)\b/.test(f.text)).map((f) => f.name)).toEqual([]);
+  });
+
   it("C1.3 · a module never quotes another module's id (today's count per file only shrinks)", () => {
     const problems: string[] = [];
     for (const file of all.filter((f) => f.name.startsWith('modules/') && f.name.split('/').length > 2)) {

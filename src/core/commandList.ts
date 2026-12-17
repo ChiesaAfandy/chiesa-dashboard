@@ -98,6 +98,92 @@ export interface Command {
   run: (full?: boolean) => void;
 }
 
+/** Where actions come from: the core's Tools entry (id `tools`) or a module, with its actions. */
+export interface ActionSource {
+  id: string;
+  name: string;
+  actions: ActionDef[];
+}
+/** What decides whether an action shows now: is a role filled, is a module open. */
+export interface ActionWorld {
+  filled(role: OneRole): boolean;
+  isOpen(module: string): boolean;
+}
+
+/** Shown now: its role is filled, its `when` holds, and an `open` action's module is open. */
+export function showsNow(source: ActionSource, action: AppAction, world: ActionWorld): boolean {
+  if (action.needs && !world.filled(action.needs)) return false;
+  if (action.when && !action.when()) return false;
+  return action.where === 'anywhere' || world.isOpen(source.id);
+}
+
+/** Every action you can run now (not on an item), in the sources' order. */
+export function shownActions(sources: ActionSource[], world: ActionWorld): Array<{ source: ActionSource; action: AppAction }> {
+  return sources.flatMap((source) => source.actions.filter((a): a is AppAction => !isItemAction(a) && showsNow(source, a, world)).map((action) => ({ source, action })));
+}
+
+/** One of an item's actions, read for that item now. */
+export interface ItemEntry {
+  id: string;
+  icon: string;
+  label: string;
+  keys?: string;
+  menu?: number;
+  run: () => void;
+}
+
+/** What can be done to this item now: its kind's actions (from every source) whose role and `when` hold, in `menu` order. */
+export function itemActionsFor(sources: ActionSource[], what: { kind: string; item: unknown } | null, world: ActionWorld): ItemEntry[] {
+  if (!what || !(what.kind in ITEM_KINDS)) return [];
+  const item = what.item as never;
+  const read = (v: string | ((i: never) => string)) => (typeof v === 'function' ? v(item) : v);
+  return sources
+    .flatMap((s) => s.actions.filter(isItemAction).filter((a) => a.where.on === what.kind))
+    .filter((a) => (!a.needs || world.filled(a.needs)) && (!a.when || (a.when as (i: unknown) => boolean)(item)))
+    .map((a) => ({ id: a.id, icon: read(a.icon), label: read(a.name), keys: a.keys, menu: a.menu, run: () => (a.run as (i: unknown) => void)(item) }))
+    .sort((a, b) => (a.menu ?? 0) - (b.menu ?? 0));
+}
+
+/** Entries (or quick-menu commands) with a line where the `menu` place jumps by 5 or more. */
+export const withLines = <T extends { menu?: number }>(entries: T[]): Array<T | 'line'> =>
+  entries.flatMap((e, i) => (i > 0 && (e.menu ?? 0) - (entries[i - 1].menu ?? 0) >= 5 ? ['line' as const, e] : [e]));
+
+const keyOf = (k: string) => k.toLowerCase().replace(/\s/g, '');
+
+/**
+ * Keys never clash (foundation B4.2, spec 2026-12-18-actions rule 8), over every source's actions:
+ *  · an `anywhere` key is unique app-wide and isn't the key of any `open` or item action, any reference key, or a global key;
+ *  · an `open` key is unique among its own module's `open` actions and the `anywhere` keys;
+ *  · an item key is unique within its kind (the same key on two kinds never meets);
+ *  · two exceptions: Ctrl+K is Search on Home and the capture bar on the full page (a reference key), and an action
+ *    whose key is a global key registered in Rust is that key's own entry when its id is the key's name there.
+ * `global`: the Rust keys by their name in src-tauri/src/lib.rs ("capture" → "Ctrl+Alt+."). Returns the clashes, in words.
+ */
+export function keyProblems(sources: ActionSource[], reference: string[], global: Record<string, string>): string[] {
+  const out: string[] = [];
+  const all = sources.flatMap((s) => s.actions.filter((a) => a.keys).map((a) => ({ s, a, k: keyOf(a.keys!) })));
+  const anywhere = all.filter(({ a }) => a.where === 'anywhere');
+  const open = all.filter(({ a }) => a.where === 'open');
+  const items = all.filter(({ a }) => isItemAction(a));
+  const label = ({ s, a }: { s: ActionSource; a: ActionDef }) => `${s.name}'s ${a.id}`;
+  anywhere.forEach((x, i) => {
+    for (const y of anywhere.slice(i + 1)) if (y.k === x.k) out.push(`${x.a.keys}: ${label(x)} and ${label(y)} (anywhere)`);
+    for (const y of [...open, ...items]) if (y.k === x.k) out.push(`${x.a.keys}: ${label(x)} (anywhere) and ${label(y)}`);
+    if (x.k !== 'ctrl+k' && reference.map(keyOf).includes(x.k)) out.push(`${x.a.keys}: ${label(x)} and a reference key`);
+  });
+  open.forEach((x, i) => {
+    for (const y of open.slice(i + 1)) if (y.s.id === x.s.id && y.k === x.k) out.push(`${x.a.keys}: ${label(x)} and ${label(y)} (while open)`);
+  });
+  items.forEach((x, i) => {
+    const kind = (x.a as AnyItemAction).where.on;
+    for (const y of items.slice(i + 1)) if ((y.a as AnyItemAction).where.on === kind && y.k === x.k) out.push(`${x.a.keys}: ${label(x)} and ${label(y)} (on ${kind})`);
+  });
+  for (const [name, key] of Object.entries(global)) {
+    for (const x of all) if (x.k === keyOf(key) && x.a.id !== name) out.push(`${key}: ${label(x)} uses the global key of "${name}"`);
+  }
+  return out;
+}
+
 /** Keys that aren't commands: they work inside something (a line, the full page). Shown on the Help sheet. */
 export const REFERENCE_KEYS: { name: string; keys: [string, string][] }[] = [
   {
@@ -153,17 +239,4 @@ export function matches(command: Command, query: string): boolean {
   const words = plain(`${command.name} ${command.words ?? ''} ${command.group === 'Pages' ? 'open page' : ''}`).split(/[^\p{L}\p{N}]+/u);
   const asked = plain(query).split(/\s+/).filter(Boolean);
   return asked.length > 0 && asked.every((q) => words.some((w) => w.startsWith(q)));
-}
-
-/** Keys used twice (a test keeps this empty). */
-export function clashes(list: Command[]): string[] {
-  const seen = new Map<string, string>();
-  const out: string[] = [];
-  for (const c of list) {
-    if (!c.keys) continue;
-    const k = c.keys.toLowerCase().replace(/\s/g, '');
-    if (seen.has(k)) out.push(`${c.keys}: ${seen.get(k)} and ${c.name}`);
-    else seen.set(k, c.name);
-  }
-  return out;
 }
