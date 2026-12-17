@@ -70,7 +70,6 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'features/home/Home.svelte': 2,
   'features/home/Peek.svelte': 1,
   'features/home/Welcome.svelte': 1,
-  'features/tools/SearchPanel.svelte': 1,
   'platform/sample.ts': 3,
   'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
