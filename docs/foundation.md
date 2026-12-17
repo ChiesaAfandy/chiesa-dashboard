@@ -73,9 +73,11 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 - **B2.8 · Settings are stored by the core:** shared things (tags, day clock, time format, reminders) in the core; each module's own settings in its section; per-PC things in device prefs. Why: one place to look, and a module's settings leave with it. Checked by: eye. Was: 05 §5.
 - **B2.9 · One event log records everything that happens, never the contents:** when, what (opened · ran · closed · error), which action or tab, where (card · sheet · half page · full page · tool), how (click · key · right-click · Ctrl+K · pill), the result. Never a line's text, a title, a note or an amount. Six months in full, then monthly summaries. Why: errors, habits and the usage report all come from one place, and Claude can read it without reading your journal. Checked by: `usage.test` (today's view log); the full log (not built yet, G7). Was: R14 §3.
 - **B2.10 · Backups and safety:** a zip at start and each new day, kept 7 days · 4 weeks · 12 months; restore one day or everything, with a copy of now first and Undo; auto-update asks first and backs up before. Why: the data is safe from mistakes, a broken update and a dead disk. Checked by: `restore.test`, `08` (`safety.test` covers a failed write kept and retried). Was: D 13 Dec, 02 §10.
+- **B2.11 · Links between items:** two kinds, both plain Obsidian links. A **mention** is `[[name]]` anywhere in text; a **relation** is a named field, on a journal line `project:[[website]]` (written like `remind:15m`) and in a module's file in its top block (`project: "[[website]]"`). A line is pointed at by its ID (`[[2026-12-17]]#^h7k2pq`). The core keeps a links index that answers "what points to this?": the files are the truth, the index is a copy rebuilt from them and kept right by the file watcher. Renaming a linked file updates every link to it, as one command with Undo. Why: modules connect without copying, and the links still work in Obsidian. Checked by: not built yet (G11). New (decision 0018, R16).
+- **B2.12 · Change announcements:** when a command changes data, the core announces what changed (the file, the line IDs); a module that cares listens and updates itself; no module calls another. Why: ticking a project task on the day can update the project without the Journal knowing Projects exists. Checked by: not built yet (G11). New (decision 0018).
 
 ### B3 · Roles (how modules connect without naming each other)
-- **B3.1 · The core and modules ask for a role, never a module.** Examples: "the calendar view" (what the clock opens), "the day page" (what Open a day goes to), "a timer", "things on a date", "today's tasks", "what's next", "search results". Why: a replacement module fills the same role. Checked by: B1.2's guard. Was: offers in 05 §4 (`ctx.ask`), D 16 Dec.
+- **B3.1 · The core and modules ask for a role, never a module.** Examples: "the calendar view" (what the clock opens), "the day page" (what Open a day goes to), "a timer", "things on a date", "today's tasks", "what's next", "search results", and, reserved for links (decision 0018), "what links here", "capture into" and "pick an item to link". Why: a replacement module fills the same role. Checked by: B1.2's guard. Was: offers in 05 §4 (`ctx.ask`), D 16 Dec.
 - **B3.2 · Every role is declared once in the core as "one at a time" or "many at once".**
   - **One at a time** (the calendar view, the day page, a timer): one module is the default; Settings shows a "Used for…" choice only when two or more fill it; changing it never touches data.
   - **Many at once** (things on a date, today's tasks, what's next, search results): every module adds; each item carries its module's name and colour; one sorting rule per role; a source can be hidden.
@@ -219,7 +221,7 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 ---
 
 ## Part G · The work, in order
-Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec); R13's G7 and G8 have rows of their own beside G3 and G4. **Focus is the first module through the recipe (C5), decision 0016:** after G4, Focus is rebuilt on the one frame (G5 and G10 together), so the old and new can be compared and swapping a module is tested; G5 and G10 run together as one L item, before G6. **Finance comes after G9 and M4** (decision 0017: its spec and Figma, then its build), using what Focus taught and starting on the finished kit.
+Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec); R13's G7 and G8 have rows of their own beside G3 and G4. **Focus is the first module through the recipe (C5), decision 0016:** after G4, Focus is rebuilt on the one frame (G5 and G10 together), so the old and new can be compared and swapping a module is tested; G5 and G10 run together as one L item, before G6. **Finance comes after G9 and M4** (decision 0017: its spec and Figma, then its build), using what Focus taught and starting on the finished kit. **G11 · Links** (decision 0018) comes after G6 and before Finance.
 
 | # | What | Rules it makes true | Gaps (R13) |
 |---|---|---|---|
@@ -232,6 +234,7 @@ Each line is a small pull request; the app works after every one. Visible change
 | G7 | **Dates and logs:** one dates service; the event log in one shape, logging every action | B2.7, B2.9, B4.6 | G11 |
 | G8 | **Type and look guards:** the type-scale test, 13 px as screens move, the tooltip test, targets beyond the Journal | D2, D3, D7, D9 | G10 |
 | G9 | **The Figma kit** and the pages given their jobs; white on sky checked for balance | E3, E4, D4 | — |
+| G11 | **Links** (after G6, before Finance; decision 0018): the links index, the file watcher, renames, change announcements | B2.11, B2.12 | audit M2 |
 | G10 | **The Focus audit:** Focus's levels and its two-click card, against C2 | C2.1, C2.2 | — |
 
 ---
@@ -254,6 +257,8 @@ Each line is a small pull request; the app works after every one. Visible change
 | B2.8 settings | eye | 05 §5 |
 | B2.9 the event log | `usage.test`; (G7) | R14 §3 |
 | B2.10 backups and safety | `restore.test`, `08` | D 13 Dec |
+| B2.11 links between items | (G11) | new (0018) |
+| B2.12 change announcements | (G11) | new (0018) |
 | B3.1–B3.4 roles | (G2) | 05 §4, D 16 Dec, R14 |
 | B3.5 outside things stay outside | `outside-feeds.test`, `outside-more.test` | 05 §4, D 9 Dec |
 | B4.1–B4.2 one list, no clashes | `command-list.test` | compass §5 |
