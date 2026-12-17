@@ -177,4 +177,17 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 
   Each layer gets one home.
 
-_The open questions are settled in the interview (R14 §6)._
+## 10. The 8 lost rules, checked (17 Dec)
+Chiesa: "check again and consider the choice with deep research and professional software engineering best practice." Each was checked in the code and against the standard it comes from. **All 8 come back, 4 of them reworded.**
+| Rule | In the code today | The standard | Decision |
+|---|---|---|---|
+| A dialog takes focus when it opens | Search, Settings and Capture put focus in their field; the rituals, `RitualPanel`, the sheets and `ToolPanel` don't; nothing has `role="dialog"` | WAI-ARIA dialog pattern: focus moves in on open, Tab stays inside a modal, Esc closes, focus returns to what opened it | **Back, widened:** modal surfaces (rituals, Welcome) follow the full pattern; light surfaces put focus in their first field and give it back on close. A gap row in step 4 |
+| Only the app's own tooltip | holds: `ui/Tooltips` adopts every `title`, shows on keyboard focus, hides on any key | browser `title` tooltips need a mouse (no keyboard, no touch); WCAG 1.4.13 asks hover content to be dismissable, hoverable and persistent | **Back as written**, with a test that no raw `title` reaches the screen |
+| Large text may use 3:1 | white on sky is allowed by an exception (20 Nov) | WCAG 1.4.3: 4.5:1, or 3:1 for large text (18 pt ≈ 24 px, or 14 pt bold ≈ 18.5 px) | **Back, as the reason for the exception:** 3:1 only at large sizes; the "white on sky" exception becomes this rule |
+| Type sizes only from the scale | 32 raw `font-size: …px` against 6 token uses in components (plus the type classes) | design systems allow only scale tokens, never arbitrary sizes | **Back:** one scale (merge the classes with read 16 · scan 14 · label 13), a test that only shrinks the raw list (like the module-names guard) |
+| Home stays calm: one main card, ~6 things to click | Home already has the Today card, This week, the clock, the pill, the dock and the system strip (well over six) | Hick's law: each added choice slows the decision; keep the first view simple, the rest one step away | **Back, reworded for Home in Settings:** one primary card leads (Today), the others are quieter; a default budget per column; a new module's card starts off Home until added in Settings; the always-there things keep fixed places. No fixed click count |
+| Style never beats readability | holds in practice (quiet text 4.5:1, type by job) | the principle behind WCAG contrast and size rules | **Back** as the tie-breaker for the look |
+| Research first when a request touches how people behave | practised (R5, R12, R13–R15) | — | **Back,** scoped: M and L items that change habits, rituals or how something is used; not S fixes. Goes to "how we work" |
+| In window mode, ✕ minimises | holds: `visibility.rs` minimises in window mode; overlay mode hides; Quit only in the tray and Settings | for apps that live in the tray, ✕ sending the window away (not quitting) is the common pattern | **Back, merged** with "closing never quits" into one rule that names both modes (compass §11.3 says only "hides") |
+
+_The other open questions are settled in the interview (R14 §6)._
