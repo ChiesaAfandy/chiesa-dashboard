@@ -58,7 +58,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
    parts (ui/, kit/: tokens, buttons, tabs, rows…)
 ```
 - **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side), `guards.test` (every layer; today's upward imports from shared parts only shrink). Was: compass §7, 05 §4.
-- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: `guards.test` (today's count per file, 52 lines with the look-alike words, only shrinks). New.
+- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: `guards.test` (how many times each file names a module, 62 in 25 files with the look-alike words, only shrinks). New.
 - **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: `guards.test` (a front door is a file directly in `core/` or a `core/<service>/index.ts`; today's 17 insides that modules reach only shrink, as G6 adds the doors). New.
 - **B1.4 · The module list in `modules/index.ts` is the only place that knows which modules exist.** Why: adding a module is one line there. Checked by: `modules.test`. Was: 04 §3.
 

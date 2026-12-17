@@ -58,7 +58,7 @@ const row = (p, text) => p.locator('.book-page [data-row]').filter({ hasText: te
   const before = await tick.getAttribute('aria-pressed');
   await tick.click(); await p.waitForTimeout(500);
   f = await file(p, DAY);
-  check('Ticking a routine for today writes it under ## Routines on the day', /## Routines\n(?:.*\n)*?- \[x\] Water the plants.*\^r-water/.test(f), (f.match(/## Routines[\s\S]*?(?=\n## |$)/) || ['(no ## Routines)'])[0].replace(/\n/g, ' / '));
+  check('Ticking a routine for today writes it under ## Routines on the day', /## Routines\n(?:(?!## ).*\n)*?- \[x\] Water the plants.*\^r-water/.test(f), (f.match(/## Routines[\s\S]*?(?=\n## |$)/) || ['(no ## Routines)'])[0].replace(/\n/g, ' / '));
   check('The routine shows ticked for today', before === 'false' && (await tick.getAttribute('aria-pressed')) === 'true', `${before} → ${await tick.getAttribute('aria-pressed')}`);
   // ---------- The month: focus and a target ----------
   await ribbon(p, 'Month');
@@ -72,7 +72,7 @@ const row = (p, text) => p.locator('.book-page [data-row]').filter({ hasText: te
   const target = p.locator('.book-page input[placeholder^="a milestone"]');
   await target.fill('Launch the shop page'); await target.press('Enter'); await p.waitForTimeout(500);
   m = await file(p, MONTH);
-  check('Adding a target writes it under ## Targets in the month file', /## Targets\n(?:.*\n)*?- \[ \] Launch the shop page/.test(m), (m.match(/## Targets[\s\S]*?(?=\n## |$)/) || ['(no ## Targets)'])[0].replace(/\n/g, ' / '));
+  check('Adding a target writes it under ## Targets in the month file', /## Targets\n(?:(?!## ).*\n)*?- \[ \] Launch the shop page/.test(m), (m.match(/## Targets[\s\S]*?(?=\n## |$)/) || ['(no ## Targets)'])[0].replace(/\n/g, ' / '));
   check('No errors on the page (day, routine, month)', errors.length === 0, errors.slice(0, 2).join(' / '));
   await b.close();
 

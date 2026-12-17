@@ -10,7 +10,9 @@ const path = require('path');
 const dir = __dirname;
 const app = path.resolve(dir, '../..');
 const only = process.argv.slice(2);
-const files = fs.readdirSync(dir).filter((f) => f.endsWith('.cjs') && f !== 'run.cjs' && (!only.length || only.some((w) => f.includes(w))));
+// The everyday loop runs first (G1): if it breaks, that's the first thing to see.
+const files = fs.readdirSync(dir).filter((f) => f.endsWith('.cjs') && f !== 'run.cjs' && (!only.length || only.some((w) => f.includes(w))))
+  .sort((a, b) => (b === 'everyday.cjs') - (a === 'everyday.cjs') || a.localeCompare(b));
 
 (async () => {
   const stop = await require('../dev-server.cjs')();

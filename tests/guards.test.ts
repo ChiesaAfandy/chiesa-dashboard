@@ -15,8 +15,9 @@ function filesIn(dir: string): string[] {
 // Paths relative to src/, with forward slashes on every OS (13 Dec: a test failed on Windows over backslashes).
 const rel = (path: string) => relative(src, path).replaceAll('\\', '/');
 const all = filesIn(src).map((path) => ({ path, name: rel(path), text: readFileSync(path, 'utf8') }));
+// Every way a file can reach another: `import … from`, `export … from`, `import './x'` and `import('./x')`, either quote.
 const importsOf = (file: { path: string; text: string }) =>
-  [...file.text.matchAll(/from\s+'(\.[^']+)'/g)].map((m) => rel(join(file.path, '..', m[1])));
+  [...file.text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.[^'"]+)\1/g)].map((m) => rel(join(file.path, '..', m[2])));
 
 // B1.1 · the layers, lowest first. A file may import its own layer and the ones below it, never above.
 const LAYERS: [string, (name: string) => boolean][] = [
@@ -49,14 +50,15 @@ const UPWARD_TODAY = [
   'ui/theme.svelte.ts → core/rules/theme',
 ];
 
-// B1.2 · lines outside modules/ that write a module's name ('journal', 'calendar', 'focus'), per file. Some are
-// other words spelled the same (the focus mark, a month's focus field); they still count, so the list stays honest
-// until roles (G2) and actions (G3) take the rest away. R13 G5 counted ~44 real ones in 52. Only shrinks.
+// B1.2 · how many times each file outside modules/ writes a module's name ('journal', 'calendar', 'focus'), in quotes.
+// Some are other words spelled the same (the focus mark, a month's focus field); they still count, so the list stays
+// honest until roles (G2) and actions (G3) take the rest away. 62 in 25 files on 17 Dec (R13 G5 counted ~44 real
+// ones by line). Only shrinks.
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
-  'boot.svelte.ts': 8,
+  'boot.svelte.ts': 10,
   'core/activity.ts': 3,
-  'core/commands/entry.ts': 1,
+  'core/commands/entry.ts': 2,
   'core/dates.ts': 3,
   'core/format/day.ts': 2,
   'core/format/entry.ts': 2,
@@ -65,17 +67,17 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'core/rules/surfaces.ts': 1,
   'core/rules/usage.ts': 3,
   'features/book/Book.svelte': 1,
-  'features/home/Clock.svelte': 2,
+  'features/home/Clock.svelte': 3,
   'features/home/Home.svelte': 3,
-  'features/home/NextChip.svelte': 4,
+  'features/home/NextChip.svelte': 7,
   'features/home/Peek.svelte': 1,
-  'features/home/ReminderCard.svelte': 2,
+  'features/home/ReminderCard.svelte': 3,
   'features/home/Welcome.svelte': 1,
   'features/shell/commands.svelte.ts': 2,
   'features/tools/SearchPanel.svelte': 1,
   'features/tools/SettingsPanel.svelte': 3,
-  'platform/sample.ts': 2,
-  'state/focus.svelte.ts': 2,
+  'platform/sample.ts': 3,
+  'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
   'ui/Mark.svelte': 1,
 };
@@ -133,9 +135,9 @@ describe('the guards (foundation B1)', () => {
   it('B1.2 · nothing outside modules/ names a module (today\'s count per file only shrinks)', () => {
     const problems: string[] = [];
     for (const file of all.filter((f) => !f.name.startsWith('modules/'))) {
-      const count = file.text.split('\n').filter((line) => /['"`](journal|calendar|focus)['"`]/.test(line)).length;
+      const count = (file.text.match(/['"`](journal|calendar|focus)['"`]/g) || []).length;
       const today = MODULE_NAMES_TODAY[file.name] ?? 0;
-      if (count > today) problems.push(`${file.name}: ${count} lines name a module, the list allows ${today} (ask for a role instead, B3)`);
+      if (count > today) problems.push(`${file.name}: names a module ${count} times, the list allows ${today} (ask for a role instead, B3)`);
       if (count < today) problems.push(`${file.name}: down to ${count} from ${today}, lower the list`);
     }
     for (const name of Object.keys(MODULE_NAMES_TODAY)) if (!all.some((f) => f.name === name)) problems.push(`${name} is gone, take it off the list`);
@@ -146,7 +148,7 @@ describe('the guards (foundation B1)', () => {
     const insides = all
       .filter((f) => f.name.startsWith('modules/'))
       .flatMap((f) => importsOf(f))
-      .filter((t) => t.startsWith('core/') && t.split('/').length > 2 && !t.endsWith('/index'));
+      .filter((t) => t.startsWith('core/') && t.split('/').length > 2 && !/^core\/[^/]+\/index$/.test(t));
     expect(againstToday(insides, CORE_INSIDES_TODAY, 'import of a core inside')).toEqual([]);
   });
 });
