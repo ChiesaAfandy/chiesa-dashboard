@@ -1,8 +1,8 @@
 diff --git a/server/src/tools.ts b/server/src/tools.ts
-index 65c9c2f..1b40558 100644
+index 374af8b..90df430 100644
 --- a/server/src/tools.ts
 +++ b/server/src/tools.ts
-@@ -56,10 +56,30 @@ const IMAGE_FETCH_TIMEOUT_MS = 15_000;
+@@ -57,10 +57,30 @@ const IMAGE_FETCH_TIMEOUT_MS = 15_000;
  const MAX_IMAGE_REDIRECTS = 5;
  
  type ToolResult = {
@@ -34,7 +34,7 @@ index 65c9c2f..1b40558 100644
  export type ExportFormat = "PNG" | "SVG" | "JPG" | "PDF";
  
  /** `run_script` executes arbitrary code in the user's file, so it stays off unless explicitly enabled. */
-@@ -246,14 +266,20 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+@@ -247,14 +267,20 @@ export function registerTools(server: McpServer, node: Node, port: number): void
  
    server.tool(
      "get_screenshot",
@@ -57,7 +57,7 @@ index 65c9c2f..1b40558 100644
      }
    );
  
-@@ -486,7 +512,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+@@ -513,7 +539,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
      createImageInput.shape,
      async ({ source, fileKey, ...params }): Promise<ToolResult> => {
        try {
@@ -66,7 +66,7 @@ index 65c9c2f..1b40558 100644
          return await renderResponse(() =>
            node.sendWithParams("create_image", undefined, { ...params, imageBase64 }, fileKey)
          );
-@@ -510,7 +536,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+@@ -537,7 +563,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
      createSvgInput.shape,
      async ({ source, fileKey, ...params }): Promise<ToolResult> => {
        try {
@@ -75,7 +75,7 @@ index 65c9c2f..1b40558 100644
          return await renderResponse(() =>
            node.sendWithParams("create_svg", undefined, { ...params, svgText }, fileKey)
          );
-@@ -534,7 +560,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
+@@ -561,7 +587,7 @@ export function registerTools(server: McpServer, node: Node, port: number): void
      importHtmlLayersInput.shape,
      async ({ source, fileKey, ...params }): Promise<ToolResult> => {
        try {
@@ -84,7 +84,7 @@ index 65c9c2f..1b40558 100644
          return await renderResponse(() =>
            node.sendWithParams("import_html_layers", undefined, { ...params, layers }, fileKey)
          );
-@@ -890,7 +916,7 @@ export async function executeSaveScreenshots(
+@@ -929,7 +955,7 @@ export async function executeSaveScreenshots(
        sender,
        item,
        index,
@@ -93,7 +93,7 @@ index 65c9c2f..1b40558 100644
        format,
        scale,
        clip
-@@ -915,6 +941,63 @@ export async function executeSaveScreenshots(
+@@ -954,6 +980,63 @@ export async function executeSaveScreenshots(
   * @param fn - Bridge call to execute.
   * @returns Tool result with the bridge response or an error message.
   */
@@ -157,7 +157,7 @@ index 65c9c2f..1b40558 100644
  async function renderResponse(fn: () => Promise<BridgeResponse>): Promise<ToolResult> {
    try {
      const resp = await fn();
-@@ -1186,7 +1269,7 @@ async function loadImageSourceAsBase64(source: string, workspaceRoot: string): P
+@@ -1225,7 +1308,7 @@ async function loadImageSourceAsBase64(source: string, workspaceRoot: string): P
    const escapesRoot = relativePath.startsWith("..") || path.isAbsolute(relativePath);
    if (escapesRoot) {
      throw new Error(
