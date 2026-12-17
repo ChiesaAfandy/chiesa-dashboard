@@ -84,7 +84,12 @@ _Some things only switch on in the installed app: the security policy, the block
 50. ☐ When the next version is released (1.14.1), **Check now** (or wait up to 6 hours): a toast "Version 1.14.1 is ready · Restart", and Settings shows **Restart to update**.
 51. ☐ Press it: a small installer window, the dashboard comes back as 1.14.1 (Help shows it), `Backups` has today's zip with a new time, the journal is as it was.
 
+## Roles (1.15.0)
+_The first version auto-update brings: 50–51 above, with 1.15.0 in place of 1.14.1._
+52. ☐ After the update, everything looks and works as before: the clock opens the Calendar and a second click closes it; during a Focus session it opens the Focus card; the pill; a reminder's **Open Day**; a Search hit opens in the Journal's small sheet with the line marked; a Focus session writes "◷ … min focus" under its task.
+53. ☐ Settings → Modules: switch the **Calendar** off → **Restart now**: the clock's click does nothing, the pill and the Journal still work. Switch it back on → **Restart now**.
+
 ## Delete all data (only when you mean it)
-52. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+54. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.

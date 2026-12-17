@@ -2,6 +2,12 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.15.0 · 17 Dec 2026 (roles)
+- **Nothing looks different.** Under the hood, the modules now connect through **roles**: the clock asks for "the calendar view" and "the timer", the pill for "what's next", Open a day for "the day page", and so on, instead of naming the Journal, the Calendar or Focus. A module switched off, or one day replaced, no longer leaves anything pointing at a name that isn't there.
+- Settings → Modules lists each module from the module itself, so a switched-off module keeps its row.
+- Built and tested but not on screen yet: the **"Used for…"** choice in Settings, for when two modules can do the same job (it first appears with the new Focus).
+- This is the first version auto-update brings: Settings → This PC → Updates → **Check now**.
+
 ## 1.14.0 · 14 Dec 2026 (auto-update)
 - **The dashboard updates itself.** It checks a minute after it starts and every 6 hours; a new version downloads quietly, then a toast says "Version … is ready · Restart". Nothing changes until you press it, and today's backup is made again just before the installer runs. Settings → This PC → **Updates** shows where it stands, with **Check now**.
 - This is the last version you install by hand (it also brings 1.13.2's fixes).
