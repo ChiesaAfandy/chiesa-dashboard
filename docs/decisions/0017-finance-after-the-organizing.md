@@ -1,5 +1,5 @@
 # 0017 · Finance waits until the organizing is done
-- 17 Dec 2026 · Accepted · Chiesa
+- 17 Dec 2026 · Accepted, partly superseded by 0019 · Chiesa
 
 ## Context
 Decision 0016 put Finance (part 1, the spec and Figma; part 2, the build) straight after the Focus rebuild, before G6–G9. Chiesa expects Finance to be a really big piece of work and wants the organizing finished first.

@@ -1,5 +1,5 @@
 # 0018 · Links between modules: mentions, relations and a rebuildable index
-- 17 Dec 2026 · Accepted · Chiesa
+- 17 Dec 2026 · Accepted, partly superseded by 0019 · Chiesa
 
 ## Context
 Chiesa asked how modules would share data, with a Project module that sends tasks into the journal and dates to the Calendar, quick to-do and quick notes tied to a project, and a later Knowledge module also tied to projects. Research (`reviews/R16-links-between-modules.md`) found the foundation already right on files as the truth, one copy per line with an ID, slots and roles, own folders and commands, and four gaps: no rule for links between items, an index that would go stale when Obsidian edits a file, renames breaking links, and no way for a module to react to a change without calling another module. Finance needs this too: a Boenda Ida per-event budget relates a wedding event, its payments and its journal to-dos.
