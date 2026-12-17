@@ -103,6 +103,9 @@ const SCENES = {
   'calendar-full': { steps: [openSheet('right'), expand('right'), fullPage] },
   'calendar-week-hours': { steps: [openSheet('right'), expand('right'), tab('Week'), (p) => p.getByText('Show hours').first().click()] },
   'home-clash': { time: '2026-11-20T13:10:00' },
+  // The hover list (1.16.0, D16): the clock's clash, and Fri on This week after the delay.
+  'home-clash-clock': { time: '2026-11-20T13:10:00', steps: [(p) => p.locator('.clock line.hit[data-tip-list]').first().hover({ force: true }), (p) => p.waitForTimeout(400)] },
+  'home-clash-week': { time: '2026-11-20T13:10:00', steps: [(p) => p.locator('.col').nth(4).hover(), (p) => p.waitForTimeout(900)] },
   'calendar-full-activity': { steps: [openSheet('right'), expand('right'), fullPage, tab('Activity')] },
   'calendar-full-agenda': { steps: [openSheet('right'), expand('right'), fullPage, tab('Agenda')] },
   'calendar-full-week': { steps: [openSheet('right'), expand('right'), fullPage, tab('Week')] },

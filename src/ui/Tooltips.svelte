@@ -13,6 +13,7 @@
   let list = $state<{ rows: HoverRows; left: number; top: number; place: 'right' | 'left' | 'above' | 'below' } | null>(null);
   let current: Element | null = null;
   let pressed: Element | null = null;
+  let pending = false;
   let tip = $state<{ text: string; key: string; x: number; y: number; below: boolean } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -28,7 +29,9 @@
   const LIST_W = 320;
   function showList(el: Element, now: boolean) {
     const o = tipListOf(el)!;
+    pending = true;
     timer = setTimeout(() => {
+      pending = false;
       const rows = o.list();
       if (!rows) return;
       const zoom = stageZoom();
@@ -48,15 +51,21 @@
     }, now || o.now ? 0 : 500);
   }
   function show(el: Element, now: boolean) {
-    // Still on the same thing (moving over its parts): leave what's shown as it is.
-    if (el === current && (tip || list)) return;
+    // Still on the same thing (moving over its parts), or on another part of the same target (a clash group's
+    // lines): leave what's shown, or the delay already running, as it is.
+    const busy = pending || !!tip || !!list;
+    if (el === current && busy && !(now && pending)) return; // keyboard focus doesn't wait out a mouse delay
+    const key = tipListOf(el)?.key;
+    if (key && current && busy && tipListOf(current)?.key === key) { current = el; return; }
     if (el !== current) list = null;
     current = el;
     clearTimeout(timer);
     if (tipListOf(el)) return showList(el, now);
     const text = adopt(el);
     if (!text) return;
+    pending = true;
     timer = setTimeout(() => {
+      pending = false;
       const r = el.getBoundingClientRect();
       const zoom = stageZoom();
       const m = text.match(/^(.*?)\s*(?:\(([^)]*(?:Ctrl|Alt|Esc|Shift|Tab|Enter)[^)]*)\)|·\s*((?:Ctrl|Alt|Shift)\+\S+))$/);
@@ -66,6 +75,7 @@
   }
   function hide() {
     clearTimeout(timer);
+    pending = false;
     tip = null;
     list = null;
     current = null;
@@ -78,15 +88,18 @@
   const target = (event: Event) => (event.target as Element | null)?.closest?.('[data-tip-list], [title], [data-tip]') ?? null;
 </script>
 
-<!-- A press hides the tip and keeps it hidden on that thing until the pointer leaves it (a sheet opening under a
-     still pointer fires pointerover again). Keys hide in the capture phase, before a key moves focus (This week's
-     ← →), so the next thing's tip can show. -->
+<!-- A press hides the tip and keeps it hidden on that thing until the pointer really moves off it (a sheet opening
+     under a still pointer fires pointerover on other things and back). Keys hide in the capture phase, before a key
+     moves focus (This week's ← →), so the next thing's tip can show. -->
 <svelte:window
-  onpointerover={(e) => { const el = target(e); if (el && el === pressed) return; pressed = null; if (el) show(el, false); else hide(); }}
+  onpointerover={(e) => { const el = target(e); if (el && el === pressed) return; if (el) show(el, false); else hide(); }}
+  onpointermove={(e) => { if (pressed && !pressed.contains(e.target as Node)) pressed = null; }}
   onpointerdown={(e) => { hide(); pressed = target(e); }}
   onfocusin={(e) => { const el = target(e); if (el && (e.target as HTMLElement).matches(':focus-visible')) show(el, true); }}
   onfocusout={hide}
   onkeydowncapture={hide}
+  onpointerout={(e) => { if (!e.relatedTarget) hide(); }}
+  onblur={hide}
 />
 
 {#if tip}

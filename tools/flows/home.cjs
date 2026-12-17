@@ -37,6 +37,15 @@ const state = (p) => p.evaluate(() => [...document.querySelectorAll('[data-surfa
   check('Clock clash: the date stays under the time', /20 \/ 11/.test(date), date);
   const box = await p.locator('.hover-list').boundingBox().catch(() => null), clock = await p.locator('button.clock').boundingBox();
   check('Clock clash: the list sits beside the clock, inside the screen', box && clock && box.x >= clock.x + clock.width && box.x + box.width <= 1920 && box.y >= 0 && box.y + box.height <= 1080, JSON.stringify(box));
+  // One clash group is one target: moving to another of its lines keeps the same list (no blink, review 1).
+  await p.evaluate(() => { document.querySelector('.hover-list').dataset.seen = 'yes'; });
+  const lines = p.locator('.clock line.hit[data-tip-list]');
+  await lines.nth((await lines.count()) - 1).hover({ force: true }); await p.waitForTimeout(120);
+  check('Clock clash: moving along the group keeps the same list', (await p.evaluate(() => document.querySelector('.hover-list')?.dataset.seen)) === 'yes');
+  // The pointer leaving the window hides it (review 2).
+  await p.evaluate(() => document.querySelector('.clock line.hit[data-tip-list]').dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: null })));
+  await p.waitForTimeout(80);
+  check('Clock: the list hides when the pointer leaves the window', !(await list(p)));
   await away(p);
   check('Clock: the list hides when the pointer leaves', !(await list(p)));
 
@@ -51,6 +60,12 @@ const state = (p) => p.evaluate(() => [...document.querySelectorAll('[data-surfa
 
   // This week: after the tooltip's delay; the day's own items, 5 rows, then "+N more".
   const fri = p.locator('.col').nth(4);
+  // The delay runs from entering the day, not from the last part crossed (review 3).
+  const fb = await fri.boundingBox();
+  await p.mouse.move(fb.x + fb.width / 2, fb.y + 8); await p.waitForTimeout(300);
+  await p.mouse.move(fb.x + fb.width / 2, fb.y + fb.height - 6, { steps: 4 }); await p.waitForTimeout(300);
+  check('This week: the delay runs from entering the day', /Fri 20 Nov/.test(await list(p)));
+  await away(p);
   await fri.hover(); await p.waitForTimeout(200);
   const early = await list(p);
   await p.waitForTimeout(600);

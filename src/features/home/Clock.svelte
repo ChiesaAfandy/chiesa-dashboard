@@ -143,7 +143,7 @@
       {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
       <!-- Wide invisible areas over the marks, so a hover finds them and names them. -->
       <!-- On the outer band for every lane, so things at the same time are one wide target. -->
-      {#each blocks as b}<line role="presentation" x1={b.hit.x1} y1={b.hit.y1} x2={b.hit.x2} y2={b.hit.y2} class="hit" use:tipList={b.list ? { list: () => b.list, now: true, beside: true, anchor: () => face } : null} onpointerenter={() => { hot = b.title; hint = b.list ? null : b.title; }} onpointerleave={() => (hint = hot = null)} />{/each}
+      {#each blocks as b}<line role="presentation" x1={b.hit.x1} y1={b.hit.y1} x2={b.hit.x2} y2={b.hit.y2} class="hit" use:tipList={b.list ? { list: () => b.list, now: true, beside: true, anchor: () => face, key: b.title } : null} onpointerenter={() => { hot = b.title; hint = b.list ? null : b.title; }} onpointerleave={() => (hint = hot = null)} />{/each}
       {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = hot = m.title)} onpointerleave={() => (hint = hot = null)} />{/each}
       <circle class="now" cx={sun.x} cy={sun.y} r="7" />
 

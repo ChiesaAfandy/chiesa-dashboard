@@ -4,7 +4,7 @@ Versions (decided 3 Dec): every build that reaches the PC gets its own number, a
 
 ## 1.16.0 · 18 Dec 2026 (the hover list)
 - **A count on Home now says what it is.** Hover the clock where things overlap ("1.30 PM · 3 planned"): a list beside the clock names each one at once, with its time and tag (an outside calendar's event with its calendar, "· Work"). The date stays under the time.
-- **This week:** hover a day's number (or move to it with Tab and ← →) and a short list shows that day's own things: timed ones in time order, then the to-dos ("to do"). Up to 5, then "+N more". Outside calendars stay out, as the number leaves them out.
+- **This week:** hover a day (or move to it with Tab and ← →) and a short list shows that day's own things: timed ones in time order, then the to-dos ("to do"). Up to 5, then "+N more". Outside calendars stay out, as the number leaves them out.
 - The list looks like the Figma pick: a sky head with white words, white below in light mode and the tooltip's navy in dark. It's only a preview: any key or press hides it, and a click still opens the Calendar or the day.
 
 ## 1.15.0 · 17 Dec 2026 (roles)

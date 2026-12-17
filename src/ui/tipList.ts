@@ -12,6 +12,8 @@ export interface TipListOptions {
   anchor?: () => Element | null | undefined;
   /** Beside the anchor (right, or left when there's no room) instead of above or below it. */
   beside?: boolean;
+  /** Elements with the same key are one target (a clash group's lines): moving between them keeps the list. */
+  key?: string;
 }
 
 const lists = new WeakMap<Element, TipListOptions>();
