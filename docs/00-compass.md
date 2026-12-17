@@ -14,7 +14,7 @@ _How we work: how a request is handled, the checks, shipping, versions, the gate
 |---|---|---|---|
 | **S** | a fix or polish in an existing pattern | the rule behind it, a test, check + flows, screenshots of touched screens | patch |
 | **M** | a new behaviour or feature | all of S, plus: restate as a rule and list every screen it touches; a short spec from an interview (options with picks); Figma first if anything new is visible; build in a fresh chat from the spec | minor |
-| **L** | a new module or a rethink | all of M, plus: research, a review in `docs/reviews/`, a checkpoint first, a fresh reviewer against the spec at the end; the new-module checklist (`05` §8) | minor or major |
+| **L** | a new module or a rethink | all of M, plus: research, a review in `docs/reviews/`, a checkpoint first, a fresh reviewer against the spec at the end; the new-module recipe (foundation C5) | minor or major |
 
 **Always:**
 1. **A rule, not a screen:** restate it as a rule ("light surfaces close on a press outside") and build it everywhere it applies.
@@ -72,7 +72,7 @@ Layers, services, roles, the module contract and the new-module recipe: `foundat
 Permissions per window, no browser behaviour, closing never quits (both window modes), the tray, fitting any monitor, errors in plain words, the keyboard: `foundation.md` Part F.
 
 ## 12. Keeping the docs right
-**The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat). Its other docs are older copies; read them from the repo.
+**The repo is the truth** (`app/docs/`, with history). The Claude project (`personal-dashboard/`) keeps a current copy of only the compass and `07`, refreshed when they change (5 Dec: copying all ten docs each time cost a tenth of a chat); the older copies of the other docs were deleted on 17 Dec. Read every other doc from the repo.
 
 **No "Matches app" lines** (dropped 17 Dec): git shows when a doc last changed; a release updates only the docs its change touches (the table below).
 
@@ -99,4 +99,4 @@ Permissions per window, no browser behaviour, closing never quits (both window m
 
 **Check before asking (5 Dec):** before an item goes into a question, a plan or a "next" list, check it against `app/CHANGELOG.md` and the code (grep). If part of it is built, say what's built first, then exactly what's left.
 
-**The doc check** (`node tools/pc/doc-check.cjs` in the repo, in every pull request): lists a CHANGELOG or BUILD-LOG without the version, finished reports still in `REPORTS.md`, links to files that don't exist (paths in the project folder outside git are checked only where it exists, on the PC; `06` is history and not checked), a `07` list that isn't in shape (its five sections, one item in Now), and leftover "later" lines in reviews. It must say "All docs match" before a pull request is ready to merge.
+**The doc check** (`node tools/pc/doc-check.cjs` in the repo, in every pull request): lists a CHANGELOG or BUILD-LOG without the version, finished reports still in `REPORTS.md`, links to files that don't exist (including `docs/decisions/` and `06`'s decision log; paths in the project folder outside git are checked only where that folder exists, on the PC; `06`'s day-by-day history isn't checked, since it names files removed on purpose), a `07` list that isn't in shape (its five sections, one item in Now), and leftover "later" lines in reviews. It must say "All docs match" before a pull request is ready to merge.
