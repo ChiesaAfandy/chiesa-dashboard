@@ -3,8 +3,9 @@
 // day, Quiet days, Month start). It owns the folders Days/ and Journal/.
 // Everything it shows outside its own pages goes through the core's slots:
 // the Today card (Home widget), the peek pages, the dock reminder, its part
-// of Settings, where captured lines go, and what it offers other modules
-// (tasks and notes under them, for Focus). Switched off, all of it is gone
+// of Settings, and the roles it fills (foundation B3): the day page, things
+// on a date, what's next, search results, capture, today's tasks (with notes
+// under them, for Focus) and days closed. Switched off, all of it is gone
 // and the rest of the app keeps working.
 
 import { dayDoc, dayFileSource, dayFilesBetween } from '../../core/dates';
@@ -61,6 +62,7 @@ import RoutinesWidget from './widgets/RoutinesWidget.svelte';
 import SomedayWidget from './widgets/SomedayWidget.svelte';
 import TodayWidget from './widgets/TodayWidget.svelte';
 import { daySearchSource, journalSearchSource } from './search';
+import { CONTRACT } from '../../core/roles';
 
 export default defineModule({
   id: 'journal',
@@ -68,6 +70,9 @@ export default defineModule({
   icon: 'book',
   folder: 'Journal',
   owns: ['Days'],
+  contract: CONTRACT,
+  colour: 'var(--accent-sky)',
+  note: 'Day, Month, Future, Someday, Routines, Close the day, and the Today card',
   setup(api) {
     [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...somedayCommands, ...weekCommands].forEach((c) => api.commands.add(c));
 
@@ -86,12 +91,31 @@ export default defineModule({
     api.rituals.add({ id: 'monthStart', name: 'Start the month', panel: MonthStart, full: MonthStartBook, side: MonthStartSide });
     api.rituals.add({ id: 'weekClose', name: 'Close the week', panel: CloseWeek, full: CloseWeekBook, side: CloseWeekSide });
 
-    api.search.provide(daySearchSource(api.vault));
-    api.search.provide(journalSearchSource(api.files));
+    // Search: its day files and pages. A hit opens the light way first (flow review S2): a day, Future, Someday or
+    // this month in the small sheet with the line marked; another month or an archived line on the full page.
+    const days0 = daySearchSource(api.vault);
+    const pages0 = journalSearchSource(api.files);
+    api.roles.fill('search-results', {
+      find: async (query) => (await Promise.all([days0(query).catch(() => []), pages0(query).catch(() => [])])).flat(),
+      open: (hit, full) => {
+        const ctx = api.ctx;
+        const kind = hit.place.startsWith('month:') ? 'month' : /^\d{4}-\d{2}-\d{2}$/.test(hit.place) ? 'day' : hit.place;
+        const date = kind === 'day' ? hit.place : kind === 'month' ? `${hit.place.slice(6)}-01` : undefined;
+        const sheet = !full && !hit.archived && (kind === 'day' || kind === 'future' || kind === 'someday' || (kind === 'month' && hit.place.slice(6) === ctx.today.slice(0, 7)));
+        if (sheet) ctx.peek('journal', kind, kind === 'day' ? date : undefined, hit.entry.id);
+        else ctx.openFull(kind, date);
+      },
+    });
+    // The day page: Open a day lands on its Day panel.
+    api.roles.fill('day-page', {
+      open: (date) => api.ctx.open('journal', 'day', date),
+      addLine: (date, text, id) => api.ctx.run('focus.log', { date, text, id }),
+      editLine: (date, id, text) => api.ctx.run('focus.edit', { date, id, text }),
+    });
 
     // Home: the Today card (widget), the peek pages, the dock reminder.
     api.home.widget(TodayCard, { id: 'journal.today', name: 'Today card', side: 'left' });
-    api.home.next(journalNext);
+    api.roles.fill('whats-next', journalNext);
     const PEEK: Array<[string, string]> = [['timeline', 'Timeline'], ['day', 'Day'], ['month', 'Month'], ['future', 'Future'], ['someday', 'Someday'], ['routines', 'Routines']];
     // Day holds five lines and the open line under them (bug report 21 Nov), so it may grow taller.
     for (const [id, name] of PEEK) api.peek.add({ id, name, panel: id, component: JournalPeek, height: id === 'day' ? 420 : undefined });
@@ -101,7 +125,7 @@ export default defineModule({
     // Dated things for the Calendar, the clock and reminders: the day files'
     // events and planned tasks, and today's Close the day.
     const days = dayFileSource(api.vault);
-    api.dates.provide(async (from, to) => {
+    api.roles.fill('things-on-date', async (from, to) => {
       const items: DateItem[] = await days(from, to);
       const ctx = api.ctx;
       const doc = ctx.day(ctx.today);
@@ -139,13 +163,13 @@ export default defineModule({
 
     // Captured lines: Today by default, /f /s /r elsewhere; in the Book, the open page.
     const PAGES = ['day', 'month', 'future', 'someday', 'routines'];
-    api.capture.route((text, { today, page = 'day', date, mark }) =>
+    api.roles.fill('capture-into', (text, { today, page = 'day', date, mark }) =>
       PAGES.includes(page) ? routeCapture(text, today, page as CapturePage, date, mark) : null,
     );
 
     // For Focus: today's tasks, and a line under the one worked on.
     const taskOf = (ctx: PageContext, e: { id?: string; text: string; tag?: string }): FocusTask => ({ date: ctx.today, id: e.id, text: e.text, tag: e.tag });
-    api.offer('tasks', {
+    api.roles.fill('todays-tasks', {
       top: () => {
         const doc = api.ctx.day(api.ctx.today);
         return doc ? top3Slots(doc).map(({ entry }) => entry).filter((e) => e.state === 'open').map((e) => taskOf(api.ctx, e)) : [];
@@ -155,8 +179,10 @@ export default defineModule({
         const lines = doc ? dayLines(doc).map(({ entry }) => entry) : [];
         return lines.filter((e) => e.mark === 'task' && e.state === 'open' && e.indent === 0).map((e) => taskOf(api.ctx, e));
       },
+      noteUnder: (item, text, id) => api.ctx.run('focus.log', { date: item.date, under: item.id, text, id }),
+      editNote: (item, text) => api.ctx.run('focus.edit', { date: item.date, id: item.id, text }),
     });
-    api.offer('closedDays', async (from, to) => {
+    api.roles.fill('days-closed', async (from, to) => {
       const closed: string[] = [];
       for (const date of await dayFilesBetween(api.vault, from, to)) {
         const doc = await dayDoc(api.vault, date);
@@ -165,8 +191,6 @@ export default defineModule({
       }
       return closed;
     });
-    api.offer('noteUnder', (item, text, id) => api.ctx.run('focus.log', { date: item.date, under: item.id, text, id }));
-    api.offer('editNote', (item, text) => api.ctx.run('focus.edit', { date: item.date, id: item.id, text }));
 
     // Every 15 s and after every change: today's file, the evening state, the close-the-day pop-up.
     api.background((ctx) => refreshEvening(ctx, api.vault));

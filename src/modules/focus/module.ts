@@ -3,9 +3,9 @@
 // (the widget, quick actions); its peek takes the Today card's place; its
 // panel covers the left column as the Journal's does; its full page has the
 // details and the main clock big. While it runs the main clock is the timer.
-// It sits on the core's Tools shelf too (`menu: 'tools'`). It asks the
-// Journal for tasks and writes "◷ 25 min focus" under them; with the Journal
-// off it runs without a task and the session goes to the action log.
+// It sits on the core's Tools shelf too (`menu: 'tools'`). It fills the timer
+// role, asks "today's tasks" for tasks and writes "◷ 25 min focus" under them;
+// with nobody filling it, it runs without a task and the session goes to the action log.
 
 import { defineModule } from '../../core/modules';
 import FocusCard from './FocusCard.svelte';
@@ -14,6 +14,7 @@ import FocusPanel from './FocusPanel.svelte';
 import FocusPeek from './FocusPeek.svelte';
 import FocusSettings from './FocusSettings.svelte';
 import { focusUi } from './state.svelte';
+import { CONTRACT } from '../../core/roles';
 
 export default defineModule({
   id: 'focus',
@@ -21,6 +22,9 @@ export default defineModule({
   icon: 'clock',
   folder: 'Focus',
   menu: 'tools',
+  contract: CONTRACT,
+  colour: '#7366ee', // its violet skin (tokens.css, [data-skin='focus'])
+  note: 'Pomodoro, Timer and Stopwatch, in Tools',
   setup(api) {
     api.pages.add({ id: 'focus', name: 'Focus', icon: 'clock', panel: FocusPanel, frame: 'own', full: FocusFull, fullFrame: 'own' });
     // The card shows when asked, and by itself when a session just ended.
@@ -34,7 +38,7 @@ export default defineModule({
     api.peek.add({ id: 'today', name: 'Today', panel: 'focus', component: FocusPeek, height: 300 });
     api.peek.add({ id: 'week', name: 'Week', panel: 'focus', component: FocusPeek, height: 300 });
     api.settings.section(FocusSettings);
-    api.offer('focusCard', {
+    api.roles.fill('timer', {
       show: () => void (focusUi.open = true),
       toggle: () => void (focusUi.open = !focusUi.open),
       get open() {

@@ -57,7 +57,8 @@
     minutes = s.minutes;
     task = s.task;
   });
-  const tasks = $derived(ctx.ask('tasks'));
+  // Tasks come from the "today's tasks" role (the Journal); nobody filling it, Focus just times.
+  const tasks = $derived(ctx.fillers('todays-tasks').length ? ctx.roles('todays-tasks') : undefined);
   const top = $derived(tasks?.top() ?? []);
   const open = $derived(tasks?.all() ?? []);
   $effect(() => {

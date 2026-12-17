@@ -29,7 +29,7 @@
     return 1 + Math.round(((d.getTime() - first.getTime()) / 86_400_000 - 3 + ((first.getDay() + 6) % 7)) / 7);
   });
   const go = (d: string) => ctx.openFull('week', d, undefined, 'calendar');
-  const pick = (d: string) => (d === day && ctx.has('journal', 'day') ? ctx.openDay(d) : (picked = d));
+  const pick = (d: string) => (d === day && !!ctx.role('day-page') ? ctx.openDay(d) : (picked = d));
 </script>
 
 <FullHead {ctx} title={weekTitle(dates[0], dates[6])} faint={dates[6].slice(0, 4)} active="week" {date}

@@ -29,7 +29,7 @@
   $effect(() => {
     void ctx.version;
     void ctx.actions(month).then((found) => (actions = found));
-    void (ctx.ask('closedDays')?.(`${month}-01`, lastOfMonth(month)) ?? Promise.resolve([])).then((found) => (closed = found));
+    void ctx.roles('days-closed')(`${month}-01`, lastOfMonth(month)).then((found) => (closed = found));
   });
 
   let everything = $state(false);

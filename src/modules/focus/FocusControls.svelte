@@ -44,7 +44,8 @@
   });
 
   // Tasks come from whoever offers them (the Journal). Without it Focus just times.
-  const tasks = $derived(ctx.ask('tasks'));
+  // Tasks come from the "today's tasks" role (the Journal); nobody filling it, Focus just times.
+  const tasks = $derived(ctx.fillers('todays-tasks').length ? ctx.roles('todays-tasks') : undefined);
   // (They read today's page, so these follow it when it changes.)
   const top = $derived(tasks?.top() ?? []);
   const open = $derived(tasks?.all() ?? []);

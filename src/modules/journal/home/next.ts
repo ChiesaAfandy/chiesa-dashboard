@@ -85,20 +85,21 @@ function topTask(ctx: PageContext): NextUp | null {
   const doc = ctx.day(today);
   const task = doc && currentEvening(ctx).kind === 'day' ? top3Slots(doc).map(({ entry }) => entry).find((e) => e.state === 'open') : undefined;
   if (task) {
-    const focus = ctx.has('focus', 'focus');
+    const timer = ctx.role('timer'); // whoever times work (Focus): the pill offers to start it
+    const focus = !!timer;
     return {
       rank: RANK.nextTask,
       kind: 'task',
       text: `Next: ${task.text}`,
       side: focus ? 'Start Focus' : 'Top 3',
       open: () => {
-        if (!focus) return ctx.peek('journal', 'day');
-        ctx.focus.pick({ date: today, id: task.id, text: task.text, tag: task.tag });
-        ctx.ask('focusCard')?.show();
+        if (!timer) return ctx.peek('journal', 'day');
+        ctx.focus.pick({ date: today, id: task.id, text: task.text, tag: task.tag, module: 'journal' });
+        timer.show();
       },
-      isOpen: () => (focus ? !!ctx.ask('focusCard')?.open : sheetOpen(ctx.view.lanes, 'journal', 'day')),
-      close: () => (focus ? ctx.ask('focusCard')?.toggle() : ctx.close('journal')),
-      module: focus ? 'focus' : 'journal',
+      isOpen: () => (timer ? timer.open : sheetOpen(ctx.view.lanes, 'journal', 'day')),
+      close: () => (timer ? timer.toggle() : ctx.close('journal')),
+      module: timer ? timer.module : 'journal',
     };
   }
   return null;
