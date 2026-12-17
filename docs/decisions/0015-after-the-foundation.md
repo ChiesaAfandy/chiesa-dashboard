@@ -1,5 +1,5 @@
 # 0015 · After the foundation: guards, roles, actions, then Finance proves the recipe
-- 17 Dec 2026 · Accepted, partly superseded by 0016 · Chiesa
+- 17 Dec 2026 · Accepted, partly superseded by 0016 and 0019 · Chiesa
 
 ## Context
 Step 4 put Part G (G1–G10) into `07` in order. Asked what could be done better, Claude pointed out that the app hadn't changed in six pull requests; that roles (G2) could wait for a second module; that a real module is the best test of the recipe; and that only 3 days of usage had been read. The history (`.dashboard/history`, every change since 27 Nov) showed more: the October–November pages were typed in on 27–28 Nov; daily use peaked in the week of 30 Nov and faded after 10 Dec; the everyday loop is adding and ticking lines, Close the day with a mood, routines and the month's focus and targets; the usage log since 14 Dec mixes Claude's testing with Chiesa's clicks.
