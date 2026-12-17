@@ -97,13 +97,13 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 ## 6. The look
 | Rule | Where | Enforced | |
 |---|---|---|---|
-| Tokens only, no raw colours | C §6, 03 §2, §7 | `design.test` | ↻ |
+| Tokens only, no raw colours | C §6, 03 §2, §7, CL | `design.test` | ↻ |
 | Each colour has one job (sky day/actions, purple rituals, red late or destructive only, gold special) | 03 §1 | eye | ✓ |
 | Contrast 4.5:1; white on sky allowed; quiet text still 4.5:1 | C §6, 03 §2, D 9 Dec | axe (by hand) | ↻ |
 | ? Large text may use 3:1 | lost 4 Dec | — | ? |
 | **Smallest text: 12 px** | C §6, 03 §3 (`.label-s`), CL, 04 §9, 05 §7 | `design.test` (12) | ⚠ D 9 Dec and `visual --audit` E say 13; ~187 uses of 11–12 px today |
 | Type by job: read 16 · scan 14 · label 13 | 03 §3, D 9 Dec | eye | ✓ (Calendar only so far) |
-| ? Type sizes only from the scale | lost 4 Dec | — | ? |
+| ? Type sizes only from the scale | lost 4 Dec | — | ? (~433 raw px sizes in `font:` shorthands, 05 §6 B1) |
 | Targets 32 px; controls 32 (big 40); rows 40; icons 12 · 16 · 20; a 4/8 grid | C §6, 03 §4, D 30 Nov | `design.test` (Journal only) | ↻ |
 | Phosphor icons only; never text characters as icons | C §6, 03 §9 | `design.test` | ↻ (the "why" lost 4 Dec) |
 | R-clear: icon alone only when it can't be misread, otherwise icon + word | C §6, 03 §9, D 30 Nov | eye | ↻ |
@@ -111,11 +111,11 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 | ? No browser tooltips on controls | lost 4 Dec | — | ? (the Tooltip part adopts every `title`, so it holds in practice) |
 | Motion: press 80/160 ms, scale 0.97; hover changes colour and shadow, never position; 150–250 ms; Reduce motion turns it off | C §6, 03 §4, 05 §5 | eye | ↻ |
 | Words: one name per action; Open › · Expand · Full page › · ‹ Smaller · Close | C §6, 03 §8 | `design.test` | ↻ |
-| No instruction text on screens; an empty state says what's there | C §6, C §9, D R6 | `design.test` | ⚠ 03 §7 still says "a dashed card with one instruction" |
+| No instruction text on screens; an empty state says what's there | C §6, C §9, CL, D R6 | `design.test` | ⚠ 03 §7 says "a dashed card with one instruction", and a comment in `design.test` allows "an empty state saying what to do first" |
 | Words on screen are approved in the spec, before the build | D 10 Dec, SK | eye | ✓ |
 | The diamond is the mark; pills and chips are the only round shapes | 03 §1 | eye | ✓ |
 | Skins: shared layout, parts, words, behaviour, motion timing; a skin sets accent + motif (+ hero) | 03 §12, C §5 | eye | ✓ (= R14 "uniform means works the same") |
-| **Focus's material** | 03 §1 "paper card, sky timer" vs §7 "violet" vs §12 "night glass, violet" | eye | ⚠ |
+| **Focus's material** | 03 §1 "paper card, sky timer"; §7 "violet"; §12's table "night glass" but its 20 Nov decision "A · Light touch: full materials (paper, board, night glass) are not used for now" | eye | ⚠ the app: paper with a violet accent |
 | Outside calendars: outlined, never filled | 03 §7, D 9 Dec | eye | ↻ |
 | A control pressed again and again never moves; every dropdown is the app's own | 03 §7, D 9 Dec | eye | ↻ |
 | Shared parts only; anything clickable is one of them and looks clickable | C §6, 05 §8 | `design.test` (tabs, title tag) | ↻ |
@@ -158,16 +158,16 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 | Which doc each change touches; "Matches" lines; the doc check must say "All docs match" | C §12, SK §3, D 4 Dec | `doc-check` | ⚠ it always lists 22 items outside git, so nobody can follow it |
 | Steps live in the skill; the compass holds rules | D 5 Dec | eye | ⚠ the steps are in C §2, §10, §12, CL, SK and PR |
 | A fresh reviewer only at checkpoints and for L work | D 5 Dec | — | ✗ replaced 13 Dec (every pull request), not marked |
-| "Must always" steps are scripts that refuse (`deliver`, `land`); no hooks | D 5 Dec | — | ✗ replaced 13 Dec (pull requests, a pre-push hook), not marked |
-| `Push and build.cmd` lands deliveries; a landed delivery ends the chat | D 10 Dec | — | ✗ replaced 13 Dec, not marked |
-| A new module waits for a keep/hide call | D 13 Dec | — | ✗ replaced 16 Dec, not marked in its row |
+| "Must always" steps are scripts that refuse (`deliver`, `land`); no hooks | D 5 Dec | — | ✗ replaced 13 Dec (the "Ship through pull requests" row supersedes it) |
+| `Push and build.cmd` lands deliveries; a landed delivery ends the chat | D 10 Dec | — | ✗ replaced 13 Dec (superseded in that row) |
+| A new module waits for a keep/hide call | D 13 Dec | — | ✗ superseded by the 16 Dec "Usage informs" row |
 | Every doc says which version it matches; the PC folder is the truth | D 4 Dec | `doc-check` | ✗ half replaced 13 Dec; "Matches" lines go (D 16 Dec) |
 | Fixed numbers (285 tests, 116 flows) | C §8, 04 §1, §9 | — | ⚠ they disagree and go stale |
 
 ## 9. What this adds up to
 - **About 130 rules.** Most are fine: about 45 are tested, and the rest are checked by eye.
 - **About 50 are written in two to five places.** That's the main source of drift. The foundation gives each rule one home.
-- **About 12 disagree between places,** and about 8 are stale but still written as current. The interview settles the disagreements; the cleanup marks the stale ones.
+- **About 12 disagree between places,** and about 6 are stale (most are superseded properly in the log; the 5 Dec "fresh reviewer only for L work" row isn't). The interview settles the disagreements; the cleanup marks the stale ones.
 - **8 were lost on 4 Dec.** The interview decides whether each comes back.
 - **The rules come in four layers that got mixed together:**
   1. what the app is for (01);
@@ -181,19 +181,19 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 Chiesa: "check again and consider the choice with deep research and professional software engineering best practice." Each was checked in the code and against the standard it comes from. **All 8 come back, 4 of them reworded.**
 | Rule | In the code today | The standard | Decision |
 |---|---|---|---|
-| A dialog takes focus when it opens | Search, Settings and Capture put focus in their field; the rituals, `RitualPanel`, the sheets and `ToolPanel` don't; nothing has `role="dialog"` | WAI-ARIA dialog pattern: focus moves in on open, Tab stays inside a modal, Esc closes, focus returns to what opened it | **Back, widened:** modal surfaces (rituals, Welcome) follow the full pattern; light surfaces put focus in their first field and give it back on close. A gap row in step 4 |
+| A dialog takes focus when it opens | Welcome already follows the full pattern (`role="dialog"`, focus on its first button, Tab kept inside, "audit I5"); Search, Settings and Capture put focus in their field; the rituals (`RitualPanel`), `ToolPanel` and the sheets don't | WAI-ARIA dialog pattern: focus moves in on open, Tab stays inside a modal, Esc closes, focus returns to what opened it | **Back, widened:** modal surfaces (rituals, Welcome) follow the full pattern; light surfaces put focus in their first field and give it back on close. A gap row in step 4 |
 | Only the app's own tooltip | holds: `ui/Tooltips` adopts every `title`, shows on keyboard focus, hides on any key | browser `title` tooltips need a mouse (no keyboard, no touch); WCAG 1.4.13 asks hover content to be dismissable, hoverable and persistent | **Back as written**, with a test that no raw `title` reaches the screen |
-| Large text may use 3:1 | white on sky is allowed by an exception (20 Nov) | WCAG 1.4.3: 4.5:1, or 3:1 for large text (18 pt ≈ 24 px, or 14 pt bold ≈ 18.5 px) | **Back, as the reason for the exception:** 3:1 only at large sizes; the "white on sky" exception becomes this rule |
-| Type sizes only from the scale | 32 raw `font-size: …px` against 6 token uses in components (plus the type classes) | design systems allow only scale tokens, never arbitrary sizes | **Back:** one scale (merge the classes with read 16 · scan 14 · label 13), a test that only shrinks the raw list (like the module-names guard) |
+| Large text may use 3:1 | white on sky is allowed by an exception (20 Nov) | WCAG 1.4.3: 4.5:1, or 3:1 for large text (18 pt ≈ 24 px, or 14 pt bold ≈ 18.5 px) | **Back.** Correction (review, 17 Dec): white on sky #33B9EE is 2.25:1, so it fails 3:1 too; the exception can't become this rule. What to do with white on sky is Chiesa's call (§11) |
+| Type sizes only from the scale | ~433 raw px sizes in `font:` shorthands and 32 in `font-size:`, against ~73 token uses (05 §6 B1 counted ~318) | design systems allow only scale tokens, never arbitrary sizes | **Back:** one scale (merge the classes with read 16 · scan 14 · label 13), a test that only shrinks the raw list (like the module-names guard) |
 | Home stays calm: one main card, ~6 things to click | Home already has the Today card, This week, the clock, the pill, the dock and the system strip (well over six) | Hick's law: each added choice slows the decision; keep the first view simple, the rest one step away | **Back, reworded for Home in Settings:** one primary card leads (Today), the others are quieter; a default budget per column; a new module's card starts off Home until added in Settings; the always-there things keep fixed places. No fixed click count |
 | Style never beats readability | holds in practice (quiet text 4.5:1, type by job) | the principle behind WCAG contrast and size rules | **Back** as the tie-breaker for the look |
 | Research first when a request touches how people behave | practised (R5, R12, R13–R15) | — | **Back,** scoped: M and L items that change habits, rituals or how something is used; not S fixes. Goes to "how we work" |
-| In window mode, ✕ minimises | holds: `visibility.rs` minimises in window mode; overlay mode hides; Quit only in the tray and Settings | for apps that live in the tray, ✕ sending the window away (not quitting) is the common pattern | **Back, merged** with "closing never quits" into one rule that names both modes (compass §11.3 says only "hides") |
+| In window mode, ✕ minimises (also written in `02` §10 and `04` §8) | holds: `visibility.rs` minimises in window mode; overlay mode hides; Quit only in the tray and Settings | for apps that live in the tray, ✕ sending the window away (not quitting) is the common pattern | **Back, merged** with "closing never quits" into one rule that names both modes (compass §11.3 says only "hides") |
 
 ## 11. The contradictions, settled (Chiesa 17 Dec, 09.18: "oke" to all four picks)
-- **Smallest text: 13 px everywhere** (the 9 Dec Calendar research: 12 px is too small from where he sits); the test moves from 12 to 13.
-- **Empty states say what's there** ("Nothing logged yet"), never an instruction; `03` §7 is corrected.
-- **Focus is violet night glass** (the skins table and the app); `03` §1's "paper card" goes.
+- **Smallest text: 13 px everywhere** (the 9 Dec Calendar research: 12 px is too small from where he sits); the test moves from 12 to 13. Correction (review): ~187 uses of 11–12 px today, so this is a build step that changes many screens; its scope is confirmed with Chiesa.
+- **Empty states say what's there** ("Nothing logged yet"), never an instruction; `03` §7 and the comment in `design.test` are corrected.
+- **Focus:** the pick said "violet night glass", but that misread `03` §12. The 20 Nov decision is "light touch: accent and motif, no full materials", and the app's Focus is paper with a violet accent. So Focus stays **paper with a violet accent**; `03` §12's table (night glass) and §1 are brought in line with it.
 - **Figma decides what's new; once built, the code is the truth and Figma mirrors it** (01 principle 9 rewritten).
 
 The inventory is complete; step 3a (the foundation doc) builds on it.
