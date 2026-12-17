@@ -219,7 +219,7 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 ---
 
 ## Part G · The work, in order
-Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They become rows in `07` in step 4.
+Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec), in this order; R13's G7 and G8 have rows of their own beside G3 and G4.
 
 | # | What | Rules it makes true | Gaps (R13) |
 |---|---|---|---|
