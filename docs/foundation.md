@@ -57,7 +57,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
    services (data, commands + Undo, dates, settings, roles, actions, logs)
    parts (ui/, kit/: tokens, buttons, tabs, rows…)
 ```
-- **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side); a layers test (not built yet, G1). Was: compass §7, 05 §4.
+- **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side); a layers test or an import-boundary lint rule (not built yet, G1). Was: compass §7, 05 §4.
 - **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: a guard test that starts from today's list (~44 lines, R13 G5) and only shrinks (not built yet, G1). New.
 - **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: not built yet (G1). New.
 - **B1.4 · The module list in `modules/index.ts` is the only place that knows which modules exist.** Why: adding a module is one line there. Checked by: `modules.test`. Was: 04 §3.
@@ -161,7 +161,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 ### C5 · The new-module recipe (cheap on AI usage)
 A new module, or a big change to one, goes through the same steps, so nobody has to work out how each time:
 1. **Spec first**, from `docs/specs/_template.md`, from an interview with picks. Fixed sections: the problem in Chiesa's words; the roles it fills and asks for; its pages at each level (C2); its **Actions** (anywhere · on an item · inside, B4.4); its data and files; its settings; every word on screen; what's out of scope; how it's checked.
-2. **Figma from the kit** (Part E): only the body and the skin are new; the frames, top bar and parts come from the kit.
+2. **Figma from the kit** (Part E): only the body and the skin are new; the frames, top bar and parts come from the kit. Until G9 builds the kit, "the kit" is today's Components page (decision 0015).
 3. **The file format and a round-trip test** before any screen, if it stores anything.
 4. **Build** through the slots, roles, commands and verbs; the guards (B1) and `npm run check` pass.
 5. **Checks:** a layout scene, flows with the module on and off, screenshots of every level.
@@ -219,11 +219,11 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 ---
 
 ## Part G · The work, in order
-Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They become rows in `07` in step 4.
+Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec); R13's G7 and G8 have rows of their own beside G3 and G4. **Finance is the first module through the recipe (C5), decision 0015:** its spec and Figma after G3, its build after G4 (so it starts on the one frame).
 
 | # | What | Rules it makes true | Gaps (R13) |
 |---|---|---|---|
-| G1 | **The guards:** a layers test; a "no module names outside `modules/`" test starting from today's list; one front door per service | B1.1–B1.3 | G5 |
+| G1 | **The guards:** a layers test; a "no module names outside `modules/`" test starting from today's list; one front door per service; click-through checks for the everyday loop (the day log, Close the day, routines, the month; 0015) | B1.1–B1.3 | G5 |
 | G2 | **Roles:** offers become the roles list (one / many); the clock, the pill, Home, Settings and Open a day move to roles one by one; the contract gets a version | B3, B5.5, B5.6 | G1 (naming), G5 |
 | G3 | **Actions:** the action list becomes one each module declares into; the hard-coded entries move into their modules | B4.3, B4.6 | G6 |
 | G4 | **One frame:** one top bar and one frame per level; the Calendar, Focus and the tools move onto it, one per pull request; Settings to the centre; the same pages at every level; focus handling in rituals and sheets; Home order and hiding in Settings | C2.2, C3.1, B5.3, B5.9, B6.7 | G3, G4, G9 |
