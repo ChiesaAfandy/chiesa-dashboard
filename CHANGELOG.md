@@ -2,6 +2,11 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.16.0 · 18 Dec 2026 (the hover list)
+- **A count on Home now says what it is.** Hover the clock where things overlap ("1.30 PM · 3 planned"): a list beside the clock names each one at once, with its time and tag (an outside calendar's event with its calendar, "· Work"). The date stays under the time.
+- **This week:** hover a day's number (or move to it with Tab and ← →) and a short list shows that day's own things: timed ones in time order, then the to-dos ("to do"). Up to 5, then "+N more". Outside calendars stay out, as the number leaves them out.
+- The list looks like the Figma pick: a sky head with white words, white below in light mode and the tooltip's navy in dark. It's only a preview: any key or press hides it, and a click still opens the Calendar or the day.
+
 ## 1.15.0 · 17 Dec 2026 (roles)
 - **Nothing looks different.** Under the hood, the modules now connect through **roles**: the clock asks for "the calendar view" and "the timer", the pill for "what's next", Open a day for "the day page", and so on, instead of naming the Journal, the Calendar or Focus. A module switched off, or one day replaced, no longer leaves anything pointing at a name that isn't there.
 - Settings → Modules takes each module's name and description from the module itself (the same words as before).

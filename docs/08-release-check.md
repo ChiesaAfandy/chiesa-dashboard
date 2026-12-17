@@ -89,7 +89,13 @@ _The first version auto-update brings: 50–51 above, with 1.15.0 in place of 1.
 52. ☐ After the update, everything looks and works as before: the clock opens the Calendar and a second click closes it; during a Focus session it opens the Focus card; the pill; a reminder's **Open Day**; a Search hit opens in the Journal's small sheet with the line marked; a Focus session writes "◷ … min focus" under its task.
 53. ☐ Settings → Modules: switch the **Calendar** off → **Restart now**: the clock's click does nothing, the pill and the Journal still work. Switch it back on → **Restart now**.
 
+## Hover list (1.16.0)
+_Comes through auto-update (50–51 above, with 1.16.0)._
+54. ☐ On the side monitor, hover the clock where things overlap: a list with a sky head ("… · 2 planned") shows at once **beside the clock, inside the screen**, naming each thing; the date stays under the time. Move off: it's gone. A click still opens the Calendar.
+55. ☐ Hover a day's number on This week: after a moment its list shows (times, then "to do"; "+N more" past 5). Tab to the week and press ← →: the list follows the day at once; any other key hides it. A click opens that day.
+56. ☐ Settings → Theme → Dark: the list's body is navy, the head still sky with white words.
+
 ## Delete all data (only when you mean it)
-54. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+57. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.
