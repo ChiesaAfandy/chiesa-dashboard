@@ -14,7 +14,7 @@ const ALLOWED = ['DayPanel.svelte', 'boot.svelte.ts', 'journal/module.ts'];
 describe('open a day (A4)', () => {
   it('nothing opens a dated Journal day by hand: it calls ctx.openDay', () => {
     const bad = files('src')
-      .filter((f) => /\.(svelte|ts)$/.test(f) && !ALLOWED.some((a) => f.endsWith(a)))
+      .filter((f) => /\.(svelte|ts)$/.test(f) && !ALLOWED.some((a) => f.replaceAll('\\', '/').endsWith(a)))
       .filter((f) => /\.open\('journal', 'day', [^)]/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });

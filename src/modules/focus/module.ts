@@ -23,7 +23,7 @@ export default defineModule({
   folder: 'Focus',
   menu: 'tools',
   contract: CONTRACT,
-  colour: '#7366ee', // its violet skin (tokens.css, [data-skin='focus'])
+  colour: 'var(--accent-violet)', // its violet skin (C3.3)
   note: 'Pomodoro, Timer and Stopwatch, in Tools',
   setup(api) {
     api.pages.add({ id: 'focus', name: 'Focus', icon: 'clock', panel: FocusPanel, frame: 'own', full: FocusFull, fullFrame: 'own' });

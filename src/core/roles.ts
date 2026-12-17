@@ -32,6 +32,8 @@ export interface CalendarView {
   glance?(): void;
   /** What's coming: opens it (the reminder card). */
   list?(): void;
+  /** Its main view is open now. */
+  readonly isOpen: boolean;
 }
 
 /** The day page (Open a day goes there). */

@@ -64,6 +64,7 @@ export default defineModule({
       open: (date) => api.ctx.open('calendar', 'month', date),
       glance: () => (sheetOpen(api.ctx.view.lanes, 'calendar', 'glance') ? api.ctx.close('calendar') : api.ctx.peek('calendar', 'glance')),
       list: () => api.ctx.open('calendar', 'agenda'),
+      get isOpen() { return sheetOpen(api.ctx.view.lanes, 'calendar'); },
     });
     api.home.widget(WeekWidget, { id: 'calendar.week', name: 'This week', side: 'right' });
     // The peek pages in the same order as the tabs; the widget opens Agenda (3 of 4).

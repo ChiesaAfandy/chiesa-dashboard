@@ -4,7 +4,7 @@ Versions (decided 3 Dec): every build that reaches the PC gets its own number, a
 
 ## 1.15.0 · 17 Dec 2026 (roles)
 - **Nothing looks different.** Under the hood, the modules now connect through **roles**: the clock asks for "the calendar view" and "the timer", the pill for "what's next", Open a day for "the day page", and so on, instead of naming the Journal, the Calendar or Focus. A module switched off, or one day replaced, no longer leaves anything pointing at a name that isn't there.
-- Settings → Modules lists each module from the module itself, so a switched-off module keeps its row.
+- Settings → Modules takes each module's name and description from the module itself (the same words as before).
 - Built and tested but not on screen yet: the **"Used for…"** choice in Settings, for when two modules can do the same job (it first appears with the new Focus).
 - This is the first version auto-update brings: Settings → This PC → Updates → **Check now**.
 

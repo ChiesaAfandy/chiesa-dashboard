@@ -120,6 +120,11 @@ describe('the contract (B3.4)', () => {
   });
 
   const src = join(import.meta.dirname, '../src');
+
+  it('a refused module is written in the action log at start (boot hands loadModules the refusal)', () => {
+    const boot = readFileSync(join(src, 'boot.svelte.ts'), 'utf8');
+    expect(boot).toMatch(/refused: \(def\) => \{[^}]*loaded\.refused\.push\(def\.id\);\s*pageCtx\.log\('module\.refused'/);
+  });
   const moduleFiles = readdirSync(join(src, 'modules'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => readFileSync(join(src, 'modules', d.name, 'module.ts'), 'utf8'));
 
   it('every built-in module and the core Tools entry are written for this contract', () => {

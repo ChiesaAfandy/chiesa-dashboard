@@ -50,6 +50,7 @@ function useText(text: string): void {
       clock: { ...DEFAULT_CLOCK, ...saved.clock },
       reminders: { ...DEFAULTS.reminders, ...saved.reminders },
       focus: { ...DEFAULTS.focus, ...saved.focus },
+      roles: saved.roles, // "Used for…": a choice removed from the file is gone, not kept from before
     });
   } catch {
     // A broken settings file must not stop the app; the defaults stay in use.
