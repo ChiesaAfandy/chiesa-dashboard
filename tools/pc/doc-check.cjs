@@ -46,14 +46,15 @@ for (const f of fs.readdirSync(path.join(root, 'docs/reviews'))) {
   });
 }
 
-// 3d. Every decision file is in 06's decision log (its index), and a "superseded by NNNN" status names a decision that exists (17 Dec).
+// 3d. Every decision file is named in the index line of 06's decision log (the line that lists them all; a row's Supersedes column doesn't count), and a "superseded by NNNN" status names a decision that exists (17 Dec).
 {
   const files = fs.existsSync(path.join(root, 'docs/decisions')) ? fs.readdirSync(path.join(root, 'docs/decisions')).filter((f) => /^\d{4}-.*\.md$/.test(f)) : [];
   const numbers = new Set(files.map((f) => f.slice(0, 4)));
   const log = (read('docs/06-history.md').split(/^## Decision log$/m)[1] || '').split(/^## /m)[0];
+  const index = log.split('\n').find((l) => l.startsWith('_') && l.includes('docs/decisions/')) || '';
   for (const f of files) {
     const n = f.slice(0, 4);
-    if (!new RegExp(`\\b${n}\\b`).test(log)) problems.push(`docs/06: the decision log doesn't name decision ${n} (docs/decisions/${f})`);
+    if (!new RegExp(`\\b${n}\\b`).test(index)) problems.push(`docs/06: the decision log's index line doesn't name decision ${n} (docs/decisions/${f})`);
     const status = (read(`docs/decisions/${f}`).split('\n').find((l) => l.startsWith('- ')) || '');
     for (const [, m] of status.matchAll(/superseded by (\d{4})/gi)) if (!numbers.has(m)) problems.push(`docs/decisions/${f}: "superseded by ${m}" names no decision file`);
   }
