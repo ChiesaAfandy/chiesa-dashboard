@@ -1,13 +1,13 @@
 # 04 · Architecture
 
-_Matches app 1.14.0 (14 Dec 2026). What the code is, today. The rules for adding to it are in 05. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
+_What the code is, today. The rules for adding to it are in `foundation.md`. The reasoning behind the original choices is in the archived `docs/archive/2026-11-18-old-docs/12-architecture.md` (16 Nov); where this page differs, this page is right._
 
 ## 1. Stack
 | Part | Choice |
 |---|---|
 | Desktop shell | **Tauri 2** (Rust): window, overlay click-through, tray, global shortcut, capture window, notifications, autostart, file access, zip backups |
 | UI | **Svelte 5** + **TypeScript** + **Vite** (no SvelteKit), plain CSS with tokens |
-| Tests | **Vitest** (212 tests in 27 files) + `svelte-check`; `npm run audit:layout`; `npm run visual` (Playwright screenshots of 26 screens) |
+| Tests | **Vitest** (unit tests) + `svelte-check`; `npm run audit:layout`; `npm run visual` (Playwright screenshots of 26 screens) |
 | Data | Markdown files (truth) + a JSONL action log + `settings.json` |
 | Installer | NSIS, per-user, identifier `com.chiesa.dashboard`; the version is in five files that change together (compass §10.4; `npm run version` changes them together) |
 | Repo | `app/` on GitHub `ChiesaAfandy/chiesa-dashboard` (code only) |
@@ -50,7 +50,7 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 - **What a module is:** a folder under `modules/` with a `module.ts` that calls `setup(api)`. It registers pages, peeks, a Home card, suggestions for the pill, date items, search, capture routes, rituals, a settings section, offers and commands.
 - **What a module can reach:**
   - **Imports:** only `core/`, `ui/`, `kit/` and its own folder (checked by `tests/modules.test.ts`).
-  - **Files:** only its own folders (Journal: `Days/` and `Journal/`; Calendar: `Calendar/`).
+  - **Files:** the journal's files (`Days/`, `Journal/`) are core data that any module reaches through the core's data and commands (foundation B2.1); a module's own files stay in its own folder (Calendar: `Calendar/`). Today only the Journal reads and writes `Days/` and `Journal/`.
   - **Talking to other modules:** only through the **connections board** (`ctx.ask('offer')`), which returns `undefined` when the other module is off.
 - **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. The purpose of modules, though, is that **new modules can be added on top and talk correctly**, not switching them off.
 
@@ -61,7 +61,7 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 | **Focus** | nothing (history = action log) | page Focus (own panel + full page); peeks Today · Week; Focus card (`dock: 'clock'`); settings section | `focusCard` (show, toggle, open) |
 | **Tools** (core, `features/tools`) | — | Capture and Search (`place: 'centre'`), Settings (left panel) | — |
 
-**Known exception:** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked (05 §6).
+**Known exception (foundation G5):** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked (05 §6).
 
 ## 4. The PageContext (`ctx`): what modules and pages get
 | Group | Members |
@@ -71,7 +71,7 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 | Screen verbs | `peek(module, page?)`, `open(module, page, date?)`, `openDay(date)` (1.6.1), `openFull(page, date?, ritual?, module?)`, `ritual(id, …)`, `close(module?)`, `level.go/can(n, module)`, `linked.pick(date)` |
 | Asking | `ask(offer)`, `has(module, page)`, `sideOf(module)` |
 | Shared parts | `MainClock`, `focus` (see the exception above), `search`, `openHit`, `routeCapture`, `notify`, `snoozedUntil`, `prefs` (settings + device prefs), `toggleOverlay` |
-| View state | `view` (read: lanes, esc, adding, ritual, book…). **Modules shouldn't write it** (05 §6 lists where they still do) |
+| View state | `view` (read: lanes, esc, adding, ritual, book…). Modules read it and never write it (the type is read-only; foundation B6.8) |
 
 ## 5. Data
 **The journal folder** (`D:\Dashboard\Journal`, picked on first launch; opens as an Obsidian vault):
@@ -158,6 +158,8 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
 - **Also kept:** `tool` (a centre tool), `book` (the full page, with `back`, the lanes to restore on Esc), `ritual`, `adding`, `welcome`, `menuOpen`, `shelf`, `day` + `linked` (the linked day), `lastPeek` (per module).
 - **`back()`** is the Esc order. `escTarget()` tells the Close buttons which one shows `Esc`.
 - **Layout numbers:** `core/rules/layout.ts` sets the CSS variables `--zone-…` at start.
+- **DOM marks:** `data-surface`, `data-module`, `data-side`, `data-neutral` (handles its own clicks), `data-frame="own"` (a `display: contents` wrapper).
+- **Adding a surface** (foundation B6.2): pick its kind, add it to `openSurfaces` and `closeSurface` (`core/rules/surfaces.ts`), mark its root, add a test.
 
 ## 8. The window (Rust)
 - **Placement:** borderless, transparent, always on top (a setting), filling the right monitor; a watcher refills it when the monitor or its scaling changes. The UI is a 1920 × 1080 stage zoomed to fit.
@@ -174,7 +176,7 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
 - **Also:** Windows notifications, the autostart Run entry, zip backups in rotation, safe saves (`files.rs`), and the "Not saved" retry. CI runs `cargo clippy -- -D warnings` on Windows: a warning fails the pull request.
 
 ## 9. Tests and checks
-The check tiers and times are in `00-compass.md` §8: `npm run check` (types + 212 tests) for every change, `npm run check:all` (+ layout check + `cargo check`) when layout or Rust changed, `npm run visual` for anything visible, `08-release-check.md` on Windows.
+The check tiers and times are in `00-compass.md` §8: `npm run check` (types and unit tests) for every change, `npm run check:all` (+ layout check + `cargo check`) when layout or Rust changed, `npm run visual` for anything visible, `08-release-check.md` on Windows.
 
 The tests cover format round trips, every command + undo, moves, rituals, routines, the date spine, capture routing, search, Focus, the action log, the clock face, surfaces, ranks, the module rules, window permissions, themes, time format, the command list, and design rules (no raw colours, no text under 12 px, no glyph icons, no hand-made tabs, no instruction lines).
 

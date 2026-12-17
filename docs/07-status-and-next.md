@@ -1,6 +1,6 @@
 # 07 · Status and plan
 
-_Matches app 1.14.0 (14 Dec 2026). Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
+_Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
 - **App 1.14.0** (14 Dec): auto-update (asks first, a backup before; checks a minute after start and every 6 hours; Settings → This PC → Updates). Needs Chiesa's one-time setup (the public repo, the signing key, three secrets) before its merge.
@@ -24,7 +24,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| **Rewrite the foundation.** The checkpoint is tag `v1.14.0`. **Step 1 done 16 Dec:** `docs/reviews/R13-modularity-map.md` (the usage report, Chiesa: keep everything, usage informs and never cuts; every module at every level; 10 kinds of head; gaps G1–G11; five questions). **Step 2 done 16 Dec:** `docs/reviews/R14-foundation-interview.md` (rounds 1–3; 9 decisions in `06`: data in the core, roles, frames, levels as zoom, tools, uniform = works the same, docs practices, Home in Settings, Figma first from a kit). **Step 3a written 17 Dec:** `docs/foundation.md` (the rules in one place, Parts A–G, an index of every rule's check and old home). **Next, 3b:** the old places point to it (compass §4–7, `05` retired, `03` §6 §12 rule parts, `04` §3–4), decisions as files, the cleanup. **Then 3c:** Claude's side (the skill, `CLAUDE.md`, rules per code area). Step 3 in full: one short foundation doc with diagrams, each rule with its reason and a test where possible; it replaces the rules in the compass and `05` and takes in the docs cleanup (the rules lost on 4 Dec, one home per procedure, the decision log brought up to date, no "Matches" lines, the stale claude.ai project copies). Step 4: each gap becomes a row here. Steps 2 and 3 in the same chat, Chiesa's exception to compass §1 (16 Dec: "so no information is lost") | L | 16 Dec | Chiesa, 16 Dec |
+| **Rewrite the foundation.** The checkpoint is tag `v1.14.0`. **Step 1 done 16 Dec:** `docs/reviews/R13-modularity-map.md` (the usage report, Chiesa: keep everything, usage informs and never cuts; every module at every level; 10 kinds of head; gaps G1–G11; five questions). **Step 2 done 16 Dec:** `docs/reviews/R14-foundation-interview.md` (rounds 1–3; 9 decisions in `06`: data in the core, roles, frames, levels as zoom, tools, uniform = works the same, docs practices, Home in Settings, Figma first from a kit). **Step 3a written 17 Dec:** `docs/foundation.md` (the rules in one place, Parts A–G, an index of every rule's check and old home). **3b done 17 Dec:** the docs point to it (compass §4–7 and §11, `05` retired to the archive, `03`, `04`, `01` principle 9), decisions as files in `docs/decisions/`, no "Matches" lines, the doc check reachable. **Next, 3c:** Claude's side (the skill, `CLAUDE.md`, rules per code area). Step 3 in full: one short foundation doc with diagrams, each rule with its reason and a test where possible; it replaces the rules in the compass and `05` and takes in the docs cleanup (the rules lost on 4 Dec, one home per procedure, the decision log brought up to date, no "Matches" lines, the stale claude.ai project copies). Step 4: each gap becomes a row here. Steps 2 and 3 in the same chat, Chiesa's exception to compass §1 (16 Dec: "so no information is lost") | L | 16 Dec | Chiesa, 16 Dec |
 
 ### Next
 | Item | Size | Since | From |
@@ -49,8 +49,8 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 | Phone capture (Android), into today's file; needs sync | L | 11 Nov | parking lot |
 | Sync with the home server (Git built in); parked, the Pocket Journal covers the phone | L | 23 Nov | Batch D, parked 30 Nov |
 | The second usage report (`node tools/pc/usage-report.cjs "D:\Dashboard\Journal"`), ~30 Dec after two weeks of 1.12.0: read with Chiesa as input to the foundation, never to cut (16 Dec); needs R13 G11 for per-page answers | — | 16 Dec | R13 §0 |
-| The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | 05 §6 |
-| Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | 05 §6 |
+| The Focus engine into its own module (A2/A3), when another module needs a timer | S | 17 Nov | foundation G5 |
+| Style debt B1–B5 (raw sizes, local title tags, close buttons, top bars), fixed when a file is touched | S | 17 Nov | foundation G4, G8 |
 
 ### Not now
 | Item | Since | From |

@@ -23,7 +23,7 @@ Git is the record of what's built; when a memory, summary or old chat disagrees,
 
 ## Gotchas
 - Modules import only `core/`, `ui/`, `kit/` and their own folder; `ctx.view` is read-only (verbs only).
-- Tokens and Phosphor icons only; nothing under 12 px; no instruction text on screens.
+- Tokens and Phosphor icons only; nothing new under 13 px (old 12s move as screens are redone; foundation D3); no instruction text on screens. The rules for how the app is built and behaves are in `docs/foundation.md`.
 - A trigger that toggles a sheet carries `data-module`, so light dismiss doesn't close it first.
 - Line endings are LF except `*.cmd`, `*.bat`, `*.ps1` and `tests/fixtures/*.md` (see `.gitattributes`).
 - Sizing (S/M/L) and what each needs: compass §2. Which doc each change touches: compass §12.

@@ -1,6 +1,6 @@
 # 03 · Design system
 
-_Matches app 1.14.0 (14 Dec 2026). The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree; when they differ, the code wins and this page is fixed. §2 lists the main colours, not every token (the file has them all). Figma's "2 · Design System" page holds the drawn version._
+_The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules/layout.ts`, so this page and the code agree; when they differ, the code wins and this page is fixed. §2 lists the main colours, not every token (the file has them all). Figma's "2 · Design System" page holds the drawn version._
 
 ## 1. Direction
 - **References:** Voez is the skeleton (white canvas, thin line-zones, diamond buttons, one accent, calm fades). Stella Sora and Blue Archive are the behaviour (paper cards that settle in, row patterns, the navy title tag with an offset shadow). Chill with You is the setting (the app often floats over it).
@@ -8,7 +8,7 @@ _Matches app 1.14.0 (14 Dec 2026). The values here are the ones in `app/src/ui/t
 - **Each module has its own material, with one shared anatomy:**
   - **Journal:** a book (paper, ribbons, spread).
   - **Calendar:** glass with Blue Archive / Stella Sora check-in flair.
-  - **Focus:** paper card, sky timer.
+  - **Focus:** paper card with a violet accent (light touch, foundation C3.3).
 - **The diamond is the mark:** stand-alone keys (dock, Focus, the system strip, the Today +), satellites, calendar days and steps are diamonds, drawn as a **keycap** (sharp corners, a pressed edge, the label under it). Pills and chips are the only round shapes.
 - **Each colour has one job:**
   - **Sky:** the day and actions.
@@ -45,7 +45,7 @@ _Matches app 1.14.0 (14 Dec 2026). The values here are the ones in `app/src/ui/t
 | Tags (in settings) | FX #2F80C9 · Wo #C9772E · Tm #2E9E6B · Fnb #B8456E · Me #6A6C8C | tag chips: 10 % fill (Me 14 %), 45 % border, text in the tag colour |
 | Clock sky | 60 steps, 24 min each (`core/rules/clockface.ts`) | night navy → dawn pink → day sky → sunset orange |
 
-**Contrast:** body and meta text use ink/primary or ink/secondary only (≥ 4.5:1 on paper and white); checked with axe in light and dark on 21 Nov. Exceptions, decided: white on sky stays (Chiesa, 20 Nov, as in Blue Archive), and done lines are faded on purpose. Weekend day names are warm #9A5718 in the month table and match on Saturday and Sunday (Sunday isn't red: red only means late). Diamond keys show keyboard focus as a sky ring with a white gap.
+**Contrast:** body and meta text use ink/primary or ink/secondary only (≥ 4.5:1 on paper and white); checked with axe in light and dark on 21 Nov. Exceptions, decided: white on sky stays (Chiesa, 20 Nov, as in Blue Archive; 17 Dec: a named exception at 2.25:1, Blue Archive style: bold, never small, a thin deep-sky edge, checked in Figma for balance first; foundation D4), and done lines are faded on purpose. Weekend day names are warm #9A5718 in the month table and match on Saturday and Sunday (Sunday isn't red: red only means late). Diamond keys show keyboard focus as a sky ring with a white gap.
 
 **No raw colours (since 20 Nov):** every colour in a component is a token; `tests/design.test.ts` fails on any hex, rgb(), white or black in a component's style or in `controls.css`.
 
@@ -63,7 +63,7 @@ _Matches app 1.14.0 (14 Dec 2026). The values here are the ones in `app/src/ui/t
 | `.body-m` | Nunito Regular | 16 | rows in panels |
 | `.body-s` | Nunito Regular | 14 | secondary rows |
 | `.label-m` | Nunito SemiBold | 13 | buttons, chips, tabs |
-| `.label-s` | Nunito Medium | 12 | meta, hints, tags (the smallest text allowed; `tests/design.test.ts` blocks anything under 12 px, compass §11) |
+| `.label-s` | Nunito Medium | 12 | meta, hints, tags (being raised to 13: nothing new under 13 px, today's 12s move as each screen's frame is unified; foundation D3, G8. `tests/design.test.ts` blocks anything under 12 px until then) |
 | handwriting | Kalam | 20–25 | the intention, On my mind |
 
 - **Line height:** 1.35 for body text, 1.2 for titles.
@@ -94,7 +94,7 @@ _Matches app 1.14.0 (14 Dec 2026). The values here are the ones in `app/src/ui/t
   - **Nothing fades the screen any more** (1.5.0): Full · Compact · Hidden replaced Stepped back.
 
 ## 5. Layout (1920 × 1080)
-The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom`); popovers, menus and tooltips convert screen pixels with `ui/stage.ts` `stageZoom()`. The full layout rules are in `05-rules.md` §1. In short:
+The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom`); popovers, menus and tooltips convert screen pixels with `ui/stage.ts` `stageZoom()`. The layout rules are in `foundation.md` B5.1–B5.2. In short:
 - **Columns:** left column x 72–592 (ends at 796, above the clock) · right column x 1328–1848.
 - **Centre:** 616–1304, for tools.
 - **Clock corner:** x 72, y 816–1056, with the Focus diamond on its upper-right edge and the pill on the bottom line.
@@ -106,6 +106,7 @@ The whole app is one 1920 × 1080 stage, zoomed to fit the monitor (`main` `zoom
 - **The Book:** spread 1110 × 800, right column 560.
 
 ## 6. Anatomy (shared by every module)
+_The rules (the core draws every frame, the top bar, the four levels) are in `foundation.md` C2–C3; this drawing shows the parts._
 ```
 CARD (level 0)                          SMALL SHEET (level 1, glass)
 ┌───────────────────────────────┐       ┌──────────────────────────────────┐
@@ -169,7 +170,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 - **Adding:** the open line waits at the end of every list and pins to the bottom when the list is full.
 - **Scrolling:** the container never grows; the list scrolls with a fade at the edge and a 4 px scrollbar on hover. Cards never scroll ("+3 more").
 - **Archiving:** inside edit only, with an Undo toast. There is no delete.
-- **Empty states:** a dashed card with one instruction.
+- **Empty states:** a dashed card that says what's there ("Nothing logged yet"), never an instruction (foundation D12).
 
 ## 8. Words (always the same)
 | Where | Words |
@@ -200,12 +201,12 @@ Phosphor only (MIT), through `ui/Icon` at 12 · 16 · 20 px. Icon alone only whe
 | 6 · References | moodboard, game references, sketches |
 | 9 · Archive | replaced drafts, each with the reason |
 
-PNG copies of page 1 are in `design/screens/` (index: `docs/design-index.md`).
+PNG copies of page 1 are in `design/screens/` (the 16–17 Nov index is archived: `docs/archive/design-index-2026-11.md`).
 
-**Working with the file:** Claude edits it through the Figma bridge. Figma has to be in front (it pauses drawing in the background), and the file key changes each session.
+**Working with the file:** Claude works in it through the Figma connector with the file's fixed key (`w2fxBVxdNSQOf6PDcoeq6Y`; foundation E7). No page is ever deleted; the plan to organise the pages as Kit · Decided · Open · Archive is a proposal until Chiesa picks it (foundation E4, G9).
 
 ## 11. Figma rules (how designs are organised and shown to Chiesa)
-_Moved here from the compass on 26 Nov._
+_The rules are in `foundation.md` Part E (since 17 Dec); this section keeps the details of a decision board._
 _From Chiesa's own requests (real screens, concrete examples, a clear pick, never a rearranged version that leaves you guessing what changed, keep the file organised) and from established practice (file structure, recommendation-first presentation, at most three options)._
 
 **File structure**
@@ -258,6 +259,6 @@ _Moved here from the compass on 26 Nov._
     |---|---|---|---|---|---|
     | Journal | warm paper, dotted grid | ink navy and sky | ribbon bookmark, handwriting | the open book | page-turn: a soft slide with a slight settle |
     | Calendar | crisp white check-in board | sky and day colours | date diamonds, a stamp or check | the month board | snap: quick, lands exactly |
-    | Focus | night glass | violet | the ring, a breathing pulse | the timer ring | breathe: slow in and out while running, instant on press |
+    | Focus | paper (light touch) | violet | the ring, a breathing pulse | the timer ring | breathe: slow in and out while running, instant on press |
     | Core and tools | neutral glass | sky | — | the clock | neutral |
   - **Rule of thumb:** someone glancing at a screen should know *which module* from the material and accent alone, and *how to use it* from the shared parts alone.

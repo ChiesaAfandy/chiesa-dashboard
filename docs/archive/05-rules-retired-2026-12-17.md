@@ -1,6 +1,10 @@
 # 05 · Rules: how new things fit without fighting
 
-_Matches app 1.14.0 (14 Dec 2026). Merged 18 Nov from the Home layout rules and the Rulebook. The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
+> **Retired 17 Dec 2026 (foundation step 3b).** Every rule here now lives in `docs/foundation.md`; this copy is kept, unchanged below this note, for its history. Where each part went:
+> §0 principles → B1.0, C3.1 and the "Checked by" on every rule · §1 zones → B5.1–B5.2 · §2 levels → C2.1–C2.4, C3.1 · §3 sides, Esc, stacking → B6.3–B6.5, B6.10 · §4 the module contract → C1, C4, B3 (roles replace offers), B6.8–B6.9, B3.5 · §5 shared mechanics → B5.6, B6.6, D10, B2.4, B2.8 · §6 known breaks → `foundation.md` Part G and `07` · §7 checks → each rule's "Checked by" · §8 the new-module checklist → C5.
+
+
+_Merged 18 Nov from the Home layout rules and the Rulebook. The numbers live only in `app/src/core/rules/layout.ts`; this page explains them._
 
 ## 0. Three principles
 1. **The core owns frames and verbs; modules fill them.** The core draws every card shell, peek, panel, full page, Close button and level control, and owns every action that changes the screen. A module provides content and calls those actions.

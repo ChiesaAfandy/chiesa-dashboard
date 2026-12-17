@@ -2,7 +2,7 @@
 
 _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.md`, `R14-foundation-interview.md`, `R15-rules-inventory.md`; decisions in `06`, 16–17 Dec). This is the one home for the rules about how the app is built and how it behaves. Why the app exists is in `01`; the exact colours, sizes and parts are in `03`; how we work (sizes, pull requests, checks) is in the compass. When this doc and the code disagree, the code is a gap to fix (Part G), unless the rule is marked "not built yet"._
 
-**How a rule is written here.** Each rule has a number (B4.2 = Part B, section 4, rule 2), one line saying it, **Why** (so nobody bends it by accident), **Checked by** (a test, a script, or "eye" when nothing checks it yet) and, where it moved from somewhere else, **Was** (its old place; the full list is the index at the end). "Not built yet" means the rule is decided and the code doesn't follow it yet; Part G says when it will.
+**How a rule is written here.** Each rule has a number (B4.2 = Part B, section 4, rule 2), one line saying it, **Why** (so nobody bends it by accident), **Checked by** (a test, a script, or "eye" when nothing checks it yet) and, where it moved from somewhere else, **Was** (its old place as it stood on 16 Dec; `05` is now archived as `docs/archive/05-rules-retired-2026-12-17.md`; the full list is the index at the end). "Not built yet" means the rule is decided and the code doesn't follow it yet; Part G says when it will.
 
 ---
 
@@ -171,7 +171,7 @@ Why: a known recipe means less exploring, fewer mistakes, and less usage per mod
 
 ### C6 · Growing
 - **C6.1 · A big module adds pages, roles and actions;** it doesn't change the core. If it truly needs something new from the core, that's a new slot or role, added with a decision, a version step (B3.4) and a test. Why: "big modules, small core changes" (R15). Checked by: the review on every pull request. New.
-- **C6.2 · A rule changes on purpose, never around it:** a decision in `docs/decisions/` (from step 3b), this doc updated, the test changed. Why: firm and fluid at the same time. Checked by: the review. New.
+- **C6.2 · A rule changes on purpose, never around it:** a decision in `docs/decisions/`, this doc updated, the test changed. Why: firm and fluid at the same time. Checked by: the review. New.
 
 ---
 
