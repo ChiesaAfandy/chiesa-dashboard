@@ -50,6 +50,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 ## Part B · The core
 
 ### B1 · Layers
+- **B1.0 · One way to do each thing:** one way to open a day, one Close, one title tag, one set of words. Two ways means one of them is a bug. Why: one way is one thing to learn and one thing to keep working. Checked by: the review; `open-day.test` (one way to open a day). Was: 05 §0.2.
 ```
    modules (journal, calendar, focus, …)        ← use everything below
    shell (Home, clock, pill, dock, tools, frames)
@@ -65,13 +66,13 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 - **B2.1 · The core owns the data:** a line, the day files, Month, Week, Future, Someday, Routines, Archive, and the commands that change them. Why: a module can be swapped without stranding the data. Checked by: `format.test`, `commands.test`. Was: D 16 Dec (04 §3 said the Journal owned them).
 - **B2.2 · The data is plain Markdown that Obsidian opens; reading and writing a file back gives the identical file; lines the app doesn't understand are never touched; each line keeps its ID `^abc123`.** Why: the journal outlives the app. Checked by: `format.test`. Was: compass §3, §7, 01.
 - **B2.3 · A module's own data lives in its own folder** and stays there when the module is switched off. Why: switching off loses nothing. Checked by: `modules.test` (own folder). Was: 04 §3.
-- **B2.4 · Every change to data is a command:** it changes the file, can be undone, and describes itself for the log ("Done · Room cleanup"). Nothing writes a file from a screen. Why: everything has Undo and a history. Checked by: `commands.test`, `undo-name.test`. Was: 05 §4, 04 §6.
+- **B2.4 · Every change to data is a command:** it changes the file, can be undone, and describes itself for the log ("Done · Room cleanup"); the toast uses the same words as the log. Nothing writes a file from a screen. Why: everything has Undo and a history. Checked by: `commands.test`, `undo-name.test`. Was: 05 §4, 04 §6.
 - **B2.5 · Nothing is deleted:** tasks are crossed out or archived, moving keeps the original, and every change has Undo. Why: nothing silently disappears. Checked by: `commands.test`. Was: 01 principle 3.
 - **B2.6 · A save never writes over a change made elsewhere** (Obsidian, a sync): it carries the version it read, and Rust refuses a file changed since. Why: two editors never fight. Checked by: `safe-saves.test`. Was: D 13 Dec.
 - **B2.7 · Dates come from one service:** what "today" is (the day turns at 04:00, the day clock), the week's start, how dates and times are written (12 h or 24 h, one format). No module works out "today" itself. Why: one day boundary everywhere. Checked by: `day-turn.test`, `showtime.test`; one service (not built yet, G7). Was: 03 §3, 04 §2.
 - **B2.8 · Settings are stored by the core:** shared things (tags, day clock, time format, reminders) in the core; each module's own settings in its section; per-PC things in device prefs. Why: one place to look, and a module's settings leave with it. Checked by: eye. Was: 05 §5.
 - **B2.9 · One event log records everything that happens, never the contents:** when, what (opened · ran · closed · error), which action or tab, where (card · sheet · half page · full page · tool), how (click · key · right-click · Ctrl+K · pill), the result. Never a line's text, a title, a note or an amount. Six months in full, then monthly summaries. Why: errors, habits and the usage report all come from one place, and Claude can read it without reading your journal. Checked by: `usage.test` (today's view log); the full log (not built yet, G7). Was: R14 §3.
-- **B2.10 · Backups and safety:** a zip at start and each new day, kept 7 days · 4 weeks · 12 months; restore one day or everything, with a copy of now first and Undo; auto-update asks first and backs up before. Why: the data is safe from mistakes, a broken update and a dead disk. Checked by: `restore.test`, `safety.test`, `08`. Was: D 13 Dec, 02 §10.
+- **B2.10 · Backups and safety:** a zip at start and each new day, kept 7 days · 4 weeks · 12 months; restore one day or everything, with a copy of now first and Undo; auto-update asks first and backs up before. Why: the data is safe from mistakes, a broken update and a dead disk. Checked by: `restore.test`, `08` (`safety.test` covers a failed write kept and retried). Was: D 13 Dec, 02 §10.
 
 ### B3 · Roles (how modules connect without naming each other)
 - **B3.1 · The core and modules ask for a role, never a module.** Examples: "the calendar view" (what the clock opens), "the day page" (what Open a day goes to), "a timer", "things on a date", "today's tasks", "what's next", "search results". Why: a replacement module fills the same role. Checked by: B1.2's guard. Was: offers in 05 §4 (`ctx.ask`), D 16 Dec.
@@ -80,6 +81,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
   - **Many at once** (things on a date, today's tasks, what's next, search results): every module adds; each item carries its module's name and colour; one sorting rule per role; a source can be hidden.
   Why: two modules filling one role never fight. Checked by: not built yet (G2). New (R14 §3).
 - **B3.3 · Asking for a role that nobody fills returns nothing, and the asker still works.** Why: a module switched off never breaks another. Checked by: today's offers return `undefined` (types); roles (not built yet, G2). Was: 05 §4.
+- **B3.5 · Outside things stay outside:** read-only items from outside (Outlook, Google, holidays) are marked `outside`; a "many at once" role leaves them out unless the asker asks for them, so they never reach the Journal's views, reminders or files unless you write them in by hand. Why: your journal stays yours; outside calendars are a reference beside it. Checked by: `outside-feeds.test`, `outside-more.test`. Was: 05 §4, D 9 Dec.
 - **B3.4 · The roles and slots form a contract with a version number;** a module says which version it was written for. Why: the core can grow without breaking older modules. Checked by: not built yet (G2). New.
 
 ### B4 · Actions (Ctrl+K, right-click, Help)
@@ -87,19 +89,19 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 - **B4.2 · Keys never clash.** Why: a key that does two things does neither reliably. Checked by: `command-list.test`. Was: compass §5.
 - **B4.3 · Each module declares its actions;** the core never writes a module's action for it. An action has a name (what it does), an optional key, where it applies (anywhere · while its sheet is open · on the thing under the mouse) and an optional role it needs. Why: a new module brings its actions with it. Checked by: not built yet (G3; today Focus, the outside calendars and Close the day are written in the core). New (R14 §3).
 - **B4.4 · What goes where:** things you'd do from anywhere → Ctrl+K; things done to one item → right-click on it; everything else stays inside the module's screens. Not every button deserves an action. Why: the doors stay short enough to scan. Checked by: eye (the spec's "Actions" section, C5). New.
-- **B4.5 · Global keys:** Ctrl+Alt+. Capture · Ctrl+Alt+/ Report · Ctrl+Alt+H Hide · Ctrl+Alt+M main monitor and back · Ctrl+Alt+C Compact ⇄ Full. Why: they work from any app. Checked by: `command-list.test`, `08`. Was: compass §5.
+- **B4.5 · Global keys:** Ctrl+Alt+. Capture · Ctrl+Alt+/ Report · Ctrl+Alt+H Hide · Ctrl+Alt+M main monitor and back · Ctrl+Alt+C Compact ⇄ Full. Why: they work from any app. Checked by: `08` (they're registered in Rust; `command-list.test` checks only that the list's keys don't clash). Was: compass §5.
 - **B4.6 · Every action is logged when it runs** (B2.9). Why: a new module is logged from day one. Checked by: not built yet (G7). New.
 
 ### B5 · The shell (what's always on screen)
-- **B5.1 · Home's zones** (1920 × 1080): left column 72–592 from 24 to 796; right column 1328–1848 from 24 to 1056; centre 616–1304 up to 836; the clock corner; the dock. The numbers live only in `core/rules/layout.ts`; frames use the `--zone-…` variables, never fixed positions. Why: one source for every position. Checked by: `audit:layout` (~50 combinations). Was: 05 §1, 03 §5.
-- **B5.2 · The clock corner and the dock hold only their own things;** nothing covers them. Why: the always-there things stay where your hand expects them. Checked by: `audit:layout`. Was: compass §6, 05 §1.
+- **B5.1 · Home's zones** (1920 × 1080): left column 72–592 from 24 to 796 (shorter above a card docked by the clock); right column 1328–1848 from 24 to 934, above the system strip; centre 616–1304 up to 836; the clock corner; the dock (from 860); the system strip bottom right. The numbers live only in `core/rules/layout.ts`; frames use the `--zone-…` variables, never fixed positions. Why: one source for every position. Checked by: `audit:layout` (~50 combinations). Was: 05 §1, 03 §5.
+- **B5.2 · The clock corner, the dock and the system strip hold only their own things;** nothing covers them. Why: the always-there things stay where your hand expects them. Checked by: `audit:layout`. Was: compass §6, 05 §1.
 - **B5.3 · Home is arranged in Settings,** never on Home itself: each card's column, order, and whether it shows. Defaults come from rules: daily things on the left (left-heavy), nearest the main monitor. Why: customisable without crowding Home with controls. Checked by: eye; order and hiding (not built yet, G4). Was: D 16 Dec; 05 §2 (side in Settings).
 - **B5.4 · Home stays calm:** one primary card leads (Today); the others are quieter; each column has a default card budget; a new module's card starts off Home until you add it; the always-there things keep fixed places. Why: each extra choice slows the glance (Hick's law). Checked by: eye. Was: lost 4 Dec, reworded 17 Dec (R15 §10).
 - **B5.5 · The clock** shows the time, the day's sky and a ring of things on today (the "things on a date" role). A click opens "the calendar view" role; during a Focus session it toggles the timer's card. Why: the clock is the quickest door to time. Checked by: flows; by role (not built yet, G2). Was: 02 §1.
 - **B5.6 · The pill** shows what's next, from the "what's next" role, sorted by one rank table (`core/rules/ranks.ts`: 10 · 20 · 25 · 30 · 35 · 80 · 90 · 99). It opens one place. Reminders roll in only at natural breaks and never over events or Close the day. Why: one calm voice, never a pile of banners. Checked by: `ranks.test`; natural breaks: eye. Was: 05 §5, 02 §7.
 - **B5.7 · The dock and menu come from the module list** (each module's menu entry and shelf); the system strip bottom right is on every screen (Full: Monitor · Overlay · Compact · Hide · Settings). Why: a new module appears in the menu by registering. Checked by: flows. Was: 02 §1, 03 §7.
-- **B5.8 · Three views: Full · Compact · Hidden.** Nothing fades. Two clicks on the app behind step into Compact for a few seconds; a click that closes something never counts; Home or the Full key brings Full back. Why: the dashboard steps aside when you work, and a missed click is safe. Checked by: `view.test`. Was: compass §4, D 2 Dec.
-- **B5.9 · Tools are one-level things in the centre:** Search, Capture, Help, Restore, Reports, Settings (Settings moves from its side panel to the centre, G4). No card, no sheet, no full page; a light surface. Why: quick, straightforward things don't need four levels. Checked by: `surfaces.test`. Was: 05 §2, D 16 Dec.
+- **B5.8 · Three views: Full · Compact · Hidden.** Nothing fades, and nothing appears only on hover (no hover-only rows or actions). Two clicks on the app behind step into Compact for a few seconds; a click that closes something never counts; Home or the Full key brings Full back. Why: the dashboard steps aside when you work, and a missed click is safe. Checked by: `view.test`. Was: compass §4 §6, D 2 Dec.
+- **B5.9 · Tools are one-level things in the centre:** Search, Capture, Help, Restore, Reports, Settings (Settings moves from its side panel to the centre, G4). No card, no sheet, no full page; a light surface. Why: quick, straightforward things don't need four levels. Checked by: eye (`surfaces.test` covers how they close). Was: 05 §2, D 16 Dec.
 - **B5.10 · A tool that keeps growing graduates to a module** (a quick to-do list that needs views becomes a module with the four levels). Something that fits neither changes a rule on purpose: a decision, an update here, a test. Never a silent one-off. Why: the system can grow without exceptions piling up. Checked by: eye (the review on every pull request). Was: D 16 Dec.
 
 ### B6 · Surfaces (everything that opens, and how it closes)
@@ -113,12 +115,14 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
   | **Page** | the full page | Esc or ‹ (brings back what was open) | — |
 
   Why: one rule per kind, not per screen. Checked by: `surfaces.test`. Was: compass §4, D 19 Nov.
-- **B6.2 · A new surface picks one of the four kinds;** there is never a fifth. Why: closing stays predictable. Checked by: `surfaces.test`. Was: compass §4, §9.
+- **B6.2 · A new surface picks one of the four kinds;** there is never a fifth kind, a fifth level or a third side. Why: closing and placement stay predictable. Checked by: the `Kind` type in `core/rules/surfaces.ts`; eye for levels and sides. Was: compass §4, §9.
 - **B6.3 · Each side holds one sheet; the two sides are peers:** a press in one keeps the other; something new on a side replaces what was there. Why: two things can be open, never a pile. Checked by: `surfaces.test`. Was: 05 §3.
 - **B6.4 · The Esc order:** Welcome → the add line → a ritual → a tool → the side opened last → the other side → the full page (it brings back what was open) → the menu. Only the Close that Esc will close shows "Esc". Why: Esc always closes the thing you're looking at. Checked by: `surfaces.test` (top side only); the full order: eye. Was: 05 §3.
 - **B6.5 · The stacking order,** bottom to top: cards → sheets → half pages → tools → rituals → the reminder card and toast → Welcome → the error screen. Why: the more urgent thing is always on top. Checked by: eye. Was: 05 §3.
-- **B6.6 · What opens something closes it:** a second click on the same card, the clock or the pill closes what the first opened (rituals and Open › excepted). Why: one door in and out. Checked by: `card-toggle.test`. Was: compass §4, D 3 Dec.
+- **B6.6 · What opens something closes it:** a second click on the same card, the clock or the pill closes what the first opened (rituals and Open › excepted). Why: one door in and out. Checked by: `card-toggle.test` (cards); the clock and the pill: flows. Was: compass §4, D 3 Dec.
 - **B6.7 · Where focus goes:** a modal surface follows the dialog pattern (focus moves in, Tab stays inside, Esc closes, focus returns to what opened it); a light surface puts focus in its first field and gives it back on close. Why: the keyboard always works where you're looking. Checked by: eye (Welcome follows it; the rituals and sheets not yet, G4). Was: lost 4 Dec (R15 §10).
+- **B6.9 · The linked day:** when the two sides follow one day, a module uses the core's linked day (`ctx.linked.day`, `ctx.linked.pick`), never its own shared state. Why: the two sides can't disagree about which day is picked. Checked by: types; eye. Was: 05 §4.
+- **B6.10 · Placement on the sides:** a small sheet whose card isn't first on its side takes the column over (the other cards step aside); a half page covers its own column; a tool may float over a half page wider than its column. Why: what you opened is never squeezed. Checked by: `audit:layout`. Was: 05 §3.
 - **B6.8 · Only verbs change the screen** (`peek`, `open`, `openFull`, `openDay`, `ritual`, `close`, `level.go`); modules read the screen state but never write it. Why: one place decides what's open. Checked by: the read-only type. Was: 05 §4.
 
 ---
@@ -141,11 +145,11 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
   A card may show only on demand (like Focus). Why: you always know what each size is for. Checked by: eye. Was: D 16 Dec.
 - **C2.2 · The same pages, in the same order, at every level;** moving between levels zooms, never navigates; a level never invents pages the others lack (new information goes into a view). Why: past two levels people get lost unless each level is the same thing at another size. Checked by: eye (today Focus's tabs and the Calendar's page names break it, G4). Was: compass §5, 05 §2, D 16 Dec.
 - **C2.3 · One way between levels:** the card or Open › to the small sheet, Expand to the half page, Full page › to the full page, ‹ Smaller back. Why: one door each. Checked by: `design.test` (the words). Was: compass §5, 03 §8.
-- **C2.4 · Where and how big each level is** comes from `core/rules/layout.ts`: the card in its column; the small sheet under its card (as tall as its content, 330 by default, never below 200); the half page from the top of its side (≤ 840 × 772); the full page the whole screen. Why: one source for sizes. Checked by: `audit:layout`. Was: 05 §2.
+- **C2.4 · Where and how big each level is** comes from `core/rules/layout.ts`: the card in its column (a card docked by the clock sits just above it, growing up, and its small sheet opens above it); the small sheet under its card (as tall as its content, 330 by default, never below 200); the half page from the top of its side (≤ 840 × 772); the full page the whole screen. Why: one source for sizes. Checked by: `audit:layout`. Was: 05 §2.
 - **C2.5 · On a phone, the purposes stay and the sizes change:** the card becomes a phone widget, the small sheet a bottom sheet, the half page and full page a screen. No phone screens are drawn yet. Why: a phone layout later doesn't mean redesigning every module. Checked by: eye. Was: R14 §6.
 
 ### C3 · Frames and skins
-- **C3.1 · The core draws every frame:** at each level the box, the top bar (tabs on the left; level control and Close on the right) and the head. The module fills only the body. Why: one top bar instead of ten; uniform behaviour by construction. Checked by: not built yet (G4; today only the Journal's half page uses the core frame). Was: 05 §0.1, D 16 Dec.
+- **C3.1 · The core draws every frame:** at each level the box and its head. The small sheet has one header row: tabs on the left; linked ⇄, Expand and Close on the right. The half page and the full page have a top bar (‹ Smaller and the level control on the left, Full page ›, Close on the right) and a header row below it (title, ‹ Today ›, tabs). The module fills only the body. Why: one top bar instead of ten; uniform behaviour by construction. Checked by: not built yet (G4; today only the Journal's half page uses the core frame). Was: 05 §0.1, D 16 Dec.
 - **C3.2 · A module's skin sets only these:** its accent colour, one motif, its one hero element (the open book, the month board, the timer ring) and its motion character (the feel, never the timing). Light touch: the shared card material stays. Why: you know *which* module from its skin and *how to use it* from the shared parts. Checked by: eye. Was: 03 §12 (decided 20 Nov).
 - **C3.3 · The skins today:** Journal: sky, ribbon and handwriting, the open book. Calendar: sky and day colours, date diamonds, the month board. Focus: **paper with a violet accent**, the ring, the timer ring. Core and tools: sky, the clock. Why: written once, not per screen. Checked by: eye. Was: 03 §12 (R15 §11).
 
@@ -182,8 +186,8 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 - **D7 · Targets 32 px** (an invisible area where the look is smaller); controls 32 px tall, big ones 40; rows 40; icons 12 · 16 · 20; a 4/8 px grid. Why: easy to hit, calm to look at. Checked by: `design.test` (the Journal; others with G8). Was: compass §6.
 - **D8 · Icons are Phosphor only, never text characters** (› ✓ typed as text). An icon alone only when it can't be misread (✓ ✕ ↑ ↓ #); icon + word otherwise (Priority, When, Move to…). Why: icons render the same everywhere; a misread icon costs a mistake. Checked by: `design.test` (icons); R-clear: eye. Was: compass §6, 03 §9.
 - **D9 · Only the app's own tooltip:** it names icon-only controls (name + key), shows on keyboard focus, hides on any key or press. No browser tooltips. Why: the browser's can't be reached by keyboard. Checked by: a test that no raw `title` reaches the screen (not built yet, G8). Was: lost 4 Dec.
-- **D10 · Motion answers an action:** a press answers on the next frame (in 80 ms, back 160 ms, scale 0.97); hover changes colour and shadow, never position; transitions 150–250 ms, easing out; input never waits for an animation; Reduce motion turns it off; nothing cross-fades the whole screen. Why: calm by default, quick to the touch. Checked by: eye. Was: compass §6, 03 §4.
-- **D11 · One word per action, everywhere;** labels say what a thing is, buttons what they do; the level words are Open › · Expand · Full page › · ‹ Smaller · Close. Why: you never wonder whether two words mean one thing. Checked by: `design.test`. Was: compass §6, 03 §8.
+- **D10 · Motion answers an action:** a press answers on the next frame (in 80 ms, back 160 ms, scale 0.97); hover changes colour and shadow, never position; transitions 150–250 ms, easing out; input never waits for an animation, and a press while a sheet is still growing or shrinking lands on the page itself, never on what was under it (`pressDuringMorph`); Reduce motion turns it off; nothing cross-fades the whole screen. Why: calm by default, quick to the touch. Checked by: eye. Was: compass §6, 03 §4.
+- **D11 · One word per action, everywhere;** labels say what a thing is, buttons what they do; the level words are Open › · Expand · Full page › · ‹ Smaller · Close. Why: you never wonder whether two words mean one thing. Checked by: `design.test` (bans the old level names); the rest: eye. Was: compass §6, 03 §8.
 - **D12 · No instruction text on screens** (Help has it). An empty state says what's there ("Nothing logged yet"); an error says what happened and how to fix it. Why: instructions read once and clutter forever. Checked by: `design.test`. Was: compass §6, D 17 Dec.
 - **D13 · Words on screen are approved in the spec, before the build.** Why: wording changes after a build cost a second round. Checked by: the review. Was: D 10 Dec.
 - **D14 · Shared parts only:** anything clickable is one of the shared parts and looks clickable; tabs are the shared Tabs; a title tag is a label, never a button; every dropdown is the app's own list; a control pressed again and again never moves. Why: one part, one behaviour, everywhere. Checked by: `design.test` (tabs, title tag); the rest: eye. Was: compass §6, 03 §7, D 9 Dec.
@@ -193,9 +197,9 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 
 ## Part E · The design and Figma bridge
 - **E1 · The code is the truth for what's built; Figma mirrors it.** Figma decides what's *new*; once built, the code wins and Figma is updated to match. Why: no drift, and redesigns start from what's real. Checked by: eye. Was: 01 principle 9 (rewritten 17 Dec).
-- **E2 · Figma first, code once:** anything new to look at is drawn in Figma (up to three options and Today, numbered changes, a pick), Chiesa picks and approves the words, and the code is built once from the pick. Small fixes in an existing pattern skip Figma and come back as screenshots. Why: deciding in Figma is cheap; rebuilding code is not. Checked by: the review. Was: compass §2.4, 03 §11, D 16 Dec.
+- **E2 · Figma first, code once:** anything new to look at is drawn in Figma (up to three options and Today, numbered changes, a pick), Chiesa picks and approves the words, and the code is built once from the pick. Small fixes in an existing pattern skip Figma and come back as screenshots. Why: deciding in Figma is cheap; rebuilding code is not. Checked by: the review. Was: compass §2.5, 03 §11, D 16 Dec.
 - **E3 · The kit:** one place in Figma with the frame at each of the four levels, the top bar, the shared parts and a blank module template, copied from the code's tokens and parts. A new module designs only its body and skin. Why: Figma and the app match, and new work starts from the real parts. Checked by: eye (not built yet, G9). Was: D 16 Dec.
-- **E4 · No Figma page is ever deleted;** pages are renamed and given a job. The file is organised as Kit · Decided · Open · Archive (today: 1 Foundations + 2 Components → Kit; 3 Screens · decided → Decided; 4 Decide → Open; 9 Archive → Archive; 0 Cover stays with a "how this file works" note; 5 Flows and 6 References keep their jobs; spare pages for the phone or new modules). Why: nothing is lost. Checked by: eye. Was: 03 §10–11, D 16 Dec.
+- **E4 · No Figma page is ever deleted;** pages are renamed and given a job, and the file is organised as Kit · Decided · Open · Archive. **The page plan is a proposal until Chiesa picks it (G9):** 1 Foundations and 2 Components both stay, renamed into the Kit section; 3 Screens · decided → Decided; 4 Decide → Open; 9 Archive stays the Archive; 0 Cover stays, with a "how this file works" note; 5 Flows and 6 References keep their jobs; new pages for the phone or new modules. Why: nothing is lost. Checked by: eye. Was: 03 §10–11, D 16 Dec.
 - **E5 · Names and status:** frames named `R2 · Buttons · B Soft pill`; screens keep their running numbers; every frame has a status chip: Exploring · Picked · Built · Rejected. After a decision the winner moves to Decided and the others to the Archive with the reason. Why: you can always tell what's current. Checked by: eye. Was: 03 §11.
 - **E6 · A decision board:** the question and what matters → Today first → options A, B, C (at most three, same size, same data, changes numbered) → the pick and what it costs → the decision box. Why: you compare against what you know and never hunt for the difference. Checked by: eye. Was: 03 §11.
 - **E7 · Claude works in Figma through the Figma connector** with the file's fixed key (`w2fxBVxdNSQOf6PDcoeq6Y`), reads before writing, and checks a screenshot of the whole board before showing it. Why: the old bridge's changing key is gone. Checked by: eye. Was: 03 §10 (the bridge).
@@ -235,6 +239,7 @@ Each line is a small pull request; the app works after every one. Visible change
 ## Index: every rule, its check, and where it came from
 | Rule | Checked by | Was |
 |---|---|---|
+| B1.0 one way to do each thing | the review, `open-day.test` | 05 §0.2 |
 | B1.1 layers | `modules.test`; layers test (G1) | compass §7, 05 §4 |
 | B1.2 no module names | guard (G1) | new (R13 G5) |
 | B1.3 one front door | (G1) | new |
@@ -248,11 +253,12 @@ Each line is a small pull request; the app works after every one. Visible change
 | B2.7 one dates service | `day-turn.test`, `showtime.test`; (G7) | 03 §3, 04 §2 |
 | B2.8 settings | eye | 05 §5 |
 | B2.9 the event log | `usage.test`; (G7) | R14 §3 |
-| B2.10 backups and safety | `restore.test`, `safety.test`, `08` | D 13 Dec |
+| B2.10 backups and safety | `restore.test`, `08` | D 13 Dec |
 | B3.1–B3.4 roles | (G2) | 05 §4, D 16 Dec, R14 |
+| B3.5 outside things stay outside | `outside-feeds.test`, `outside-more.test` | 05 §4, D 9 Dec |
 | B4.1–B4.2 one list, no clashes | `command-list.test` | compass §5 |
 | B4.3–B4.4 declared actions, what goes where | (G3); eye | R14 |
-| B4.5 global keys | `command-list.test`, `08` | compass §5 |
+| B4.5 global keys | `08` | compass §5 |
 | B4.6 actions logged | (G7) | new |
 | B5.1–B5.2 zones | `audit:layout` | 05 §1, 03 §5, compass §6 |
 | B5.3 Home in Settings | eye; (G4) | D 16 Dec, 05 §2 |
@@ -260,14 +266,16 @@ Each line is a small pull request; the app works after every one. Visible change
 | B5.5 the clock | flows; (G2) | 02 §1 |
 | B5.6 the pill | `ranks.test`; eye | 05 §5, 02 §7 |
 | B5.7 dock, menu, strip | flows | 02 §1, 03 §7 |
-| B5.8 Full · Compact · Hidden | `view.test` | compass §4, D 2 Dec |
-| B5.9–B5.10 tools, growing | `surfaces.test`; eye | 05 §2, D 16 Dec |
-| B6.1–B6.3 surfaces, sides | `surfaces.test` | compass §4, 05 §3, D 19 Nov |
+| B5.8 Full · Compact · Hidden, no hover-only | `view.test`; eye | compass §4 §6, D 2 Dec |
+| B5.9–B5.10 tools, growing | eye | 05 §2, D 16 Dec |
+| B6.1–B6.3 surfaces, no fifth kind, level or side | `surfaces.test`, the `Kind` type | compass §4 §9, 05 §3, D 19 Nov |
 | B6.4 Esc order | `surfaces.test` (partly); eye | 05 §3 |
 | B6.5 stacking | eye | 05 §3 |
-| B6.6 toggles | `card-toggle.test` | compass §4, D 3 Dec |
+| B6.6 toggles | `card-toggle.test`, flows | compass §4, D 3 Dec |
 | B6.7 focus | eye; (G4) | lost 4 Dec |
 | B6.8 verbs only | the read-only type | 05 §4 |
+| B6.9 the linked day | types; eye | 05 §4 |
+| B6.10 placement on the sides | `audit:layout` | 05 §3 |
 | C1.1–C1.5 a module | `modules.test`, types | D 16 Nov, D 16 Dec, 05 §8 |
 | C2.1–C2.5 the four levels | `design.test` (words), `audit:layout`; eye | compass §5, 05 §2, D 16 Dec, R14 |
 | C3.1–C3.3 frames, skins | (G4); eye | 05 §0.1, 03 §12, D 16 Dec |
@@ -283,12 +291,12 @@ Each line is a small pull request; the app works after every one. Visible change
 | D7 targets and sizes | `design.test` (Journal); (G8) | compass §6 |
 | D8 icons, R-clear | `design.test`; eye | compass §6, 03 §9 |
 | D9 own tooltip | (G8) | lost 4 Dec |
-| D10 motion | eye | compass §6, 03 §4 |
-| D11 words | `design.test` | compass §6, 03 §8 |
+| D10 motion, presses during growth | eye | compass §6, 03 §4, 05 §5 |
+| D11 words | `design.test` (level names); eye | compass §6, 03 §8 |
 | D12 no instructions | `design.test` | compass §6, D 17 Dec |
 | D13 words in the spec | the review | D 10 Dec |
 | D14 shared parts | `design.test` (partly); eye | compass §6, 03 §7, D 9 Dec |
 | D15 the diamond | eye | 03 §1 §7 |
-| E1–E7 Figma | eye; the review | 01, compass §2.4, 03 §10–11, D 16 Dec |
+| E1–E7 Figma | eye; the review | 01, compass §2.5, 03 §10–11, D 16 Dec |
 | F1 permissions | `capabilities.test` | compass §11.1 |
 | F2–F8 the desktop app | `08`; eye | compass §9, §11 |
