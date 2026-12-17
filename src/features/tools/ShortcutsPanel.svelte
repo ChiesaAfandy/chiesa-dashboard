@@ -1,13 +1,14 @@
 <script lang="ts">
   // Help (R6, 21 Nov): opens with ?, from the quick menu, the palette or Settings.
-  // The keys come from the one command list (core/commandList.ts), so they can't go
-  // out of date; the ones that do something can be clicked to try them. "Good to know"
+  // The keys come from the one action list (core/commandList.ts), so they can't go
+  // out of date; the ones that do something can be clicked to try them. The core's two
+  // groups first, then one group per module with all its actions (G3), then the reference keys. "Good to know"
   // holds the explanations that used to sit on the screens as hint lines (foundation D12:
   // no permanent instruction text). Reports and the app's version live here too.
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import { REFERENCE_KEYS, type CommandGroup } from '../../core/commandList';
-  import { commands } from '../shell/commands.svelte';
+  import { commands, helpGroups } from '../shell/commands.svelte';
   import { appVersion, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
   import Icon from '../../ui/Icon.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -15,7 +16,8 @@
   let { ctx }: PageProps = $props();
 
   const GROUPS: CommandGroup[] = ['From any app', 'On the dashboard'];
-  const keyed = $derived(commands().filter((c) => c.keys && c.id !== 'help'));
+  const keyed = $derived(commands().filter((c) => c.keys && !c.module && c.id !== 'help'));
+  const modules = $derived(helpGroups());
 
   const GOOD_TO_KNOW: string[] = [
     'Ctrl+K finds lines, pages and commands. Text nobody has written yet can be logged to today or kept in Someday.',
@@ -53,6 +55,26 @@
           {/each}
         </section>
       {/each}
+      {#each modules as group (group.id)}
+        <section>
+          <p class="group label-s">{group.name}</p>
+          {#each group.rows as row (row.id)}
+            {#if row.tryIt}
+              <button class="row" onclick={() => { ctx.close(); row.tryIt?.(); }} title="Try it">
+                {#if row.keys}<kbd>{row.keys}</kbd>{:else}<span></span>{/if}<span>{row.name}</span><Icon name="caret-right" size={12} />
+              </button>
+            {:else}
+              <div class="row">{#if row.keys}<kbd>{row.keys}</kbd>{:else}<span></span>{/if}<span>{row.name}</span></div>
+            {/if}
+          {/each}
+          {#each group.kinds as kind (kind.name)}
+            <p class="group label-s sub">{kind.name}</p>
+            {#each kind.rows as row (row.id)}
+              <div class="row">{#if row.keys}<kbd>{row.keys}</kbd>{:else}<span></span>{/if}<span>{row.name}</span></div>
+            {/each}
+          {/each}
+        </section>
+      {/each}
       {#each REFERENCE_KEYS as group}
         <section>
           <p class="group label-s">{group.name}</p>
@@ -87,6 +109,7 @@
   .col { display: grid; align-content: start; gap: var(--space-5); }
   section { display: grid; align-content: start; gap: 2px; }
   .group { margin: 0 0 var(--space-1); color: var(--ink-secondary); }
+  .group.sub { margin-top: var(--space-2); }
   .row { display: grid; grid-template-columns: 128px 1fr auto; align-items: baseline; gap: var(--space-3); padding: 5px 6px; border: none; border-radius: var(--radius-button); background: none; text-align: left; font: 400 13px/1.3 var(--font-text); color: var(--ink-primary); }
   button.row { cursor: pointer; }
   button.row :global(svg) { color: var(--ink-placeholder); align-self: center; }

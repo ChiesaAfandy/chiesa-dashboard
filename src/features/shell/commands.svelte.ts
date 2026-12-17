@@ -90,6 +90,41 @@ export function itemEntries(what: Pointed | null): ItemEntry[] {
 export const withLines = (entries: ItemEntry[]): Array<ItemEntry | 'line'> =>
   entries.flatMap((e, i) => (i > 0 && (e.menu ?? 0) - (entries[i - 1].menu ?? 0) >= 5 ? ['line' as const, e] : [e]));
 
+/** One row of Help: its key (if any), its name, and how to try it (none when it can't be tried now). */
+export interface HelpRow {
+  id: string;
+  keys?: string;
+  name: string;
+  tryIt?: () => void;
+}
+/** One module's group in Help: its own actions, then its actions on each item kind under the kind's name. */
+export interface HelpGroup {
+  id: string;
+  name: string;
+  rows: HelpRow[];
+  kinds: Array<{ name: string; rows: HelpRow[] }>;
+}
+
+/**
+ * Help's module groups (spec 2026-12-18-actions, rule 7): one per loaded module, in module order, with all its
+ * actions, key or not. `anywhere` ones can be tried; `open` ones only while their module is open; actions on
+ * an item are listed under the kind's name with their plain `label`, and can't be clicked (they need an item).
+ */
+export function helpGroups(): HelpGroup[] {
+  return loaded.modules.filter((m) => m.def.id !== 'tools' && m.actions.length).map((module) => {
+    const open = moduleOpen(module.def.id);
+    const rows = module.actions.filter((a): a is AppAction => !isItemAction(a)).map((a): HelpRow => ({
+      id: a.id, keys: a.keys, name: a.name, tryIt: shows(module, a, open) ? () => a.run() : undefined,
+    }));
+    const kinds = (Object.keys(ITEM_KINDS) as ItemKind[]).map((kind) => ({
+      name: ITEM_KINDS[kind].name,
+      rows: module.actions.filter(isItemAction).filter((a) => a.where.on === kind).sort((a, b) => (a.menu ?? 0) - (b.menu ?? 0))
+        .map((a): HelpRow => ({ id: a.id, keys: a.keys, name: a.label ?? (typeof a.name === 'string' ? a.name : a.id) })),
+    })).filter((k) => k.rows.length);
+    return { id: module.def.id, name: module.def.name, rows, kinds };
+  });
+}
+
 /** Search's first rows, before you type: the actions with a `first` place, in order. */
 export const firstRows = (list: Command[]): Command[] => list.filter((c) => c.first !== undefined).sort((a, b) => a.first! - b.first!);
 

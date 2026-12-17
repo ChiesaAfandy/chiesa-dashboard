@@ -123,12 +123,10 @@ export const REFERENCE_KEYS: { name: string; keys: [string, string][] }[] = [
     ],
   },
   {
-    name: 'On a line',
+    // What's left of "On a line" that isn't an action (G3: a line's actions come from the Journal's group).
+    name: 'Between lines',
     keys: [
       ['↑ ↓', 'Move between lines'],
-      ['Space', 'Done'],
-      ['E or Enter', 'Edit'],
-      ['T · M · #', 'Top 3 · move · tag'],
       ['Double-click', 'Edit'],
     ],
   },
