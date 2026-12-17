@@ -36,7 +36,7 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 | Moving keeps the original line | 01 | `commands.test` | ✓ |
 | One file per day; Month, Week, Future, Someday, Routines, Archive in `Journal/` | 04 §5, C §7 | `format.test` | ↻ |
 | Line IDs `^abc123`; unknown lines are never touched | C §7, 04 | `format.test` | ↻ |
-| Rituals write nothing until the button | 01 | flows | ✓ |
+| Rituals write nothing until the button | 01 | none (no flow checks it) | ⚠ Close the day's Tomorrow add line writes into tomorrow before the button (`tools/flows/journal.cjs`) |
 | Tags are life areas; renaming never rewrites files | 01, 02 §9 | eye | ↻ |
 | No Collections inside the Journal (Notes later) | D 29 Nov | eye | ✓ |
 | The day turns at 04:00 (the day clock) | 06, 02 | `day-turn.test` | ✓ |
@@ -71,7 +71,7 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 | Four surface kinds (light, pinned, modal, page) and how each closes | C §4, 02 §3, D 19 Nov | `surfaces.test` | ↻ |
 | A light surface never closes while you write in it | C §4 | `surfaces.test` | ✓ |
 | Each side holds one sheet; the two sides are peers | 05 §3, C §4 | `surfaces.test` | ↻ |
-| The Esc order (Welcome → add line → ritual → tool → last side → other side → full page → menu) | 05 §3, 02 §3 | `surfaces.test` | ↻ |
+| The Esc order (Welcome → add line → ritual → tool → last side → other side → full page → menu) | 05 §3, 02 §3 | eye (`surfaces.test` checks only "Esc shows on the top side") | ↻ |
 | The stacking order | 05 §3 | eye | ✓ |
 | What opens something toggles it (rituals and Open › excepted) | C §4, 05 §5, D 3 Dec | `card-toggle.test` | ↻ |
 | Full · Compact · Hidden; nothing fades; no hover-only rows | C §4, 02, D 2 Dec | `view.test` | ↻ |
@@ -85,10 +85,10 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 |---|---|---|---|
 | Zones (left column, right column, centre, clock corner, dock) and their numbers | 05 §1, 03 §5, C §6 | `layout.ts`, `audit:layout` | ↻ |
 | The clock corner and the dock hold only their own things | C §6, 05 §1 | `audit:layout` | ↻ |
-| Cards: in their side's column, in module order (the module picks the side) | 05 §2, §4 | eye | ✗ D 16 Dec: arranged in Settings |
+| Cards: in their side's column (Settings → Home layout picks the side), in module order | 05 §2, §4 | eye | ✓ side already in Settings; D 16 Dec adds order and hiding |
 | The clock: click opens the Calendar's Month; during Focus it toggles the Focus card | 02 §1 | flows | ✓ (by role later) |
 | The pill: one rank table (10 · 20 · 25 · 30 · 35 · 80 · 90 · 99), opens one place | 05 §5, 02 §7 | `ranks.test` | ↻ |
-| Reminders only at natural breaks | 02 §7, R1.2 | `phase5.test` | ✓ |
+| Reminders only at natural breaks | 02 §7, R1.2 | eye (`NextChip.svelte`; `ranks.test` covers only "never over events or Close the day") | ✓ |
 | One command list, three doors (right-click, Ctrl+K, Help); keys never clash | C §5, 04 §2 | `command-list.test` | ↻ |
 | Global keys (Ctrl+Alt+. Capture, / Report, H Hide, M monitor, C Compact) | C §5, 02 §11 | `command-list.test` | ↻ |
 | Settings holds only settings; Help has the instructions | D R6, C §6 | `design.test` | ✓ |
@@ -101,7 +101,7 @@ _Matches app 1.14.0 (14 Dec 2026). Before step 3 of "Rewrite the foundation", Ch
 | Each colour has one job (sky day/actions, purple rituals, red late or destructive only, gold special) | 03 §1 | eye | ✓ |
 | Contrast 4.5:1; white on sky allowed; quiet text still 4.5:1 | C §6, 03 §2, D 9 Dec | axe (by hand) | ↻ |
 | ? Large text may use 3:1 | lost 4 Dec | — | ? |
-| **Smallest text: 12 px** | C §6, 03 §3 | `design.test` (12) | ⚠ D 9 Dec and `visual --audit` E say 13 |
+| **Smallest text: 12 px** | C §6, 03 §3 (`.label-s`), CL, 04 §9, 05 §7 | `design.test` (12) | ⚠ D 9 Dec and `visual --audit` E say 13; ~187 uses of 11–12 px today |
 | Type by job: read 16 · scan 14 · label 13 | 03 §3, D 9 Dec | eye | ✓ (Calendar only so far) |
 | ? Type sizes only from the scale | lost 4 Dec | — | ? |
 | Targets 32 px; controls 32 (big 40); rows 40; icons 12 · 16 · 20; a 4/8 grid | C §6, 03 §4, D 30 Nov | `design.test` (Journal only) | ↻ |
