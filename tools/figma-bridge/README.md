@@ -30,12 +30,15 @@ Save, quit the Claude app fully (tray icon → Quit), open it again. If Claude l
 next to `plugin/manifest.json`, then in Figma: Plugins → Development → Import plugin from manifest →
 `D:\Project\Personal Dashboard\app\tools\figma-mcp-bridge\plugin\manifest.json`. After an update, close the
 plugin and run it again (Ctrl+Alt+P); it should say "WebSocket Connected".
+If the plugin was first imported from an older path (before 13 Dec it was `D:\Project\Personal Dashboard\tools\...`),
+Figma keeps running that old copy: remove the old "Figma MCP Bridge" development plugin (Plugins → Development →
+Manage plugins in development) and import it again from the path above. Needs Node 20 or newer.
 
 Optional: FIGMA_BRIDGE_SCREENSHOT_TIMEOUT_MS (default 45000).
 
 ## Updating to a newer upstream version
 1. `git clone https://github.com/gethopp/figma-mcp-bridge` and `git switch -c patched v<new>`.
-2. `git apply --3way changes.diff` (fix any conflicts in `server/src/tools.ts`).
+2. `git apply --3way "D:/Project/Personal Dashboard/app/tools/figma-bridge/changes.diff"` (this repo's copy) (fix any conflicts in `server/src/tools.ts`).
 3. Server: `cd server && bun install && bunx tsc -p .`, then set `dist/version.js` to
    `export const VERSION = "<new>";` and bundle into one file:
    `npx esbuild dist/index.js --bundle --platform=node --format=esm --target=node20 --outfile=figma-bridge.mjs --banner:js="import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);"`
@@ -43,6 +46,10 @@ Optional: FIGMA_BRIDGE_SCREENSHOT_TIMEOUT_MS (default 45000).
    and `plugin/dist/` as `bridge.zip`.
 5. Check: pipe an MCP `initialize` + `tools/list` into `node figma-bridge.mjs` and count the tools.
 6. Regenerate `changes.diff` with `git diff v<new> -- server/src/tools.ts`.
+
+## Known limit (upstream)
+Image reads and screenshot saves check the workspace by path text only, so a link or junction inside the
+workspace could point outside it (saves never overwrite). Fine for a one-person PC; worth raising upstream.
 
 ## Undo
 Check out the previous `tools/figma-bridge/` and `tools/figma-mcp-bridge/` from git, or use the
