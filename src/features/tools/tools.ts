@@ -4,6 +4,7 @@
 // with `menu: 'tools'`).
 
 import type { LoadedModule } from '../../core/modules';
+import { CONTRACT } from '../../core/roles';
 import CapturePanel from './CapturePanel.svelte';
 import SearchPanel from './SearchPanel.svelte';
 import SettingsPanel from './SettingsPanel.svelte';
@@ -13,7 +14,7 @@ import ShortcutsPanel from './ShortcutsPanel.svelte';
 
 export function coreTools(): LoadedModule {
   return {
-    def: { id: 'tools', name: 'Tools', icon: 'tools', folder: '', side: 'right', setup: () => {} },
+    def: { id: 'tools', name: 'Tools', icon: 'tools', folder: '', side: 'right', contract: CONTRACT, setup: () => {} },
     pages: [
       { id: 'capture', name: 'Capture', icon: 'plus', panel: CapturePanel, frame: 'own', place: 'centre' },
       { id: 'search', name: 'Search', icon: 'search', panel: SearchPanel, frame: 'own', place: 'centre', offShelf: true }, // on the dock
@@ -22,7 +23,6 @@ export function coreTools(): LoadedModule {
       { id: 'restore', name: 'Restore from a backup', icon: 'arrow-counter-clockwise', panel: RestorePanel, frame: 'own', place: 'centre', offShelf: true }, // Settings, the palette
       { id: 'reports', name: 'Reports', icon: 'list-checks', panel: ReportsPanel, frame: 'own', place: 'centre', offShelf: true }, // Help, Settings, the palette
     ],
-    dateSources: [], rituals: [], searchSources: [], widgets: [], nextSources: [], peeks: [], dockReminders: [],
-    settingsSections: [], captureRouters: [], background: [],
+    rituals: [], widgets: [], peeks: [], dockReminders: [], settingsSections: [], fills: [], background: [],
   };
 }

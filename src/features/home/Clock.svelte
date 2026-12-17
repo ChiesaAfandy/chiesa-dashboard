@@ -17,7 +17,6 @@
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
   import { clashGroups, lanes } from '../../core/rules/overlap';
   import { minutesOf } from '../../core/rules/time';
-  import { sheetOpen } from '../../core/rules/sheets';
   import { clock } from '../../state/clock.svelte';
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';
@@ -101,11 +100,10 @@
     const what = fs.phase === 'break' ? '' : fs.mode === 'timer' ? 'Timer' : fs.mode === 'stopwatch' ? 'Stopwatch' : 'Focus';
     return [word, what].filter(Boolean).join(' · ');
   });
-  // In Full the clock toggles the Calendar (Chiesa 3 Dec 14.19, like the Home cards): a second click closes it.
-  const calendarOpen = () => sheetOpen(pageCtx.view.lanes, 'calendar');
   // Compact: the clock is the way back to Full, always (the Focus key does Focus there).
-  // Full: during a session it opens and closes the Focus card, otherwise the Calendar.
-  const open = () => (onopen ? onopen() : timing ? pageCtx.ask('focusCard')?.toggle() : calendarOpen() ? pageCtx.close('calendar') : pageCtx.open('calendar', 'month'));
+  // Full: during a session it opens and closes the timer's card, otherwise the calendar view, which a second
+  // click closes (Chiesa 3 Dec 14.19, like the Home cards). Roles (B5.5): nobody filling one, the click does nothing.
+  const open = () => (onopen ? onopen() : timing ? pageCtx.role('timer')?.toggle() : pageCtx.role('calendar-view')?.toggle());
 </script>
 
 <button class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"

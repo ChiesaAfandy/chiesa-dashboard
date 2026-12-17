@@ -7,7 +7,7 @@ import { createRegistry, type Command, type Registry, type Result } from './core
 import { readActions, type LogNote } from './core/activity';
 import { findEntry, getMeta } from './core/format/doc';
 import { tagCommands } from './core/commands/tags';
-import { createBoard } from './core/connections';
+import { createRoleBoard, withOutside } from './core/roles';
 import { between, loggedDays } from './core/dates';
 import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
 import { monthPlace, placeOfPath, readPlace } from './core/places';
@@ -15,7 +15,7 @@ import { addDays, journalDate } from './core/rules/time';
 import { safetyName } from './core/rules/restore';
 import { restoreBackup, undoRestore, usePreviewBackups } from './platform/backups';
 import { isClosed } from './core/format/day';
-import { queryOf, searchAll } from './core/search';
+import { queryOf } from './core/search';
 import { MODULES } from './modules';
 import { coreTools } from './features/tools/tools';
 import Clock from './features/home/Clock.svelte';
@@ -44,14 +44,19 @@ let registry: Registry | undefined;
 let storage: Storage;
 /** The same storage without the "Not saved" guard (retries, the view log). */
 let plain: Storage;
-/** Where modules offer things to each other (core/connections.ts). */
-const board = createBoard();
 
 /** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
 export const vaultCheck: { missing: string } = $state({ missing: '' });
 
 /** The modules that are switched on, with their pages and rituals. Filled by `start`. */
-export const loaded: { modules: LoadedModule[] } = $state({ modules: [] });
+export const loaded: { modules: LoadedModule[]; refused: string[] } = $state({ modules: [], refused: [] });
+
+/** Where modules help each other: the roles (foundation B3, core/roles.ts). Asked each time, so it follows
+ *  the modules that are on and the "Used for…" choices in Settings. */
+const board = createRoleBoard(
+  () => loaded.modules.map((m) => ({ id: m.def.id, name: m.def.name, colour: m.def.colour ?? 'var(--accent-sky)', fills: m.fills })),
+  () => settings.roles,
+);
 
 /** Runs a command by name. This is what every button and key calls. */
 export async function run(name: string, params?: unknown): Promise<void> {
@@ -248,12 +253,13 @@ export const pageCtx: PageContext = {
   async ensurePage(place) {
     if (!vault.pages[place]) await loadPage(storage, place);
   },
-  between: (from, to, options = {}) => between(loaded.modules.flatMap((m) => m.dateSources), from, to).then((all) => (options.outside ? all : all.filter((i) => !i.outside))),
+  between: (from, to, options = {}) => between([board.roles('things-on-date')], from, to).then((all) => withOutside(all, options.outside)),
   loggedDays: (from, to) => loggedDays(storage, from, to),
   openDay(date) {
     if (pageCtx.linked.pick(date)) return;
-    if (pageCtx.has('journal', 'day')) pageCtx.open('journal', 'day', date);
-    else if (pageCtx.has('calendar', 'month')) pageCtx.open('calendar', 'month', date);
+    const day = board.role('day-page');
+    if (day) day.open(date);
+    else board.role('calendar-view')?.open(date);
   },
   openFull(page, date, ritual, module) {
     ui.tool = null;
@@ -294,7 +300,7 @@ export const pageCtx: PageContext = {
     ui.shelf = null;
   },
   search(text, options = {}) {
-    return searchAll(loaded.modules.flatMap((m) => m.searchSources), queryOf(text, vault.today, options.archived));
+    return board.roles('search-results').find(queryOf(text, vault.today, options.archived));
   },
   openHit(hit, full = false) {
     if (hit.open) {
@@ -302,18 +308,12 @@ export const pageCtx: PageContext = {
       hit.open();
       return;
     }
-    const kind = hit.place.startsWith('month:') ? 'month' : /^\d{4}-\d{2}-\d{2}$/.test(hit.place) ? 'day' : hit.place;
-    const date = kind === 'day' ? hit.place : kind === 'month' ? `${hit.place.slice(6)}-01` : undefined;
-    // The light way first (flow review S2): a day, Future or Someday opens in the Journal's
-    // small sheet with the line marked; another month or an archived line needs the full page.
-    const sheet = !full && !hit.archived && (kind === 'day' || kind === 'future' || kind === 'someday' || (kind === 'month' && hit.place.slice(6) === vault.today.slice(0, 7)));
-    if (sheet && pageCtx.has('journal', 'day')) {
-      ui.tool = null;
-      pageCtx.peek('journal', kind, kind === 'day' ? date : undefined, hit.entry.id);
-      return;
-    }
-    pageCtx.openFull(kind, date);
-    if (ui.book && hit.entry.id && !hit.archived) ui.book = { ...ui.book, highlight: hit.entry.id };
+    // Its own module opens it (the Journal: its small sheet with the line marked, or the full page).
+    const before = ui.book;
+    ui.tool = null;
+    if (!board.roles('search-results').open(hit, full)) return;
+    // A full page it opened marks the line too.
+    if (ui.book && ui.book !== before && hit.entry.id && !hit.archived) ui.book = { ...ui.book, highlight: hit.entry.id };
   },
   toggleOverlay() {
     setOverlayMode(!ui.overlay);
@@ -363,14 +363,10 @@ export const pageCtx: PageContext = {
       ui.day = null;
     },
   },
-  ask: (name) => board.ask(name),
-  routeCapture(text, options = {}) {
-    for (const router of loaded.modules.flatMap((m) => m.captureRouters)) {
-      const route = router(text, { ...options, today: vault.today });
-      if (route) return route;
-    }
-    return null;
-  },
+  role: (role) => board.role(role),
+  roles: (role) => board.roles(role),
+  fillers: (role) => board.fillers(role),
+  routeCapture: (text, options = {}) => board.roles('capture-into')(text, { ...options, today: vault.today }),
   snoozedUntil: (title) => snoozedFor(title),
   notify(title, body) {
     void notify(title, body);
@@ -583,7 +579,14 @@ async function start(chosen: Storage): Promise<void> {
   // The core's own commands: lines in any page, moving, tags. Modules add theirs in setup.
   [...entryCommands, ...moveCommands, ...tagCommands].forEach((command) => registry!.add(command));
   ui.starting = 'loading modules';
-  const modules = loadModules(MODULES, settings.modules, { storage, registry, board, ctx: pageCtx });
+  const modules = loadModules(MODULES, settings.modules, {
+    storage, registry, ctx: pageCtx,
+    // Written for a newer roles contract (B3.4): not loaded, noted in the action log.
+    refused: (def) => {
+      loaded.refused.push(def.id);
+      pageCtx.log('module.refused', { kind: 'other', item: def.name, detail: `contract ${def.contract}`, matters: false });
+    },
+  });
   // The core's Tools entry (Capture, Search, Settings) sits among them, after the first two.
   loaded.modules = [...modules.slice(0, 2), coreTools(), ...modules.slice(2)];
 
@@ -594,16 +597,37 @@ async function start(chosen: Storage): Promise<void> {
   void setAlwaysOnTop(device.alwaysOnTop);
   startFocus({
     // Asked each time: the Journal may be off (then only the action log keeps it).
+    // A session with a task: its line goes under the task, in the module the task came from ("today's tasks");
+    // without one, at the end of the day ("the day page"). Neither there: only the action log keeps it.
     get note() {
-      const under = board.ask('noteUnder');
-      const edit = board.ask('editNote');
-      return under && edit ? { under, edit } : undefined;
+      const tasks = board.fillers('todays-tasks');
+      const day = board.role('day-page');
+      if (!tasks.length && !day) return undefined;
+      return {
+        async under(item: { date: string; id?: string; module?: string }, text: string, id: string) {
+          const owner = item.id ? tasks.find((t) => t.module === item.module) ?? (item.module ? undefined : tasks[0]) : undefined;
+          if (owner && item.id) {
+            await owner.impl.noteUnder({ date: item.date, id: item.id }, text, id);
+            return { module: owner.module, under: true };
+          }
+          if (!day) return undefined;
+          await day.addLine(item.date, text, id);
+          return { module: day.module, under: false };
+        },
+        async edit(item: { date: string; id: string; module?: string; under?: boolean }, text: string) {
+          if (item.under) {
+            const owner = tasks.find((t) => t.module === item.module) ?? (item.module ? undefined : tasks[0]);
+            if (owner) return void (await owner.impl.editNote(item, text));
+          } else if (day && (!item.module || day.module === item.module)) return void (await day.editLine(item.date, item.id, text));
+          return 'missing' as const;
+        },
+      };
     },
     log: (action, note) => pageCtx.log(action, note),
     today: () => vault.today,
     // Time is up: show Focus (its done card), unless the Book or a ritual is on screen.
     onFinished: () => {
-      if (!ui.book && !ui.ritual) board.ask('focusCard')?.show();
+      if (!ui.book && !ui.ritual) board.role('timer')?.show();
     },
   });
   watchDays(storage, () => void runBackground());

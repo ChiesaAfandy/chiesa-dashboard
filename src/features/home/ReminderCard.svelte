@@ -14,11 +14,15 @@
   const starts = $derived(due ? new Date(due.starts).toTimeString().slice(0, 5) : '');
   const soon = $derived(due ? inWords(due.starts - clock.now.getTime()) : '');
 
-  // "Open Day" opens where the item lives: its day in the Journal, else the Calendar's Agenda.
+  // "Open Day" opens where the item lives: today on the day page, else the calendar view's list (roles, B3).
+  // Nobody filling either: the button isn't there.
+  const dayPage = $derived(pageCtx.role('day-page'));
+  const calendarView = $derived(pageCtx.role('calendar-view'));
+  const canOpen = $derived(!!dayPage || !!calendarView?.list);
   function openDay() {
     dismissReminder();
-    if (pageCtx.has('journal', 'day')) pageCtx.open('journal', 'day');
-    else pageCtx.open('calendar', 'agenda');
+    if (dayPage) dayPage.open();
+    else calendarView?.list?.();
   }
 </script>
 
@@ -29,7 +33,7 @@
     <p class="label-s">{showTime(due.item.time)}{due.item.tag ? ` · ${tagOf(due.item.tag)?.short ?? due.item.tag}` : ''}. Starts at {starts}.</p>
     <div class="row">
       <button onclick={snooze}>Snooze {SNOOZE_MINUTES} min</button>
-      <button class="fill" onclick={openDay}>Open Day</button>
+      {#if canOpen}<button class="fill" onclick={openDay}>Open Day</button>{/if}
     </div>
   </section>
 {/if}

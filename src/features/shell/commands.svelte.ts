@@ -1,5 +1,5 @@
 // Builds the one list of commands (core/commandList.ts) from the app as it is
-// now: the core's tools, what the modules offer, and every page of every module.
+// now: the core's tools, what the modules' roles give, and every page of every module.
 // Read it inside a $derived (it follows overlay mode and which modules are on).
 
 import type { Command } from '../../core/commandList';
@@ -13,7 +13,7 @@ import { settingsJump } from '../tools/settingsJump.svelte';
 
 export function commands(): Command[] {
   const ctx = pageCtx;
-  const focus = ctx.ask('focusCard');
+  const focus = ctx.role('timer');
   const list: Command[] = [
     // From any app (global keys, src-tauri/src/lib.rs)
     { id: 'capture', name: 'Capture a line', icon: 'plus', keys: 'Ctrl+Alt+.', group: 'From any app', menu: 10, words: 'add write log new',
@@ -46,7 +46,8 @@ export function commands(): Command[] {
   ];
   if (focus) list.push({ id: 'focus', name: focus.open ? 'Hide the Focus card' : 'Focus', icon: 'timer', group: 'On the dashboard', menu: 12, words: 'pomodoro timer start',
     run: () => { ctx.close(); focus.toggle(); } });
-  const calendars = ctx.ask('outsideCalendars');
+  // The Calendar's three actions, until G3 moves them into the Calendar module (a temporary role).
+  const calendars = ctx.role('outside-calendars');
   if (calendars) {
     list.push({ id: 'calendars-settings', name: 'Outside calendars…', icon: 'calendar-dots', group: 'On the dashboard', words: 'outlook google ical ics holidays work add link settings',
       run: () => { settingsJump.to = 'Calendar'; ctx.open('tools', 'settings'); } });

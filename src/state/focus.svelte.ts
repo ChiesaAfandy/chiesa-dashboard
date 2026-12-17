@@ -21,12 +21,18 @@ function load(): rules.FocusState {
 const focus = $state<{ state: rules.FocusState; now: number }>({ state: load(), now: Date.now() });
 
 /**
- * What the app hands in: where the "◷ 25 min focus" line goes (the Journal's
- * noteUnder, through the connections board; without the Journal only the
- * action log), and what to do when time is up.
+ * What the app hands in: where the "◷ 25 min focus" line goes (through the roles: under the task in the module
+ * it came from, else at the end of the day; neither there, only the action log), and what to do when time is up.
  */
 interface Hooks {
-  note: { under(item: { date: string; id?: string }, text: string, id: string): Promise<void>; edit(item: { date: string; id: string }, text: string): Promise<void> } | undefined;
+  note:
+    | {
+        /** Writes the line; says where it went (`under`: under a task), or undefined when nowhere. */
+        under(item: { date: string; id?: string; module?: string }, text: string, id: string): Promise<{ module: string; under: boolean } | undefined>;
+        /** Changes it; 'missing' when the module that has it is off now. */
+        edit(item: { date: string; id: string; module?: string; under?: boolean }, text: string): Promise<void | 'missing'>;
+      }
+    | undefined;
   log(action: string, note: import('../core/activity').LogNote): void;
   today(): string;
   /** Time is up (done card or end of break): show Focus. */
@@ -75,9 +81,9 @@ async function writeLog(s: rules.FocusState, minutes: number, end: number): Prom
   const id = `f${Math.random().toString(36).slice(2, 7)}`;
   const text = rules.logText(minutes, s.since, end);
   const note = hooks.note;
-  if (note) await note.under({ date, id: s.task?.id }, text, id);
-  else hooks.log('focus', { kind: 'focus', item: s.task?.text, detail: `${minutes} min`, where: date, tag: s.task?.tag, matters: true });
-  return { minutes, date, id, text };
+  const went = note ? await note.under({ date, id: s.task?.id, module: s.task?.module }, text, id) : undefined;
+  if (!went) hooks.log('focus', { kind: 'focus', item: s.task?.text, detail: `${minutes} min`, where: date, tag: s.task?.tag, matters: true });
+  return { minutes, date, id, text, module: went?.module, under: went?.under };
 }
 
 async function finishSession(end: number) {
@@ -159,6 +165,7 @@ export const focusApi: FocusApi = {
 /** Rewrites the session's line: "25 min focus 18.20–18.45 · outline done". */
 function writeLine(logged: NonNullable<rules.FocusState['logged']>, text: string, note?: string) {
   const line = note ? `${text} · ${note}` : text;
-  if (hooks?.note) void hooks.note.edit({ date: logged.date, id: logged.id }, line);
-  else hooks?.log('focus.edit', { kind: 'edited', item: line, where: logged.date, matters: false });
+  const toLog = () => hooks?.log('focus.edit', { kind: 'edited', item: line, where: logged.date, matters: false });
+  if (hooks?.note) void hooks.note.edit({ date: logged.date, id: logged.id, module: logged.module, under: logged.under }, line).then((r) => r === 'missing' && toLog());
+  else toLog();
 }

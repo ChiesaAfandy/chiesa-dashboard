@@ -50,7 +50,9 @@
   $effect(() => {
     if (!(ui.lanes.left.quick || ui.lanes.left.panel) || !(ui.lanes.right.quick || ui.lanes.right.panel)) ui.day = null;
   });
-  const focusCard = $derived(pageCtx.ask('focusCard'));
+  // The timer's card (the "timer" role, B3): the diamond by the clock opens it.
+  const focusCard = $derived(pageCtx.role('timer'));
+  const calendarView = $derived(pageCtx.role('calendar-view'));
   // An open Panel covers a column (or none): see panelSide in boot.
   // A panel covers its side's widgets (a Focus panel over Top 3 too); panelSide is null when it covers nothing.
   const covered = (side: 'left' | 'right') => panelSide(ui.lanes[side].panel) === side;
@@ -60,7 +62,7 @@
   // The Focus card still opens (a small alarm clock is useful in Compact too).
   const compact = $derived(ui.view === 'compact');
   // The Focus card is a pinned surface: Esc (when it's on top) or ✕ closes it, a press outside doesn't.
-  $effect(() => registerPinned('focus', { open: () => !!pageCtx.ask('focusCard')?.open, close: () => { const card = pageCtx.ask('focusCard'); if (card?.open) card.toggle(); } }));
+  $effect(() => registerPinned('focus', { open: () => !!pageCtx.role('timer')?.open, close: () => { const card = pageCtx.role('timer'); if (card?.open) card.toggle(); } }));
 </script>
 
 {#snippet column(side: 'left' | 'right', list: typeof widgets)}
@@ -93,8 +95,8 @@
 
 <!-- Compact: a click on the small clock brings Full back, like Home and the Full key (Chiesa 2 Dec 22.39).
      While Focus runs it opens the Focus card, as in Full. -->
-<!-- In Full the clock is the Calendar's own key (data-module): a press on it keeps the Calendar open, so its click can close it. -->
-<div class="clock" class:compact data-module={compact ? undefined : 'calendar'}><Clock size={compact ? 144 : 240} {compact} onopen={compact ? toFull : undefined} title={compact ? 'Full: everything back' : undefined} /></div>
+<!-- In Full the clock is the calendar view's own key (data-module): a press on it keeps that view open, so its click can close it. -->
+<div class="clock" class:compact data-module={compact ? undefined : calendarView?.module}><Clock size={compact ? 144 : 240} {compact} onopen={compact ? toFull : undefined} title={compact ? 'Full: everything back' : undefined} /></div>
 {#if hasFocus}
   <div class="focus" class:compact>
     <Diamond size={compact ? 44 : 72} keycap label={compact ? undefined : 'Focus'} title="Focus" tone={focusCard?.open ? 'soft' : 'glass'} pressed={!!focusCard?.open} onclick={() => focusCard?.toggle()}><Icon name="timer" size={compact ? 16 : 18} weight="bold" /></Diamond>
