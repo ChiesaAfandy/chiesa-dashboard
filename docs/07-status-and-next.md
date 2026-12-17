@@ -18,7 +18,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| **G2 · Roles** (spec `specs/2026-12-17-roles.md`, Chiesa 17 Dec: one system for favours and sockets, labels now and the hide switch with G4, "Used for…" drawn with the Focus rebuild, one pull request; the build is next, in a fresh chat; the Windows gate is clear: Chiesa checked 1.14.0 on 17 Dec; `08` 50–51, the update itself, are checked on G2's release, the first one auto-update brings): the offers become the roles list (one at a time / many at once); the clock, the pill, Home, Settings and Open a day move to roles one by one, with "Used for…" in Settings; the contract gets a version; the roles "what links here", "capture into" and "pick an item to link" are reserved (decision 0018) (B3, B5.5, B5.6) | M | 17 Dec | foundation G2; R13 G1 naming, G5 |
+| **G2 · Roles** (spec `specs/2026-12-17-roles.md`, Chiesa 17 Dec: one system for favours and sockets, labels now and the hide switch with G4, "Used for…" drawn with the Focus rebuild, one pull request; the build is next, in a fresh chat; the Windows gate is clear: Chiesa checked 1.14.0 on 17 Dec; `08` 50–51, the update itself, are checked on G2's release, the first one auto-update brings): the offers become the roles list (one at a time / many at once); the clock, the pill, Home, Settings and Open a day move to roles one by one, with "Used for…" in Settings; the contract gets a version; the roles "what links here" and "pick an item to link" are reserved, and "capture into" is filled by today's capture routes (decision 0018, the spec) (B3, B5.5, B5.6) | M | 17 Dec | foundation G2; R13 G1 naming, G5 |
 
 ### Next
 | Item | Size | Since | From |
