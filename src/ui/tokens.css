@@ -173,6 +173,13 @@
   --action-edge: #0b8dc2; /* the key edge under a sky key (stays deep in dark mode, when text on soft gets lighter) */
   /* a strong navy fill under white text: title tags, toasts, tooltips (stays navy in dark mode) */
   --fill-strong: var(--ink-primary);
+  /* white words on sky (D4's exception): the thin deep-sky edge around the letters, the same in both themes */
+  --on-sky-edge: #0877a3;
+  /* the hover list (D16): the tooltip's long form; white with a sky edge here, the tooltip's navy in dark */
+  --hover-list-body: var(--bg-surface);
+  --hover-list-edge: var(--action);
+  --hover-list-ink: var(--text-strong);
+  --hover-list-mark-edge: transparent;
   /* red only for "missed, and you can do it now" (docs/09 E2) */
   --attention: var(--signal-red);
   --attention-soft: var(--signal-red-soft);
@@ -303,6 +310,12 @@ button, input { font: inherit; color: inherit; }
   --shadow-panel: 0 10px 30px color-mix(in srgb, #000 45%, transparent);
   --shadow-pop: 0 10px 30px color-mix(in srgb, #000 50%, transparent);
   --shadow-key: 0 3px 8px color-mix(in srgb, #000 35%, transparent);
+  /* the hover list's body is the tooltip's navy; tag marks get a thin white edge on it */
+  --on-sky-edge: #0877a3;
+  --hover-list-body: var(--fill-strong);
+  --hover-list-edge: var(--fill-strong);
+  --hover-list-ink: var(--ink-on-fill);
+  --hover-list-mark-edge: var(--ink-on-fill);
 }
 :root[data-theme='dark'] [data-skin='focus'] {
   --action: var(--accent-violet);

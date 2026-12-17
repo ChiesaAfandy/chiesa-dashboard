@@ -10,10 +10,12 @@
   // saw last); the title is a label. A day: the other side follows it
   // when both are open and linked, otherwise its day in the panel.
   import type { SlotProps } from '../../../core/modules';
-  import { addDays, shortDate } from '../../../core/rules/time';
+  import { addDays, minutesOf, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
   import { daysBetween, mondayOf, nextTimed, type DayInfo, type Next } from '../items';
   import { shownOnHome } from '../outside/feeds.svelte';
+  import { hoverRows } from '../../../ui/hoverList';
+  import { tipList } from '../../../ui/tipList';
 
   let { ctx }: SlotProps = $props();
 
@@ -48,6 +50,11 @@
     const theirs = items.filter((i) => i.outside).slice(0, Math.max(1, 5 - mine.length)).map((i) => ({ k: 'outside', c: i.outside!.colour }));
     return [...mine, ...theirs].slice(0, 5);
   };
+  // A day's count shows what it is (D16, 1.16.0): its own items, timed first, then the to-dos; outside events stay out.
+  const listFor = (date: string) => {
+    const day = days[date];
+    return day && own(day.items.length, day) ? hoverRows(shortDate(date), day.items, { dayStart: minutesOf(ctx.clock.dayStartsAt), show: showTime, colour: (i) => (i.ritual ? 'var(--ritual-purple)' : ctx.tags.find((t) => t.key === i.tag)?.color) }) : null;
+  };
   const peek = () => ctx.peek('calendar');
   let focusDay = $state(Math.max(0, (new Date().getDay() + 6) % 7));
   function weekKeys(event: KeyboardEvent) {
@@ -75,12 +82,12 @@
     {#each dates as date, i (date)}
       {@const day = days[date]}
       {@const n = day?.items.length ?? 0}
-      <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} tabindex={i === focusDay ? 0 : -1} onclick={(e) => openDay(date, e)} title="Open {shortDate(date)}">
+      <button class="col" class:today={date === ctx.today} class:weekend={i >= 5} tabindex={i === focusDay ? 0 : -1} onclick={(e) => openDay(date, e)} aria-label="Open {shortDate(date)}" title={own(n, day) ? undefined : `Open ${shortDate(date)}`} use:tipList={own(n, day) ? { list: () => listFor(date) } : null}>
         <span class="name" class:sun={i === 6}>{NAMES[i]}</span>
         <span class="date"><DateMark num={Number(date.slice(8))} today={date === ctx.today} closed={day?.closed} dim={date < ctx.today} size={30} /></span>
         <span class="dots">{#each kinds(day) as k}<i class={k.k} style:--c={k.c}></i>{/each}</span>
         <!-- the number alone at 13 px ("11 planned" broke over two lines in a 67 px column, 1.9.0) -->
-        <span class="count" title={own(n, day) ? `${own(n, day)} planned` : undefined}>{own(n, day) || ''}</span>
+        <span class="count">{own(n, day) || ''}</span>
       </button>
     {/each}
   </div>

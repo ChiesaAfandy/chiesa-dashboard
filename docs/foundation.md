@@ -194,6 +194,7 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 - **D13 · Words on screen are approved in the spec, before the build.** Why: wording changes after a build cost a second round. Checked by: the review. Was: D 10 Dec.
 - **D14 · Shared parts only:** anything clickable is one of the shared parts and looks clickable; tabs are the shared Tabs; a title tag is a label, never a button; every dropdown is the app's own list; a control pressed again and again never moves. Why: one part, one behaviour, everywhere. Checked by: `design.test` (tabs, title tag); the rest: eye. Was: compass §6, 03 §7, D 9 Dec.
 - **D15 · The diamond is the mark;** pills and chips are the only round shapes. Outside calendars are outlined, never filled. Why: a recognisable language. Checked by: eye. Was: 03 §1, §7.
+- **D16 · A count never stands alone on Home:** where Home sums things up as a number (the clock's "1.30 PM · 3 planned", a day's "11" on This week), hovering it shows what they are, there, without opening a page: the **hover list**, the tooltip's long form (D9), one shared part (`ui/HoverList` through `ui/Tooltips`, rows from `ui/hoverList.ts`): up to 5 rows (timed first in time order, then "to do"), then "+N more"; no focus taken, not a surface (B6.2), hidden on any key or press; a click on the count does what it did. Why: "2 planned" says nothing about what; you shouldn't open the Calendar or the Journal to know (Chiesa 17 Dec). Checked by: `hover-list.test`, `tools/flows/home.cjs`. Was: spec `specs/2026-12-17-hover-list.md` (17 Dec); the other counts are a row in `07`.
 
 ---
 
@@ -302,6 +303,7 @@ Each line is a small pull request; the app works after every one. Visible change
 | D13 words in the spec | the review | D 10 Dec |
 | D14 shared parts | `design.test` (partly); eye | compass §6, 03 §7, D 9 Dec |
 | D15 the diamond | eye | 03 §1 §7 |
+| D16 a count shows what it is | `hover-list.test`, `flows/home` | spec 17 Dec |
 | E1–E7 Figma | eye; the review | 01, compass §2.5, 03 §10–11, D 16 Dec |
 | F1 permissions | `capabilities.test` | compass §11.1 |
 | F2–F8 the desktop app | `08`; eye | compass §9, §11 |

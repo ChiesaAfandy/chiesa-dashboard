@@ -20,6 +20,8 @@
   import { clock } from '../../state/clock.svelte';
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';
+  import { hoverRows } from '../../ui/hoverList';
+  import { tipList } from '../../ui/tipList';
 
   // compact (Compact, 2 Dec): just the time, a little heavier, nothing under 12 px.
   let { size = 240, onopen, title: label, compact = false }: { size?: number; onopen?: () => void; title?: string; compact?: boolean } = $props();
@@ -45,6 +47,7 @@
     // Things at the same time share one hover (report 10 Dec: "hovering on the overlapped
     // schedule is kinda difficult"): a clash group lights up together and is named
     // "14.00 · 2 planned", like the Calendar; one thing alone keeps its own name.
+    // 1.16.0 (D16): a clash group also shows its hover list beside the clock, at once; the date stays.
     const groups = clashGroups(timed);
     const named = (g: number[]) => {
       if (g.length === 1) { const i = timed[g[0]]; return `${showTime(i.time)} ${i.title}${i.outside ? ` · ${i.outside.name}` : ''}`; }
@@ -56,7 +59,9 @@
       const to = i.end ? minutesOf(i.end) : from + 60;
       const inner = (at[n]?.lane ?? 0) > 0;
       const group = groups.find((g) => g.includes(n)) ?? [n];
-      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), hit: p, inner, outside: i.outside?.colour, past: to <= minutes, title: named(group) }));
+      const title = named(group);
+      const list = group.length > 1 ? hoverRows(title.split(' · ')[0], group.map((k) => timed[k]), { outside: true, show: showTime, colour: (k) => settings.tags.find((t) => t.key === k.tag)?.color }) : null;
+      return pieces(from, Math.min(1440, Math.max(to, from + 15)), 360).map((p) => ({ ...p, ...(inner ? inward(p) : {}), hit: p, inner, outside: i.outside?.colour, past: to <= minutes, title, list }));
     });
   });
   const nudges = $derived(vault.items.filter((i) => i.time && i.nudge).map((i) => ({ ...pointAt(minutesOf(i.time!)), title: `${showTime(i.time)} ${i.title}` })));
@@ -74,6 +79,7 @@
   });
   /** The mark the pointer is on, lit up (3 Dec: hovering a mark showed nothing on the mark itself). */
   let hot = $state<string | null>(null);
+  let face = $state<HTMLButtonElement>();
   const hotMoment = $derived(moments.find((m) => m.title === hot) ?? null);
   const sun = $derived(pointAt(minutes));
 
@@ -106,7 +112,7 @@
   const open = () => (onopen ? onopen() : timing ? pageCtx.role('timer')?.toggle() : pageCtx.role('calendar-view')?.toggle());
 </script>
 
-<button class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
+<button bind:this={face} class="clock" class:compact class:timing class:pausing={fs.phase === 'paused'} class:resting={fs.phase === 'break'} class:night data-hit="diamond"
   style:--s="{size}px" style:--k={size / 240} onclick={open} title={label ?? (timing ? 'Focus' : 'Calendar')}>
   <svg viewBox="0 0 240 240" aria-hidden="true">
     <defs>
@@ -137,7 +143,7 @@
       {#each rituals as r}<rect class="ritual" x={r.x - 5} y={r.y - 5} width="10" height="10" rx="2" transform="rotate(45 {r.x} {r.y})" />{/each}
       <!-- Wide invisible areas over the marks, so a hover finds them and names them. -->
       <!-- On the outer band for every lane, so things at the same time are one wide target. -->
-      {#each blocks as b}<line role="presentation" x1={b.hit.x1} y1={b.hit.y1} x2={b.hit.x2} y2={b.hit.y2} class="hit" onpointerenter={() => (hint = hot = b.title)} onpointerleave={() => (hint = hot = null)} />{/each}
+      {#each blocks as b}<line role="presentation" x1={b.hit.x1} y1={b.hit.y1} x2={b.hit.x2} y2={b.hit.y2} class="hit" use:tipList={b.list ? { list: () => b.list, now: true, beside: true, anchor: () => face, key: b.title } : null} onpointerenter={() => { hot = b.title; hint = b.list ? null : b.title; }} onpointerleave={() => (hint = hot = null)} />{/each}
       {#each moments as m}<circle role="presentation" cx={m.x} cy={m.y} r="10" class="hit" onpointerenter={() => (hint = hot = m.title)} onpointerleave={() => (hint = hot = null)} />{/each}
       <circle class="now" cx={sun.x} cy={sun.y} r="7" />
 

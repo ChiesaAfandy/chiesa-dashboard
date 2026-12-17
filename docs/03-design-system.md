@@ -27,6 +27,8 @@ _The values here are the ones in `app/src/ui/tokens.css` and `app/src/core/rules
 | `--ink-placeholder` | #727496 (dark #9194B8) | placeholders, disabled, done text, quiet counts ("1 done", "+n more"); 4.5:1 since 1.8.1 (was #9A9CB8, 2.7:1) |
 | `--scroll-fade` | gradient | `mask-image` for a list that scrolls: the last 28 px fade, so a row cut by the edge reads as "more below" (1.8.1) |
 | `--ink-on-fill` | #FFFFFF | text on sky, purple, red |
+| `--on-sky-edge` | #0877A3 (both themes) | the thin deep-sky edge around white words on sky (D4's exception; the hover list's head) |
+| `--hover-list-body` · `-edge` · `-ink` · `-mark-edge` | roles | the hover list: white body, sky edge, navy text, no mark edge; dark: `--fill-strong` body and edge, white text, white mark edges |
 | `--bg-canvas` | #EEF0F7 | app background behind the wash |
 | `--bg-surface` | #FFFFFF | glass, chips, inputs |
 | `--journal-paper` | #FBFAF4 | journal panels, cards, the Book |
@@ -153,6 +155,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 | Title tag | `ui/TitleTag` | a label |
 | List row | `ui/ListRow` | one row for every list: lead (mark / icon / snippet) · time · text · meta · tag · trailing; densities book / sheet / compact |
 | Tooltip | `ui/Tooltips` | adopts every `title`: 500 ms, on keyboard focus, keys shown as keys, hides on any key or press |
+| Hover list | `ui/HoverList`, shown by `ui/Tooltips` through `use:tipList` (`ui/tipList.ts`), rows from `ui/hoverList.ts` | the tooltip's long form (D16, 1.16.0): 320 wide, 8 px corners, `--shadow-pop`; a sky head (`--action`, white 14 px extra bold, 1 px `--on-sky-edge`); the body `--hover-list-body` (white with a sky edge; navy `--fill-strong` in dark); rows 13 px semibold: time 62 px tabular (or "to do"), a tag diamond (an outside calendar's 4×12 bar; a white edge on navy), the name cut with …; "+N more" in `--accent-sky-deep`. At once (`now`) or after 500 ms; beside an anchor or above/below; any key or press hides it |
 | Close button | `ui/CloseButton` (also in `ToolPanel`, `RitualPanel`, Settings) | Keycap; `Esc` only on the one Esc closes next |
 | Level control | `ui/LevelBar` | ‹ Smaller · Full page › on expanded sheets and full pages |
 | Switch | `ui/controls.css` `button.switch` | on/off settings |
