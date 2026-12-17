@@ -1,4 +1,4 @@
-// The version number (compass §10.3): node tools/version.cjs <patch|minor|major>
+// The version number (compass §10.4): node tools/version.cjs <patch|minor|major>
 // Bumps all five version files together. Refuses until CHANGELOG.md has a "## <new version>" heading and the newest
 // BUILD-LOG entry names it, so a number never ships without being written up. Docs and tools changes get no number.
 const fs = require('fs');

@@ -1,4 +1,4 @@
-// One Tab stop for a group of buttons, arrows inside (compass §11.7; 1.7.1: the calendar colours
+// One Tab stop for a group of buttons, arrows inside (foundation F7; 1.7.1: the calendar colours
 // and the work days were a Tab stop each). The chosen button (aria-checked / aria-pressed /
 // aria-selected = true, else the first) takes Tab; ← → ↑ ↓ Home End move between them;
 // Space or Enter presses, as with any button.

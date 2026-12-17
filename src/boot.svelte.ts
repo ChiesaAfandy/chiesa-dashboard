@@ -480,7 +480,7 @@ async function bootSteps(): Promise<void> {
     const found = await places();
     const folder = found.vault;
     void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
-    // Hidden (compass §11 rule 8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
+    // Hidden (foundation B5.8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
     void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
     void listen('open-settings', () => pageCtx.open('tools', 'settings')); // tray → Settings…
     // Ctrl+Alt+C from any app: Compact ⇄ Full. Hidden: it shows the dashboard first, as it was.

@@ -58,7 +58,7 @@ describe('parts (R4b)', () => {
   });
 });
 
-describe('look (compass §11 rules 9 and 10)', () => {
+describe('look (foundation D8)', () => {
   const sources = () => svelte(['src/features', 'src/modules', 'src/ui', 'src/kit']).map((f) => [f, readFileSync(f, 'utf8')] as const);
   it('no text characters used as icons (Phosphor via Icon, journal marks via Mark)', () => {
     const ICON_CHARS = /[◷⤢✕⇄☾✎✦⌕▾↻⌂①▶▣]/;
@@ -96,7 +96,7 @@ describe('look (compass §11 rules 9 and 10)', () => {
 });
 
 describe('words (R6)', () => {
-  // No permanent instruction text (compass §6): how-to lines live on the Help sheet.
+  // No permanent instruction text (foundation D12): how-to lines live on the Help sheet.
   // Allowed: an empty state saying what to do first, and an error saying how to fix it.
   it('no instruction lines on the screens', () => {
     const how = /Enter saves|Esc (closes|cancels)|Tab (changes|switches)|click (a|another|again)|↑ ↓ pick|Read-only ·|arrow keys too/i;

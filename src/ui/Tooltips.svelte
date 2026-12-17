@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The one tooltip (compass §11 rule 12; NN/g tooltip guidelines): short, after 500 ms on
+  // The one tooltip (foundation D9; NN/g tooltip guidelines): short, after 500 ms on
   // hover, at once on keyboard focus, styled like the app. Every `title` on the dashboard
   // becomes this tooltip: the native one is slow, looks like Windows and never shows on
   // focus. The title moves to `data-tip` (and to aria-label when it was the only name).

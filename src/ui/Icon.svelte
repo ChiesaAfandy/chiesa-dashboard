@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The one icon family: Phosphor (MIT), decided 14 Nov, finished 20 Nov (compass §11 rule 9).
+  // The one icon family: Phosphor (MIT), decided 14 Nov, finished 20 Nov (foundation D8).
   //   regular  in content and quiet controls
   //   bold     on keys (the dock, the shelves, the system strip)
   //   fill     for "selected"

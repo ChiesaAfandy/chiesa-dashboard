@@ -2,7 +2,7 @@
   // Help (R6, 21 Nov): opens with ?, from the quick menu, the palette or Settings.
   // The keys come from the one command list (core/commandList.ts), so they can't go
   // out of date; the ones that do something can be clicked to try them. "Good to know"
-  // holds the explanations that used to sit on the screens as hint lines (compass §6:
+  // holds the explanations that used to sit on the screens as hint lines (foundation D12:
   // no permanent instruction text). Reports and the app's version live here too.
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';

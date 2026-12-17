@@ -7,7 +7,7 @@
   //             Hide · Settings (Full where Compact is in Full). It folds on a second click, on
   //             a key's job, on Esc and on a press anywhere else (App.svelte, boot.svelte.ts).
   //   Compact   Full → Compact in one press, closing whatever is open (state/view.svelte.ts).
-  //   Hide      a toggle (compass §11 rule 8); Hidden leaves the Show key, bottom left.
+  //   Hide      a toggle (foundation B5.8); Hidden leaves the Show key, bottom left.
   // Also in the right-click menu, the tray and their keys. A WAI-ARIA toolbar: ← → move.
   import { pageCtx } from '../../boot.svelte';
   import { toggleHidden } from '../../state/fade.svelte';

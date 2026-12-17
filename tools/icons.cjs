@@ -1,5 +1,5 @@
 // Builds src/ui/icons.ts from the Phosphor set (MIT, @phosphor-icons/core): only the icons
-// the app uses, in the three weights it uses (compass §11 rule 9: Regular in content, Bold on
+// the app uses, in the three weights it uses (foundation D8: Regular in content, Bold on
 // keys, Fill for selected). Add a name to NAMES and run `node tools/icons.cjs`.
 const fs = require('fs');
 const path = require('path');

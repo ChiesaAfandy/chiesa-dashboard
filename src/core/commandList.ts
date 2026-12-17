@@ -1,4 +1,4 @@
-// The one list of commands (compass §5, R5). Every action someone might want is
+// The one list of commands (foundation B4.1, R5). Every action someone might want is
 // registered once, with its name, icon and key. Three doors read it:
 //   · the right-click quick menu (commands with `menu`),
 //   · Ctrl+K, the palette (every command, found by name),
