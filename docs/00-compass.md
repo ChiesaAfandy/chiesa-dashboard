@@ -6,7 +6,7 @@ _How we work: how a request is handled, the checks, shipping, versions, the gate
 - **What's built:** git (`git log` in `app/`) and `app/CHANGELOG.md`. When a memory, a summary or an old chat disagrees, git wins.
 - **What's planned, open, parked or dropped:** only the list in `07`. **Decisions:** one file each in `docs/decisions/` (from 17 Dec), indexed in the decision log in `06`. **How the app is built and behaves:** `foundation.md`.
 - **The docs:** the repo, `app/docs/` (13 Dec: docs, tools and the skill went into git with the code; the project folder keeps only big or private things outside git). The Claude project holds a copy of only `00-compass.md` and `07` (5 Dec); every other doc is read from the PC, by section.
-- **One chat per item** (a report batch, a fix, a feature step); each chat ends by updating `07`. **A merged pull request ends the chat** (10 Dec, as "a landed delivery" until 13 Dec): the next version, even a small follow-up, starts a new chat.
+- **One chat per item** (a report batch, a fix, a feature step); each chat ends by updating `07` and `docs/next-chat.md` (the next chat's brief, 18 Dec). **A merged pull request ends the chat** (10 Dec, as "a landed delivery" until 13 Dec): the next version, even a small follow-up, starts a new chat.
 
 ## 2. How every request is handled
 **Size it first** (it decides which steps apply; when unsure, ask):
@@ -90,6 +90,7 @@ Permissions per window, no browser behaviour, closing never quits (both window m
 | A decision | a file in `docs/decisions/` (the question, the options, the pick, why) and a line in `06`'s decision log that links it; a changed decision gets a new file that supersedes the old, never an edit |
 | A release, something tried and reverted | one line in `06` |
 | An idea, a plan, a leftover, something parked or dropped | a row in `07`'s list, with its status |
+| The end of every chat | `docs/next-chat.md`: the next chat's brief and a draft of the one after (its shape: the skill §5) |
 | A report fixed | tick it with its version, move it to `D:\Dashboard\Reports\done\<month>.md` |
 | A review or a big discussion | a file in `docs/reviews/`, linked from `06` |
 
