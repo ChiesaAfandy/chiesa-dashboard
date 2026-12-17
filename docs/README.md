@@ -19,7 +19,7 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 | `docs/06-history.md` | How we got here, day by day, **the decision log** (the index of `docs/decisions/`), and what was tried and reverted |
 | `docs/decisions/` | One file per decision since 16 Dec: the question, the options, the pick, why |
 | `docs/08-release-check.md` | The Windows check before each release (for Chiesa) |
-| `docs/reviews/` | Finished reviews, kept for their reasoning; the latest are `R13`–`R15` (the foundation interview) |
+| `docs/reviews/` | Finished reviews, kept for their reasoning; the latest are `R13`–`R15` (the foundation interview) and `R16` (links between modules) |
 | `CHANGELOG.md` · `docs/BUILD-LOG.md` | What changed per version · what each step built and how it was checked |
 
 ## Folder map
@@ -49,7 +49,7 @@ A personal dashboard that lives on the right monitor (1920 × 1080), always open
 ## Keeping these docs right
 The rules are in `docs/00-compass.md` §12. In short:
 1. **One fact, one place;** the other docs link to it. The code wins over a doc; git wins over memory.
-2. **Every doc says which app version it matches**, and every new version brings them all to the new version (updated, or checked and unchanged).
-3. **`node app/tools/pc/doc-check.cjs`** says which docs are behind; a pull request isn't ready until it says "All docs match".
+2. **A release updates only the docs its change touches** (compass §12's table); git shows when each doc last changed (no "Matches app" lines since 17 Dec).
+3. **`node tools/pc/doc-check.cjs`** (in the repo) says what's out of shape; a pull request isn't ready until it says "All docs match".
 4. **Nothing is deleted:** finished docs move to `docs/reviews/` or `archive/`, finished reports to `done\` beside `REPORTS.md`.
-5. The Claude project ("Build · Personal Dashboard") keeps a current copy of only the compass and `07` under `personal-dashboard/`; its other docs are older copies. When they differ, this folder wins.
+5. The Claude project ("Build · Personal Dashboard") keeps a current copy of only the compass and `07` under `personal-dashboard/` (the older copies of the other docs were deleted on 17 Dec). When they differ, this folder wins.
