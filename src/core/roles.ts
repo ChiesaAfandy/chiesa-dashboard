@@ -11,7 +11,7 @@ import type { FocusTask } from './rules/focus';
 
 /** The contract's version (B3.4). A module says which one it was written for; the core refuses a newer one.
  *  Adding a role or an optional field keeps the number; removing or changing what a module uses raises it. */
-export const CONTRACT = 1;
+export const CONTRACT = 2;
 
 /** Who sent an item of a many-at-once role: its module's id, name and colour (B3.2). */
 export interface Source {
@@ -53,14 +53,6 @@ export interface Timer {
   readonly open: boolean;
 }
 
-/** The outside calendars (temporary: only the core's three Calendar actions use it, until G3 moves them). */
-export interface OutsideCalendars {
-  readonly count: number;
-  refresh(): Promise<void>;
-  readonly journalHidden: boolean;
-  toggleJournal(): Promise<void>;
-}
-
 /** Today's tasks, and a line under the one worked on. */
 export interface TodaysTasks {
   /** Today's open Top 3. */
@@ -83,7 +75,6 @@ export interface Roles {
   'calendar-view': CalendarView;
   'day-page': DayPage;
   timer: Timer;
-  'outside-calendars': OutsideCalendars;
   'things-on-date': (from: string, to: string) => Promise<DateItem[]>;
   'todays-tasks': TodaysTasks;
   'days-closed': (from: string, to: string) => Promise<string[]>;
@@ -122,7 +113,7 @@ export type Filled<T> = T & { readonly module: string; readonly name: string };
 
 type Combine<K extends ManyRole> = (fillers: Filler<Roles[K]>[]) => Combined[K];
 type RoleInfo =
-  | { kind: 'one'; name: string; temporary?: true }
+  | { kind: 'one'; name: string }
   | { kind: 'many'; name: string; reserved?: true; combine: (fillers: Filler<never>[]) => unknown };
 
 const many = <K extends ManyRole>(name: string, combine: Combine<K>, reserved?: true): RoleInfo =>
@@ -135,7 +126,6 @@ export const ROLES: Record<RoleName, RoleInfo> = {
   'calendar-view': { kind: 'one', name: 'The calendar view' },
   'day-page': { kind: 'one', name: 'The day page' },
   timer: { kind: 'one', name: 'The timer' },
-  'outside-calendars': { kind: 'one', name: 'Outside calendars', temporary: true },
   // In the order the core's date spine has always given them (core/dates.ts sorts them).
   'things-on-date': many<'things-on-date'>('Things on a date', (fillers) => async (from, to) =>
     (await Promise.all(fillers.map((f) => f.impl(from, to).then((items) => items.map((i) => stamp(i, f))).catch(() => [] as DateItem[])))).flat()),

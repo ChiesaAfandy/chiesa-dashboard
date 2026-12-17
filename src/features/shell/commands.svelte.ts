@@ -36,21 +36,6 @@ export function commands(): Command[] {
     const open = moduleOpen(module.def.id);
     for (const a of module.actions) if (!isItemAction(a) && shows(module, a, open)) list.push(asCommand(module, a));
   }
-  // Until G3's second step moves them into their modules.
-  const focus = ctx.role('timer');
-  if (focus) list.push({ id: 'focus', name: focus.open ? 'Hide the Focus card' : 'Focus', icon: 'timer', group: 'On the dashboard', menu: 12, first: 30, words: 'pomodoro timer start',
-    run: () => { ctx.close(); focus.toggle(); } });
-  const calendars = ctx.role('outside-calendars');
-  if (calendars) {
-    list.push({ id: 'calendars-settings', name: 'Outside calendars…', icon: 'calendar-dots', group: 'On the dashboard', words: 'outlook google ical ics holidays work add link settings',
-      run: () => ctx.openSettings?.('Calendar') });
-    if (calendars.count) list.push({ id: 'calendars-refresh', name: 'Refresh outside calendars', icon: 'arrows-clockwise', group: 'On the dashboard', words: 'outlook google ical sync fetch update reload',
-      run: () => void calendars.refresh() });
-    list.push({ id: 'calendar-journal', name: calendars.journalHidden ? 'Show the Journal on the Calendar' : 'Hide the Journal on the Calendar', icon: 'notebook', group: 'On the dashboard',
-      words: 'journal filter chip only outside calendars work', run: () => void calendars.toggleJournal() });
-  }
-  if (ctx.has('journal', 'day')) list.push({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', group: 'On the dashboard', first: 20, words: 'evening ritual review',
-    run: () => ctx.ritual('closeDay', { date: ctx.today }) });
 
   // Every page of every module: Enter opens its small sheet (or panel), Shift+Enter its full page.
   for (const module of loaded.modules) {

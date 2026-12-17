@@ -134,8 +134,13 @@ const file = (p, path) => p.evaluate((f) => window.__files.get(f) ?? null, path)
     for (let k = 0; k < 3; k++) { await q.keyboard.press('Escape'); await q.waitForTimeout(400); }
     const home = await q.locator('.column.right').first().innerText().catch(() => '');
     check('1.9.0 D: Home keeps the journal (This week still counts it)', /12 planned/.test(home), home.replace(/\s+/g, ' ').slice(0, 120));
+    // G3 (spec 2026-12-18-actions, pick 5): the Journal chip's action waits for the Calendar to be open.
     await q.keyboard.press('Control+k'); await q.waitForTimeout(300); await q.keyboard.type('show the journal'); await q.waitForTimeout(400);
-    check('1.9.0 D: Ctrl+K has "Show the Journal on the Calendar"', /Show the Journal on the Calendar/.test(await q.locator('body').innerText()));
+    check('G3: with the Calendar closed, Ctrl+K has no "Show the Journal on the Calendar"', !/Show the Journal on the Calendar/.test(await q.locator('body').innerText()));
+    await q.keyboard.press('Escape'); await q.waitForTimeout(300);
+    await q.locator('.column.right').getByText('Open ›').first().click(); await q.waitForTimeout(500);
+    await q.keyboard.press('Control+k'); await q.waitForTimeout(300); await q.keyboard.type('show the journal'); await q.waitForTimeout(400);
+    check('1.9.0 D: with the Calendar open, Ctrl+K has "Show the Journal on the Calendar"', /Show the Journal on the Calendar/.test(await q.locator('body').innerText()));
     check('1.9.0: no errors on the full page', e2.length === 0, e2.join(' | '));
     await q.close();
   }

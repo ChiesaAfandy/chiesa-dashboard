@@ -87,6 +87,9 @@ export default defineModule({
     api.pages.add({ id: 'routines', name: 'Routines', icon: 'repeat', panel: RoutinesPanel, full: RoutinesFull, widget: SomedayWidget });
 
     api.rituals.add({ id: 'closeDay', name: 'Close the day', panel: CloseDay, full: CloseDayBook, side: CloseDaySide });
+    // Close the day from anywhere (G3): Ctrl+K and Search's first rows.
+    api.actions.add({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', where: 'anywhere', first: 20, words: 'evening ritual review',
+      run: () => api.ctx.ritual('closeDay', { date: api.ctx.today }) });
     api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
     api.rituals.add({ id: 'monthStart', name: 'Start the month', panel: MonthStart, full: MonthStartBook, side: MonthStartSide });
     api.rituals.add({ id: 'weekClose', name: 'Close the week', panel: CloseWeek, full: CloseWeekBook, side: CloseWeekSide });

@@ -56,8 +56,13 @@ export default defineModule({
     api.settings.section(OutsideSettings);
     api.roles.fill('search-results', { find: outsideSearch(api.ctx) }); // its hits open through their own `open`
     api.background(() => void refreshDue()); // not awaited: a slow link never holds up the Journal's jobs
-    api.roles.fill('outside-calendars', { get count() { return outside.feeds.length; }, refresh: () => refreshDue(0),
-      get journalHidden() { return outside.journalHidden; }, toggleJournal: () => setJournalHidden(!outside.journalHidden) });
+    // Its actions (G3): the outside calendars' Settings and Refresh from anywhere; the Journal chip while the Calendar is open.
+    api.actions.add({ id: 'calendars-settings', name: 'Outside calendars…', icon: 'calendar-dots', where: 'anywhere', words: 'outlook google ical ics holidays work add link settings',
+      run: () => api.ctx.openSettings?.('Calendar') });
+    api.actions.add({ id: 'calendars-refresh', name: 'Refresh outside calendars', icon: 'arrows-clockwise', where: 'anywhere', words: 'outlook google ical sync fetch update reload',
+      when: () => outside.feeds.length > 0, run: () => void refreshDue(0) });
+    api.actions.add({ id: 'calendar-journal', get name() { return outside.journalHidden ? 'Show the Journal on the Calendar' : 'Hide the Journal on the Calendar'; }, icon: 'notebook', where: 'open',
+      words: 'journal filter chip only outside calendars work', run: () => void setJournalHidden(!outside.journalHidden) });
     // The calendar view (the clock, the pill's clash, the reminder card, Open a day's last way).
     api.roles.fill('calendar-view', {
       toggle: () => (sheetOpen(api.ctx.view.lanes, 'calendar') ? api.ctx.close('calendar') : api.ctx.open('calendar', 'month')),
