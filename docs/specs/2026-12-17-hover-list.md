@@ -1,6 +1,6 @@
 # What's behind a count: the hover list (spec for the minor version after G2)
 
-_17 Dec 2026 · M · built in a fresh chat and checked against this page. Figma: drawn first in that chat (Chiesa picked option 1 on 17 Dec; the look still gets his pick in Figma before code, compass §9)._
+_17 Dec 2026 · M · built in a fresh chat and checked against this page. Figma: the board "HL · Hover list · how it looks" on page 3 · Screens · decided, picked by Chiesa on 17 Dec (the look below, rule 7)._
 
 ## The problem (Chiesa's words)
 17 Dec 18.01, after 1.13.2 made a clash on the clock one hover target: "i dont like how it just say 2 planned, like what planned it didnt give any detail. let me know what each are, maybe even for example if there is 5 let me find a ways to check it at a glance without opening the calendar or journal". 18.04: "lets go with one right away now".
@@ -15,6 +15,7 @@ A tooltip is one short line (NN/g; foundation D9). A preview of several items on
 4. **Up to 5 rows,** timed ones first in time order, then to-dos: the time (or "to do", the Calendar's word for a day's untimed task), the name, and the tag's colour; on the clock an outside event shows its calendar's colour and name. More than 5: the first 5, then a last row "+N more".
 5. **Where only a number shows, the list shows from one item** (This week); **where one thing is already named, it keeps its name** (a single item on the clock, as today).
 6. **One shared part** (`ui/`), used by both, so they look and behave the same (foundation D14).
+7. **The look (Figma pick, 17 Dec):** a head band in sky with the words in white, bold, with a thin deep-sky edge (foundation D4's white-on-sky exception), the same in both themes; under it the rows on the theme's own body: white with a thin sky edge in light mode, the tooltip's navy (`--fill-strong`, which stays navy in dark) in dark mode. Rows 13 px, the head 14 px; the tag's colour as a small diamond (an outside calendar's as a thin bar), with a thin white edge on navy; corners and shadow as the tooltip's. In code: theme tokens only, no raw colours (foundation D1).
 
 ## Words on screen
 | Where | Words | Why these |
@@ -43,4 +44,5 @@ A tooltip is one short line (NN/g; foundation D9). A preview of several items on
 
 ## Decisions
 - 17 Dec: option 1 (a hover list, up to 5 rows, then "+N more") over naming the items in the one-line tip (unreadable past two or three) or writing names on the clock face (crowds the calm Home). Chiesa, 18.04.
+- 17 Dec, 22.14: the look, from the Figma board (options A navy note, B paper card, C sky head; Claude's pick was A): **C's head, with the body by theme** (B's white in light mode, A's navy in dark mode). Chiesa: "3 head but with 1 and 2 color depend on light or dark mode (navy dark, white light)". The words on screen are as the table above and the board show.
 - 17 Dec: it covers Home's counts, not only the clock (compass §2.1, "a rule, not a screen"); the other counts are a `07` row, decided after this is in use. Framed as the tooltip's long form (D9), so no new surface kind (B6.2).

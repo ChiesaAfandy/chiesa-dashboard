@@ -19,7 +19,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Now
 | Item | Size | Since | From |
 |---|---|---|---|
-| **What's behind a count: the hover list** (spec `specs/2026-12-17-hover-list.md`, Chiesa 17 Dec: "let me know what each are… at a glance without opening the calendar or journal"): hovering a count on Home shows what it is (up to 5 rows, then "+N more"), as the tooltip's long form, on the clock's clashes and This week's day counts. After G2, which moved the clock to roles (1.15.0), so the clock's code changes once (decision 0019); 1.15.0's `08` section ticked on 17 Dec (the Windows gate is clear); Figma first (the look, the first piece of G9's parts set), then the build in its own chat; a minor version | M | 17 Dec | report 17 Dec on 1.13.2 |
+| **What's behind a count: the hover list** (spec `specs/2026-12-17-hover-list.md`, Chiesa 17 Dec: "let me know what each are… at a glance without opening the calendar or journal"): hovering a count on Home shows what it is (up to 5 rows, then "+N more"), as the tooltip's long form, on the clock's clashes and This week's day counts. After G2, which moved the clock to roles (1.15.0), so the clock's code changes once (decision 0019); 1.15.0's `08` section ticked on 17 Dec (the Windows gate is clear); Figma picked on 17 Dec (C's sky head, the body white in light mode and navy in dark; spec rule 7; the board is on Figma page 3, the first piece of G9's parts set), so next is the build in its own chat; a minor version | M | 17 Dec | report 17 Dec on 1.13.2 |
 
 ### Next
 | Item | Size | Since | From |
