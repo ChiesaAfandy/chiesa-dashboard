@@ -11,14 +11,16 @@ import { lineDo, lineFacts, type LineFacts } from './parts/lineFacts';
 import { rowAsk } from './parts/rowAsk.svelte';
 import { rowOf } from './parts/rows';
 
-type At = { date: string; id: string };
-type Line = { at: At; entry: Entry; inTop3: boolean; can: LineFacts };
+/** The item the core hands over: the line's page and id, and the row's own token (which copy on screen). */
+type At = { date: string; id: string; row?: object };
+/** `at` is only page and id (what the commands get); `row` goes to the row's ask store. */
+type Line = { at: { date: string; id: string }; row?: object; entry: Entry; inTop3: boolean; can: LineFacts };
 
 /** The line on screen with what can be done to it, or undefined (not mounted; a timer's line never is: it points at nothing). */
 function line(at: At): Line | undefined {
   const row = rowOf(at);
   if (!row) return undefined;
-  return { at, entry: row.entry, inTop3: row.inTop3, can: lineFacts(at.date, row.entry, row.inTop3) };
+  return { at: { date: at.date, id: at.id }, row: at.row, entry: row.entry, inTop3: row.inTop3, can: lineFacts(at.date, row.entry, row.inTop3) };
 }
 
 const KINDS = [['task', 'Task'], ['event', 'Event'], ['note', 'Note'], ['mood', 'Mood']] as const;
@@ -44,9 +46,9 @@ export function lineActions(ctx: () => PageContext): ItemAction<'line'>[] {
     // The one move action (spec pick 3): "Move somewhere else…" for a moved line, "Plan it…" on Someday, else "Move to…".
     { id: 'line-move', where: on, menu: 13, keys: 'M', label: 'Move to…', icon: 'arrow-right',
       name: (at) => (line(at)?.can.wasMoved ? 'Move somewhere else…' : kindOf(at.date) === 'someday' ? 'Plan it…' : 'Move to…'),
-      when: when((l) => l.can.canMove || l.can.wasMoved), run: doing((l) => rowAsk.ask(l.at, 'move')) },
-    { id: 'line-tag', where: on, menu: 14, keys: '#', name: 'Tag…', icon: 'hash', when: when((l) => l.can.canTag), run: doing((l) => rowAsk.ask(l.at, 'tag')) },
-    { id: 'line-edit', where: on, menu: 15, keys: 'E', name: 'Edit', icon: 'pencil-simple', when: when(), run: doing((l) => rowAsk.ask(l.at, 'edit')) },
+      when: when((l) => l.can.canMove || l.can.wasMoved), run: doing((l) => rowAsk.ask({ ...l.at, row: l.row }, 'move')) },
+    { id: 'line-tag', where: on, menu: 14, keys: '#', name: 'Tag…', icon: 'hash', when: when((l) => l.can.canTag), run: doing((l) => rowAsk.ask({ ...l.at, row: l.row }, 'tag')) },
+    { id: 'line-edit', where: on, menu: 15, keys: 'E', name: 'Edit', icon: 'pencil-simple', when: when(), run: doing((l) => rowAsk.ask({ ...l.at, row: l.row }, 'edit')) },
     { id: 'line-up', where: on, menu: 20, keys: 'Alt+↑', name: 'Move up', icon: 'arrow-up', when: when(), run: doing((l) => lineDo.shift(ctx(), l.at, -1)) },
     { id: 'line-down', where: on, menu: 21, keys: 'Alt+↓', name: 'Move down', icon: 'arrow-down', when: when(), run: doing((l) => lineDo.shift(ctx(), l.at, 1)) },
     { id: 'line-indent', where: on, menu: 22, keys: 'Alt+→', name: 'Put under the line above', icon: 'text-indent',

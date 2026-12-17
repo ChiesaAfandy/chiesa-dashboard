@@ -25,7 +25,8 @@ export const ITEM_KINDS = {
 export type ItemKind = keyof typeof ITEM_KINDS;
 /** What each kind hands its actions: a journal line by its page and id; an outside event as the date spine gives it. */
 export interface ItemOf {
-  line: { date: string; id: string };
+  /** `row`: which copy on screen (the same line can be in a sheet and its panel at once); the module's own token, passed along untouched. */
+  line: { date: string; id: string; row?: object };
   'outside-event': DateItem;
 }
 

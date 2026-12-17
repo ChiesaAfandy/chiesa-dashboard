@@ -7,6 +7,7 @@ import { isInTop3 } from '../src/core/format/day';
 import { parseDoc } from '../src/core/format/doc';
 import { outside } from '../src/modules/calendar/outside/feeds.svelte';
 import { putRow } from '../src/modules/journal/parts/rows';
+import { rowAsk } from '../src/modules/journal/parts/rowAsk.svelte';
 import { sampleDay, sampleFiles, sampleYesterday } from '../src/platform/sample';
 import { selectItem, selectedItem } from '../src/ui/contextItems';
 import { everyModule, standIn } from './actions-setup';
@@ -124,6 +125,21 @@ describe("a line's actions: right-click and Ctrl+K (picks 3, 6)", () => {
       entries[0].run();
       expect(ran).toContainEqual(['entry.done', { date: TODAY, id: 'v1tam1' }]);
     } finally {
+      unmount();
+    }
+  });
+
+  it('Move to…, Tag… and Edit open on the copy that was right-clicked when the line is on screen twice (review of PR #36)', () => {
+    const { sources } = everyModule();
+    const { unmount } = mount(TODAY, sampleDay(TODAY));
+    const sheet = {}, panel = {};
+    try {
+      const move = itemActionsFor(sources, { kind: 'line', item: { date: TODAY, id: 'v1tam1', row: panel } }, closed).find((e) => e.id === 'line-move')!;
+      move.run();
+      expect(rowAsk.for({ date: TODAY, id: 'v1tam1' }, sheet)).toBeNull();
+      expect(rowAsk.for({ date: TODAY, id: 'v1tam1' }, panel)).toBe('move');
+    } finally {
+      rowAsk.done();
       unmount();
     }
   });

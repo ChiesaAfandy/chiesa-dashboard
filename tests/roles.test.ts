@@ -119,6 +119,14 @@ describe('the contract (B3.4)', () => {
     expect(refused).toEqual(['newer']);
   });
 
+  it('G3 (decision 0020): the contract is 2, a module written for 3 is not loaded, and the temporary role is gone', () => {
+    expect(CONTRACT).toBe(2);
+    const def = (id: string, contract: number) => defineModule({ id, name: id, icon: 'x', folder: id, contract, setup: () => {} });
+    expect(loadModules([def('two', 2), def('three', 3)], {}, { storage: memoryStorage(), registry: registry() }).map((m) => m.def.id)).toEqual(['two']);
+    expect(Object.keys(ROLES)).not.toContain('outside-calendars');
+    expect(Object.values(ROLES).some((info) => 'temporary' in info)).toBe(false);
+  });
+
   const src = join(import.meta.dirname, '../src');
 
   it('a refused module is written in the action log at start (boot hands loadModules the refusal)', () => {

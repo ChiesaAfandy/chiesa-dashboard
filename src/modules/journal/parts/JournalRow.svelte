@@ -64,6 +64,8 @@
   const toTop3 = () => lineDo.priority(ctx, at, inTop3);
   const selected = $derived(!!entry.id && selection.id === entry.id);
 
+  /** This copy of the line on screen: a token the right-click menu and Ctrl+K pass back, so Move to…, Tag… and Edit open here. */
+  const me = {};
   // G3: the row's facts for the line actions (by page and id), while it's on screen.
   $effect(() => {
     if (!entry.id || entry.mark === 'focus') return;
@@ -72,7 +74,7 @@
   // A line action that opens something here (Move to…, Tag…, Edit) asks through the row's ask store.
   $effect(() => {
     if (!entry.id) return;
-    const what = rowAsk.for({ date, id: entry.id });
+    const what = rowAsk.for({ date, id: entry.id }, me);
     if (!what) return;
     rowAsk.done();
     if (what === 'edit') onedit(true);
@@ -81,10 +83,10 @@
   // While it's selected, Ctrl+K can act on it (it copies the selected item when it opens).
   $effect(() => {
     if (!selected || !entry.id) return; // a timer's line is never picked (onclick)
-    const me: Pointed = { kind: 'line', item: { date, id: entry.id } };
-    selectItem(me);
+    const picked: Pointed = { kind: 'line', item: { date, id: entry.id, row: me } };
+    selectItem(picked);
     return () => {
-      if (selectedItem() === me) selectItem(null);
+      if (selectedItem() === picked) selectItem(null);
     };
   });
   /** Tasks and events can have a day and a time (R-visible: the When button, report 28 Nov 00.37). */
@@ -123,7 +125,7 @@
   /** Right-click on the line: it tells the menu what it is; the menu lists the Journal's line actions (actions.ts). A Focus line points at nothing. */
   function oncontextmenu() {
     if (entry.mark === 'focus' || !entry.id) return;
-    pointAt({ kind: 'line', item: { date, id: entry.id } });
+    pointAt({ kind: 'line', item: { date, id: entry.id, row: me } });
   }
 
   function step(from: HTMLElement, by: number) {
