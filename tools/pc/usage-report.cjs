@@ -95,20 +95,25 @@ console.log(`  ${[...byCommand].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c
 
 // Changes per week over the whole action log (17 Dec: the first report saw only 14 days; the
 // history goes back to the first change). "On the day" = a change to that day's own page;
-// "catching up" = an earlier day within a week; "filling in" = older pages typed in later.
+// "catching up" = an earlier day within a week; "filling in" = older pages typed in later;
+// "planning ahead" = a later day. Changes not tied to one day (Someday, Future, a month, settings) count as "other".
+// Until G7 marks them, Claude's test sessions on the PC are counted too.
 const monday = (iso) => { const d = new Date(iso); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return day(d.toISOString()); };
 const weeks = new Map();
 for (const l of changes) {
-  const w = weeks.get(monday(l.at)) ?? { onDay: 0, catchUp: 0, fillIn: 0, days: new Set() };
+  const w = weeks.get(monday(l.at)) ?? { onDay: 0, catchUp: 0, fillIn: 0, ahead: 0, other: 0, days: new Set() };
   const target = l.params?.date;
   const today = day(l.at);
-  const ago = target ? (new Date(`${today}T00:00:00`) - new Date(`${target}T00:00:00`)) / 86400_000 : 0;
-  if (ago > 7) w.fillIn += 1; else if (ago >= 1) w.catchUp += 1; else w.onDay += 1;
+  if (typeof target !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(target)) w.other += 1;
+  else {
+    const ago = Math.round((new Date(`${today}T00:00:00`) - new Date(`${target}T00:00:00`)) / 86400_000);
+    if (ago > 7) w.fillIn += 1; else if (ago >= 1) w.catchUp += 1; else if (ago < 0) w.ahead += 1; else w.onDay += 1;
+  }
   w.days.add(today);
   weeks.set(monday(l.at), w);
 }
 console.log('\nChanges per week (the whole action log):');
 if (!weeks.size) console.log('  none');
 for (const [w, t] of [...weeks].sort()) {
-  console.log(`  week of ${w}  ${String(t.days.size).padStart(1)} days  on the day ${String(t.onDay).padStart(4)} · catching up ${String(t.catchUp).padStart(4)} · filling in ${String(t.fillIn).padStart(4)}`);
+  console.log(`  week of ${w}  ${String(t.days.size).padStart(1)} days  on the day ${String(t.onDay).padStart(4)} · catching up ${String(t.catchUp).padStart(4)} · filling in ${String(t.fillIn).padStart(4)} · planning ahead ${String(t.ahead).padStart(3)} · other ${String(t.other).padStart(3)}`);
 }
