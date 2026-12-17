@@ -38,7 +38,19 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 5. Tell Chiesa in a few lines: the pull request link, what changed, the version, what to test, and what the review found. **He merges.** For a new version he then runs GitHub → Actions → Release → Run workflow and installs from Releases.
 
 ## 5. End of a chat
-`07` is updated in the pull request; the reply ends with the sentence to start the next chat ("Next from 07: …"). One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up (10 Dec: one chat ran out of room across four versions).
+`07` is updated in the pull request, and so is `docs/next-chat.md`: the brief for the next chat, plus a draft for the one after (the next chat updates the draft). The reply ends with the first brief, ready to copy. One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up (10 Dec: one chat ran out of room across four versions).
+
+**The brief's shape** (18 Dec, from Anthropic's prompting and Claude Code guides: say what the repo can't show, give a check to run, start fresh from a written spec). Plain labelled parts, in this order, about 30–50 lines:
+1. **One line:** the item, its size, what this chat delivers (a spec, a build, a fix) and what it doesn't. Closed decisions are named as closed, so they aren't reopened.
+2. **STATE:** only what changed since the last commit, or what git can't show (a merge, an `08` tick, a choice made in chat, open reports). Marked "don't re-check".
+3. **READ FIRST:** files by section, only these. The skill, `CLAUDE.md`, the compass and `07` load anyway, so they aren't repeated.
+4. **WHERE IT STARTS:** the files and what's in them today, "confirm in the code", plus the traps already found (a review's findings, a gate). The rule when the code and the brief disagree: the code is what's true, and a change in behaviour is asked about first.
+5. **THE WORK:** the steps in commit order, with the app working after each.
+6. **DONE WHEN:** the checks and the evidence to show (commands with their result lines, screenshots, the spec's check list).
+7. **KEEP IT SMALL:** what's out of scope, each with its reason, so the edges hold (a reason travels further than a bare "don't").
+8. **WRITE-UP AND SHIP**, then **END:** the next brief.
+
+No capitals for emphasis and no "be thorough": a plain line with its reason is followed better. No copied rules: point to the section.
 
 ## 6. Checkpoint (before a new module, a big change, or when Chiesa asks)
 The latest release tag is the checkpoint (git keeps everything; no snapshot files). Write a review in `docs/reviews/R<n>-….md` (built since the last, learned, a plan with picks; its open items go to `07`'s list, never kept in the review). Offer the Windows release check (`08`).
