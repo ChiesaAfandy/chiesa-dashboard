@@ -1,5 +1,5 @@
 // Search: "where did I write that?" Every module answers through
-// `api.search.provide` (the Journal: its day files and pages). A hit is one
+// the "search results" role (the Journal: its day files and pages). A hit is one
 // line, grouped by the page it is on. This file is the engine: matching,
 // ordering and grouping.
 //
@@ -28,6 +28,10 @@ export interface SearchHit {
   open?: () => void;
   /** Its place in its source's own order (outside events: coming ones nearest first), kept inside its group. */
   rank?: number;
+  /** From an outside calendar (read-only). */
+  outside?: boolean;
+  /** Who found it (the role board adds it, B3.2); opening it goes back to that module. */
+  from?: { module: string; name: string; colour: string };
 }
 
 export interface SearchQuery {
