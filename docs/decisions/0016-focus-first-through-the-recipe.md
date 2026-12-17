@@ -1,5 +1,5 @@
 # 0016 · Focus is the first module through the recipe, Finance second
-- 17 Dec 2026 · Accepted · Chiesa
+- 17 Dec 2026 · Accepted, partly superseded by 0017 · Chiesa
 
 ## Context
 Decision 0015 made Finance the first module through the new-module recipe (foundation C5): its spec and Figma after G3, its build after G4. Before G1 started, Chiesa changed which module goes first. Focus is smaller, already exists so the new version can be compared with the old one, and rebuilding it tests swapping one module for another (C1.4, roles B3), which Finance doesn't. Finance still tests new data (a file format, three owners), so it stays, one step later.
