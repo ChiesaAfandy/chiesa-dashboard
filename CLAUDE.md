@@ -22,9 +22,8 @@ Git is the record of what's built; when a memory, summary or old chat disagrees,
 7. **Release:** after the merge, Chiesa runs GitHub → Actions → Release → Run workflow on `main`. It checks the versions, builds the installer and publishes it with the CHANGELOG notes on GitHub Releases. Chiesa downloads the installer from there and runs it over the installed app.
 
 ## Gotchas
-- Modules import only `core/`, `ui/`, `kit/` and their own folder; `ctx.view` is read-only (verbs only).
-- Tokens and Phosphor icons only; nothing new under 13 px (old 12s move as screens are redone; foundation D3); no instruction text on screens. The rules for how the app is built and behaves are in `docs/foundation.md`.
-- A trigger that toggles a sheet carries `data-module`, so light dismiss doesn't close it first.
+- The app's rules are in `docs/foundation.md`; the ones for the folder you touch load by themselves from `.claude/rules/` (modules, look, core, Rust, docs, tests).
+- Modules import only `core/`, `ui/`, `kit/` and their own folder; nothing new under 13 px (foundation C1.2, D3).
 - Line endings are LF except `*.cmd`, `*.bat`, `*.ps1` and `tests/fixtures/*.md` (see `.gitattributes`).
-- Sizing (S/M/L) and what each needs: compass §2. Which doc each change touches: compass §12.
+- Sizing (S/M/L) and what each needs: compass §2. Which doc each change touches: compass §12. A decision is a new file in `docs/decisions/` plus a row in `06`.
 - The steps for a chat (start, specs, pull request, end) are in the "dashboard" skill; its copy `tools/pc/dashboard-skill.md` is kept identical. If they differ, the compass wins.

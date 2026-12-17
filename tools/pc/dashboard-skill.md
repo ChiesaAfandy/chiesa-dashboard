@@ -11,7 +11,7 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 
 ## 1. Start of a chat
 1. **Workspace:** a clone of the repo (attach it if the session doesn't have it), `git fetch origin && git switch -c <fix|feature|docs|tools>/<name> origin/main`, `npm ci`.
-2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first).
+2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first); the app's rules are `docs/foundation.md`, and the ones for the folder you touch load from `.claude/rules/`.
 3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Before asking about or planning anything, check it against `CHANGELOG.md` and the code: say what's built first, then what's left. **The gates (compass §10.6):** a new version waits until the last one's `08` section is ticked on Windows; an L item waits for a usage report (`tools/pc/usage-report.cjs`) that Chiesa reads (it shapes the work, never cuts a built feature). **A report:** before any code, say in one line what happened as you read it (what he did, what he expected) and ask when it could mean two things.
 4. **Size it** (compass §2): S, M or L. Say the size in the first reply.
 5. **Baseline:** `npm run check` before the first change (and `npm run flows -- interactions` for anything you click). A failure here is not yours: report it first.
@@ -26,7 +26,8 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 - `docs/BUILD-LOG.md`: newest first, `## <date> · <version> (<request in his words, time>)`: what was built (files), how it was checked (the commands and their result lines), what to test on Windows.
 - The docs the compass §12 table names for this kind of change, each by section (no "Matches app" lines since 17 Dec).
 - `npm run version -- <patch|minor|major>` (only when the built app changes; it refuses until the two entries above exist).
-- `07`: the item leaves Now (built → a line in `06`, a decision → the decision log), the next becomes Now, new ideas get a row with a status.
+- A decision: a new file in `docs/decisions/` (next number, the headings of `docs/decisions/README.md`) plus a row in `06`'s log; a rule it changes is updated in `docs/foundation.md`.
+- `07`: the item leaves Now (built → a line in `06`, a decision → its file and row), the next becomes Now, new ideas get a row with a status.
 - A fixed report: tick it in `REPORTS.md` on the PC (`- [x] … _(done <date>, <version>: what changed)_`) and move it to `done\<yyyy-mm>.md` beside it.
 
 ## 4. Pull request and release
