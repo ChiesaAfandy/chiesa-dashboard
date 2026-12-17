@@ -219,7 +219,7 @@ _The values (colours, sizes, fonts, parts) are in `03`. These are the rules that
 ---
 
 ## Part G · The work, in order
-Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec); R13's G7 and G8 have rows of their own beside G3 and G4. **Finance is the first module through the recipe (C5), decision 0015:** its spec and Figma after G3, its build after G4 (so it starts on the one frame).
+Each line is a small pull request; the app works after every one. Visible changes (G4, G8, G9) go through Figma first (E2). They are rows in `07` (since 17 Dec); R13's G7 and G8 have rows of their own beside G3 and G4. **Focus is the first module through the recipe (C5), decision 0016:** after G4, Focus is rebuilt on the one frame (G5 and G10 together), so the old and new can be compared and swapping a module is tested; **Finance follows** (its spec and Figma, then its build), using what Focus taught, then G6–G9.
 
 | # | What | Rules it makes true | Gaps (R13) |
 |---|---|---|---|
