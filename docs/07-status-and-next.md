@@ -37,6 +37,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Later
 | Item | Size | Since | From |
 |---|---|---|---|
+| Sheet heights 300 / 330 / 500 (Calendar 500) brought to 330, more only if needed (05 §6 A6); "Open full page ›" in the Journal panel head to the shared words (05 §6 B6): with the one frame | S | 17 Nov | foundation G4 |
 | `08` leftovers from the 14 Dec run: 21 (Credential Manager entries), 36 (a .txt dropped on the Report box) and 22's offline message, when convenient | — | 14 Dec | `08` |
 | Audit stage 3, the rest: M2 a file watcher M · M3 split `boot.svelte.ts` M (the docs half of H5 is in the foundation rewrite, Now; reports as GitHub Issues: Chiesa to decide, Claude's pick is to keep the in-app report box) | — | 14 Dec | the 13 Dec audit |
 | Claude Code's GitHub Action reviewing every pull request (only if changes start coming from outside Claude chats) | S | 14 Dec | 14 Dec |

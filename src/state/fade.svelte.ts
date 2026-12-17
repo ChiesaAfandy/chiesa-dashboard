@@ -1,4 +1,4 @@
-// Hidden (compass §4): a toggle, kept until you press Show again. Overlay mode leaves only
+// Hidden (foundation B5.8): a toggle, kept until you press Show again. Overlay mode leaves only
 // the Show key (bottom left); window mode minimises. The old "stepped back" fade is gone
 // (2 Dec 2026): clicks on the app behind now lead to Compact instead (core/rules/view.ts).
 import { invoke, isTauri } from '@tauri-apps/api/core';

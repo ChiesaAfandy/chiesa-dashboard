@@ -184,7 +184,7 @@ EXPANDED SHEET (level 2) and FULL PAGE (level 3)
 | goal vs cycle | "2 of 4 for today" (daily goal) · "round 2 of 4" (break cycle) |
 | durations | "25 min", "1 h 15" |
 
-Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally. One word means one action everywhere (compass §11).
+Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `tests/design.test.ts` keeps them out. In code and docs the levels are card → sheet (small / expanded) → full page; old code names (`quick`, `panel`) remain internally. One word means one action everywhere (foundation D11).
 
 ## 9. Icons
 Phosphor only (MIT), through `ui/Icon` at 12 · 16 · 20 px. Icon alone only when it can't be misread, otherwise icon + word (compass R-clear). Regular by default, bold for small keys, fill for an "on" state. Journal marks are drawn by `ui/Mark`. Text glyphs as icons (◷ ⤢ ✕ ⇄ ☾ ✎ ▾ …) are not allowed in markup; `tests/design.test.ts` checks it. Arrows inside words (Open ›, ‹ Smaller) stay text.

@@ -49,19 +49,21 @@ for (const f of fs.readdirSync(path.join(root, 'docs/reviews'))) {
 // 4. Paths named in the docs exist. Only clear project paths in backticks are checked.
 const tops = ['docs', 'src', 'tests', 'tools', 'src-tauri', 'app', 'design', 'archive', 'references'];
 const outside = ['design', 'archive', 'references']; // checked in the project folder, outside the repo
-const projectHere = outside.some((t) => fs.existsSync(path.join(project, t))); // false in a cloud clone: those paths can't be checked there
-if (!projectHere) notes.push('project folder not here: paths in design/, archive/, references/ not checked');
-for (const doc of docs.filter((d) => d !== 'docs/06-history.md')) { // 06 is history: it names files that were removed since, on purpose
-  const text = read(doc);
+const here = Object.fromEntries(outside.map((t) => [t, fs.existsSync(path.join(project, t))])); // false in a cloud clone: those paths can't be checked there
+if (!Object.values(here).some(Boolean)) notes.push('project folder not here: paths in design/, archive/, references/ not checked');
+const decisionDocs = fs.existsSync(path.join(root, 'docs/decisions')) ? fs.readdirSync(path.join(root, 'docs/decisions')).filter((f) => f.endsWith('.md')).map((f) => `docs/decisions/${f}`) : [];
+for (const doc of [...docs, ...decisionDocs]) {
+  // 06's day-by-day history names files removed since, on purpose: only its decision log (the index of docs/decisions/) is checked.
+  const text = doc === 'docs/06-history.md' ? (read(doc).split(/^## Decision log$/m)[1] || '').split(/^## /m)[0] : read(doc);
   for (const [, raw] of text.matchAll(/`([^`\s]+)`/g)) {
     let p = raw.replace(/[),.:;]+$/, '').replace(/^\.\.\//, '');
     if (/[<>*{}…|–]|\.\.\.|^\.\//.test(p)) continue; // patterns and placeholders
-    if (/^reviews\/|^\d\d-[a-z-]+\.md$/.test(p)) p = `docs/${p}`;
+    if (/^(reviews|decisions|specs)\/|^\d\d-[a-z-]+\.md$|^foundation\.md$/.test(p)) p = `docs/${p}`;
     if (p.startsWith('app/')) p = p.slice(4);
     if (!tops.some((t) => p === t || p.startsWith(`${t}/`))) continue;
     if (p.endsWith('/')) p = p.slice(0, -1);
     const isOutside = outside.some((t) => p === t || p.startsWith(`${t}/`));
-    if (isOutside && !projectHere) continue;
+    if (isOutside && !here[p.split('/')[0]]) continue;
     const there = isOutside ? fs.existsSync(path.join(project, p)) : exists(p);
     if (!there) problems.push(`${doc}: names \`${raw}\`, which doesn't exist`);
   }

@@ -54,14 +54,14 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
   - **Talking to other modules:** only through the **connections board** (`ctx.ask('offer')`), which returns `undefined` when the other module is off.
 - **Switching off:** each module can be switched off in Settings (it takes effect after Restart). The app keeps working without it. The purpose of modules, though, is that **new modules can be added on top and talk correctly**, not switching them off.
 
-| Module | Owns | Registers | Offers |
+| Module | Reads and writes today (the data is core, foundation B2.1) | Registers | Offers |
 |---|---|---|---|
 | **Journal** | `Days/`, `Journal/` | pages Timeline · Day · Month · Future · Someday · Routines (panel, Book page, Book widget each); peeks for each; Today card (left); pill suggestions; dock reminder; rituals closeDay · catchUp · monthStart · weekClose; date items; search; capture routes; settings section; commands `day.*`, `top3.*`, `routine.*`, `month.*`, `week.close`, `someday.*`, `focus.*` | `tasks`, `noteUnder`, `editNote`, `closedDays` |
 | **Calendar** | `Calendar/` (exports only) | pages Month · Week · Agenda · Activity (own panel frame, own full page); 4 peeks; This week card (right); pill suggestion (coming week) | — |
 | **Focus** | nothing (history = action log) | page Focus (own panel + full page); peeks Today · Week; Focus card (`dock: 'clock'`); settings section | `focusCard` (show, toggle, open) |
 | **Tools** (core, `features/tools`) | — | Capture and Search (`place: 'centre'`), Settings (left panel) | — |
 
-**Known exception (foundation G5):** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked (05 §6).
+**Known exception (foundation G5):** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked.
 
 ## 4. The PageContext (`ctx`): what modules and pages get
 | Group | Members |
@@ -164,7 +164,7 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
 ## 8. The window (Rust)
 - **Placement:** borderless, transparent, always on top (a setting), filling the right monitor; a watcher refills it when the monitor or its scaling changes. The UI is a 1920 × 1080 stage zoomed to fit.
 - **Overlay:** a mouse loop switches click-through on and off depending on whether the cursor is over something clickable: every `[data-hit]` box (a card, a sheet, a page) and every control on its own (`platform/overlay.ts`); diamonds count only their shape. It never takes the keyboard unless a text field is clicked.
-- **Views** (`core/rules/view.ts`, `state/view.svelte.ts`, compass §4): Full · Compact · Hidden. Hidden is `visibility.rs` (the Hide key, a tray left-click, Ctrl+Alt+H, or closing the window; in overlay mode only a Show key stays, as a window it minimises). Ctrl+Alt+C switches Compact and Full from any app.
+- **Views** (`core/rules/view.ts`, `state/view.svelte.ts`, foundation B5.8): Full · Compact · Hidden. Hidden is `visibility.rs` (the Hide key, a tray left-click, Ctrl+Alt+H, or closing the window; in overlay mode only a Show key stays, as a window it minimises). Ctrl+Alt+C switches Compact and Full from any app.
 - **Videos behind keep playing** (`overlay.rs` `not_a_cover`, 1.5.2): in overlay mode the window is a tool window (WS_EX_TOOLWINDOW), which Chromium's occlusion check skips; a window subclass puts the bit back each time tao rewrites the style.
 - **Tray:** left-click hides or shows; menu: Show dashboard · ✓ Overlay mode · ✓ Hidden · ✓ On the main monitor · Capture · Settings… · Quit. Only one copy can run (starting it again shows it).
 - **Places** (`places.rs`, 1.10.0, audit H3 + M5): Rust keeps where the journal, Backups and Reports are (`places.json` in the app's config folder; Backups and Reports default to next to the journal). The page never sends a path to read, write, zip, delete or open: file commands take paths inside the journal folder (`inside`), backups and reports use their place, `open_place` opens a place by name. A folder changes only through `place_pick` (the folder picker, run in Rust); `places_adopt` took over the old page-kept folders once.

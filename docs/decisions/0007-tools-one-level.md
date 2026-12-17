@@ -14,7 +14,7 @@ Search, Capture, Help, Restore, Reports and Settings: one level, in the centre, 
 Foundation B5.9–B5.10; Settings moves to the centre (G4).
 
 ## Supersedes
-`05` §2 (Settings as a left panel)
+nothing in the log (Settings moving to the centre changes `05` §2's left panel when G4 builds it)
 
 ## Sources
 R14 §1
