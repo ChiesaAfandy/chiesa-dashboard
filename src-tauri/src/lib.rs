@@ -32,7 +32,7 @@ fn shortcut_status(state: tauri::State<Shortcuts>) -> Vec<(String, bool)> {
 }
 
 /// Monitors come and go (sleep, a cable, a new resolution). Every few seconds:
-/// if the window no longer covers its monitor, put it back (compass §11 rule 6).
+/// if the window no longer covers its monitor, put it back (foundation F5).
 fn watch_monitors(app: tauri::AppHandle) {
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -60,7 +60,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        // It is an app, not a web page (compass §11 rule 2): no reload, print, find bar,
+        // It is an app, not a web page (foundation F2): no reload, print, find bar,
         // zoom keys or browser downloads. Text fields keep their own menu (Copy, Paste);
         // in a debug build DevTools and reload stay.
         .plugin({
@@ -113,7 +113,7 @@ pub fn run() {
         .manage(updates::Updates::default())
         .manage(placement::Placement::default())
         .manage(Shortcuts::default())
-        // Closing never loses the app (compass §11 rule 4): ✕ or Alt+F4 hides it; Quit is in the tray.
+        // Closing never loses the app (foundation F3): ✕ or Alt+F4 hides it; Quit is in the tray.
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event
                 && window.label() == "main"

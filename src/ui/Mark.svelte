@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The journal's signifiers, drawn as one family (compass §11 rule 9; audit I3):
+  // The journal's signifiers, drawn as one family (foundation D8; audit I3):
   //   task ◇ · done ◆ · event ○ · note – · mood = · moved › · cancelled ✕ · focus (timer)
   // The characters stay in the Markdown files (that is the journal's notation);
   // on screen they are drawn here, so they look the same in every font.

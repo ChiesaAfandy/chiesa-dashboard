@@ -85,10 +85,10 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 - **B3.4 · The roles and slots form a contract with a version number;** a module says which version it was written for. Why: the core can grow without breaking older modules. Checked by: not built yet (G2). New.
 
 ### B4 · Actions (Ctrl+K, right-click, Help)
-- **B4.1 · One list of actions feeds three doors:** right-click, Ctrl+K and Help. A new action appears in all three by itself. Why: nothing is reachable in one place and missing in another. Checked by: `command-list.test`. Was: compass §5.
+- **B4.1 · One list of actions feeds three doors:** right-click, Ctrl+K and Help. A new action appears in Ctrl+K and Help by itself; right-click shows the ones for where you clicked (B4.4). Why: nothing is reachable in one place and missing in another. Checked by: `command-list.test`. Was: compass §5.
 - **B4.2 · Keys never clash.** Why: a key that does two things does neither reliably. Checked by: `command-list.test`. Was: compass §5.
 - **B4.3 · Each module declares its actions;** the core never writes a module's action for it. An action has a name (what it does), an optional key, where it applies (anywhere · while its sheet is open · on the thing under the mouse) and an optional role it needs. Why: a new module brings its actions with it. Checked by: not built yet (G3; today Focus, the outside calendars and Close the day are written in the core). New (R14 §3).
-- **B4.4 · What goes where:** things you'd do from anywhere → Ctrl+K; things done to one item → right-click on it; everything else stays inside the module's screens. Not every button deserves an action. Why: the doors stay short enough to scan. Checked by: eye (the spec's "Actions" section, C5). New.
+- **B4.4 · What goes where:** things you'd do from anywhere → Ctrl+K; things done to one item → right-click on it; everything else stays inside the module's screens. Not every button deserves an action. **Right-click starts with Report this… (always in the same place), then the item's own actions, then the quick menu's commands; on empty space, Report this… and the quick menu's commands;** finding any action by name is Ctrl+K's job. Why: the doors stay short enough to scan. Checked by: eye (the spec's "Actions" section, C5); `command-list.test` once G3 builds it. Was: R-clear "right-click lists everything" (`02`), replaced by decision 0014.
 - **B4.5 · Global keys:** Ctrl+Alt+. Capture · Ctrl+Alt+/ Report · Ctrl+Alt+H Hide · Ctrl+Alt+M main monitor and back · Ctrl+Alt+C Compact ⇄ Full. Why: they work from any app. Checked by: `08` (they're registered in Rust; `command-list.test` checks only that the list's keys don't clash). Was: compass §5.
 - **B4.6 · Every action is logged when it runs** (B2.9). Why: a new module is logged from day one. Checked by: not built yet (G7). New.
 
@@ -257,7 +257,7 @@ Each line is a small pull request; the app works after every one. Visible change
 | B3.1–B3.4 roles | (G2) | 05 §4, D 16 Dec, R14 |
 | B3.5 outside things stay outside | `outside-feeds.test`, `outside-more.test` | 05 §4, D 9 Dec |
 | B4.1–B4.2 one list, no clashes | `command-list.test` | compass §5 |
-| B4.3–B4.4 declared actions, what goes where | (G3); eye | R14 |
+| B4.3–B4.4 declared actions, what goes where | (G3); eye | R14; `02` R-clear (0014) |
 | B4.5 global keys | `08` | compass §5 |
 | B4.6 actions logged | (G7) | new |
 | B5.1–B5.2 zones | `audit:layout` | 05 §1, 03 §5, compass §6 |

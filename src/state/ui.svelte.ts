@@ -64,7 +64,7 @@ const state = $state({
   alert: false,
   /** When the last change was made (ms): a natural break for a little reminder (NextChip). */
   lastChange: 0,
-  /** Hidden (a toggle; compass §11 rule 8): overlay mode keeps only the Show key. */
+  /** Hidden (a toggle; foundation B5.8): overlay mode keeps only the Show key. */
   hidden: false,
   /** On the main monitor for a while (state/placement.svelte.ts; Ctrl+Alt+M). */
   onMain: false,

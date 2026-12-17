@@ -11,7 +11,7 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 
 ## 1. Start of a chat
 1. **Workspace:** a clone of the repo (attach it if the session doesn't have it), `git fetch origin && git switch -c <fix|feature|docs|tools>/<name> origin/main`, `npm ci`.
-2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first).
+2. **Read** `CLAUDE.md`, the compass and `07`, and `D:\Dashboard\Reports\REPORTS.md` for open reports. Other docs only by the section a task needs (`grep -n "^## "` first); the app's rules are `docs/foundation.md`, and the ones for the folder you touch load from `.claude/rules/`.
 3. **Pick the item:** what Chiesa asked, else `07`'s **Now**. Before asking about or planning anything, check it against `CHANGELOG.md` and the code: say what's built first, then what's left. **The gates (compass §10.6):** a new version waits until the last one's `08` section is ticked on Windows; an L item waits for a usage report (`tools/pc/usage-report.cjs`) that Chiesa reads (it shapes the work, never cuts a built feature). **A report:** before any code, say in one line what happened as you read it (what he did, what he expected) and ask when it could mean two things.
 4. **Size it** (compass §2): S, M or L. Say the size in the first reply.
 5. **Baseline:** `npm run check` before the first change (and `npm run flows -- interactions` for anything you click). A failure here is not yours: report it first.
@@ -26,13 +26,14 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 - `docs/BUILD-LOG.md`: newest first, `## <date> · <version> (<request in his words, time>)`: what was built (files), how it was checked (the commands and their result lines), what to test on Windows.
 - The docs the compass §12 table names for this kind of change, each by section (no "Matches app" lines since 17 Dec).
 - `npm run version -- <patch|minor|major>` (only when the built app changes; it refuses until the two entries above exist).
-- `07`: the item leaves Now (built → a line in `06`, a decision → the decision log), the next becomes Now, new ideas get a row with a status.
+- A decision: a new file in `docs/decisions/` (next number, the headings of `docs/decisions/README.md`) plus a row in `06`'s log; a rule it changes is updated in `docs/foundation.md`.
+- `07`: the item leaves Now (built → a line in `06`, a decision → its file and row), the next becomes Now, new ideas get a row with a status.
 - A fixed report: tick it in `REPORTS.md` on the PC (`- [x] … _(done <date>, <version>: what changed)_`) and move it to `done\<yyyy-mm>.md` beside it.
 
 ## 4. Pull request and release
 1. Commit, `git push -u origin <branch>` (never `main`: the pre-push hook refuses), open the pull request (`gh api repos/ChiesaAfandy/chiesa-dashboard/pulls -f title=… -f head=<branch> -f base=main -f body=…`). The body uses the five headings of `.github/pull_request_template.md` (What changed · Version · Checked · Test on Windows · Independent review), with "Independent review: pending" until step 3: GitHub fills the template only in its web form, not through the API.
 2. Watch CI (`gh api repos/ChiesaAfandy/chiesa-dashboard/commits/<sha>/check-runs`): both jobs green. A red job is fixed on the branch, never worked around. The Windows job's installer is an artifact Chiesa can try before merging.
-3. **The independent review (every pull request):** start a fresh subagent that never saw the work; give it only the diff (`git diff origin/main...`), `CLAUDE.md` and the spec if any; ask for "gaps that affect correctness, skip style". Fix each finding on the branch or answer it, and fill the pull request's "Independent review" section with the findings and how each was handled (`gh api -X PATCH repos/ChiesaAfandy/chiesa-dashboard/pulls/<n> -f body=…`).
+3. **The independent review (every pull request):** start a fresh subagent that never saw the work; give it only the diff (`git diff origin/main...`), `CLAUDE.md`, the `.claude/rules/` files for the folders it touches (or `docs/foundation.md`) and the spec if any; ask for "gaps that affect correctness, skip style". Fix each finding on the branch or answer it, and fill the pull request's "Independent review" section with the findings and how each was handled (`gh api -X PATCH repos/ChiesaAfandy/chiesa-dashboard/pulls/<n> -f body=…`).
 4. **The Claude project copy:** `00-compass.md` and `07` only, and only when they changed: copy into the working directory, then `project_write` with `local_path`. Never copy the other docs: a refused write pastes the whole old doc into the chat.
 5. Tell Chiesa in a few lines: the pull request link, what changed, the version, what to test, and what the review found. **He merges.** For a new version he then runs GitHub → Actions → Release → Run workflow and installs from Releases.
 

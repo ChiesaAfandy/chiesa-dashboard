@@ -58,7 +58,7 @@ describe('parts (R4b)', () => {
   });
 });
 
-describe('look (compass §11 rules 9 and 10)', () => {
+describe('look (foundation D3, D7, D8)', () => {
   const sources = () => svelte(['src/features', 'src/modules', 'src/ui', 'src/kit']).map((f) => [f, readFileSync(f, 'utf8')] as const);
   it('no text characters used as icons (Phosphor via Icon, journal marks via Mark)', () => {
     const ICON_CHARS = /[◷⤢✕⇄☾✎✦⌕▾↻⌂①▶▣]/;
@@ -81,7 +81,7 @@ describe('look (compass §11 rules 9 and 10)', () => {
       .flatMap(([f, s]) => [...s.matchAll(/(?:font-size:\s*|font:\s*(?:italic\s+)?\d{3}\s+)(\d+(?:\.\d+)?)px/g)].filter((m) => Number(m[1]) < 12).map((m) => `${f}: ${m[0]}`));
     expect(small).toEqual([]);
   });
-  it('the Journal: clickable things are 32 px tall and icons 12 · 16 · 20 (30 Nov, compass R-clear)', () => {
+  it('the Journal: clickable things are 32 px tall and icons 12 · 16 · 20 (30 Nov, foundation D7, D8)', () => {
     const journal = svelte(['src/modules/journal', 'src/kit']).map((f) => [f, readFileSync(f, 'utf8')] as const);
     // A one-line rule with cursor: pointer and a height under 32 px. A smaller look keeps a 32 px area with ::after.
     const KEEP = ['.time button', '.c.ahead'];
@@ -96,7 +96,7 @@ describe('look (compass §11 rules 9 and 10)', () => {
 });
 
 describe('words (R6)', () => {
-  // No permanent instruction text (compass §6): how-to lines live on the Help sheet.
+  // No permanent instruction text (foundation D12): how-to lines live on the Help sheet.
   // Allowed: an empty state saying what to do first, and an error saying how to fix it.
   it('no instruction lines on the screens', () => {
     const how = /Enter saves|Esc (closes|cancels)|Tab (changes|switches)|click (a|another|again)|↑ ↓ pick|Read-only ·|arrow keys too/i;

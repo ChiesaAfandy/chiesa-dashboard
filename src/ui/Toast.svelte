@@ -2,7 +2,7 @@
   // The toast: one dark pill above the dock, with Undo when the action can be taken back.
   import { ui, undoLast } from '../state/ui.svelte';
   import Icon from './Icon.svelte';
-  // Commands write "✓ Moved"; the check is drawn as an icon (compass §11 rule 9).
+  // Commands write "✓ Moved"; the check is drawn as an icon (foundation D8).
   const done = $derived(ui.toast?.text.startsWith('✓') ?? false);
   const words = $derived(ui.toast?.text.replace(/^✓\s*/, '') ?? '');
 </script>

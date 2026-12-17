@@ -1,5 +1,5 @@
 // Visual pass: screenshots of every main screen, so a change is looked at
-// before it is delivered (compass §1 step 6). It starts the dev server if none is running:
+// before it is delivered (compass §8). It starts the dev server if none is running:
 //   npm run visual [-- --only home,search] [-- --theme dark] [-- --css draft.css --out dir]
 // Writes visual-pass/<scene>.png and visual-pass/index.html (a contact sheet
 // to open in the browser). Look at every picture that a change touches.

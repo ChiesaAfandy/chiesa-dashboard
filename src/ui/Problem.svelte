@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Something went wrong (compass §11 rule 7): plain words first (what happened, what to
+  // Something went wrong (foundation F6): plain words first (what happened, what to
   // do), the technical text folded under Details, and the log folder one click away.
   // `fatal` fills the window (the app could not start); otherwise it is a card in the
   // corner and the app keeps running.

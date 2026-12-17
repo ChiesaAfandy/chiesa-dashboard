@@ -173,7 +173,7 @@
   // Home's zones as CSS variables (core/rules/layout.ts, docs/foundation.md).
   applyLayoutVars();
 
-  // It fits any monitor (compass §11 rule 6): the screen is designed at 1920 × 1080 CSS px;
+  // It fits any monitor (foundation F5): the screen is designed at 1920 × 1080 CSS px;
   // with Windows scaling (125 %…) or another resolution the whole stage is zoomed to fit,
   // so nothing is cut off. Rust re-places the window when monitors change.
   let viewport = $state({ w: window.innerWidth, h: window.innerHeight });

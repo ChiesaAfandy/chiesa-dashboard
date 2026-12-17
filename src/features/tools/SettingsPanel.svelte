@@ -76,7 +76,7 @@
   // Start with Windows lives in Windows itself (a Run entry), so it is read from there.
   let autostart = $state(false);
   onMount(() => void ctx.prefs.getAutostart().then((on) => (autostart = on)));
-  // Global keys another program already owns (compass §11; Rust registers them at start).
+  // Global keys another program already owns (foundation B4.5; Rust registers them at start).
   let taken = $state<Record<string, boolean>>({});
   onMount(() => {
     if (isTauri()) void invoke<[string, boolean][]>('shortcut_status').then((list) => (taken = Object.fromEntries(list.map(([name, ok]) => [name, !ok]))));

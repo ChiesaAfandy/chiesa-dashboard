@@ -82,7 +82,7 @@
   .label { margin: 0 0 4px; font: 800 var(--type-label) var(--font-text); color: var(--ink-secondary); }
   .line { margin: 0; font: 500 var(--type-scan) var(--font-text); color: var(--ink-primary); }
   .open { height: 44px; border: none; border-radius: 12px; background: var(--accent-sky); cursor: pointer; font: 800 14px var(--font-text); color: var(--ink-on-fill); }
-  /* Ends above the system strip (bottom right), which stays on full pages (compass §11). */
+  /* Ends above the system strip (bottom right), which stays on full pages (foundation B5.2). */
   .next { margin: 10px 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 var(--type-label) var(--font-text); color: var(--ink-primary); }
   .next b { color: var(--accent-sky-deep); }
   .next span { color: var(--ink-secondary); }
