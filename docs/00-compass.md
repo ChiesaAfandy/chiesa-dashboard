@@ -44,7 +44,7 @@ Layers, services, roles, the module contract and the new-module recipe: `foundat
 | When | Run (in `app/`) | Time |
 |---|---|---|
 | **Every change** | `npm run check` (types and every unit test, no warnings) | ~1–2 min |
-| **Every pull request** (CI runs it too) | `npm run flows` (the click-through checks in the browser preview: cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
+| **Every pull request** (CI runs it too) | `npm run flows` (the click-through checks in the browser preview: the everyday loop first, then cards, clock, pill, Compact, the journal pages, Close the day, the Calendar and outside calendars; `-- <word>` runs one file) | ~3 min |
 | Layout or Rust changed | `npm run check:all` (adds `audit:layout`, ~50 Home combinations, and `cargo check`) | ~6 min |
 | Anything visible | `npm run visual -- --only <scenes> [--theme dark] [--audit] [--size 1536x864]`, then look at each picture; `--audit` lists text cut off, things sticking out of their box, things on top of each other and text under 13 px anywhere (E) | ~1 min |
 | Windows-only things (tray, overlay, keys, scaling) | Chiesa, `08-release-check.md` | 10 min |
