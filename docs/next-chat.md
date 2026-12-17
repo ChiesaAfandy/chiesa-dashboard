@@ -16,7 +16,7 @@ READ FIRST (only these, by section; the skill, CLAUDE.md, the compass and 07 loa
 - docs/decisions/0014-right-click-item-actions.md and 0020-modules-bring-their-actions.md.
 
 WHERE IT STARTS (confirm in the code; if the code and the spec disagree, the code is what's true today, so stop and tell Chiesa in one line before changing a behaviour the spec didn't plan):
-- core/commandList.ts (the shape, REFERENCE_KEYS, clashes); features/shell/commands.svelte.ts (the one list, with the four module actions written by the core); ui/contextItems.ts (offerMenu/takeMenu); features/shell/ContextMenu.svelte; features/tools/ShortcutsPanel.svelte (Help) and SearchPanel.svelte (Ctrl+K; the hard-coded first rows); modules/journal/parts/JournalRow.svelte (a line's items and keys) and selected.svelte.ts; modules/calendar/outside/write.ts; core/roles.ts (outside-calendars, temporary, CONTRACT); features/tools/settingsJump.svelte.ts.
+- core/commandList.ts (the shape, REFERENCE_KEYS, clashes); features/shell/commands.svelte.ts (the one list, with the five module actions in four groups written by the core); ui/contextItems.ts (offerMenu/takeMenu); features/shell/ContextMenu.svelte; features/tools/ShortcutsPanel.svelte (Help) and SearchPanel.svelte (Ctrl+K; the hard-coded first rows); modules/journal/parts/JournalRow.svelte (a line's items and keys) and selected.svelte.ts; modules/calendar/outside/write.ts; core/roles.ts (outside-calendars, temporary, CONTRACT); features/tools/settingsJump.svelte.ts.
 - Before changing anything: snapshot today's right-click list for a line in each state (open task, done, moved, Someday, in Top 3), so the new list can be checked against it (the spec's "How it's checked").
 
 THE WORK (one commit each, in this order, with the app working after each):
@@ -29,7 +29,7 @@ THE WORK (one commit each, in this order, with the app working after each):
 
 DONE WHEN (show each as evidence: the command and its result lines, the screenshots):
 - npm run check and npm run flows pass, including the new flows the spec lists and the runs with the Calendar off and Focus off.
-- npm run visual -- --only home help search --audit: the right-click menu identical; Help and Ctrl+K changed only as the spec's "Words on screen" says; no new A–E findings. Before and after screenshots go in the pull request.
+- npm run visual -- --only home,help,search,palette,context-menu --audit (scenes are one comma-separated value; the spec's "home help search" was a slip): the right-click menu identical; Help and Ctrl+K changed only as the spec's "Words on screen" says; no new A–E findings. Before and after screenshots go in the pull request.
 - guards.test: commands.svelte.ts and SearchPanel.svelte leave MODULE_NAMES_TODAY; no offerMenu left.
 - Every row of the spec's "How it's checked" is met or answered in the pull request.
 
@@ -44,12 +44,12 @@ END: the reply gives the next brief from docs/next-chat.md.
 ```
 Module state reset (07's first row in Next once G3 is merged, S). This chat makes switching a module off and on start it clean (foundation C1.4), as one pull request and one patch version.
 
-STATE: G3 · Actions merged as 1.17.0 (fill in from 06); its 08 section ticked? (the Windows gate: if not, stop after the fix and the checks, and don't bump the version until Chiesa ticks it). Open reports: check REPORTS.md.
+STATE: G3 · Actions merged as 1.17.0 (fill in from 06); its 08 section ticked? (the Windows gate, compass §10.6: if not, stop before any code and ask Chiesa to tick it; this fix doesn't hurt data or block use, so it can't go first). Open reports: check REPORTS.md.
 
 READ FIRST: docs/foundation.md C1.1, C1.4, C5 step 6; docs/reviews/R13-modularity-map.md, the G7 row; 07's row.
 
 WHERE IT STARTS (confirm in the code; G3 may have moved some of it):
-- State kept in file-level variables that a module's setup doesn't reset: calendar/files.ts (files), calendar/next.svelte.ts (found, asked), calendar/outside/feeds.svelte.ts (outside, loading, dayStart), calendar/outside/native.ts (browserList), calendar/outside/write.ts (ctx; G3 may have removed it), focus/state.svelte.ts (focusUi), journal/closeSide, monthSide, weekSide, evening (summaries).
+- State kept in file-level variables that a module's setup doesn't reset: calendar/files.ts (files), calendar/next.svelte.ts (found, asked), calendar/outside/feeds.svelte.ts (outside, loading, dayStart), calendar/outside/native.ts (browserList), calendar/outside/write.ts (ctx; G3 may have removed it), focus/state.svelte.ts (focusUi), journal/closeSide, monthSide, weekSide (summary) and evening.svelte.ts (found).
 - First, confirm what "off and on" means today: Settings → Modules asks for "Restart now", so in the installed app a restart already clears this. Say in one line who the reset protects (the test harness's repeated setups, and the coming Focus swap in the Focus rebuild) before writing code.
 
 THE WORK: each module's setup resets its own file-level state, in one place per module (a reset function the setup calls first). Nothing in the core names a module. Nothing looks different.
