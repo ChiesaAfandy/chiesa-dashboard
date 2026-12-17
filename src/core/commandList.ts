@@ -1,28 +1,98 @@
-// The one list of commands (foundation B4.1, R5). Every action someone might want is
-// registered once, with its name, icon and key. Three doors read it:
-//   · the right-click quick menu (commands with `menu`),
-//   · Ctrl+K, the palette (every command, found by name),
-//   · ?, the Help sheet (every command with a key, plus the reference keys below).
-// So a new command shows up everywhere, and a key can't be listed twice.
-// The list itself is built in features/shell/commands.svelte.ts (it needs the app).
+// The one list of actions (foundation B4.1, B4.3, R5). Every action someone might want is declared once,
+// by the module that brings it (`api.actions.add`) or by the core (its Tools entry), with its name, icon and key.
+// Three doors read it:
+//   · right-click: the item's own actions (`where: { on: kind }`), then the quick menu (actions with `menu`),
+//   · Ctrl+K, the palette (every action, found by name; a selected line's actions first),
+//   · ?, the Help sheet (the core's actions with a key, then one group per module, plus the reference keys below).
+// So a new action shows up everywhere, and a key can't be listed twice.
+// The list itself is joined in features/shell/commands.svelte.ts (it needs the app).
 
-export type CommandGroup = 'From any app' | 'On the dashboard' | 'Pages';
+import type { DateItem } from './modules';
+import type { OneRole } from './roles';
 
+/** Help's two core groups (the core's own actions only), and "Pages" (Ctrl+K finds pages by "open page"). */
+export type CoreGroup = 'From any app' | 'On the dashboard';
+export type CommandGroup = CoreGroup | 'Pages';
+
+/**
+ * The kinds of thing an action can be done to (foundation B4.3, C6.1), declared once here like roles.
+ * A module adds actions only on a declared kind; a new kind is added to this list.
+ */
+export const ITEM_KINDS = {
+  line: { name: 'On a line' },
+  'outside-event': { name: 'On an outside event' },
+} as const;
+export type ItemKind = keyof typeof ITEM_KINDS;
+/** What each kind hands its actions: a journal line by its page and id; an outside event as the date spine gives it. */
+export interface ItemOf {
+  line: { date: string; id: string };
+  'outside-event': DateItem;
+}
+
+interface ActionBase {
+  /** Unique across the app (a test checks). */
+  id: string;
+  /** A Phosphor icon name (ui/icons.ts). */
+  icon: string;
+  /** The key, written the way it's shown: "Ctrl+Alt+.". Keys stay wired where they are; the list shows them. */
+  keys?: string;
+  /** A one-at-a-time role that must be filled for it to show (B3). */
+  needs?: OneRole;
+  /** `anywhere`: its place in the right-click quick menu. On an item: its order among that item's actions. A gap of 5 or more draws a line. */
+  menu?: number;
+  /** More words Ctrl+K finds it by ("hide" → "overlay"…). */
+  words?: string;
+}
+
+/** An action you can run from anywhere, or while its module is open (a sheet, a panel or its full page). */
+export interface AppAction extends ActionBase {
+  /** What it does, in plain words; a getter where it changes ("Focus" / "Hide the Focus card"). */
+  name: string;
+  where: 'anywhere' | 'open';
+  /** The core's actions only: Help's group. Module actions have none: Help groups them by module. */
+  group?: CoreGroup;
+  /** Its place in Search's first rows, shown before you type. */
+  first?: number;
+  /** On or off, for a switch (Overlay mode). */
+  on?: boolean;
+  /** Only when this is true (Refresh only with an outside calendar). */
+  when?: () => boolean;
+  /** `full`: Shift+Enter in Ctrl+K. */
+  run: (full?: boolean) => void;
+}
+
+/** An action on one item (right-click on it; Ctrl+K while it's selected). */
+export interface ItemAction<K extends ItemKind> extends ActionBase {
+  where: { on: K };
+  /** What it does; a function of the item where it changes ("Done" / "Not done"). */
+  name: string | ((item: ItemOf[K]) => string);
+  /** The plain name Help shows without an item ("Done"); required when `name` is a function (a test checks). */
+  label?: string;
+  /** Only when this is true for the item (Done only on an open or done task). */
+  when?: (item: ItemOf[K]) => boolean;
+  run: (item: ItemOf[K]) => void;
+}
+export type AnyItemAction = { [K in ItemKind]: ItemAction<K> }[ItemKind];
+
+/** One action, as a module (or the core) declares it: `api.actions.add(action)` (foundation B4.3, C4.1). */
+export type ActionDef = AppAction | AnyItemAction;
+
+export const isItemAction = (a: ActionDef): a is AnyItemAction => typeof a.where === 'object';
+
+/** An action as the three doors show it: the name read now, with its module (none for the core's). */
 export interface Command {
   id: string;
   name: string;
-  /** A Phosphor icon name (ui/icons.ts). */
   icon: string;
-  /** The key, written the way it's shown: "Ctrl+Alt+.". */
   keys?: string;
-  group: CommandGroup;
-  /** Place in the right-click quick menu (lower first); missing = not in that menu. A 10s gap draws a line. */
+  /** The core's Help group, or "Pages". */
+  group?: CommandGroup;
+  /** The module that brought it; none for the core's own actions and the Pages list. */
+  module?: { id: string; name: string };
   menu?: number;
-  /** More words the palette finds it by ("hide" → "overlay"…). */
+  first?: number;
   words?: string;
-  /** On or off, for a switch (Overlay mode). */
   on?: boolean;
-  /** `full`: Shift+Enter in the palette (pages open their full page). */
   run: (full?: boolean) => void;
 }
 
