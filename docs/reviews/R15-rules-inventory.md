@@ -190,4 +190,10 @@ Chiesa: "check again and consider the choice with deep research and professional
 | Research first when a request touches how people behave | practised (R5, R12, R13–R15) | — | **Back,** scoped: M and L items that change habits, rituals or how something is used; not S fixes. Goes to "how we work" |
 | In window mode, ✕ minimises | holds: `visibility.rs` minimises in window mode; overlay mode hides; Quit only in the tray and Settings | for apps that live in the tray, ✕ sending the window away (not quitting) is the common pattern | **Back, merged** with "closing never quits" into one rule that names both modes (compass §11.3 says only "hides") |
 
-_The other open questions are settled in the interview (R14 §6)._
+## 11. The contradictions, settled (Chiesa 17 Dec, 09.18: "oke" to all four picks)
+- **Smallest text: 13 px everywhere** (the 9 Dec Calendar research: 12 px is too small from where he sits); the test moves from 12 to 13.
+- **Empty states say what's there** ("Nothing logged yet"), never an instruction; `03` §7 is corrected.
+- **Focus is violet night glass** (the skins table and the app); `03` §1's "paper card" goes.
+- **Figma decides what's new; once built, the code is the truth and Figma mirrors it** (01 principle 9 rewritten).
+
+The inventory is complete; step 3a (the foundation doc) builds on it.
