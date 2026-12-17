@@ -7,14 +7,14 @@
   // Text fields keep the normal copy/paste menu. ↑ ↓ Enter work too.
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { tick } from 'svelte';
-  import { commands, menuItems } from './commands.svelte';
+  import { commands, itemEntries, menuItems, withLines, type ItemEntry } from './commands.svelte';
   import Icon from '../../ui/Icon.svelte';
-  import { takeMenu, type Offered } from '../../ui/contextItems';
+  import { takePointed } from '../../ui/contextItems';
 
-  // Everything after "Report this…" comes from the one command list (core/commandList.ts, R5).
+  // Everything after "Report this…" comes from the one action list (core/commandList.ts, R5, G3).
   type Item = { icon: string; label: string; keys?: string; on?: boolean; run: () => void } | 'line';
-  // What was clicked can put its own actions first (a journal line: Done, Make Top 3, …; ui/contextItems.ts).
-  let own = $state<Offered[]>([]);
+  // What was clicked can say what it is (pointAt, ui/contextItems.ts); its kind's actions come first (a journal line: Done, Make it a priority, …).
+  let own = $state<Array<ItemEntry | 'line'>>([]);
   // Report this… stays first, always in the same place (26 Nov: with the line's items above it,
   // a quick right-click → first item archived a line instead of reporting it).
   const items = $derived.by((): Item[] => [
@@ -49,9 +49,10 @@
 
   function oncontextmenu(event: MouseEvent) {
     const element = event.target as Element;
-    const offered = takeMenu();
+    const pointed = takePointed(); // taken once: the next right-click starts empty
     if (element.closest('input, textarea, [contenteditable="true"]')) return; // keep copy / paste
     event.preventDefault();
+    const offered = withLines(itemEntries(pointed));
     own = offered;
     const z = stageZoom(); // screen pixels → stage pixels
     menu = {

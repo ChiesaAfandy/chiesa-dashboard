@@ -3,7 +3,8 @@
 // and every page of every module. It never writes a module's action (foundation B4.3).
 // Read it inside a $derived (it follows overlay mode, what's open and which modules are on).
 
-import { isItemAction, type AppAction, type Command } from '../../core/commandList';
+import { isItemAction, ITEM_KINDS, type AnyItemAction, type AppAction, type Command, type ItemKind } from '../../core/commandList';
+import type { Pointed } from '../../ui/contextItems';
 import type { LoadedModule } from '../../core/modules';
 import { loaded, pageCtx } from '../../boot.svelte';
 
@@ -56,6 +57,38 @@ export function commands(): Command[] {
   }
   return list;
 }
+
+/** One of an item's actions, read for that item now. */
+export interface ItemEntry {
+  id: string;
+  icon: string;
+  label: string;
+  keys?: string;
+  menu?: number;
+  run: () => void;
+}
+
+/** Every loaded module's actions on this kind, in module order. */
+export function actionsOn(kind: ItemKind): Array<{ module: LoadedModule; action: AnyItemAction }> {
+  return inOrder().flatMap((module) => module.actions.filter(isItemAction).filter((a) => a.where.on === kind).map((action) => ({ module, action })));
+}
+
+/** What can be done to the pointed (or selected) item now: its kind's actions whose `when` holds, in `menu` order. */
+export function itemEntries(what: Pointed | null): ItemEntry[] {
+  if (!what || !(what.kind in ITEM_KINDS)) return [];
+  const item = what.item as never;
+  return actionsOn(what.kind as ItemKind)
+    .filter(({ action }) => (!action.needs || !!pageCtx.role(action.needs)) && (!action.when || (action.when as (i: unknown) => boolean)(item)))
+    .map(({ action }) => {
+      const read = (v: string | ((i: never) => string)) => (typeof v === 'function' ? v(item) : v);
+      return { id: action.id, icon: read(action.icon), label: read(action.name), keys: action.keys, menu: action.menu, run: () => (action.run as (i: unknown) => void)(item) };
+    })
+    .sort((a, b) => (a.menu ?? 0) - (b.menu ?? 0));
+}
+
+/** An item's entries with a line where the `menu` place jumps by 5 or more (as the quick menu). */
+export const withLines = (entries: ItemEntry[]): Array<ItemEntry | 'line'> =>
+  entries.flatMap((e, i) => (i > 0 && (e.menu ?? 0) - (entries[i - 1].menu ?? 0) >= 5 ? ['line' as const, e] : [e]));
 
 /** Search's first rows, before you type: the actions with a `first` place, in order. */
 export const firstRows = (list: Command[]): Command[] => list.filter((c) => c.first !== undefined).sort((a, b) => a.first! - b.first!);

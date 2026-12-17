@@ -46,6 +46,7 @@ import CloseWeek from './CloseWeek.svelte';
 import CloseWeekBook from './CloseWeekBook.svelte';
 import CloseWeekSide from './CloseWeekSide.svelte';
 import { weekCommands } from './commands/week';
+import { lineActions } from './actions';
 import { dueRituals } from './rituals';
 import { weekId } from './rules/week';
 import RoutinesPanel from './RoutinesPanel.svelte';
@@ -90,6 +91,8 @@ export default defineModule({
     // Close the day from anywhere (G3): Ctrl+K and Search's first rows.
     api.actions.add({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', where: 'anywhere', first: 20, words: 'evening ritual review',
       run: () => api.ctx.ritual('closeDay', { date: api.ctx.today }) });
+    // What you can do to a line: right-click on it, Ctrl+K while it's selected, Help's "On a line".
+    for (const action of lineActions(() => api.ctx)) api.actions.add(action);
     api.rituals.add({ id: 'catchUp', name: 'Quiet days', panel: CatchUp });
     api.rituals.add({ id: 'monthStart', name: 'Start the month', panel: MonthStart, full: MonthStartBook, side: MonthStartSide });
     api.rituals.add({ id: 'weekClose', name: 'Close the week', panel: CloseWeek, full: CloseWeekBook, side: CloseWeekSide });

@@ -7,7 +7,7 @@
   import type { PageContext } from '../../core/modules';
   import { dateOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
-  import { offerWrite } from './outside/write';
+  import { pointOutside } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';
 
   let { ctx, dates, days, onopen }: { ctx: PageContext; dates: string[]; days: Record<string, DayInfo>; onopen: (date: string) => void } = $props();
@@ -32,7 +32,7 @@
       <div class="cards">
         {#each list as item, n (item.title + (item.time ?? '') + n)}
           {#if today && n === cut}<p class="now">now {now}</p>{/if}
-          <button class="card" class:ritual={item.ritual} class:outside={!!item.outside} class:free={item.outside?.free} style:--c={item.outside?.colour ?? colour(item)} onclick={() => onopen(date)} oncontextmenu={() => offerWrite(item)}
+          <button class="card" class:ritual={item.ritual} class:outside={!!item.outside} class:free={item.outside?.free} style:--c={item.outside?.colour ?? colour(item)} onclick={() => onopen(date)} oncontextmenu={() => pointOutside(item)}
             title={item.outside ? `${item.title} · ${item.outside.name}${item.place ? ` · ${item.place}` : ''}` : undefined}>
             <span class="t" class:todo={!item.time}>{#if item.outside}<i class="om">{item.outside.mark}</i>{/if}{item.time ? showTime(item.time) : item.outside ? 'all day' : 'to do'}</span>
             <span class="n">{item.title}</span>

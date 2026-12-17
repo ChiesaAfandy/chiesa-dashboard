@@ -32,8 +32,6 @@ export interface ItemOf {
 interface ActionBase {
   /** Unique across the app (a test checks). */
   id: string;
-  /** A Phosphor icon name (ui/icons.ts). */
-  icon: string;
   /** The key, written the way it's shown: "Ctrl+Alt+.". Keys stay wired where they are; the list shows them. */
   keys?: string;
   /** A one-at-a-time role that must be filled for it to show (B3). */
@@ -49,6 +47,8 @@ export interface AppAction extends ActionBase {
   /** What it does, in plain words; a getter where it changes ("Focus" / "Hide the Focus card"). */
   name: string;
   where: 'anywhere' | 'open';
+  /** A Phosphor icon name (ui/icons.ts). */
+  icon: string;
   /** The core's actions only: Help's group. Module actions have none: Help groups them by module. */
   group?: CoreGroup;
   /** Its place in Search's first rows, shown before you type. */
@@ -64,6 +64,8 @@ export interface AppAction extends ActionBase {
 /** An action on one item (right-click on it; Ctrl+K while it's selected). */
 export interface ItemAction<K extends ItemKind> extends ActionBase {
   where: { on: K };
+  /** A Phosphor icon name; a function of the item where it changes (Done's tick, Not done's arrow back). */
+  icon: string | ((item: ItemOf[K]) => string);
   /** What it does; a function of the item where it changes ("Done" / "Not done"). */
   name: string | ((item: ItemOf[K]) => string);
   /** The plain name Help shows without an item ("Done"); required when `name` is a function (a test checks). */
