@@ -29,6 +29,7 @@ _Statuses: **Now** (one item) · **Next** · **Later** · **Not now** · **Dropp
 ### Next
 | Item | Size | Since | From |
 |---|---|---|---|
+| White on sky, Blue Archive style (bold, never small, a thin deep-sky edge): look at it in Figma with the kit and check it balances with the rest of the screens before the code changes | S | 17 Dec | R15 §11 |
 | Chiesa installs 1.14.0 by hand (the last time) and checks it: `08` → Auto-update (49–51, the last step on the next release) and 1.13.2's clock hover | — | 14 Dec | 1.14.0 |
 | M4: robot tests in the real app on Windows (CI); step 3 of Chiesa's road | M | 14 Dec | the 13 Dec audit, stage 3 |
 | The Journal and shared parts (tabs, card heads, small buttons) on the Calendar's type scale (1.9.0), if Chiesa finds them hard to read | M | 9 Dec | 1.9.0 |
