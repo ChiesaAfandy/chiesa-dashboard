@@ -31,7 +31,7 @@ Finance makes this matter before Projects: a Boenda Ida per-event budget is a re
 ## 4. What was decided (decision 0018)
 - Foundation rules: B2.11 links (mentions and relations, the index as a rebuildable copy, renames), B2.12 change announcements, and three reserved roles in B3.1.
 - G2 reserves the roles "what links here", "capture into" and "pick an item to link".
-- A new step **G11 · Links** after G6: the links index, the file watcher (moved from Later) and renames, before Finance.
+- A new step **G11 · Links** after G6: the links index, the file watcher (moved from Later), renames and change announcements, before Finance.
 
 Open items moved to `07` on 17 Dec 2026.
 
