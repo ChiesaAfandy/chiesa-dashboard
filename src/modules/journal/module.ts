@@ -9,12 +9,10 @@
 // and the rest of the app keeps working.
 
 import { dayDoc, dayFileSource, dayFilesBetween } from '../../core/dates';
-import { getMeta } from '../../core/format/doc';
+import { getMeta, dayLines, isClosed, log, top3, top3Slots } from '../../core/format';
 import { monthPlace, readPlace, weekPlace } from '../../core/places';
-import { addDays, nextMonth } from '../../core/rules/time';
-import { dayLines, isClosed, log, top3, top3Slots } from '../../core/format/day';
+import { addDays, nextMonth, type FocusTask } from '../../core/rules';
 import { defineModule, type DateItem, type PageContext } from '../../core/modules';
-import type { FocusTask } from '../../core/rules/focus';
 import { routeCapture, type CapturePage } from './capture';
 import { dayCommands } from './commands/day';
 import { focusCommands } from './commands/focus';

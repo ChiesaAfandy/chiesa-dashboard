@@ -5,7 +5,10 @@
   // lets clicks through wherever nothing is marked `data-hit`.
   import { onMount, untrack } from 'svelte';
   import { applyLayoutVars } from './core/rules/layout';
-  import { boot, morph, openToday, pageCtx } from './boot.svelte';
+  import { boot } from './boot.svelte';
+  import { pageCtx } from './features/shell/context.svelte';
+  import { morph, pressDuringMorph, sheetToFull } from './features/shell/navigate.svelte';
+  import { openToday } from './state/journal.svelte';
   import Book from './features/book/Book.svelte';
   import Home from './features/home/Home.svelte';
   import ChooseVault from './features/shell/ChooseVault.svelte';
@@ -14,7 +17,6 @@
   import RitualHost from './features/shell/RitualHost.svelte';
   import { setOverlay, setScrimRule, watchHitRects } from './platform/overlay';
   import { foldRow, forgetClickBehind, pressedDashboard, toFull } from './state/view.svelte';
-  import { pressDuringMorph, sheetToFull } from './boot.svelte';
   import ShowKey from './features/home/ShowKey.svelte';
   import { setTyping } from './platform/native';
   import ReminderCard from './features/home/ReminderCard.svelte';

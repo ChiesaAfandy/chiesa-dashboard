@@ -17,8 +17,9 @@ _What the code is, today. The rules for adding to it are in `foundation.md`. The
 ## 2. Folders (`app/src`)
 ```
 main.ts, App.svelte     start-up; the hosts (Home, Book, panels, tools, rituals, toasts)
-boot.svelte.ts          loads the modules and builds the PageContext (what modules get)
-core/                   no UI: the rules and contracts
+boot.svelte.ts          start-up only: finds the journal folder, starts the services in order, shows the first screen (G6)
+core/                   no UI: the rules and contracts. Modules enter only by its front doors (foundation B1.3): a file directly
+                        in core/, or core/format, core/commands, core/rules (each an index.ts, G6)
   modules.ts            the module contract (ModuleDef with `contract`, PageContext, Page, Widget, NextUp…)
   roles.ts              the roles (foundation B3): the one list, `CONTRACT`, how many combine, the role board
   model.ts              Settings, DevicePrefs, shared types
@@ -32,13 +33,16 @@ core/                   no UI: the rules and contracts
   rules/                pure rules: time (day clock), layout (Home zones), surfaces, view (Full · Compact · Hidden), sheets
                         (is a module's sheet open: toggles), ranks, clockface, focus, reminders, showtime (one 12/24 h format), theme
 state/                  live app state (Svelte runes): ui (lanes, levels, surfaces), view (Full · Compact · Hidden), placement (monitor),
-                        vault, settings, clock, focus, reminders, safety
+                        vault, settings, clock, focus, reminders, safety; and the services boot had (G6): modules (the loaded
+                        modules, findPage, the roles board, the background jobs), journal (the storage, opening today, reloading
+                        after a change or a restore), commands (the registry, run, the action log)
 ui/                     shared look: tokens.css (light + dark), controls.css (keycaps), Icon (Phosphor), Mark, Diamond, Tabs, TitleTag,
                         ListRow, Tooltips, Tag, Toast, Problem, ToolPanel, RitualPanel, CloseButton, LevelBar; stage.ts (zoom); theme.svelte.ts;
                         cardPress.ts (a Home card's press and toggle)
 kit/                    shared parts with behaviour: Popover, CaptureBox, DateDiamonds
 features/               core screens: home/ (Home, Clock, Peek, NextChip, Dock, SystemStrip…), book/ (the full page), shell/ (PanelHost, ToolHost,
-                        ContextMenu, commands.svelte.ts = the command list), tools/ (Search/palette, Capture, Settings, Help), capture/
+                        ContextMenu, commands.svelte.ts = the command list; since G6 also context.svelte.ts = the PageContext, navigate.svelte.ts
+                        = open/close/levels/peeks/linked days/the morph, settingsActions.ts = ctx.prefs, listeners.ts = the Tauri events), tools/ (Search/palette, Capture, Settings, Help), capture/
 modules/                journal/, calendar/, focus/ (+ index.ts: the module list)
 platform/               storage (Tauri files, or memory + sample data in the browser), overlay, native calls
 src-tauri/src/          lib.rs, files.rs, overlay.rs (click-through; a tool window so videos behind keep playing), visibility.rs (Hidden),
@@ -65,6 +69,8 @@ src-tauri/capabilities/ main.json, capture.json, report.json: what each window m
 **Known exception (foundation G5):** the Focus *engine* (timer state, `ctx.focus`, `settings.focus`) still lives in the core, and the Journal reads `ctx.focus` for its pill suggestion. It works; moving it into the module is parked.
 
 ## 4. The PageContext (`ctx`): what modules and pages get
+Put together in `features/shell/context.svelte.ts` (G6) from the services in `state/` and the shell's pieces (`navigate`, `settingsActions`); the background jobs get it handed over at start (`state/modules`'s `useContext`), since a service never imports the shell.
+
 | Group | Members |
 |---|---|
 | Data | `today`, `now`, `clock` (day clock), `day(date)`, `ensureDay`, `page(place)`, `ensurePage`, `between(from, to, { outside? })` (date spine; outside calendars only when asked), `loggedDays`, `intentionFor` |
@@ -172,7 +178,7 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
 - **Professional shell:** permissions per window (`capabilities/`; since 1.10.0 every app command too: `build.rs` names them all, so a window can call only those its capability grants), no browser behaviour in the installed app (`tauri-plugin-prevent-default`), a strict CSP and `freezePrototype`, a log file (`tauri-plugin-log`).
 - **Placement** (`placement.rs`): the window fills the side monitor's work area; Ctrl+Alt+M, the Monitor key and the tray move it to the main monitor and back.
 - **Capture window:** Ctrl+Alt+. (global), a small box on the active monitor.
-- **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` / `report_save` / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `boot.svelte.ts`).
+- **Report window:** Ctrl+Alt+/ (global), `src-tauri/src/report.rs` + `features/capture/ReportWindow.svelte`. Screenshot with `xcap`; commands `report_here` / `report_save` / `report_recent_recording` / `report_discard`; the main window answers `report-hello` with what is on screen (`onScreen()` in `features/shell/listeners.ts`).
 - **Outside calendars** (`calendars.rs`, 1.7.0): the fetch runs here, so the window's CSP stays strict (`connect-src` is unchanged) and no CORS applies; `reqwest` with rustls; `keyring` (windows-native) for the links.
 - **Also:** Windows notifications, the autostart Run entry, zip backups in rotation, safe saves (`files.rs`), and the "Not saved" retry. CI runs `cargo clippy -- -D warnings` on Windows: a warning fails the pull request.
 

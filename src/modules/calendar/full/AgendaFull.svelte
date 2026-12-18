@@ -3,7 +3,7 @@
   // (This week · Next week · In 2 weeks), lines at full size; the picked day
   // on the right (1.9.0 E: no second This week card).
   import type { PageProps } from '../../../core/modules';
-  import { addDays } from '../../../core/rules/time';
+  import { addDays } from '../../../core/rules';
   import AgendaDays from '../AgendaDays.svelte';
   import { daysBetween, mondayOf, type DayInfo, mine } from '../items';
   import FullHead from './FullHead.svelte';

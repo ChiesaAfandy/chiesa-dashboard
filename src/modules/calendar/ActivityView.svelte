@@ -4,7 +4,7 @@
   // filters and export, is the full page.
   import { actionDay, type Action } from '../../core/activity';
   import type { PageProps } from '../../core/modules';
-  import { dateOf, isoDate, nextMonth } from '../../core/rules/time';
+  import { dateOf, isoDate, nextMonth } from '../../core/rules';
   import ActivityLog from './ActivityLog.svelte';
   import CalendarFrame from './CalendarFrame.svelte';
   import MonthGlance from './MonthGlance.svelte';

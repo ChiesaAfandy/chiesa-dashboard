@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, shortDate } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   // The Today widget (Book, Month and Future pages): today's Top 3 with a
   // tick each, and the next thing with a time.
-  import { counts, top3Slots } from '../../../core/format/day';
+  import { counts, top3Slots } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { shortDate } from '../../../core/rules/time';
   import { buildTimeline } from '../parts/timeline';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import Tag from '../../../ui/Tag.svelte';

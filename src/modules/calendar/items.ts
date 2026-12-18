@@ -4,9 +4,8 @@
 
 import { actionDay, type ActionKind } from '../../core/activity';
 import type { DateItem, PageContext } from '../../core/modules';
-import { addDays, dateOf, isoDate, minutesOf } from '../../core/rules/time';
+import { addDays, dateOf, isoDate, minutesOf, withoutCopies } from '../../core/rules';
 import { hiddenOnPages, shownOnHome } from './outside/feeds.svelte';
-import { withoutCopies } from '../../core/rules/copies';
 
 export type CalendarItem = DateItem;
 

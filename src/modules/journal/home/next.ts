@@ -11,13 +11,10 @@
 // day, then an event within 3 hours, then a Top 3 task, then a later event.
 // "Nothing else" ranks last, so the core's little reminders take its place.
 
-import { RANK } from '../../../core/rules/ranks';
+import { RANK, minutesOf, clashing, sheetOpen } from '../../../core/rules';
 import { lines } from '../../../core/dates';
-import { top3Slots } from '../../../core/format/day';
+import { top3Slots } from '../../../core/format';
 import type { NextUp, PageContext } from '../../../core/modules';
-import { minutesOf } from '../../../core/rules/time';
-import { clashing } from '../../../core/rules/overlap';
-import { sheetOpen } from '../../../core/rules/sheets';
 import { currentEvening } from '../evening.svelte';
 
 // One place per suggestion: the rest of today is the Timeline peek (the next

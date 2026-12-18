@@ -3,7 +3,7 @@
   // the evening ritual at night (Close the day, purple; red when late),
   // quiet days, Month start and Close the week. Late also raises the core's `alert`; the dock
   // shows it on this key only (Home stays sky while this key is there).
-  import { counts } from '../../../core/format/day';
+  import { counts } from '../../../core/format';
   import type { SlotProps } from '../../../core/modules';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';

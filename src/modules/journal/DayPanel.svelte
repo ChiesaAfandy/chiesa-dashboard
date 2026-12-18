@@ -1,13 +1,11 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, addDays, longDate, shortDate } from '../../core/rules';
   // The Day page in the Panel (Figma "Day · Panel · default" and "another
   // date"): Top 3 and the Log, the routines asked for that day, and the open
   // line pinned under the list. Past and planned days work the same way; the
   // ‹ · Today · › chips and a note show when you are on another day.
-  import { dayLines, isClosed, isInTop3, top3Slots } from '../../core/format/day';
-  import { getMeta } from '../../core/format/doc';
+  import { dayLines, isClosed, isInTop3, top3Slots, getMeta } from '../../core/format';
   import type { PageProps } from '../../core/modules';
-  import { addDays, longDate, shortDate } from '../../core/rules/time';
   import EmptyCard from './parts/EmptyCard.svelte';
   import JournalRow from './parts/JournalRow.svelte';
   import OpenLine from './parts/OpenLine.svelte';

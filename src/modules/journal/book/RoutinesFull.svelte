@@ -10,7 +10,7 @@
   // Left: the three lists and Resting, each with visible Edit and Pause, and the add line.
   // Right: this month's habit grid (1 → last, no sideways scroll) and the numbers.
   import type { PageProps } from '../../../core/modules';
-  import { addDays, dateOf } from '../../../core/rules/time';
+  import { addDays, dateOf } from '../../../core/rules';
   import BookHead from '../parts/BookHead.svelte';
   import RhythmPicker from '../parts/RhythmPicker.svelte';
   import RoutineLine from '../parts/RoutineLine.svelte';
@@ -22,7 +22,7 @@
   import RepeatBuilder from '../parts/RepeatBuilder.svelte';
   import { formatRepeat, occurrences, parseRepeat } from '../rules/repeat';
   import { monthPlace } from '../../../core/places';
-  import { getMeta } from '../../../core/format/doc';
+  import { getMeta } from '../../../core/format';
 
   let { ctx }: PageProps = $props();
   const month = $derived(ctx.today.slice(0, 7));

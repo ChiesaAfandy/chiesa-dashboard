@@ -2,9 +2,8 @@
 // purple = rituals, red = late. Red is only for a day that was used and not
 // closed; days with nothing written are "quiet" and stay calm purple.
 
-import type { Doc } from '../../../core/format/doc';
-import { isBlank, isClosed } from '../../../core/format/day';
-import { addDays, isoDate, minutesOf, type DayClock } from '../../../core/rules/time';
+import { type Doc, isBlank, isClosed } from '../../../core/format';
+import { addDays, isoDate, minutesOf, type DayClock } from '../../../core/rules';
 
 export type DayPhase = 'open' | 'close' | 'late' | 'closed';
 

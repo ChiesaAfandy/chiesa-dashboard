@@ -3,11 +3,11 @@
   // "Start December" in the last 3 days of November (the method sets a month up at the end of the
   // one before), purple; "Start November" while November itself hasn't been started, quiet.
   // Close the week sits beside it (1.3.0): from Sunday 18:00 until Wednesday, while the week isn't closed.
-  import { getMeta } from '../../../core/format/doc';
+  import { getMeta } from '../../../core/format';
   import type { PageContext } from '../../../core/modules';
   import { monthPlace, weekPlace } from '../../../core/places';
   import { closableWeek, weekName } from '../rules/week';
-  import { addDays, nextMonth } from '../../../core/rules/time';
+  import { addDays, nextMonth } from '../../../core/rules';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
 

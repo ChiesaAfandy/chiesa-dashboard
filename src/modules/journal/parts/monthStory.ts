@@ -3,10 +3,9 @@
 // month" under their day (in the day file's order), and how many routines were done that day.
 // Days with nothing chosen stay blank, as on paper.
 
-import { findEntry, getMeta, type Doc } from '../../../core/format/doc';
+import { findEntry, getMeta, type Doc, type Pick } from '../../../core/format';
 import { MOODS, type Entry, type Mood } from '../../../core/model';
-import { addDays, dateOf } from '../../../core/rules/time';
-import type { Pick } from '../../../core/format/onMonth';
+import { addDays, dateOf } from '../../../core/rules';
 import { isDue, parseRhythm } from '../rules/routines';
 import { tickedIn } from '../lists';
 import { weekId } from '../rules/week';

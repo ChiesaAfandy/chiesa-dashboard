@@ -1,14 +1,12 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, dateOf, longDate, shortDate, brackets } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   // The right column of every Calendar full page (Figma 120, 125, 126): the
   // picked day (its lines, "On this day, a year ago", open in the Journal). Since 1.9.0 E it is the
   // page's one widget, the whole height: the This week card it used to sit on is the same card as on
   // Home, so it went, and its "Next" line moved to the foot here.
   import type { PageContext } from '../../../core/modules';
-  import { dateOf, longDate, shortDate } from '../../../core/rules/time';
   import ItemLine from '../ItemLine.svelte';
-  import { brackets } from '../../../core/rules/overlap';
   import { daysBetween, itemsBetween, mine, nextTimed, type CalendarItem, type DayInfo, type Next } from '../items';
 
   let { ctx, day }: { ctx: PageContext; day: string } = $props();

@@ -1,11 +1,10 @@
 // What Close the week shows of a week (1.3.0): each day (its mood, done count, whether it was closed,
 // its lines to read back), what is still open on those days, and what moved most.
 
-import { getMeta, sectionEntries, type Doc } from '../../../core/format/doc';
-import { dayLines, isClosed } from '../../../core/format/day';
+import { getMeta, sectionEntries, type Doc, dayLines, isClosed } from '../../../core/format';
 import { MOODS, type Entry, type Mood } from '../../../core/model';
 import { AWAY, NEXT_WEEK, TARGETS, TOWARD } from '../../../core/places';
-import { dateOf } from '../../../core/rules/time';
+import { dateOf } from '../../../core/rules';
 import { mondayOfWeek, weekDays } from '../rules/week';
 
 export interface WeekDay {

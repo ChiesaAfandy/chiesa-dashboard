@@ -2,7 +2,7 @@
   // "This month" on top of the Month page (R9 §9, decided 29 Nov): the Focus, one of your intentions
   // ("Be … so that …"), and the Targets, the month's milestones as real lines with a tick.
   // The method: the intention is the compass, the goals are landmarks, the tasks the steps.
-  import { getMeta } from '../../../core/format/doc';
+  import { getMeta } from '../../../core/format';
   import type { PageContext } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
   import Icon from '../../../ui/Icon.svelte';

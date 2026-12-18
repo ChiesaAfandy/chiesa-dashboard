@@ -1,7 +1,7 @@
 <script lang="ts">
   // "When you start December", beside the Start the month book: exactly what the button will do.
   import type { RitualProps } from '../../core/modules';
-  import { monthName, shortDate } from '../../core/rules/time';
+  import { monthName, shortDate } from '../../core/rules';
   import Icon from '../../ui/Icon.svelte';
   import { plural } from './closeDayDraft.svelte';
   import { monthSide } from './monthSide.svelte';

@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { showSpan, showTime } from '../../core/rules/showtime.svelte';
+  import { showSpan, showTime, groups, minutesOf } from '../../core/rules';
   // A week with hours (Figma 123/125): 08–24 down the side, events as blocks
   // in their tag's colour, things without a time in the "to do" row on top,
   // the now line in today's column. The hour height follows the space given.
   import type { PageContext } from '../../core/modules';
-  import { groups } from '../../core/rules/overlap';
-  import { minutesOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
   import { pointOutside } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';

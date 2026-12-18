@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   // The Journal's peek pages (level 1, Figma "Home · quick view"): Timeline ·
   // Day · Month · Future · Someday · Routines. The core draws the pager
@@ -8,9 +8,8 @@
   //
   // Timeline and Day follow the day picked on the other side (the Calendar,
   // ⇄ linked): Thu 19 picked there shows Thu 19's log here.
-  import { counts, dayLines as dayLinesOf, isClosed, isInTop3, top3Slots } from '../../../core/format/day';
+  import { counts, dayLines as dayLinesOf, isClosed, isInTop3, top3Slots } from '../../../core/format';
   import type { DateItem, PageContext } from '../../../core/modules';
-  import { addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules/time';
   import DateRow from '../parts/DateRow.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
   import OpenLine from '../parts/OpenLine.svelte';

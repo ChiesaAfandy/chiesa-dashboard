@@ -3,7 +3,7 @@
 //   Close the week   Sunday at 18.00; Monday to Wednesday still due (at Close the day's time) until closed.
 //   Start the month  the month's last day, at Close the day's time, until the next month is started.
 
-import { addDays, dateOf, nextMonth } from '../../core/rules/time';
+import { addDays, dateOf, nextMonth } from '../../core/rules';
 import { closableWeek, weekId, weekName } from './rules/week';
 
 export interface DueRitual { date: string; time: string; text: string; ritual: 'weekClose' | 'monthStart' }
@@ -34,7 +34,7 @@ export function dueRituals(from: string, to: string, opts: { today: string; hour
 }
 
 import type { PageContext } from '../../core/modules';
-import { getMeta } from '../../core/format/doc';
+import { getMeta } from '../../core/format';
 import { monthPlace, weekPlace } from '../../core/places';
 
 /** The pages `ritualsToday` reads (call in an $effect). */

@@ -4,9 +4,9 @@
   //   a month   → the next days · next months · Someday
   //   Future    → other months · a day · Someday
   //   Someday   → "Plan it": this month · next months · a day
-  import { findDate } from '../../../core/format/dates';
+  import { findDate } from '../../../core/format';
   import { kindOf, type Place } from '../../../core/places';
-  import { addDays, monthName, nextMonth, shortDate } from '../../../core/rules/time';
+  import { addDays, monthName, nextMonth, shortDate } from '../../../core/rules';
   import Popover from '../../../kit/Popover.svelte';
 
   let { from, today, laterToo, moved = 0, ondrop, onpick, onclose }: {

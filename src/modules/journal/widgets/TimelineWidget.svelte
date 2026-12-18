@@ -5,9 +5,9 @@
   // The Timeline widget (Book, under the clock on the Day page; the widgets follow the page before in the
   // order Timeline · Day · Month · Future · Someday · Routines, decided 28 Nov): the rest of today at its
   // times, and how many open tasks have no time.
-  import { isClosed } from '../../../core/format/day';
+  import { isClosed } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime } from '../../../core/rules';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import TimelineList from '../parts/TimelineList.svelte';
   import { dayStory } from '../parts/timeline';

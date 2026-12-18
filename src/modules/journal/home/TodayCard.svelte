@@ -9,8 +9,8 @@
   // intention as the first line in handwriting, right above the Top 3.
   import { focusedLabel, focusedUnder } from '../parts/focused';
   import type { SlotProps } from '../../../core/modules';
-  import { counts, intention, top3Slots } from '../../../core/format/day';
-  import { dateOf, greeting } from '../../../core/rules/time';
+  import { counts, intention, top3Slots } from '../../../core/format';
+  import { dateOf, greeting } from '../../../core/rules';
   import { ADD_LINE } from './addLine';
   import Row from '../parts/Row.svelte';
   import { flip } from 'svelte/animate';

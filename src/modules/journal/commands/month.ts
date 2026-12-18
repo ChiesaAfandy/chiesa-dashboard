@@ -8,15 +8,10 @@
 //   3 This month: the focus (one of the intentions), new targets, routines to pause
 
 import { writeRepeats } from './routine';
-import { entryLine, putInSection, setMeta, takeEntry, updateEntry } from '../../../core/format/doc';
-import { parseDraft } from '../../../core/format/draft';
-import { newId } from '../../../core/format/ids';
+import { entryLine, putInSection, setMeta, takeEntry, updateEntry, parseDraft, newId, setPick } from '../../../core/format';
 import { PAUSED, TARGETS, editPlace, monthPlace } from '../../../core/places';
-import { fileTime, isoDate, nextMonth } from '../../../core/rules/time';
-import { moveLine } from '../../../core/commands/move';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
-import { setPick } from '../../../core/format/onMonth';
+import { fileTime, isoDate, nextMonth } from '../../../core/rules';
+import { moveLine, type Command, tracked } from '../../../core/commands';
 
 /** carry = into the new month · "2027-01" = a later month (the Future log) · someday · drop. */
 export type CarryChoice = 'carry' | 'someday' | 'drop' | string;

@@ -2,7 +2,7 @@
   // Calendar · Week panel (Figma 122/123): seven columns by default; "Show
   // hours ›" switches to the hour grid in the same panel.
   import type { PageProps } from '../../core/modules';
-  import { addDays } from '../../core/rules/time';
+  import { addDays } from '../../core/rules';
   import CalendarFrame from './CalendarFrame.svelte';
   import WeekColumns from './WeekColumns.svelte';
   import WeekHours from './WeekHours.svelte';

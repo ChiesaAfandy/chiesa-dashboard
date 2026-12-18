@@ -2,7 +2,7 @@
   // Calendar · Full page · Week (Figma 125): the hour grid across the screen,
   // the picked day on the right, its column wide in the grid (1.9.0 F).
   import type { PageProps } from '../../../core/modules';
-  import { addDays } from '../../../core/rules/time';
+  import { addDays } from '../../../core/rules';
   import WeekHours from '../WeekHours.svelte';
   import { daysBetween, mondayOf, weekTitle, type DayInfo, mine } from '../items';
   import FullHead from './FullHead.svelte';

@@ -6,7 +6,7 @@
 // A week is the last 7 days, today included (a rolling week: nothing starts
 // again at 0 on Monday).
 
-import { addDays, dateOf } from '../../../core/rules/time';
+import { addDays, dateOf } from '../../../core/rules';
 
 export type Rhythm =
   | { kind: 'daily' }

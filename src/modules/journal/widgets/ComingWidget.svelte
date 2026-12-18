@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Coming months widget (Book, Someday page): what is planned for the next two months.
   import type { DateItem, PageProps } from '../../../core/modules';
-  import { dateOf, isoDate, nextMonth } from '../../../core/rules/time';
+  import { dateOf, isoDate, nextMonth } from '../../../core/rules';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import { futureMonth } from '../lists';
 

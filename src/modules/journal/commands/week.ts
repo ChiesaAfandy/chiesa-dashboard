@@ -5,19 +5,13 @@
 // One command, so one Undo takes it all back. The week's own file holds the review:
 //   Journal/Weeks/2026-W48.md   ## Toward · ## Away · ## Targets · ## Next week
 
-import { entryLine, putInSection, sectionEntries, setMeta, updateEntry } from '../../../core/format/doc';
-import { LOG } from '../../../core/format/day';
-import { parseDraft } from '../../../core/format/draft';
-import { newId } from '../../../core/format/ids';
+import { entryLine, putInSection, sectionEntries, setMeta, updateEntry, LOG, parseDraft, newId } from '../../../core/format';
 import type { Entry } from '../../../core/model';
 import { AWAY, NEXT_WEEK, TARGETS, TOWARD, editPlace, monthPlace, monthTarget, weekPlace } from '../../../core/places';
-import { fileTime, isoDate, shortDate } from '../../../core/rules/time';
-import { moveLine } from '../../../core/commands/move';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { fileTime, isoDate, shortDate, addDays } from '../../../core/rules';
+import { moveLine, type Command, tracked } from '../../../core/commands';
 import { TICKS } from './routine';
 import { mondayOfWeek, weekName } from '../rules/week';
-import { addDays } from '../../../core/rules/time';
 
 export type TargetPace = 'track' | 'behind' | 'reached';
 /** A day ahead ("2026-12-01") · "week" (this week, no day: the month's list) · someday · drop. */

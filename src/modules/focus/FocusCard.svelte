@@ -1,6 +1,6 @@
 <script lang="ts">
   import { cardPress, toggleSheet } from '../../ui/cardPress';
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import TitleTag from '../../ui/TitleTag.svelte';
@@ -19,7 +19,6 @@
   // The task and the length are menus. Lengths keep breaks (Pomodoro);
   // Stopwatch counts up. The panel has every control (Timer too).
   import type { SlotProps } from '../../core/modules';
-  import { breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules/focus';
   import Popover from '../../kit/Popover.svelte';
   import Tag from '../../ui/Tag.svelte';
   import FocusControls from './FocusControls.svelte';

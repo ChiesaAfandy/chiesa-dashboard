@@ -7,8 +7,7 @@
   // Beside the book, "When you close" says what the button will do (CloseDaySide).
   import { onDestroy, untrack } from 'svelte';
   import type { RitualProps } from '../../core/modules';
-  import { fileTime, longDate, shortDate } from '../../core/rules/time';
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { fileTime, longDate, shortDate, showTime } from '../../core/rules';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
   import MarkIcon from '../../ui/Mark.svelte';
@@ -18,9 +17,8 @@
   import OpenLine from './parts/OpenLine.svelte';
   import { CHOICES, closeDayDraft, plural } from './closeDayDraft.svelte';
   import { closeSide } from './closeSide.svelte';
-  import { isPicked } from '../../core/format/onMonth';
+  import { isPicked, getMeta } from '../../core/format';
   import { monthPlace, weekPlace } from '../../core/places';
-  import { getMeta } from '../../core/format/doc';
   import { closableWeek, weekName } from './rules/week';
   import type { Entry } from '../../core/model';
 

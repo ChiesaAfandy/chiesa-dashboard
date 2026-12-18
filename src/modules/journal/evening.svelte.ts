@@ -4,15 +4,13 @@
 // Order: yesterday not closed (red) → quiet days (purple) → Month start (by day) → Close the week → today's phase.
 
 import { readDoc } from '../../core/files';
-import { counts, dayPath, isClosed, newDayText } from '../../core/format/day';
-import { getMeta, sectionEntries } from '../../core/format/doc';
+import { counts, dayPath, isClosed, newDayText, getMeta, sectionEntries } from '../../core/format';
 import type { ModuleApi, PageContext } from '../../core/modules';
 import { monthPlace, placePath, readPlace, weekPlace } from '../../core/places';
 import { closableWeek, mondayOfWeek, weekDays } from './rules/week';
-import { addDays } from '../../core/rules/time';
+import { addDays, startOf } from '../../core/rules';
 import { previousMonth } from './commands/month';
 import { dayPhase, needsClosing, quietDays } from './rules/day';
-import { startOf } from '../../core/rules/reminders';
 
 export type EveningKind = 'day' | 'close' | 'late' | 'closed' | 'yesterday' | 'quiet' | 'month' | 'week';
 

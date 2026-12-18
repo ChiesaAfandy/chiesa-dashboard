@@ -4,13 +4,13 @@
   // (report 26 Nov: buttons on hover were cluttered and finicky). A picked line can be dragged.
   // Right-click: the same in words. Keys on a focused row: ↑ ↓ go · Alt+↑ ↓ move it · Alt+→ ← put under
   // the line above / bring out · Space done · E or Enter edit · T priority · M move · # tag · Esc let go.
-  import type { EntryAt } from '../../../core/format/doc';
+  import { type EntryAt, isPicked } from '../../../core/format';
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
   import { kindOf, monthPlace, type Place } from '../../../core/places';
   import { pointAt, selectItem, selectedItem, type Pointed } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
-  import { shortDate } from '../../../core/rules/time';
+  import { shortDate, showTime } from '../../../core/rules';
   import ActionButton from '../../../kit/ActionButton.svelte';
   import { focusedLabel, focusedUnder } from './focused';
   import MovePicker from './MovePicker.svelte';
@@ -20,9 +20,7 @@
   import WhenPicker from '../../../kit/WhenPicker.svelte';
   import Popover from '../../../kit/Popover.svelte';
   import MarkIcon from '../../../ui/Mark.svelte';
-  import { showTime } from '../../../core/rules/showtime.svelte';
   import { selection } from './selected.svelte';
-  import { isPicked } from '../../../core/format/onMonth';
   import { lineDo, lineFacts } from './lineFacts';
   import { putRow } from './rows';
   import { rowAsk } from './rowAsk.svelte';

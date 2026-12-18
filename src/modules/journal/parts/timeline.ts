@@ -4,10 +4,9 @@
 // ritual and lights out. Times after midnight sort after the evening, because
 // the journal day runs until 04:00.
 
-import { LOG, TOP3 } from '../../../core/format/day';
-import { sectionEntries, type Doc } from '../../../core/format/doc';
+import { LOG, TOP3, sectionEntries, type Doc } from '../../../core/format';
 import type { Entry } from '../../../core/model';
-import { minutesOf, type DayClock } from '../../../core/rules/time';
+import { minutesOf, type DayClock } from '../../../core/rules';
 
 export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights' | 'reminder' | 'end';
 

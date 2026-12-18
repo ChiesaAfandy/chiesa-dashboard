@@ -11,7 +11,7 @@
 //     asked, so the Journal never sees them (D11).
 
 import type { DateItem } from '../../../core/modules';
-import { minutesOf } from '../../../core/rules/time';
+import { minutesOf } from '../../../core/rules';
 import { readIcs, type OutsideEvent } from './ics';
 import { native, type Copy } from './native';
 

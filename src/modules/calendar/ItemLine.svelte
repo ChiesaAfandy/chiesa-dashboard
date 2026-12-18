@@ -4,7 +4,7 @@
   // Things at the same time are joined by a thin bracket on the left (R12 D18): a group, not a warning.
   // An outside calendar's event (1.7.0): its letter instead of the mark, the time chip outlined in
   // its colour, the place where a tag would be; free time is faint.
-  import type { Bracket } from '../../core/rules/overlap';
+  import type { Bracket } from '../../core/rules';
   import ListRow from '../../ui/ListRow.svelte';
   import type { CalendarItem } from './items';
   import OutsideMark from './OutsideMark.svelte';

@@ -8,7 +8,7 @@
   import type { SlotProps } from '../../../core/modules';
   import Select from '../../../kit/Select.svelte';
   import { arrowGroup } from '../../../ui/arrowGroup';
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime } from '../../../core/rules';
   import { HOLIDAYS_LINK, PALETTE, add, change, markOf, outside, refresh, remove, setRemind, setWork, type HomeRule } from './feeds.svelte';
 
   let { ctx }: SlotProps = $props();

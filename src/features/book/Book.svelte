@@ -9,7 +9,8 @@
   // The page content comes from the Journal module (`full` and `widget`).
   // A page with `fullFrame: 'own'` (the Calendar) keeps only the top bar,
   // the capture bar and the system strip, and draws the rest itself.
-  import { loaded, pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
+  import { loaded } from '../../state/modules.svelte';
   import { intention } from '../../core/format/day';
   import { greeting } from '../../core/rules/time';
   import { clock } from '../../state/clock.svelte';

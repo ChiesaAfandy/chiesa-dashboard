@@ -1,15 +1,10 @@
 // Commands on a whole day: the mood, closing the day, catching up on quiet days.
 
-import { entryLine, findEntry, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line } from '../../../core/format/doc';
-import { LOG, liftTop3, top3 } from '../../../core/format/day';
-import { parseDraft } from '../../../core/format/draft';
-import { newId } from '../../../core/format/ids';
+import { entryLine, findEntry, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line, LOG, liftTop3, top3, parseDraft, newId } from '../../../core/format';
 import { editDay } from '../../../core/files';
 import type { Mood } from '../../../core/model';
-import { addDays, fileTime, isoDate, nextMonth } from '../../../core/rules/time';
-import { moveLine } from '../../../core/commands/move';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { addDays, fileTime, isoDate, nextMonth } from '../../../core/rules';
+import { moveLine, type Command, tracked } from '../../../core/commands';
 
 const setMood: Command<{ date: string; mood: Mood }> = {
   name: 'day.setMood',

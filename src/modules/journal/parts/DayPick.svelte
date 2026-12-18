@@ -5,7 +5,7 @@
   import Popover from '../../../kit/Popover.svelte';
   import DateDiamonds from '../../../kit/DateDiamonds.svelte';
   import Icon from '../../../ui/Icon.svelte';
-  import { dateOf, nextMonth } from '../../../core/rules/time';
+  import { dateOf, nextMonth } from '../../../core/rules';
 
   let { title, value, today, onpick, onclose, months }: {
     title: string;

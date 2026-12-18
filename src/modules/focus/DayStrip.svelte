@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime } from '../../core/rules';
   import Mark from '../../ui/Mark.svelte';
   // Today's focus (Figma 131–133): a 08–24 strip with each session as a sky
   // block and the now line, then the sessions as lines (time, task, minutes,

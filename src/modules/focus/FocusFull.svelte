@@ -4,7 +4,7 @@
   // sessions, this week, time per task, the month, streak, best focus time);
   // the main clock on the right, big, with the controls under it.
   import type { PageProps } from '../../core/modules';
-  import { longDate } from '../../core/rules/time';
+  import { longDate } from '../../core/rules';
   import Tag from '../../ui/Tag.svelte';
   import DayStrip from './DayStrip.svelte';
   import FocusControls from './FocusControls.svelte';

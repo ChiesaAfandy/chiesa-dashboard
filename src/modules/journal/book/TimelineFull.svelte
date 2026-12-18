@@ -9,10 +9,9 @@
   //   right  Anytime today: the open tasks without a time, as real lines (tick, priority, When…), the
   //          add line, the day in numbers, and the Close the day diamond in its usual spot
   // No hour grid: only things that have a time (a meeting, a class) sit at one (no micro-managing).
-  import { counts, dayLines, isClosed, isInTop3, top3Slots } from '../../../core/format/day';
-  import { getMeta } from '../../../core/format/doc';
+  import { counts, dayLines, isClosed, isInTop3, top3Slots, getMeta } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { addDays, longDate, shortDate } from '../../../core/rules/time';
+  import { addDays, longDate, shortDate } from '../../../core/rules';
   import BookHead from '../parts/BookHead.svelte';
   import CloseKey from '../parts/CloseKey.svelte';
   import DayStory from '../parts/DayStory.svelte';

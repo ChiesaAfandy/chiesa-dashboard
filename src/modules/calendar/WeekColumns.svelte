@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, dateOf } from '../../core/rules';
   // A week as seven columns (Figma 122): a band with the day name and its
   // diamond date (✓ closed, today white on sky), then the day's things as
   // small cards: the time (or "to do"), the title (up to two lines), a bar in
   // the tag's colour. Today's column is sky, with the "now" line.
   import type { PageContext } from '../../core/modules';
-  import { dateOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
   import { pointOutside } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';

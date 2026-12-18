@@ -3,7 +3,7 @@
   // in a strip below. Click a day to see it here, click it again to open it
   // in the Journal (or the full page when the Journal is off).
   import type { PageProps } from '../../core/modules';
-  import { dateOf, isoDate, longDate, nextMonth } from '../../core/rules/time';
+  import { dateOf, isoDate, longDate, nextMonth } from '../../core/rules';
   import CalendarFrame from './CalendarFrame.svelte';
   import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';

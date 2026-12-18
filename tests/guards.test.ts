@@ -53,10 +53,10 @@ const UPWARD_TODAY = [
 // B1.2 · how many times each file outside modules/ writes a module's name ('journal', 'calendar', 'focus'), in quotes.
 // Some are other words spelled the same (the focus mark, a month's focus field); they still count, so the list stays
 // honest until roles (G2) and actions (G3) take the rest away. 62 in 25 files on 17 Dec (R13 G5 counted ~44 real
-// ones by line). Only shrinks.
+// ones by line). Only shrinks. G6 (19 Dec): boot's 4 went (3 now ask roles); the one look-alike moved with its
+// code to features/shell/context (36 → 33).
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
-  'boot.svelte.ts': 4,
   'core/activity.ts': 3,
   'core/commands/entry.ts': 2,
   'core/dates.ts': 3,
@@ -70,6 +70,7 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'features/home/Home.svelte': 2,
   'features/home/Peek.svelte': 1,
   'features/home/Welcome.svelte': 1,
+  'features/shell/context.svelte.ts': 1, // the month's focus field (getMeta), moved from boot with G6 (spec 2026-12-19)
   'platform/sample.ts': 3,
   'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
@@ -105,27 +106,9 @@ const CROSS_NAMES_TODAY: Record<string, number> = {
 const MODULE_IDS = ['journal', 'calendar', 'focus'];
 
 // B1.3 · a module enters the core only by its front doors: a file directly in core/ (core/modules, core/dates…) or a
-// core/<service>/index.ts. These are the insides modules reach today; G6 splits the core into services with front
-// doors, and each entry goes when its module imports the door instead. Only shrinks.
-const CORE_INSIDES_TODAY = [
-  'core/commands/move',
-  'core/commands/registry',
-  'core/commands/track',
-  'core/format/dates',
-  'core/format/day',
-  'core/format/doc',
-  'core/format/draft',
-  'core/format/ids',
-  'core/format/onMonth',
-  'core/rules/copies',
-  'core/rules/focus',
-  'core/rules/overlap',
-  'core/rules/ranks',
-  'core/rules/reminders',
-  'core/rules/sheets',
-  'core/rules/showtime.svelte',
-  'core/rules/time',
-];
+// core/<service>/index.ts. G6 (19 Dec) gave core/format, core/commands and core/rules their doors and the list
+// emptied; it stays empty.
+const CORE_INSIDES_TODAY: string[] = [];
 
 // One message per difference: what's new (fix the code) and what's gone (take it off the list).
 function againstToday(found: string[], today: string[], what: string) {
