@@ -25,12 +25,12 @@ export function startCommands(): Registry {
     { files: files(), now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
     (command, params, result, meta) => {
       const asked = (meta as Asked | undefined) ?? asking();
-      noteResult(result);
       if (result.undo) {
-        // Undo is logged too, as the same action with result `undone`.
+        // Undo is logged too, as the same action with result `undone` (wrapped before the undo stack and toast keep it).
         const undo = result.undo;
         result.undo = async () => { await undo(); record({ event: 'ran', action: command.name, result: 'undone', how: howNow(), where: whereNow(screen()) }); };
       }
+      noteResult(result);
       void logRun(command, params, result, asked).catch(report);
     },
   );
@@ -72,7 +72,9 @@ export const readLog = (month: string) =>
 /** A command ran: its own log note (Command.log) gives the kind and the line; the event keeps only what's safe. */
 async function logRun(command: Command, params: unknown, result: Result, asked: Asked): Promise<void> {
   const find = async (place: string, id: string) => findEntry(await readPlace(files(), place), id)?.entry;
-  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other' as const, matters: false };
+  // A command that changed nothing (no Undo, no log note) still writes its `ran`, without a kind: Activity and the
+  // report's changes skip it, as the action log did.
+  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? (result.undo ? { kind: 'other' as const, matters: false } : undefined);
   const event: AppEvent = ranEvent(command.name, params, note, asked);
   record(event);
 }

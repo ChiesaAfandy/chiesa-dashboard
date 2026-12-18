@@ -236,7 +236,7 @@ const edit: Command<At & { text: string }> = {
       if (state.moveTo) await moveLine(files, date, id, state.moveTo, ctx.today());
     });
     const log: LogNote = state.moveTo
-      ? { kind: 'moved', item: state.text, detail: placeName(state.moveTo, ctx.today()), where: date, matters: true }
+      ? { kind: 'moved', item: state.text, detail: placeName(state.moveTo, ctx.today()), where: date, to: state.moveTo, matters: true }
       : { kind: 'edited', item: state.text, where: date, matters: false };
     return { undo, log: state.text ? log : undefined, toast: state.moveTo ? `✓ Moved to ${placeName(state.moveTo, ctx.today())}` : undefined };
   },

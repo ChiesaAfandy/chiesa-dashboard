@@ -63,6 +63,13 @@ describe('the event log', () => {
     // A routine's ID starts with a word from its text: only its random end is kept.
     expect(safeRef({ place: 'routines', id: 'r-japanese-k3f9' })).toEqual({ place: 'routines', id: 'r-*-k3f9' });
     expect(safeRef({ place: 'Days/2026 secret', id: 'k3f9ab' })).toBeUndefined();
+    // A repeat's task and a reminder's time keep their date or time key (the review, 19 Dec).
+    expect(safeRef({ place: DATE, id: 'r-gym-ab12-20261219' })).toEqual({ place: DATE, id: 'r-*-ab12-20261219' });
+    expect(safeRef({ place: 'routines', id: 'r-gym-ab12-0800' })).toEqual({ place: 'routines', id: 'r-*-ab12-0800' });
+    // A focus session's params.id is its own log line: only the note's ref (the task) counts.
+    expect(ranEvent('focus.log', { date: DATE, id: 'fabcde', text: '25 min focus' }, { kind: 'focus', detail: '25 min', writesId: true, matters: true }, {}).ref).toBeUndefined();
+    // Close the day's summary fits (it was cut at 40 characters).
+    expect(JSON.parse(eventLine(new Date(), 'own', { event: 'ran', detail: { kind: 'closed', note: 'okay · 3 done · 2 to tomorrow · 1 moved on' } })).detail.note).toBe('okay · 3 done · 2 to tomorrow · 1 moved on');
     expect(JSON.parse(eventLine(new Date(), 'own', { event: 'ran', detail: { kind: 'focus', note: 'okay — "I talked to Mum"' } })).detail).toEqual({ kind: 'focus' });
   });
 
@@ -114,5 +121,8 @@ describe('Activity reads the words from the journal (rule 4)', () => {
     await files.write(path, serializeDoc(doc));
     const after = await readActions(files, '2026-11');
     expect(after[0].item).toBe(REMOVED_LINE);
+    // A cut line that is still valid JSON (a number, null) doesn't stop the month loading.
+    await files.append('.dashboard/events/2026-11.pc.jsonl', '42\nnull\n');
+    expect((await readActions(files, '2026-11')).length).toBe(after.length);
   });
 });

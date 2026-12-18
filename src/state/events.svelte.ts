@@ -30,11 +30,12 @@ export function record(event: AppEvent, now = new Date()): void {
   else if (!timer) timer = setTimeout(() => void flushEvents(), EVERY);
 }
 
-/** Rule 6: read the test file at each write, so a test started while the app runs is marked from then on. */
-async function session(now: Date): Promise<Session> {
-  if (dev()) return 'dev';
-  const text = await store!.read(TEST_FILE).catch(() => null);
-  return sessionFor(now, testUntilOf(text), false);
+/** Rule 6: the test file is read at each write (a test started while the app runs is marked from then on), and each
+ *  event is marked by its own time against it. */
+async function sessionOf(): Promise<(at: Date) => Session> {
+  if (dev()) return () => 'dev';
+  const until = testUntilOf(await store!.read(TEST_FILE).catch(() => null));
+  return (at) => sessionFor(at, until, false);
 }
 
 /** Writes what is waiting (grouped by file, one append each). */
@@ -44,11 +45,11 @@ export async function flushEvents(): Promise<void> {
   if (!store || !waiting.length) return;
   const batch = waiting;
   waiting = [];
-  const marked = await session(new Date());
+  const marked = await sessionOf();
   const byFile = new Map<string, string>();
   for (const { at, event } of batch) {
     const path = eventsPath(at, deviceName());
-    byFile.set(path, (byFile.get(path) ?? '') + eventLine(at, marked, event) + '\n');
+    byFile.set(path, (byFile.get(path) ?? '') + eventLine(at, marked(at), event) + '\n');
   }
   for (const [path, text] of byFile) {
     try {

@@ -34,6 +34,10 @@ export interface LogNote {
   tag?: string;
   /** Which line, when the command knows it best (a new line's ID): the event log keeps this, never `item` (G7). */
   ref?: { place: string; id: string };
+  /** Where the line went, when the command moved it (an edit with a day word), so Activity finds it there. */
+  to?: Place;
+  /** The command's params.id is the line it writes, not the line it's about (focus.log): the log takes `ref` only. */
+  writesId?: boolean;
   /** Shown under "What matters". Edits, unticks and tags are small changes. */
   matters: boolean;
 }
@@ -53,7 +57,7 @@ export const REMOVED_LINE = 'a removed line';
 // Kinds that are about one line: their words come from the journal, found by the event's ref (G7).
 const ABOUT_A_LINE: ActionKind[] = ['done', 'undone', 'cancelled', 'restored', 'added', 'moved', 'edited', 'tagged', 'archived', 'top', 'untop', 'routine'];
 // Rituals name themselves (the app's words, never the journal's).
-const RITUALS: Record<string, string> = { 'day.catchUp': 'Caught up', 'month.start': 'Started the month', 'week.close': 'Closed the week' };
+const RITUALS: Record<string, string> = { 'day.catchUp': 'Caught up', 'month.start': 'Started the month', 'week.close': 'Closed the week', 'module.refused': 'A module written for a newer app was not loaded' };
 
 /** Finds a line's current words by its ref: its page, where it moved to, the archive, then Someday, Future and Routines. */
 function lineFinder(files: Storage) {
@@ -96,7 +100,10 @@ async function readEvents(files: Storage, month: string, titles: Record<string, 
   for (const name of names) {
     for (const raw of ((await files.read(`.dashboard/events/${name}`)) ?? '').split('\n')) {
       if (!raw.trim()) continue;
-      try { lines.push(JSON.parse(raw)); } catch { /* a cut line from a crash */ }
+      try {
+        const line = JSON.parse(raw);
+        if (line && typeof line === 'object' && typeof line.at === 'string') lines.push(line); // anything else: a cut line
+      } catch { /* a cut line from a crash */ }
     }
   }
   // Where each line went last, so an "Added" finds a line that moved on later.

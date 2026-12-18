@@ -52,11 +52,14 @@ export interface EventLine extends AppEvent {
 const NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const ACTION = /^[A-Za-z][A-Za-z0-9_.:-]{0,59}$/;
 const PLACE = /^(\d{4}-\d{2}(-\d{2})?|\d{4}-W\d{2}|[a-z][a-z-]{0,19})$/;
-// A line's ID as the app writes it (core/format/ids.ts: six letters and digits). A routine's ID starts with a word
-// from its text ("r-japanese-k3f9"), so only its random end is kept: "r-*-k3f9" (lookUp finds it by that end).
+// A line's ID as the app writes it (core/format/ids.ts: six letters and digits; a focus session's "f" + five). A
+// routine's ID starts with a word from its text ("r-japanese-k3f9"), and so do a repeat's tasks ("r-gym-ab12-20261219")
+// and a reminder's times ("r-gym-ab12-0800"): only the random end and the date or time are kept ("r-*-k3f9",
+// "r-*-ab12-20261219"); Activity finds the line by that end.
 const ID = /^[A-Za-z0-9]{6}$/;
-const ROUTINE_ID = /^r-[a-z0-9]*-([a-z0-9]{4})$/;
-const NOTE = /^[A-Za-z0-9 #·:.,+–-]{1,40}$/;
+const ROUTINE_ID = /^r-[a-z0-9]*-([a-z0-9]{4}(?:-\d{4}|-\d{8})?)$/;
+const KEPT_ROUTINE = /^r-\*-[a-z0-9]{4}(?:-\d{4}|-\d{8})?$/;
+const NOTE = /^[A-Za-z0-9 #·:.,+–-]{1,80}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const WHERE: Where[] = ['home', 'card', 'sheet', 'half', 'full', 'tool', 'ritual'];
 const HOW: How[] = ['click', 'key', 'right-click', 'ctrl-k', 'pill', 'drag', 'auto'];
@@ -70,7 +73,7 @@ const nameOrOther = (s: unknown) => (s == null ? undefined : (name(s) ?? 'other'
 export function safeRef(ref: unknown): EventRef | undefined {
   const r = ref as Partial<EventRef> | undefined;
   if (!r || typeof r.place !== 'string' || typeof r.id !== 'string' || !PLACE.test(r.place)) return undefined;
-  if (ID.test(r.id) || /^r-\*-[a-z0-9]{4}$/.test(r.id)) return { place: r.place, id: r.id };
+  if (ID.test(r.id) || KEPT_ROUTINE.test(r.id)) return { place: r.place, id: r.id };
   const routine = ROUTINE_ID.exec(r.id);
   return routine ? { place: r.place, id: `r-*-${routine[1]}` } : undefined;
 }
@@ -155,8 +158,10 @@ export function fromScreenEvent(e: UsageEvent): AppEvent {
 export function ranEvent(action: string, params: unknown, note: LogNote | undefined, extra: Pick<AppEvent, 'how' | 'where' | 'module' | 'result'>): AppEvent {
   const p = (params ?? {}) as Record<string, unknown>;
   const place = typeof p.date === 'string' ? p.date : note?.where;
-  const ref = safeRef(note?.ref) ?? (typeof p.id === 'string' && place ? safeRef({ place, id: p.id }) : undefined);
-  const to = typeof p.to === 'string' ? p.to : undefined;
+  // A command whose params.id is the line it writes (a focus session's log line) names its subject in `ref` only.
+  const fromParams = !note?.writesId && typeof p.id === 'string' && place ? safeRef({ place, id: p.id }) : undefined;
+  const ref = safeRef(note?.ref) ?? fromParams;
+  const to = note?.to ?? (typeof p.to === 'string' ? p.to : undefined);
   const detail: EventDetail | undefined = note && { kind: note.kind, matters: note.matters, place: note.where, tag: note.tag, note: note.detail, to };
   return { event: 'ran', action, result: 'ok', ...extra, ...(ref ? { ref } : {}), ...(detail ? { detail } : {}) };
 }

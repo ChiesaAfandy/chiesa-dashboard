@@ -30,7 +30,7 @@ What the code does today (checked 19 Dec):
    - `result`: `ok` · `refused` · `undone` · `error`.
    - `ref`: which line, as `{ place, id }` (the line's `^id` and its page code, such as `2026-12-19` or `someday`). Never its words.
    - `detail`: only fixed values: a date it moved to, a mood from the fixed list, a tag from Settings' list, minutes, a mark kind. Never text that was typed, a title, a note or an amount.
-3. **Every action is logged when it runs** (B4.6): the registry writes `ran` (or `error`) for every command and every `ctx.log` action. The three doors (right-click, Ctrl+K, Help) and the keys pass their `how`. A plain button press is `click`. `where` is read from what is open on screen.
+3. **Every action is logged when it runs** (B4.6): the registry writes `ran` (or `error`) for every command and every `ctx.log` action. Right-click and the palette (Ctrl+K) pass their `how`; keys are `key`. A plain button press is `click`, and so is Help's "Try it". `pill` is kept for actions started from the pill (none yet). `where` is read from what is open on screen.
 4. **Activity reads words from the journal, not the log.** For a new event, the Calendar's Activity page finds the line by `ref` in its page, or in `Archive/` when it was archived, and shows the line's **current** words. If the line was deleted by hand, it shows **"a removed line"**. Old months (before this version) are read as they are today.
 5. **Old logs stay as they are.** Nothing of Chiesa's is rewritten. From this version, `history/` and `usage/` are no longer written, but Activity and the usage report still read them. The words in the old files stay where they are.
 6. **Test sessions are marked.** If `.dashboard/test-until` exists in the journal folder and holds a time that hasn't passed yet (for example `2026-12-19T15:30`), every event is marked `session: "test"`. The app checks at start and before each write, which happens at most every 30 s. Claude writes the file through the PC bridge before trying anything in the installed app. Nothing has to be deleted afterwards, because the time runs out by itself. The browser preview and dev runs are marked `session: "dev"` automatically. Everything else is `session: "own"`.
@@ -54,6 +54,7 @@ Found during the build (19 Dec, Claude's, explained here):
 - **How an action was asked for** comes from the window's last key or press (within 2 s; nothing recent means the app did it itself, `auto`), and from the door when one says so (right-click, the palette). The palette counts as `ctrl-k`, whether it was opened by the key or the Search diamond.
 - **An action from the action list that runs a command is two `ran` lines** (the action, then the command). The report counts commands for changes, and the action ids for what was asked for.
 - **A mood's note and "on your mind"** aren't a line with an ID, so Activity shows "Felt okay" and "Wrote on your mind" without the words (they're on the day's page). Rituals name themselves in the app's words ("Closed the week").
+- **A door's `how` holds until the action starts:** an action that waits on something before it runs its command would log `click` or `key` instead (none does today).
 - **Undo is logged** as the same action with `result: "undone"`; Activity leaves those out, as before.
 - **The Capture box is a shared part (`kit/`):** it takes `today` from the page that shows it (Home's journal day; the Capture window gets it from the dashboard).
 
@@ -76,7 +77,7 @@ Found during the build (19 Dec, Claude's, explained here):
   - `activity.test`: the lookup by `ref`, archived lines, "a removed line", old months unchanged.
   - `guards.test`: the dates guard.
   - `usage.test` moves to the new shape.
-- Flows: the everyday loop, Activity, Capture. An action from each door (right-click, Ctrl+K, Help) writes one `ran` with its `how`.
+- Flows: the everyday loop, Activity, Capture. An action from the palette writes a `ran` with `ctrl-k` and `tool` (flows `usage`); right-click's `how` is set in `ContextMenu` the same way.
 - The usage report runs on the sample journal and on a copy of the 14 Dec log, and prints the per-page table.
 - Visual pass: `npm run visual -- --audit` on `main` and on the branch, pixel compare. Only Activity's sample may differ.
 - `08`: on Windows, a day of ordinary use writes `own` events. Claude's `test-until` run writes `test`. The Capture box's "tomorrow" is right at 05:00.

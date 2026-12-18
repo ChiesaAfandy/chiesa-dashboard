@@ -49,7 +49,7 @@ const asView = (e) => {
 const views = [...readLines('usage'), ...counted.map(asView).filter(Boolean)].sort((a, b) => a.at.localeCompare(b.at));
 const ran = counted.filter((e) => e.event === 'ran' && e.result !== 'undone' && e.action);
 const changes = [...readLines('history'), ...ran.filter((e) => e.detail?.kind)
-  .map((e) => ({ at: e.at, command: e.action, params: { date: e.ref?.place ?? e.detail?.place } }))].sort((a, b) => a.at.localeCompare(b.at));
+  .map((e) => ({ at: e.at, command: e.action, params: { date: e.detail?.place ?? e.ref?.place } }))].sort((a, b) => a.at.localeCompare(b.at));
 const inRange = (l) => new Date(l.at) >= since;
 const now = views.filter(inRange);
 const before = views.filter((l) => !inRange(l));
@@ -111,7 +111,12 @@ if (perPage.size) {
 }
 
 // How actions were asked for (G7).
-const asked = ran.filter((e) => inRange(e) && e.how);
+// An action from the action list that runs a command writes two lines (the action, then the command): count it once.
+const asked = ran.filter((e, i) => {
+  if (!inRange(e) || !e.how) return false;
+  const before = ran[i - 1];
+  return !(e.detail?.kind && before && !before.detail?.kind && before.device === e.device && new Date(e.at) - new Date(before.at) < 1500);
+});
 if (asked.length) {
   const how = new Map();
   for (const e of asked) how.set(e.how, (how.get(e.how) ?? 0) + 1);
