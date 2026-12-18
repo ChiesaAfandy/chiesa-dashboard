@@ -56,7 +56,7 @@ const UPWARD_TODAY = [
 // ones by line). Only shrinks.
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
-  'boot.svelte.ts': 4,
+  'boot.svelte.ts': 2,
   'core/activity.ts': 3,
   'core/commands/entry.ts': 2,
   'core/dates.ts': 3,
