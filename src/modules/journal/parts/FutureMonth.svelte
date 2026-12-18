@@ -3,7 +3,7 @@
   // "Add a target", the lines waiting for it, then what your days already hold in it (faint, date first).
   import type { DateItem, PageContext } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
-  import { dateOf, monthName } from '../../../core/rules/time';
+  import { dateOf, monthName } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   import Mark from '../../../ui/Mark.svelte';
   import Tag from '../../../ui/Tag.svelte';

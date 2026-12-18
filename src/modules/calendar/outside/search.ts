@@ -4,8 +4,7 @@
 
 import type { PageContext } from '../../../core/modules';
 import { matches, type SearchHit, type SearchSource } from '../../../core/search';
-import { showTime } from '../../../core/rules/showtime.svelte';
-import { addDays, shortDate } from '../../../core/rules/time';
+import { showTime, addDays, shortDate } from '../../../core/rules';
 import { outside, outsideItems } from './feeds.svelte';
 
 export function outsideSearch(ctx: PageContext): SearchSource {

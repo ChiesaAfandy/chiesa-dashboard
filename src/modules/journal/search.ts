@@ -2,21 +2,17 @@
 // Routines) and, when asked, the Archive. Day files are searched by core.
 // Reads through `api.files`, which only sees the Journal folder.
 
-import { headings, parseDoc, sectionEntries, type Doc } from '../../core/format/doc';
+import { headings, parseDoc, sectionEntries, type Doc, getMeta, sectionText, LOG, TOP3 } from '../../core/format';
 import type { Entry } from '../../core/model';
 import { ALSO, ARCHIVED, AWAY, IDEAS, monthPlace, NEXT_WEEK, PAUSED, REMINDERS, REPEATING, ROUTINES, TARGETS, TOWARD, type Place } from '../../core/places';
-import { getMeta } from '../../core/format/doc';
 import { isRepeat, parseRepeat, repeatLabel } from './rules/repeat';
 import { mondayOfWeek, weekName } from './rules/week';
-import { addDays } from '../../core/rules/time';
+import { addDays, shortDate } from '../../core/rules';
 import { parseRhythm, rhythmLabel } from './rules/routines';
 import type { ModuleApi } from '../../core/modules';
 import { dayDoc, dayFilesBetween } from '../../core/dates';
-import { sectionText } from '../../core/format/doc';
-import { shortDate } from '../../core/rules/time';
 import { matches, wentNote, type SearchHit, type SearchQuery, type SearchSource } from '../../core/search';
 import { MIND } from './commands/day';
-import { LOG, TOP3 } from '../../core/format/day';
 
 const monthLabel = (month: string) => new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 

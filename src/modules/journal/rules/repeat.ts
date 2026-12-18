@@ -15,7 +15,7 @@
 //   end     e2027-06-30                 optional
 // e.g. "1m:d25:a3:s2026-11-30" (wages) · "2w:wsat:a0:s2026-11-30" (deep clean) · "2w:x3:a0:s2026-11-30".
 
-import { addDays, dateOf } from '../../../core/rules/time';
+import { addDays, dateOf } from '../../../core/rules';
 
 export type RepeatUnit = 'd' | 'w' | 'm' | 'y';
 export type RepeatOn =

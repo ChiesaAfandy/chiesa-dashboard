@@ -2,17 +2,13 @@
 // day's "## Routines" section: "- [x] Water the plants ^r-water". The id ties
 // the tick to the routine, so renaming a routine keeps its history.
 
-import { entryLine, putInSection, sectionEntries, takeEntry, updateEntry } from '../../../core/format/doc';
-import { parseDraft } from '../../../core/format/draft';
-import { newId } from '../../../core/format/ids';
+import { entryLine, putInSection, sectionEntries, takeEntry, updateEntry, parseDraft, newId, LOG } from '../../../core/format';
 import { ALSO, PAUSED, REMINDERS, REPEATING, ROUTINES, editPlace, monthPlace } from '../../../core/places';
-import { LOG } from '../../../core/format/day';
 import { isRepeat, occurrences, parseRepeat, taskId } from '../rules/repeat';
 import type { Entry } from '../../../core/model';
 import { joinRhythm, splitRhythm } from '../rules/routines';
-import { fileTime } from '../../../core/rules/time';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { fileTime } from '../../../core/rules';
+import { type Command, tracked } from '../../../core/commands';
 
 /** Section of the day file that holds the ticks. */
 export const TICKS = 'Routines';

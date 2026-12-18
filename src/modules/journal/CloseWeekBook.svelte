@@ -14,9 +14,9 @@
   import { onDestroy } from 'svelte';
   import type { RitualProps } from '../../core/modules';
   import type { Entry } from '../../core/model';
-  import { getMeta } from '../../core/format/doc';
+  import { getMeta, sectionEntries, LOG, TOP3 } from '../../core/format';
   import { monthPlace } from '../../core/places';
-  import { addDays, dateOf, monthName, shortDate } from '../../core/rules/time';
+  import { addDays, dateOf, monthName, shortDate, showTime } from '../../core/rules';
   import Popover from '../../kit/Popover.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
@@ -27,10 +27,7 @@
   import { parseRhythm } from './rules/routines';
   import { type OpenChoice, type TargetPace } from './commands/week';
   import { monthTargets, repeating, routines, tickState } from './lists';
-  import { sectionEntries } from '../../core/format/doc';
-  import { LOG, TOP3 } from '../../core/format/day';
   import { occurrences, taskId } from './rules/repeat';
-  import { showTime } from '../../core/rules/showtime.svelte';
   import { actionDay } from '../../core/activity';
   import { weekSide } from './weekSide.svelte';
 

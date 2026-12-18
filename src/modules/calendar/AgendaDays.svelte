@@ -4,10 +4,9 @@
   // nothing are skipped. Two columns that flow (panel), or one column per
   // week (full page: This week · Next week · In 2 weeks).
   import type { PageContext } from '../../core/modules';
-  import { addDays, shortDate } from '../../core/rules/time';
+  import { addDays, shortDate, brackets } from '../../core/rules';
   import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';
-  import { brackets } from '../../core/rules/overlap';
   import { mondayOf, type DayInfo } from './items';
 
   let { ctx, days, byWeek = false, size = 16, onopen }: { ctx: PageContext; days: DayInfo[]; byWeek?: boolean; size?: number; onopen: (date: string) => void } = $props();

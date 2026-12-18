@@ -9,7 +9,7 @@
   //   Next: Fri 25 Dec · Mon 25 Jan · Thu 25 Feb
   import Popover from '../../../kit/Popover.svelte';
   import Icon from '../../../ui/Icon.svelte';
-  import { dateOf } from '../../../core/rules/time';
+  import { dateOf } from '../../../core/rules';
   import DayPick from './DayPick.svelte';
   import { formatRepeat, nextDates, parseRepeat, type Repeat, type RepeatOn, type RepeatUnit } from '../rules/repeat';
 

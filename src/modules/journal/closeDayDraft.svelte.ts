@@ -4,13 +4,12 @@
 // like the add line anywhere else, so tomorrow's list below it is the real one.
 
 import type { OpenChoice } from './commands/day';
-import { dayLines, top3 } from '../../core/format/day';
-import { sectionText } from '../../core/format/doc';
+import { dayLines, top3, sectionText } from '../../core/format';
 import { MIND } from './commands/day';
 import type { Entry, Mood } from '../../core/model';
 import type { PageContext } from '../../core/modules';
 import { dayPhase } from './rules/day';
-import { addDays, minutesOf } from '../../core/rules/time';
+import { addDays, minutesOf } from '../../core/rules';
 import { closeSide } from './closeSide.svelte';
 
 export function closeDayDraft(ctx: PageContext, getDate: () => string) {

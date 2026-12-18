@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Tabs from '../../ui/Tabs.svelte';
@@ -14,7 +14,6 @@
   //   stopped  (Stopwatch) the card: Start again · Edit time · Done
   // Closing hides it; a running timer keeps going in the clock.
   import type { PageContext } from '../../core/modules';
-  import { breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules/focus';
   import Popover from '../../kit/Popover.svelte';
   import Tag from '../../ui/Tag.svelte';
 

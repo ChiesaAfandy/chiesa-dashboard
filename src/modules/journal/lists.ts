@@ -1,12 +1,10 @@
 // Reading the Journal's list pages (the files are described in core/places.ts).
 
 import { TICKS } from './commands/routine';
-import { top3 } from '../../core/format/day';
-import { headings, sectionEntries, type Doc, type EntryAt } from '../../core/format/doc';
+import { top3, headings, sectionEntries, type Doc, type EntryAt, LOG } from '../../core/format';
 import { ALSO, IDEAS, PAUSED, REMINDERS, REPEATING, ROUTINES, TARGETS } from '../../core/places';
 import { isDue, slotId, splitRhythm, type TickState } from './rules/routines';
 import { headsUps, isRepeat, parseRepeat, taskId } from './rules/repeat';
-import { LOG } from '../../core/format/day';
 import type { Entry } from '../../core/model';
 
 const top = (entries: EntryAt[]) => entries.filter(({ entry }) => entry.indent === 0);

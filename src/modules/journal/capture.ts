@@ -1,4 +1,4 @@
-import { showTime } from '../../core/rules/showtime.svelte';
+import { showTime, monthName, nextMonth, shortDate } from '../../core/rules';
 // Where a captured line goes, and how to say it before Enter. Shared by every
 // capture surface: the Capture panel, the small Ctrl+Alt+. window and the
 // Full page's bar.
@@ -9,10 +9,9 @@ import { showTime } from '../../core/rules/showtime.svelte';
 //
 // Pure: it returns the command to run; the caller runs it.
 
-import { parseDraft } from '../../core/format/draft';
+import { parseDraft } from '../../core/format';
 import type { Mark } from '../../core/model';
 import { monthPlace } from '../../core/places';
-import { monthName, nextMonth, shortDate } from '../../core/rules/time';
 
 /** Pages a capture can land on. */
 export type CapturePage = 'day' | 'month' | 'future' | 'someday' | 'routines';

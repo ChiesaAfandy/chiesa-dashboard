@@ -11,10 +11,9 @@
   import { onDestroy } from 'svelte';
   import type { RitualProps } from '../../core/modules';
   import type { Entry } from '../../core/model';
-  import { getMeta } from '../../core/format/doc';
-  import { picksOf } from '../../core/format/onMonth';
+  import { getMeta, picksOf } from '../../core/format';
   import { monthPlace } from '../../core/places';
-  import { monthName, nextMonth, shortDate } from '../../core/rules/time';
+  import { monthName, nextMonth, shortDate, addDays } from '../../core/rules';
   import DateDiamonds from '../../kit/DateDiamonds.svelte';
   import Popover from '../../kit/Popover.svelte';
   import Diamond from '../../ui/Diamond.svelte';
@@ -29,7 +28,6 @@
   import { mondayOf, weekId, weekName } from './rules/week';
   import { weekReview } from './parts/weekLook';
   import { weekPlace } from '../../core/places';
-  import { addDays } from '../../core/rules/time';
   import { monthSide } from './monthSide.svelte';
 
   let { ctx, date }: RitualProps = $props();

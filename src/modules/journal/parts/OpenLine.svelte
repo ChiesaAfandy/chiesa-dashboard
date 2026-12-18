@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '../../../ui/Icon.svelte';
-  import { showTime, timeFormat } from '../../../core/rules/showtime.svelte';
+  import { showTime, timeFormat, monthName, shortDate } from '../../../core/rules';
   import MarkIcon from '../../../ui/Mark.svelte';
   // The open line (Figma "Journal / open line"): the kind of line (one key that opens
   // its menu: Task · Event · Note · Mood; Tab still cycles), the text, a time, the tag
@@ -10,9 +10,8 @@
   // While typing, a chip shows where the line lands ("→ Fri 21 Nov");
   // × on it keeps the words as plain text. A page can offer its own target
   // (Month: the picked date, Future: the month pill) as `target`.
-  import { parseDraft } from '../../../core/format/draft';
+  import { parseDraft } from '../../../core/format';
   import type { Mark } from '../../../core/model';
-  import { monthName, shortDate } from '../../../core/rules/time';
   import Tag from '../../../ui/Tag.svelte';
   import WhenPicker from '../../../kit/WhenPicker.svelte';
   import Popover from '../../../kit/Popover.svelte';

@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, shortDate } from '../../core/rules';
   // A month as a table (Figma 119/120): a band with the day names (from the
   // attendance boards), then 6 weeks of cells. Each cell: the diamond date,
   // the first lines of that day, "+n more"; ✓ when the day was closed; today
   // sky with a TODAY chip; the picked day ringed. Click picks, click again opens.
-  import { shortDate } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
   import { monthCells, monthWeeks, type DayInfo } from './items';
 

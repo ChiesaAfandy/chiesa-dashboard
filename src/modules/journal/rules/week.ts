@@ -2,7 +2,7 @@
 // "2026-W48" (23 – 29 Nov 2026). It can be closed from Sunday 18:00 until the end of Wednesday
 // (the method: a short, pleasant look back at the end of the week; a late one still counts).
 
-import { addDays, dateOf } from '../../../core/rules/time';
+import { addDays, dateOf } from '../../../core/rules';
 
 /** The Monday of the week a date is in. */
 export function mondayOf(date: string): string {

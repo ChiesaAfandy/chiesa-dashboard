@@ -3,11 +3,10 @@
 // with the day, shown for a year with "Bring back"), **kept** (rewritten: it waits 3 months again)
 // or **planned** (Plan it…, which is entry.move).
 
-import { updateEntry } from '../../../core/format/doc';
+import { updateEntry } from '../../../core/format';
 import { editPlace } from '../../../core/places';
-import { fileTime, isoDate } from '../../../core/rules/time';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { fileTime, isoDate } from '../../../core/rules';
+import { type Command, tracked } from '../../../core/commands';
 
 const letGo: Command<{ id: string }> = {
   name: 'someday.letGo',

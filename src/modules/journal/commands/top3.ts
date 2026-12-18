@@ -2,11 +2,9 @@
 // sign with a rank); they keep their place in the log. Ranks are always 1, 2, 3… (1.2.0: "your priority
 // numbers are a ranking, not the writing order", R6). The Top 3 on Home is the next three open by rank.
 
-import { findEntry, putInSection, takeEntry, updateEntry, type Doc } from '../../../core/format/doc';
-import { isInTop3, liftTop3, rerank, top3 } from '../../../core/format/day';
+import { findEntry, putInSection, takeEntry, updateEntry, type Doc, isInTop3, liftTop3, rerank, top3 } from '../../../core/format';
 import { editPlace, mainSection, type Place } from '../../../core/places';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { type Command, tracked } from '../../../core/commands';
 
 type At = { date: Place; id: string };
 

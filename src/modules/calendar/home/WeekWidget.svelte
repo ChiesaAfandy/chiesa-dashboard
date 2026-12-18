@@ -1,6 +1,6 @@
 <script lang="ts">
   import { cardPress, toggleSheet } from '../../../ui/cardPress';
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, addDays, minutesOf, shortDate } from '../../../core/rules';
   import TitleTag from '../../../ui/TitleTag.svelte';
   // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
   // the week. Day names in a band, a diamond date, dots for what is on it
@@ -10,7 +10,6 @@
   // saw last); the title is a label. A day: the other side follows it
   // when both are open and linked, otherwise its day in the panel.
   import type { SlotProps } from '../../../core/modules';
-  import { addDays, minutesOf, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
   import { daysBetween, mondayOf, nextTimed, type DayInfo, type Next } from '../items';
   import { shownOnHome } from '../outside/feeds.svelte';

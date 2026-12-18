@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime, longDate } from '../../core/rules';
   import Icon from '../../ui/Icon.svelte';
   // The action log as you read it (Figma 121): a header per day (✓ when it
   // was closed), then one sentence per action, newest first: the time, a
   // small sign, "Finished **Room cleanup**", where it happened, its tag.
   // "What matters" hides the small changes (edits, unticks, tags).
   import { actionDay, actionTime, sentence, whereName, type Action, type ActionKind } from '../../core/activity';
-  import { longDate } from '../../core/rules/time';
   import Tag from '../../ui/Tag.svelte';
   import DateMark from './DateMark.svelte';
   import { LOG_GROUPS as GROUPS } from './items';

@@ -7,13 +7,12 @@
   //          what waits in the Future log, and the month in numbers.
   // The calendar grid and Coming up are gone: the Calendar module has the month grid.
   import { previousMonth } from '../commands/month';
-  import { top3Slots } from '../../../core/format/day';
-  import { picksOf } from '../../../core/format/onMonth';
+  import { top3Slots, picksOf } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
   import { monthPlace, weekPlace } from '../../../core/places';
   import { weekReview } from '../parts/weekLook';
-  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../../core/rules/time';
+  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../../core/rules';
   import BookHead from '../parts/BookHead.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
   import MonthKey from '../parts/MonthKey.svelte';

@@ -6,9 +6,9 @@
   //   waiting for it (no day yet), then what your days already hold in it, faint and date first.
   // The add line writes into the month picked with the month buttons; "Add a target" per month.
   import type { DateItem, PageProps } from '../../../core/modules';
-  import { getMeta } from '../../../core/format/doc';
+  import { getMeta } from '../../../core/format';
   import { monthPlace } from '../../../core/places';
-  import { dateOf, isoDate, monthName, nextMonth } from '../../../core/rules/time';
+  import { dateOf, isoDate, monthName, nextMonth } from '../../../core/rules';
   import BookHead from '../parts/BookHead.svelte';
   import FutureMonth from '../parts/FutureMonth.svelte';
   import Icon from '../../../ui/Icon.svelte';

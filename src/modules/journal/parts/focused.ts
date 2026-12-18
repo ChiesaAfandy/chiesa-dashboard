@@ -1,7 +1,7 @@
 // Focus time on a task: the "◷ 25 min focus 18.20–18.45" lines Focus writes
 // under it, added up. Shown on the task's row as "◷ 1 h 15 so far".
 
-import type { Doc } from '../../../core/format/doc';
+import type { Doc } from '../../../core/format';
 
 /** Minutes of focus written under the task with this id on its page. */
 export function focusedUnder(doc: Doc | undefined, id: string | undefined): number {

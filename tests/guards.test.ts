@@ -105,27 +105,9 @@ const CROSS_NAMES_TODAY: Record<string, number> = {
 const MODULE_IDS = ['journal', 'calendar', 'focus'];
 
 // B1.3 · a module enters the core only by its front doors: a file directly in core/ (core/modules, core/dates…) or a
-// core/<service>/index.ts. These are the insides modules reach today; G6 splits the core into services with front
-// doors, and each entry goes when its module imports the door instead. Only shrinks.
-const CORE_INSIDES_TODAY = [
-  'core/commands/move',
-  'core/commands/registry',
-  'core/commands/track',
-  'core/format/dates',
-  'core/format/day',
-  'core/format/doc',
-  'core/format/draft',
-  'core/format/ids',
-  'core/format/onMonth',
-  'core/rules/copies',
-  'core/rules/focus',
-  'core/rules/overlap',
-  'core/rules/ranks',
-  'core/rules/reminders',
-  'core/rules/sheets',
-  'core/rules/showtime.svelte',
-  'core/rules/time',
-];
+// core/<service>/index.ts. G6 (19 Dec) gave core/format, core/commands and core/rules their doors and the list
+// emptied; it stays empty.
+const CORE_INSIDES_TODAY: string[] = [];
 
 // One message per difference: what's new (fix the code) and what's gone (take it off the list).
 function againstToday(found: string[], today: string[], what: string) {

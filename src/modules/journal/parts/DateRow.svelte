@@ -4,7 +4,7 @@
   //   "inline"  Future's dated plans: ○ Cousin's wedding · 18 Oct            Wo
   // Clicking opens that day. Drawn by the shared list row (ui/ListRow, audit R4c 6).
   import type { DateItem } from '../../../core/modules';
-  import { dateOf, shortDate } from '../../../core/rules/time';
+  import { dateOf, shortDate } from '../../../core/rules';
   import ListRow from '../../../ui/ListRow.svelte';
 
   let { item, onopen, variant = 'coming' }: { item: DateItem; onopen: () => void; variant?: 'coming' | 'inline' } = $props();

@@ -23,14 +23,13 @@ import WeekWidget from './home/WeekWidget.svelte';
 import { calendarNext } from './next.svelte';
 import MonthView from './MonthView.svelte';
 import { load, outside, outsideItems, refreshDue, setDayStart, setJournalHidden } from './outside/feeds.svelte';
-import { minutesOf } from '../../core/rules/time';
+import { minutesOf, sheetOpen } from '../../core/rules';
 import { outsideNext } from './outside/next';
 import OutsideSettings from './outside/OutsideSettings.svelte';
 import { writeRoute } from './outside/write';
 import { outsideSearch } from './outside/search';
 import WeekView from './WeekView.svelte';
 import { CONTRACT } from '../../core/roles';
-import { sheetOpen } from '../../core/rules/sheets';
 
 export default defineModule({
   id: 'calendar',

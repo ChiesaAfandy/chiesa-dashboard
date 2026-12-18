@@ -4,13 +4,12 @@
   // Edit and Pause buttons (Start again when resting). Edit opens the name, rhythm, times and Archive.
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
-  import { shortDate } from '../../../core/rules/time';
+  import { shortDate, dateOf } from '../../../core/rules';
   import { isDue, isOnTrack, missedDays, rhythmLabel, slotId, splitRhythm, weekCount } from '../rules/routines';
   import { tickState, tickedIn } from '../lists';
   import RhythmPicker from './RhythmPicker.svelte';
   import RepeatBuilder from './RepeatBuilder.svelte';
   import { isRepeat, nextDates, parseRepeat, repeatLabel } from '../rules/repeat';
-  import { dateOf } from '../../../core/rules/time';
   import TimesPicker from './TimesPicker.svelte';
 
   let { routine, ctx, resting = false, editing, onedit }: { routine: Entry; ctx: PageContext; resting?: boolean; editing: boolean; onedit: (on: boolean) => void } = $props();

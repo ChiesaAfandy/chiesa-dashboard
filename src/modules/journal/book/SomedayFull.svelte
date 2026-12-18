@@ -8,7 +8,7 @@
   // The method's filter is migration: Start the month asks "Still wanted?" of ideas waiting 3+ months.
   import type { PageProps } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
-  import { monthName, shortDate } from '../../../core/rules/time';
+  import { monthName, shortDate } from '../../../core/rules';
   import BookHead from '../parts/BookHead.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
   import OpenLine from '../parts/OpenLine.svelte';

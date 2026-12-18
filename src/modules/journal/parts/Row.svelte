@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, monthName, shortDate } from '../../../core/rules';
   import Mark from '../../../ui/Mark.svelte';
   // One journal line: mark, time, text, where it went, tag. Used everywhere a
   // line is shown (Today card, Quick view, Day page). Clicking a task's mark
   // ticks it; clicking the text calls `onopen` when given.
   import { untrack, type Snippet } from 'svelte';
   import type { Entry } from '../../../core/model';
-  import { monthName, shortDate } from '../../../core/rules/time';
   import Tag from '../../../ui/Tag.svelte';
 
   let {

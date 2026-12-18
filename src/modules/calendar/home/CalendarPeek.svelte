@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, addDays, shortDate, brackets } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   // The Calendar's peek pages (level 1, Figma 118), under its widget:
   // In the order of the tabs:
@@ -12,10 +12,8 @@
   // it opens its day.
   import { actionDay, type Action } from '../../../core/activity';
   import type { PageContext } from '../../../core/modules';
-  import { addDays, shortDate } from '../../../core/rules/time';
   import DateMark from '../DateMark.svelte';
   import ItemLine from '../ItemLine.svelte';
-  import { brackets } from '../../../core/rules/overlap';
   import { daysBetween, lastOfMonth, mondayOf, monthCells, type DayInfo, mine } from '../items';
 
   let { ctx, id }: { ctx: PageContext; id: string } = $props();

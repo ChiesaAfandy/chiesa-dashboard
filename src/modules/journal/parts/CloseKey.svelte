@@ -2,10 +2,9 @@
   // The Close the day diamond, bottom right of a day's spread (Day and Timeline, decided 28 Nov):
   // quiet by day, purple from the close-the-day time; quiet on an older day nobody closed (never red);
   // "Closed 00.35" afterwards, which opens Close the day again.
-  import { isClosed } from '../../../core/format/day';
-  import { getMeta } from '../../../core/format/doc';
+  import { isClosed, getMeta } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime } from '../../../core/rules';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
   import { dayPhase } from '../rules/day';

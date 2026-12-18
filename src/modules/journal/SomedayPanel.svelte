@@ -8,7 +8,7 @@
   import Section from './parts/Section.svelte';
   import Mark from '../../ui/Mark.svelte';
   import ScrollArea from '../../ui/ScrollArea.svelte';
-  import { monthName, shortDate } from '../../core/rules/time';
+  import { monthName, shortDate } from '../../core/rules';
   import type { Entry } from '../../core/model';
   import { someday } from './lists';
 

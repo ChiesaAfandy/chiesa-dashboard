@@ -5,10 +5,10 @@
   // with nothing to tick. Past days show their habits only (to tick late), never reminders.
   import type { PageContext } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
-  import { addDays, dateOf, minutesOf, shortDate } from '../../../core/rules/time';
+  import { addDays, dateOf, minutesOf, shortDate } from '../../../core/rules';
   import { isDue, missedDays, parseRhythm, slotId, splitRhythm } from '../rules/routines';
   import { coming as comingOf, reminders, routines, tickLine, tickState, tickedIn } from '../lists';
-  import { getMeta } from '../../../core/format/doc';
+  import { getMeta } from '../../../core/format';
   import { monthPlace } from '../../../core/places';
 
   /** `bare`: no frame (inside a widget or a panel). */

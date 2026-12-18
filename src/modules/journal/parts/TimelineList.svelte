@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime } from '../../../core/rules';
   // The time line: times on the left, a thin line with a node per item, the
   // text on the right. "now" is sky; the next event is highlighted with how
   // soon it is; Close the day is purple.

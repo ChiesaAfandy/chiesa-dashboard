@@ -3,12 +3,11 @@
   // last days you put lines on the month (the record), and the month's tasks (priorities first, then
   // by tag). "Full page ›" has every day, the add line per day, and Start December.
   import { previousMonth } from './commands/month';
-  import { top3Slots } from '../../core/format/day';
-  import { picksOf } from '../../core/format/onMonth';
+  import { top3Slots, picksOf } from '../../core/format';
   import type { PageProps } from '../../core/modules';
   import type { Entry } from '../../core/model';
   import { monthPlace } from '../../core/places';
-  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../core/rules/time';
+  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../core/rules';
   import JournalRow from './parts/JournalRow.svelte';
   import OpenLine from './parts/OpenLine.svelte';
   import PageHead from './parts/PageHead.svelte';

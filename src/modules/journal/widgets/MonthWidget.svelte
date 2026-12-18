@@ -1,9 +1,9 @@
 <script lang="ts">
   // The Month widget (Book, Future page): this month's Top 3 and the next plan with a date.
-  import { top3Slots } from '../../../core/format/day';
+  import { top3Slots } from '../../../core/format';
   import type { DateItem, PageProps } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
-  import { monthName, shortDate } from '../../../core/rules/time';
+  import { monthName, shortDate } from '../../../core/rules';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import Tag from '../../../ui/Tag.svelte';
 

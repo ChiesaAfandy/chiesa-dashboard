@@ -1,15 +1,13 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules/showtime.svelte';
+  import { showTime, addDays, dateOf, longDate, shortDate } from '../../../core/rules';
   import Icon from '../../../ui/Icon.svelte';
   // Day · Full page (Figma "Day · Full page"). Left: Top 3 and the Log with
   // the open line. Right: this week as date diamonds, the day's schedule on a
   // time line, "On my mind" (free text saved in the day file) and the mood.
-  import { dayLines, isClosed, isInTop3, top3Slots } from '../../../core/format/day';
-  import { getMeta, sectionText } from '../../../core/format/doc';
+  import { dayLines, isClosed, isInTop3, top3Slots, getMeta, sectionText } from '../../../core/format';
   import { MIND } from '../commands/day';
   import type { Mood } from '../../../core/model';
   import type { PageProps } from '../../../core/modules';
-  import { addDays, dateOf, longDate, shortDate } from '../../../core/rules/time';
   import BookHead from '../parts/BookHead.svelte';
   import TodayStrip from '../parts/TodayStrip.svelte';
   import EmptyCard from '../parts/EmptyCard.svelte';

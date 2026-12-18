@@ -3,12 +3,9 @@
 //     - ◷ 25 min focus 18.20–18.45 ^f8k2ma     ← under its task
 // Without a task the line goes at the end of the Log.
 
-import { LOG } from '../../../core/format/day';
-import { entryLine, findEntry, putInSection, updateEntry } from '../../../core/format/doc';
-import { newId } from '../../../core/format/ids';
+import { LOG, entryLine, findEntry, putInSection, updateEntry, newId } from '../../../core/format';
 import { editPlace } from '../../../core/places';
-import type { Command } from '../../../core/commands/registry';
-import { tracked } from '../../../core/commands/track';
+import { type Command, tracked } from '../../../core/commands';
 
 const log: Command<{ date: string; under?: string; text: string; id?: string }> = {
   name: 'focus.log',
