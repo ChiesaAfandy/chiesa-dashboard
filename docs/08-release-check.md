@@ -102,8 +102,10 @@ _Comes through auto-update (50–51 above, with 1.17.0)._
 59. ✓ (18 Dec) Press **?**: after "From any app" and "On the dashboard" come Journal (with "On a line"), Calendar (with "On an outside event") and Focus.
 60. ✓ (18 Dec) Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
 
-## A second press closes (1.17.1)
+## Ctrl+K closes Search (1.17.1)
 61. ☐ Click the dashboard, press Ctrl+K: Search opens; press Ctrl+K again: it closes.
+
+## Ctrl+Alt+. closes the Capture box (1.17.2)
 62. ☐ In another app, press Ctrl+Alt+.: the Capture box opens; type a word, press Ctrl+Alt+. again: it closes, and you're back in that app.
 
 ## Delete all data (only when you mean it)
