@@ -30,7 +30,7 @@ import { clock, startClock } from './state/clock.svelte';
 import { focusApi, startFocus } from './state/focus.svelte';
 import { snoozedFor, startReminders } from './state/reminders.svelte';
 import { startPlacement } from './state/placement.svelte';
-import { backupFolder, backupToday, deleteEverything, guarded, retryable, retryUnsaved, safety } from './state/safety.svelte';
+import { backupFolder, backupToday, deleteEverything, retryUnsaved, safety } from './state/safety.svelte';
 import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
 import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
 import { appVersion, undoReport } from './platform/reports';
@@ -39,13 +39,11 @@ import { checkForUpdates, installUpdate, startUpdateChecks, updates } from './st
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
+import { changed, files, openToday, plainFiles, reloadVault, runBackground, useStorage } from './state/journal.svelte';
 import { board, findPage, loaded, runJobs, useContext } from './state/modules.svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
 let registry: Registry | undefined;
-let storage: Storage;
-/** The same storage without the "Not saved" guard (retries, the view log). */
-let plain: Storage;
 
 /** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
 export const vaultCheck: { missing: string } = $state({ missing: '' });
@@ -190,7 +188,7 @@ export const pageCtx: PageContext = {
   },
   day: (date) => vault.days[date],
   async ensureDay(date) {
-    if (!vault.days[date]) await loadDay(storage, date);
+    if (!vault.days[date]) await loadDay(files(), date);
   },
   run,
   has: (module, page) => !!findPage(module, page),
@@ -234,10 +232,10 @@ export const pageCtx: PageContext = {
   },
   page: (place) => vault.pages[place],
   async ensurePage(place) {
-    if (!vault.pages[place]) await loadPage(storage, place);
+    if (!vault.pages[place]) await loadPage(files(), place);
   },
   between: (from, to, options = {}) => between([board.roles('things-on-date')], from, to).then((all) => withOutside(all, options.outside)),
-  loggedDays: (from, to) => loggedDays(storage, from, to),
+  loggedDays: (from, to) => loggedDays(files(), from, to),
   openDay(date) {
     if (pageCtx.linked.pick(date)) return;
     const day = board.role('day-page');
@@ -357,7 +355,7 @@ export const pageCtx: PageContext = {
   log(action, note) {
     void appendHistory(action, undefined, note).catch(report);
   },
-  actions: (month) => readActions(storage, month, Object.fromEntries((registry?.list() ?? []).map((c) => [c.name, c.title]))),
+  actions: (month) => readActions(files(), month, Object.fromEntries((registry?.list() ?? []).map((c) => [c.name, c.title]))),
   prefs: {
     get shared() {
       return settings;
@@ -541,19 +539,14 @@ export async function chooseVault(): Promise<void> {
 }
 
 async function start(chosen: Storage): Promise<void> {
-  // Failed writes are kept and tried again every 30 s (the red "Not saved" chip).
-  storage = guarded(chosen);
-  plain = chosen;
-  setInterval(() => {
-    if (retryable()) void retryUnsaved(chosen);
-  }, 30_000);
+  useStorage(chosen);
   ui.starting = 'reading settings.json';
-  ui.welcome = await loadSettings(storage);
+  ui.welcome = await loadSettings(files());
   // Browser only, for trying things: ?off=journal starts with that module switched off.
   if (!isTauri()) for (const id of new URLSearchParams(location.search).getAll('off')) settings.modules[id] = false;
 
   registry = createRegistry(
-    { files: storage, now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
+    { files: files(), now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
     (command, params, result) => {
       noteResult(result);
       if (result.undo || result.log) void writeHistory(command, params, result).catch(report);
@@ -564,7 +557,7 @@ async function start(chosen: Storage): Promise<void> {
   ui.starting = 'loading modules';
   useContext(pageCtx); // the modules' background jobs get it (state/modules)
   const modules = loadModules(MODULES, settings.modules, {
-    storage, registry, ctx: pageCtx,
+    storage: files(), registry, ctx: pageCtx,
     // Written for a newer roles contract (B3.4): not loaded, noted in the action log.
     refused: (def) => {
       loaded.refused.push(def.id);
@@ -614,7 +607,7 @@ async function start(chosen: Storage): Promise<void> {
       if (!ui.book && !ui.ritual) board.role('timer')?.show();
     },
   });
-  watchDays(storage, () => void runBackground());
+  watchDays(files(), () => void runBackground());
   setInterval(() => void runBackground(), 15_000);
   ui.stage = 'ready';
   // The view log (what was on screen; spec 2026-12-13): the plain storage, so a failed write never shows.
@@ -623,63 +616,16 @@ async function start(chosen: Storage): Promise<void> {
   startUpdateChecks((version) => showToast(`Version ${version} is ready`, undefined, { label: 'Restart', run: () => void restartToUpdate() }));
 }
 
-/**
- * The modules' background jobs (Journal: today's file, the evening state,
- * the close-the-day pop-up), then today's dated items for the clock ring,
- * next-up and reminders.
- */
 /** Restart to update: today's backup made again from the journal as it is now, the logs written, then the installer. */
 async function restartToUpdate(): Promise<void> {
   await installUpdate(async () => {
     // The installer ends the app: nothing waiting to be saved may be lost, and the backup must be fresh.
-    if (safety.unsaved.length) await retryUnsaved(plain);
+    if (safety.unsaved.length) await retryUnsaved(plainFiles());
     if (safety.unsaved.length) throw new Error("some changes aren't saved yet (see the Not saved chip)");
     for (let i = 0; i < 20 && safety.backup.busy; i++) await new Promise((r) => setTimeout(r, 250)); // a daily backup still running
     if (!(await backupToday(vault.today, true))) throw new Error(safety.backup.error || "the backup didn't finish");
     await flushUsage();
   });
-}
-
-/** Reads every day and page on screen again (after a restore), then refreshes like any change. */
-async function reloadVault(): Promise<void> {
-  for (const date of Object.keys(vault.days)) await loadDay(storage, date);
-  for (const place of Object.keys(vault.pages)) await loadPage(storage, place);
-  vault.version++;
-  await runBackground();
-}
-
-async function runBackground(): Promise<void> {
-  await runJobs();
-  // Outside calendars' events too (the clock ring draws those shown on Home); reminders skip them unless
-  // Settings → Calendar → Remind me is on (1.8.0); a journal copy of one shows once (core/rules/copies).
-  if (vault.today) vault.items = withoutCopies(await pageCtx.between(vault.today, vault.today, { outside: true }).catch(() => []));
-}
-
-/** After a command: reload the journal files it touched that are on screen. */
-async function changed(paths: string[]): Promise<void> {
-  let any = false;
-  for (const path of paths) {
-    const place = placeOfPath(path);
-    if (!place) continue;
-    any = true;
-    if (vault.days[place] || place === vault.today) await loadDay(storage, place);
-    else if (vault.pages[place]) await loadPage(storage, place);
-  }
-  if (any) {
-    vault.version++;
-    await runBackground();
-  }
-}
-
-/** Turns to the new day and loads it. Runs again when the day turns (04:00). (The Journal writes the day file.) */
-export async function openToday(): Promise<void> {
-  const today = journalDate(clock.now, settings.clock, (date) => Boolean(vault.days[date] && isClosed(vault.days[date])));
-  if (today === vault.today) return;
-  await loadDay(storage, today);
-  await loadPage(storage, monthPlace(today.slice(0, 7))).catch(() => {});
-  vault.today = today;
-  await runBackground();
-  void backupToday(today); // once a day: does nothing when today's zip exists
 }
 
 /**
@@ -688,7 +634,7 @@ export async function openToday(): Promise<void> {
  * something lands here; modules add their own actions with ctx.log.
  */
 async function writeHistory(command: Command, params: unknown, result: Result): Promise<void> {
-  const find = async (place: string, id: string) => findEntry(await readPlace(storage, place), id)?.entry;
+  const find = async (place: string, id: string) => findEntry(await readPlace(files(), place), id)?.entry;
   const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other', item: command.title, matters: false };
   await appendHistory(command.name, params, note);
 }
@@ -697,7 +643,7 @@ async function appendHistory(command: string, params: unknown, log: LogNote): Pr
   const now = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const line = JSON.stringify({ at: now.toISOString(), by: 'user', command, params, log });
-  await storage.append(`.dashboard/history/${month}.${deviceName()}.jsonl`, line + '\n');
+  await files().append(`.dashboard/history/${month}.${deviceName()}.jsonl`, line + '\n');
 }
 
 // The app wires itself together at start (boot sets the lane rule in ui, modules

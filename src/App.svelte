@@ -5,7 +5,8 @@
   // lets clicks through wherever nothing is marked `data-hit`.
   import { onMount, untrack } from 'svelte';
   import { applyLayoutVars } from './core/rules/layout';
-  import { boot, morph, openToday, pageCtx } from './boot.svelte';
+  import { boot, morph, pageCtx } from './boot.svelte';
+  import { openToday } from './state/journal.svelte';
   import Book from './features/book/Book.svelte';
   import Home from './features/home/Home.svelte';
   import ChooseVault from './features/shell/ChooseVault.svelte';
