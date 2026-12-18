@@ -97,7 +97,7 @@
   function logIt(to: 'today' | 'someday') {
     const route = routeTo(to);
     if (!route?.body) return;
-    void ctx.run(route.name, route.params);
+    viaDoor('ctrl-k', () => void ctx.run(route.name, route.params));
     ctx.close();
   }
 
