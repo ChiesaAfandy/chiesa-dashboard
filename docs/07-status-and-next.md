@@ -3,7 +3,7 @@
 _Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
-- **App 1.17.1** (18 Dec, pull request open): a second Ctrl+K closes Search (Chiesa's report; Ctrl+K stays a dashboard key, his pick); `08` 61 to tick.
+- **App 1.17.1** (18 Dec, pull request open): a second Ctrl+K closes Search and a second Ctrl+Alt+. the Capture box (Chiesa's reports; Ctrl+K stays a dashboard key, his pick); `08` 61–62 to tick.
 - **App 1.17.0** (18 Dec, G3 · Actions; merged 18 Dec, released after the repo went public that day to free the Actions minutes; `08` 57–60 ✓ on 18 Dec): modules bring their own actions (`api.actions.add`); Help shows one group per module; Ctrl+K acts on the selected line ("The selected line"); the right-click menu is as before; the temporary `outside-calendars` role is gone and the contract is 2 (decision 0020).
 - **App 1.16.0** (18 Dec, the hover list): a count on Home shows what it is (foundation D16): the clock's clash lists its things beside the clock, This week's days list theirs (up to 5, then "+N more"); `08` 54–56 ✓ on 18 Dec.
 - **App 1.15.0** (17 Dec, G2 · Roles): the modules connect through roles (`core/roles.ts`); nothing looks different; the first version auto-update brings (`08` 50–53).

@@ -7,7 +7,7 @@ _Replaced at the end of every chat (compass §1): the brief for the next chat, a
 Module state reset (07's Now, S). This chat makes switching a module off and on start it clean (foundation C1.4), as one pull request and one patch version (1.17.2).
 
 STATE (since the last commit; don't re-check):
-- G3 · Actions is 1.17.0 (merged 18 Dec) and the Ctrl+K fix is 1.17.1 (pull request fix/ctrl-k-closes-search). Before any code: is 1.17.1 merged, and is 08 61 ticked (57–60 ✓ 18 Dec)? The Windows gate (compass §10.6): if not, stop and ask Chiesa to tick it; this fix doesn't hurt data or block use, so it can't go first.
+- G3 · Actions is 1.17.0 (merged 18 Dec) and the Ctrl+K fix is 1.17.1 (pull request fix/ctrl-k-closes-search). Before any code: is 1.17.1 merged, and are 08 61–62 ticked (57–60 ✓ 18 Dec)? The Windows gate (compass §10.6): if not, stop and ask Chiesa to tick it; this fix doesn't hurt data or block use, so it can't go first.
 - Open reports: check REPORTS.md. The repo went public on 18 Dec (free Actions minutes; Chiesa may switch it back to private after the minutes reset).
 
 READ FIRST (only these, by section): docs/foundation.md C1.1, C1.4, C5 step 6; docs/reviews/R13-modularity-map.md, the G7 row; 07's Now row.

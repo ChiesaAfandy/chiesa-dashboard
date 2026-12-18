@@ -242,7 +242,7 @@ Each module suggests, and the lowest rank wins:
 ## 11. Keys
 | Key | Does |
 |---|---|
-| Ctrl+Alt+. | Capture from any app |
+| Ctrl+Alt+. | Capture from any app (a second press closes the box) |
 | Ctrl+Alt+/ | Report a bug or idea (with a screenshot) |
 | Ctrl+Alt+H | Hide or show the dashboard (from any app) |
 | Ctrl+Alt+M | Move the dashboard to the main monitor and back (from any app) |
