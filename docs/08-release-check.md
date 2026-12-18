@@ -108,7 +108,14 @@ _Comes through auto-update (50–51 above, with 1.17.0)._
 ## Ctrl+Alt+. closes the Capture box (1.17.2)
 62. ✓ (18 Dec) In another app, press Ctrl+Alt+.: the Capture box opens; type a word, press Ctrl+Alt+. again: it closes, and you're back in that app.
 
+## Boot split (1.18.0)
+The start-up file was split into parts; nothing should look or work differently. These are the parts the checks can't reach (they need Windows):
+63. ☐ The dashboard starts as usual (Home, today's lines, the clock), and the tray's **Settings…** opens Settings.
+64. ☐ Ctrl+Alt+. in another app, type a line, Enter: it lands in today's log with Undo in the toast.
+65. ☐ Ctrl+Alt+/ (Report box): the report's "on screen" line names what was open (for example "full page journal:…" on the Journal's full page), then Undo it from the toast.
+66. ☐ Ctrl+Alt+C switches Compact ⇄ Full; Ctrl+Alt+H hides and shows it.
+
 ## Delete all data (only when you mean it)
-63. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+67. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.

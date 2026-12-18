@@ -58,8 +58,8 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
    parts (ui/, kit/: tokens, buttons, tabs, rows…)
 ```
 - **B1.1 · Each layer uses only the layers below it; nothing below knows anything above.** Why: a module can then be added, swapped or removed without the core changing. Checked by: `modules.test` (modules side), `guards.test` (every layer; today's upward imports from shared parts only shrink). Was: compass §7, 05 §4.
-- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: `guards.test` (how many times each file names a module, 62 in 25 files with the look-alike words, only shrinks). New.
-- **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: `guards.test` (a front door is a file directly in `core/` or a `core/<service>/index.ts`; today's 17 insides that modules reach only shrink, as G6 adds the doors). New.
+- **B1.2 · Nothing outside `modules/` names a module** (`'journal'`, `'calendar'`, `'focus'`); it asks for a role (B3). Why: a named module can't be replaced. Checked by: `guards.test` (how many times each file names a module, 62 in 25 files with the look-alike words on 17 Dec, 33 in 20 after G6; only shrinks). New.
+- **B1.3 · Each service has one front door;** modules import only that, never a service's insides. Why: the inside can change without breaking modules. Checked by: `guards.test` (a front door is a file directly in `core/` or a `core/<service>/index.ts`; no module reaches an inside since G6 gave `core/format`, `core/commands` and `core/rules` their doors, 19 Dec). New.
 - **B1.4 · The module list in `modules/index.ts` is the only place that knows which modules exist.** Why: adding a module is one line there. Checked by: `modules.test`. Was: 04 §3.
 
 ### B2 · Services (what every module uses and none brings its own of)
@@ -231,7 +231,7 @@ Each line is a small pull request; the app works after every one. Visible change
 | G3 | **Actions** (done 18 Dec, spec `specs/2026-12-18-actions.md`, decision 0020): the action list becomes one each module declares into; the hard-coded entries move into their modules (B4.6, logging, is G7's) | B4.1–B4.4 | G6 |
 | G4 | **One frame:** one top bar and one frame per level; the Calendar, Focus and the tools move onto it, one per pull request; Settings to the centre; the same pages at every level; focus handling in rituals and sheets; Home order and hiding in Settings | C2.2, C3.1, B5.3, B5.9, B6.7 | G3, G4, G9 |
 | G5 | **The Focus engine** moves into the Focus module, filling "a timer" | B3.1, C1.1 | G2 |
-| G6 | **`boot` split** into a small start-up file and separate services | B1.3 | M3 |
+| G6 | **`boot` split** (done 19 Dec, spec `specs/2026-12-19-boot-split.md`): `boot` only starts the app; its jobs are services in `state/` (modules, journal, commands) and shell pieces (navigate, settings actions, listeners, the PageContext); the core's front doors | B1.3 | M3 |
 | G7 | **Dates and logs:** one dates service; the event log in one shape, logging every action | B2.7, B2.9, B4.6 | G11 |
 | G8 | **Type and look guards:** the type-scale test, 13 px as screens move, the tooltip test, targets beyond the Journal | D2, D3, D7, D9 | G10 |
 | G9 | **The Figma kit** and the pages given their jobs; white on sky checked for balance | E3, E4, D4 | — |

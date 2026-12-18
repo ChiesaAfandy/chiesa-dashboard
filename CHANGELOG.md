@@ -2,6 +2,9 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.18.0 · 19 Dec 2026 (the start-up file split)
+- **Nothing looks or works differently.** Under the hood, the file that starts the app used to do eight jobs; each now has its own file (the modules that are on, the journal on screen, changes and the log, moving between pages, Settings' actions, messages from Windows, what modules are given), and the start-up file only starts things. The modules also reach the core only through three front doors now. This is so the next steps (dates and logs, links, the Focus rebuild, Finance) each change one small part.
+
 ## 1.17.3 · 18 Dec 2026 (modules start clean)
 - **Nothing looks different.** Under the hood, each module (the Journal, the Calendar, Focus) now clears what it keeps in memory every time it starts, so a module switched off and on again starts fresh: no left-over summaries, no Focus card left open, the outside calendars read again from disk. In the installed app the restart after Settings → Modules already did this; it matters for the checks, which start every module many times in one run, and for swapping Focus for its rebuilt version later.
 

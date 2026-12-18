@@ -54,7 +54,7 @@ const UPWARD_TODAY = [
 // Some are other words spelled the same (the focus mark, a month's focus field); they still count, so the list stays
 // honest until roles (G2) and actions (G3) take the rest away. 62 in 25 files on 17 Dec (R13 G5 counted ~44 real
 // ones by line). Only shrinks. G6 (19 Dec): boot's 4 went (3 now ask roles); the one look-alike moved with its
-// code to features/shell/context (62 → 59).
+// code to features/shell/context (36 → 33).
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
   'core/activity.ts': 3,
