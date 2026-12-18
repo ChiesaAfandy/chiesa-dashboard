@@ -7,7 +7,7 @@
   import { groups } from '../../core/rules/overlap';
   import { minutesOf } from '../../core/rules/time';
   import DateMark from './DateMark.svelte';
-  import { offerWrite } from './outside/write';
+  import { pointOutside } from './outside/write';
   import type { CalendarItem, DayInfo } from './items';
 
   // `onlist`: a crowded block opens that day's whole list instead (1.8.0); the full page has no `onlist`, so
@@ -65,7 +65,7 @@
         {#if p.items.length === 1}
           {@const it = p.items[0]}
           <button class="block" class:ritual={it.ritual} class:outside={!!it.outside} class:free={it.outside?.free} class:one={p.one} style:top="{p.y}px" style:height="{p.height}px"
-            style:--c={it.outside?.colour ?? colour(it)} onclick={() => onopen(date)} oncontextmenu={() => offerWrite(it)} title="{showTime(it.time)} {it.title}{it.outside ? ` · ${it.outside.name}` : ''}">
+            style:--c={it.outside?.colour ?? colour(it)} onclick={() => onopen(date)} oncontextmenu={() => pointOutside(it)} title="{showTime(it.time)} {it.title}{it.outside ? ` · ${it.outside.name}` : ''}">
             {#if date === wide}<b>{showTime(it.time)}</b>{/if}<span>{it.title}</span>
           </button>
         {:else}

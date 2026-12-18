@@ -95,6 +95,13 @@ _Comes through auto-update (50–51 above, with 1.16.0)._
 55. ☐ Hover a day's number on This week: after a moment its list shows (times, then "to do"; "+N more" past 5). Tab to the week and press ← →: the list follows the day at once; any other key hides it. A click opens that day.
 56. ☐ Settings → Theme → Dark: the list's body is navy, the head still sky with white words.
 
+## Actions (1.17.0)
+_Comes through auto-update (50–51 above, with 1.17.0)._
+57. ☐ Right-click a line in the Journal (an open task, a done one, yesterday's moved one): the same items as before (Done, Make it a priority, Move to…, Tag…, Edit…), and Done, Move to… and Edit work. Right-click an outside event on the Calendar: "Write in today's log" writes it in.
+58. ☐ Pick a line on Home (a click), press Ctrl+K: "The selected line" with its actions comes first; click Done: that line is ticked.
+59. ☐ Press **?**: after "From any app" and "On the dashboard" come Journal (with "On a line"), Calendar (with "On an outside event") and Focus.
+60. ☐ Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
+
 ## Delete all data (only when you mean it)
 57. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 

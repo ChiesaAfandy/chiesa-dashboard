@@ -2,14 +2,19 @@
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
-  // Recent (what you opened from here lately) and Quick actions. While typing:
+  // Recent (what you opened from here lately) and Quick actions (the actions with a `first` place).
+  // With a line selected on Home, its actions come first under "The selected line" (G3): Search copies the
+  // selected item when it opens, so a click in here (which lets go of the selection) still acts on that line.
+  // While typing:
   // hits grouped by page, ↑ ↓ to pick, Enter acts on the highlighted row: opens a hit in the Full page with
   // the line highlighted. The last row logs the typed text to today. With no
   // hits, the rows "Log to today" and "Keep as an idea in Someday" are there to pick (Enter never saves anything you can't see).
   import type { PageProps } from '../../core/modules';
   import { grouped, type SearchHit } from '../../core/search';
   import { matches, type Command } from '../../core/commandList';
-  import { commands } from '../shell/commands.svelte';
+  import { commands, firstRows, itemEntries, type ItemEntry } from '../shell/commands.svelte';
+  import { selectedItem } from '../../ui/contextItems';
+  import { untrack } from 'svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
 
   let { ctx }: PageProps = $props();
@@ -48,11 +53,21 @@
   // The palette (R5): commands and pages that match come first, then the lines, then the typed text.
   const all = $derived(commands().filter((c) => c.id !== 'search'));
   const found = $derived(text.trim() ? all.filter((c) => matches(c, text.trim())).slice(0, 5) : []);
-  const quick = $derived(['capture', 'close-day', 'focus', 'hide', 'settings'].flatMap((id) => all.filter((c) => c.id === id)));
-  const count = $derived(found.length + hits.length + typedRows.length);
+  const quick = $derived(firstRows(all));
+  // The selected line, copied now (Home only: on the full page Ctrl+K is the capture bar), and what can be done to it.
+  const chosen = untrack(() => (ctx.view.book ? null : selectedItem()));
+  const lineRows = $derived(itemEntries(chosen));
+  const lineFound = $derived(text.trim() ? lineRows.filter((e) => matches({ id: e.id, name: e.label, icon: e.icon, run: () => {} }, text.trim())) : []);
+  /** Where the commands start in the rows you can pick (after the selected line's). */
+  const at0 = $derived(lineFound.length);
+  const count = $derived(lineFound.length + found.length + hits.length + typedRows.length);
   function runCommand(command: Command, full = false) {
     ctx.close();
     command.run(full);
+  }
+  function runOnLine(entry: ItemEntry) {
+    ctx.close();
+    entry.run();
   }
 
   // Recent: kept in this browser only (a convenience, not journal data).
@@ -92,8 +107,9 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!text.trim()) return;
-      const at = picked - found.length;
-      if (picked < found.length) runCommand(found[picked], event.shiftKey);
+      const at = picked - at0 - found.length;
+      if (picked < at0) runOnLine(lineFound[picked]);
+      else if (picked < at0 + found.length) runCommand(found[picked - at0], event.shiftKey);
       else if (at < hits.length) open(hits[at], event.shiftKey);
       else if (typedRows[at - hits.length]) logIt(typedRows[at - hits.length]);
     } else if (event.key === 'Escape') {
@@ -104,7 +120,7 @@
   }
 
   const markOf = (hit: SearchHit) => (hit.entry.state === 'moved' || hit.entry.state === 'scheduled' ? 'moved' : hit.entry.state === 'done' ? 'done' : hit.entry.mark);
-  const indexOf = (hit: SearchHit) => found.length + hits.indexOf(hit);
+  const indexOf = (hit: SearchHit) => at0 + found.length + hits.indexOf(hit);
   const resultsNote = $derived(text.trim() ? `${hits.length} ${hits.length === 1 ? 'result' : 'results'}` : 'Ctrl+K');
 </script>
 
@@ -117,6 +133,12 @@
 
   <div class="body">
     {#if !text.trim()}
+      {#if lineRows.length}
+        <p class="head label-s">The selected line</p>
+        {#each lineRows as entry (entry.id)}
+          <ListRow icon={entry.icon} text={entry.label} meta={entry.keys} onclick={() => runOnLine(entry)} />
+        {/each}
+      {/if}
       <div class="start">
         <div>
           <p class="head label-s">Recent</p>
@@ -134,14 +156,21 @@
         </div>
       </div>
     {:else}
-      {#if searched === text.trim() && !hits.length && !found.length}<p class="title none-title">Nothing matches “{text.trim()}”</p>{/if}
+      {#if searched === text.trim() && !hits.length && !found.length && !lineFound.length}<p class="title none-title">Nothing matches “{text.trim()}”</p>{/if}
       <div class="results" role="listbox" aria-label="Results">
+        {#if lineFound.length}
+          <p class="head label-s">The selected line</p>
+          {#each lineFound as entry, i (entry.id)}
+            <ListRow role="option" selected={picked === i} icon={entry.icon} text={entry.label} meta={entry.keys}
+              onmouseenter={() => (picked = i)} onclick={() => runOnLine(entry)} />
+          {/each}
+        {/if}
         {#if found.length}
           <p class="head label-s">Commands and pages</p>
           {#each found as command, i (command.id)}
-            <ListRow role="option" selected={picked === i} icon={command.icon} text={command.name}
-              meta={command.on !== undefined ? (command.on ? 'on' : 'off') : command.keys ?? (picked === i && command.group === 'Pages' ? 'open ›' : undefined)}
-              onmouseenter={() => (picked = i)} onclick={(e?: MouseEvent) => runCommand(command, !!e?.shiftKey)} />
+            <ListRow role="option" selected={picked === at0 + i} icon={command.icon} text={command.name}
+              meta={command.on !== undefined ? (command.on ? 'on' : 'off') : command.keys ?? (picked === at0 + i && command.group === 'Pages' ? 'open ›' : undefined)}
+              onmouseenter={() => (picked = at0 + i)} onclick={(e?: MouseEvent) => runCommand(command, !!e?.shiftKey)} />
           {/each}
         {/if}
         {#each groups as group}
@@ -156,9 +185,9 @@
         {#if typedRows.length}
         <p class="head label-s">Typed text</p>
         {#each typedRows as to, i}
-          <ListRow role="option" selected={picked === found.length + hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
-            text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === found.length + hits.length + i ? 'Enter' : undefined}
-            onmouseenter={() => (picked = found.length + hits.length + i)} onclick={() => logIt(to)} />
+          <ListRow role="option" selected={picked === at0 + found.length + hits.length + i} icon={to === 'today' ? 'plus' : undefined} mark={to === 'today' ? undefined : 'task'} tone="accent"
+            text={to === 'today' ? `Log “${text.trim()}” to today` : `Keep “${text.trim()}” as an idea in Someday`} meta={picked === at0 + found.length + hits.length + i ? 'Enter' : undefined}
+            onmouseenter={() => (picked = at0 + found.length + hits.length + i)} onclick={() => logIt(to)} />
         {/each}
         {/if}
       </div>

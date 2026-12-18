@@ -1,63 +1,40 @@
-// Builds the one list of commands (core/commandList.ts) from the app as it is
-// now: the core's tools, what the modules' roles give, and every page of every module.
-// Read it inside a $derived (it follows overlay mode and which modules are on).
+// Joins the one list of actions (core/commandList.ts) from the app as it is now: the core's own
+// actions (its Tools entry, features/tools/tools.ts), every loaded module's actions (`api.actions.add`),
+// and every page of every module. It never writes a module's action (foundation B4.3).
+// Read it inside a $derived (it follows overlay mode, what's open and which modules are on).
 
-import type { Command } from '../../core/commandList';
+import {
+  isItemAction, itemActionsFor, ITEM_KINDS, shownActions, showsNow, withLines,
+  type ActionSource, type ActionWorld, type AppAction, type Command, type ItemEntry, type ItemKind,
+} from '../../core/commandList';
+import type { Pointed } from '../../ui/contextItems';
 import { loaded, pageCtx } from '../../boot.svelte';
-import { openReportBox } from '../../platform/reports';
-import { toggleHidden } from '../../state/fade.svelte';
-import { toggleMonitor } from '../../state/placement.svelte';
-import { setOverlayMode, ui, undoLast } from '../../state/ui.svelte';
-import { toggleCompact } from '../../state/view.svelte';
-import { settingsJump } from '../tools/settingsJump.svelte';
+
+export type { ItemEntry };
+export { withLines };
+
+/** The core's Tools entry first, then the modules in their order. */
+function sources(): ActionSource[] {
+  return [...loaded.modules]
+    .sort((a, b) => Number(b.def.id === 'tools') - Number(a.def.id === 'tools'))
+    .map((m) => ({ id: m.def.id, name: m.def.name, actions: m.actions }));
+}
+
+/** Is any of this module's levels open (a sheet, a panel or its full page)? Read from the core's view state. */
+export function moduleOpen(module: string): boolean {
+  const view = pageCtx.view;
+  return Object.values(view.lanes).some((l) => l.quick?.split(':')[0] === module || l.panel?.module === module) || view.book?.module === module;
+}
+
+const world: ActionWorld = { filled: (role) => !!pageCtx.role(role), isOpen: moduleOpen };
 
 export function commands(): Command[] {
   const ctx = pageCtx;
-  const focus = ctx.role('timer');
-  const list: Command[] = [
-    // From any app (global keys, src-tauri/src/lib.rs)
-    { id: 'capture', name: 'Capture a line', icon: 'plus', keys: 'Ctrl+Alt+.', group: 'From any app', menu: 10, words: 'add write log new',
-      run: () => ctx.open('tools', 'capture') },
-    { id: 'report', name: 'Report a bug or idea', icon: 'pencil', keys: 'Ctrl+Alt+/', group: 'From any app', words: 'feedback problem screenshot',
-      run: () => void openReportBox() },
-    { id: 'hide', name: 'Hide the dashboard', icon: 'eye-slash', keys: 'Ctrl+Alt+H', group: 'From any app', menu: 30, words: 'show visibility',
-      run: () => { ctx.close(); void toggleHidden(); } },
-    ...(ui.monitors > 1
-      ? [{ id: 'monitor', name: ui.onMain ? 'Back to the side monitor' : 'Move to the main monitor', icon: 'monitor-arrow-up', keys: 'Ctrl+Alt+M', group: 'From any app' as const, menu: 21, words: 'screen display switch type comfortable',
-        run: () => void toggleMonitor() }]
-      : []),
-    // On the dashboard
-    { id: 'search', name: 'Search', icon: 'magnifying-glass', keys: 'Ctrl+K', group: 'On the dashboard', menu: 11, words: 'find palette command',
-      run: () => ctx.open('tools', 'search') },
-    { id: 'undo', name: 'Undo the last change', icon: 'arrow-counter-clockwise', keys: 'Ctrl+Z', group: 'On the dashboard', words: 'back revert',
-      run: () => void undoLast() },
-    { id: 'reports', name: 'See reports', icon: 'list-checks', group: 'On the dashboard', words: 'bugs ideas feedback list export tick',
-      run: () => ctx.open('tools', 'reports') },
-    { id: 'restore', name: 'Restore from a backup', icon: 'arrow-counter-clockwise', group: 'On the dashboard', words: 'backup back up zip undo old version recover',
-      run: () => ctx.open('tools', 'restore') },
-    { id: 'help', name: 'Help and shortcuts', icon: 'question', keys: '?', group: 'On the dashboard', menu: 32, words: 'keys keyboard how',
-      run: () => ctx.open('tools', 'keys') },
-    { id: 'compact', name: ui.view === 'compact' ? 'Full: show everything' : 'Compact: just the clock', icon: ui.view === 'compact' ? 'arrows-out-simple' : 'arrows-in-simple', keys: 'Ctrl+Alt+C', group: 'From any app', menu: 19, words: 'small clock quiet mini minimize cards full home tidy',
-      run: () => toggleCompact() },
-    { id: 'overlay', name: 'Overlay mode', icon: 'stack', group: 'On the dashboard', menu: 20, on: ui.overlay, words: 'float on top game click through',
-      run: () => setOverlayMode(!ui.overlay) },
-    { id: 'settings', name: 'Settings', icon: 'gear-six', group: 'On the dashboard', menu: 31, words: 'preferences options theme dark',
-      run: () => ctx.open('tools', 'settings') },
-  ];
-  if (focus) list.push({ id: 'focus', name: focus.open ? 'Hide the Focus card' : 'Focus', icon: 'timer', group: 'On the dashboard', menu: 12, words: 'pomodoro timer start',
-    run: () => { ctx.close(); focus.toggle(); } });
-  // The Calendar's three actions, until G3 moves them into the Calendar module (a temporary role).
-  const calendars = ctx.role('outside-calendars');
-  if (calendars) {
-    list.push({ id: 'calendars-settings', name: 'Outside calendars…', icon: 'calendar-dots', group: 'On the dashboard', words: 'outlook google ical ics holidays work add link settings',
-      run: () => { settingsJump.to = 'Calendar'; ctx.open('tools', 'settings'); } });
-    if (calendars.count) list.push({ id: 'calendars-refresh', name: 'Refresh outside calendars', icon: 'arrows-clockwise', group: 'On the dashboard', words: 'outlook google ical sync fetch update reload',
-      run: () => void calendars.refresh() });
-    list.push({ id: 'calendar-journal', name: calendars.journalHidden ? 'Show the Journal on the Calendar' : 'Hide the Journal on the Calendar', icon: 'notebook', group: 'On the dashboard',
-      words: 'journal filter chip only outside calendars work', run: () => void calendars.toggleJournal() });
-  }
-  if (ctx.has('journal', 'day')) list.push({ id: 'close-day', name: 'Close the day', icon: 'moon-stars', group: 'On the dashboard', words: 'evening ritual review',
-    run: () => ctx.ritual('closeDay', { date: ctx.today }) });
+  const list: Command[] = shownActions(sources(), world).map(({ source, action: a }) => ({
+    id: a.id, name: a.name, icon: a.icon, keys: a.keys, group: a.group, menu: a.menu, first: a.first, words: a.words, on: a.on,
+    module: source.id === 'tools' ? undefined : { id: source.id, name: source.name },
+    run: (full) => a.run(full),
+  }));
 
   // Every page of every module: Enter opens its small sheet (or panel), Shift+Enter its full page.
   for (const module of loaded.modules) {
@@ -79,8 +56,45 @@ export function commands(): Command[] {
   return list;
 }
 
-/** The quick menu: commands with a `menu` place, in order; a jump of 5 or more draws a line. */
-export function menuItems(list: Command[]): Array<Command | 'line'> {
-  const items = list.filter((c) => c.menu !== undefined).sort((a, b) => a.menu! - b.menu!);
-  return items.flatMap((c, i) => (i > 0 && c.menu! - items[i - 1].menu! >= 5 ? ['line' as const, c] : [c]));
+/** What can be done to the pointed (or selected) item now: its kind's actions whose `when` holds, in `menu` order. */
+export const itemEntries = (what: Pointed | null): ItemEntry[] => itemActionsFor(sources(), what, world);
+
+/** One row of Help: its key (if any), its name, and how to try it (none when it can't be tried now). */
+export interface HelpRow {
+  id: string;
+  keys?: string;
+  name: string;
+  tryIt?: () => void;
 }
+/** One module's group in Help: its own actions, then its actions on each item kind under the kind's name. */
+export interface HelpGroup {
+  id: string;
+  name: string;
+  rows: HelpRow[];
+  kinds: Array<{ name: string; rows: HelpRow[] }>;
+}
+
+/**
+ * Help's module groups (spec 2026-12-18-actions, rule 7): one per loaded module, in module order, with all its
+ * actions, key or not. `anywhere` ones can be tried; `open` ones only while their module is open; actions on
+ * an item are listed under the kind's name with their plain `label`, and can't be clicked (they need an item).
+ */
+export function helpGroups(): HelpGroup[] {
+  return sources().filter((s) => s.id !== 'tools' && s.actions.length).map((source) => {
+    const rows = source.actions.filter((a): a is AppAction => !isItemAction(a)).map((a): HelpRow => ({
+      id: a.id, keys: a.keys, name: a.name, tryIt: showsNow(source, a, world) ? () => a.run() : undefined,
+    }));
+    const kinds = (Object.keys(ITEM_KINDS) as ItemKind[]).map((kind) => ({
+      name: ITEM_KINDS[kind].name,
+      rows: source.actions.filter(isItemAction).filter((a) => a.where.on === kind).sort((a, b) => (a.menu ?? 0) - (b.menu ?? 0))
+        .map((a): HelpRow => ({ id: a.id, keys: a.keys, name: a.label ?? (typeof a.name === 'string' ? a.name : a.id) })),
+    })).filter((k) => k.rows.length);
+    return { id: source.id, name: source.name, rows, kinds };
+  });
+}
+
+/** Search's first rows, before you type: the actions with a `first` place, in order. */
+export const firstRows = (list: Command[]): Command[] => list.filter((c) => c.first !== undefined).sort((a, b) => a.first! - b.first!);
+
+/** The quick menu: commands with a `menu` place, in order; a jump of 5 or more draws a line. */
+export const menuItems = (list: Command[]): Array<Command | 'line'> => withLines(list.filter((c) => c.menu !== undefined).sort((a, b) => a.menu! - b.menu!));

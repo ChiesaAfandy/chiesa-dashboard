@@ -70,8 +70,6 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'features/home/Home.svelte': 2,
   'features/home/Peek.svelte': 1,
   'features/home/Welcome.svelte': 1,
-  'features/shell/commands.svelte.ts': 2,
-  'features/tools/SearchPanel.svelte': 1,
   'platform/sample.ts': 3,
   'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
@@ -171,6 +169,10 @@ describe('the guards (foundation B1)', () => {
   it('B3 · modules help each other only through roles: no offers board, no asking a module for something', () => {
     expect(all.some((f) => f.name === 'core/connections.ts')).toBe(false);
     expect(all.filter((f) => /\b(ask|offer)\(\s*['"]/.test(f.text)).map((f) => f.name)).toEqual([]);
+  });
+
+  it('B4.3 · right-click items come from the one action list: no offerMenu or takeMenu left (G3)', () => {
+    expect(all.filter((f) => /\b(offerMenu|takeMenu)\b/.test(f.text)).map((f) => f.name)).toEqual([]);
   });
 
   it("C1.3 · a module never quotes another module's id (today's count per file only shrinks)", () => {

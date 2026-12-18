@@ -8,14 +8,14 @@
   import ListRow from '../../ui/ListRow.svelte';
   import type { CalendarItem } from './items';
   import OutsideMark from './OutsideMark.svelte';
-  import { offerWrite } from './outside/write';
+  import { pointOutside } from './outside/write';
 
   // size 16 = the read density (1.9.0), 15 = sheet, smaller = compact.
   let { item, onopen, size = 16, clash }: { item: CalendarItem; onopen: () => void; size?: number; clash?: Bracket } = $props();
 </script>
 
 <div class="line {clash ?? ''}" title={clash ? 'At the same time as the line next to it' : undefined} data-outside={item.outside ? item.outside.id : undefined}
-  role="presentation" oncontextmenu={() => offerWrite(item)}>
+  role="presentation" oncontextmenu={() => pointOutside(item)}>
   {#if item.outside}
     <ListRow time={item.time} todo={!item.time} text={item.title} meta={item.place} outline={item.outside.colour} muted={item.outside.free}
       density={size >= 16 ? 'read' : size >= 15 ? 'sheet' : 'compact'} onclick={onopen} title="{item.title} · {item.outside.name}{item.place ? ` · ${item.place}` : ''}">

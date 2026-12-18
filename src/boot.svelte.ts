@@ -18,6 +18,7 @@ import { isClosed } from './core/format/day';
 import { queryOf } from './core/search';
 import { MODULES } from './modules';
 import { coreTools } from './features/tools/tools';
+import { settingsJump } from './features/tools/settingsJump.svelte';
 import Clock from './features/home/Clock.svelte';
 import { getAutostart, notify, openFolder, setAlwaysOnTop, setAutostart } from './platform/native';
 import { sampleFiles } from './platform/sample';
@@ -215,6 +216,10 @@ export const pageCtx: PageContext = {
   },
   run,
   has: (module, page) => !!findPage(module, page),
+  openSettings(section) {
+    settingsJump.to = section;
+    pageCtx.open('tools', 'settings');
+  },
   open(module, page, date) {
     const found = findPage(module, page);
     if (!found) return; // its module is switched off
@@ -588,7 +593,7 @@ async function start(chosen: Storage): Promise<void> {
     },
   });
   // The core's Tools entry (Capture, Search, Settings) sits among them, after the first two.
-  loaded.modules = [...modules.slice(0, 2), coreTools(), ...modules.slice(2)];
+  loaded.modules = [...modules.slice(0, 2), coreTools(pageCtx), ...modules.slice(2)];
 
   ui.starting = "opening today's page";
   await openToday();

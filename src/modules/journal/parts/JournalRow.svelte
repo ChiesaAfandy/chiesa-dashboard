@@ -7,8 +7,8 @@
   import type { EntryAt } from '../../../core/format/doc';
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
-  import { hasTop3, kindOf, monthPlace, type Place } from '../../../core/places';
-  import { offerMenu, type ContextItem, type Offered } from '../../../ui/contextItems';
+  import { kindOf, monthPlace, type Place } from '../../../core/places';
+  import { pointAt, selectItem, selectedItem, type Pointed } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
   import { shortDate } from '../../../core/rules/time';
   import ActionButton from '../../../kit/ActionButton.svelte';
@@ -23,6 +23,9 @@
   import { showTime } from '../../../core/rules/showtime.svelte';
   import { selection } from './selected.svelte';
   import { isPicked } from '../../../core/format/onMonth';
+  import { lineDo, lineFacts } from './lineFacts';
+  import { putRow } from './rows';
+  import { rowAsk } from './rowAsk.svelte';
 
   let {
     entry,
@@ -53,26 +56,39 @@
 
   const at = $derived({ date, id: entry.id });
   const focused = $derived(entry.mark === 'task' ? focusedLabel(focusedUnder(ctx.day(date) ?? ctx.page(date), entry.id)) : '');
-  const openTask = $derived(entry.mark === 'task' && entry.state === 'open');
-  const canMove = $derived(openTask || ((entry.mark === 'event' || entry.mark === 'note') && kindOf(date) !== 'someday'));
-  /** A task already moved or scheduled from here: it can come back, or go somewhere else instead. */
-  const wasMoved = $derived(entry.mark === 'task' && (entry.state === 'moved' || entry.state === 'scheduled') && !!entry.link);
-  const unmove = () => void ctx.run('entry.unmove', at);
-  const top3Here = $derived(hasTop3(date));
-  /** On Someday, cancelling an idea is "Let go" (R9 §10): it stays in the file with the day. */
-  const letGoHere = $derived(kindOf(date) === 'someday' && entry.state === 'open');
-  const cancel = () => void (letGoHere ? ctx.run('someday.letGo', { id: entry.id }) : entry.state === 'cancelled' && kindOf(date) === 'someday' ? ctx.run('someday.bringBack', { id: entry.id }) : ctx.run('entry.cancel', at));
-  const canCancel = $derived(entry.mark === 'task' && (entry.state === 'open' || entry.state === 'cancelled'));
-
-  function toTop3() {
-    void ctx.run(inTop3 ? 'top3.remove' : 'top3.add', at);
-  }
-
-  const canTag = $derived(entry.mark !== 'mood' && entry.mark !== 'focus');
-  const canTop3 = $derived(top3Here && (openTask || inTop3));
-  const canDone = $derived((entry.mark === 'task' || entry.mark === 'event') && (entry.state === 'open' || entry.state === 'done'));
-  const canNest = $derived(entry.mark === 'note' || entry.mark === 'mood');
+  // What can be done to it here: the same facts the Journal's line actions read (lineFacts.ts, actions.ts).
+  const can = $derived(lineFacts(date, entry, inTop3));
+  const { openTask, canMove, wasMoved, letGoHere, canCancel, canTag, canTop3, canDone, canNest } = $derived(can);
+  const unmove = () => lineDo.unmove(ctx, at);
+  const cancel = () => lineDo.cancel(ctx, at, entry);
+  const toTop3 = () => lineDo.priority(ctx, at, inTop3);
   const selected = $derived(!!entry.id && selection.id === entry.id);
+
+  /** This copy of the line on screen: a token the right-click menu and Ctrl+K pass back, so Move to…, Tag… and Edit open here. */
+  const me = {};
+  // G3: the row's facts for the line actions (by page and id), while it's on screen.
+  $effect(() => {
+    if (!entry.id || entry.mark === 'focus') return;
+    return putRow({ date, id: entry.id }, { entry, inTop3 });
+  });
+  // A line action that opens something here (Move to…, Tag…, Edit) asks through the row's ask store.
+  $effect(() => {
+    if (!entry.id) return;
+    const what = rowAsk.for({ date, id: entry.id }, me);
+    if (!what) return;
+    rowAsk.done();
+    if (what === 'edit') onedit(true);
+    else pop = what;
+  });
+  // While it's selected, Ctrl+K can act on it (it copies the selected item when it opens).
+  $effect(() => {
+    if (!selected || !entry.id) return; // a timer's line is never picked (onclick)
+    const picked: Pointed = { kind: 'line', item: { date, id: entry.id, row: me } };
+    selectItem(picked);
+    return () => {
+      if (selectedItem() === picked) selectItem(null);
+    };
+  });
   /** Tasks and events can have a day and a time (R-visible: the When button, report 28 Nov 00.37). */
   // Someday has no time and no kinds: an idea is planned with Plan it… (R9 §10).
   const canWhen = $derived(kindOf(date) !== 'someday' && ((entry.mark === 'task' && (entry.state === 'open' || entry.state === 'done')) || entry.mark === 'event'));
@@ -103,34 +119,13 @@
     }
     if (when.day && when.day !== date && canMove) await ctx.run('entry.move', { ...at, to: when.day });
   }
-  const shift = (by: -1 | 1) => void ctx.run('entry.shift', { ...at, by });
-  const nest = (by: -1 | 1) => void ctx.run('entry.nest', { ...at, by });
+  const shift = (by: -1 | 1) => lineDo.shift(ctx, at, by);
+  const nest = (by: -1 | 1) => lineDo.nest(ctx, at, by);
 
-  /** Right-click on the line: what you can do with it, in words, before the usual menu. */
+  /** Right-click on the line: it tells the menu what it is; the menu lists the Journal's line actions (actions.ts). A Focus line points at nothing. */
   function oncontextmenu() {
-    if (entry.mark === 'focus') return;
-    const KINDS = [['task', 'Task'], ['event', 'Event'], ['note', 'Note'], ['mood', 'Mood']] as const;
-    const items: Array<Offered | false> = [
-      canDone && { icon: entry.state === 'done' ? 'arrow-counter-clockwise' : 'check', label: entry.state === 'done' ? 'Not done' : 'Done', keys: 'Space', run: () => void ctx.run('entry.done', at) },
-      canTop3 && { icon: 'number-circle-one', label: inTop3 ? 'Not a priority' : 'Make it a priority', keys: 'T', run: toTop3 },
-      canMove && { icon: 'arrow-right', label: kindOf(date) === 'someday' ? 'Plan it…' : 'Move to…', keys: 'M', run: () => (pop = 'move') },
-      wasMoved && { icon: 'arrow-counter-clockwise', label: 'Bring it back here', run: unmove },
-      wasMoved && { icon: 'arrow-right', label: 'Move somewhere else…', keys: 'M', run: () => (pop = 'move') },
-      canTag && { icon: 'hash', label: 'Tag…', keys: '#', run: () => (pop = 'tag') },
-      { icon: 'pencil-simple', label: 'Edit', keys: 'E', run: () => onedit(true) },
-      'line',
-      { icon: 'arrow-up', label: 'Move up', keys: 'Alt+↑', run: () => shift(-1) },
-      { icon: 'arrow-down', label: 'Move down', keys: 'Alt+↓', run: () => shift(1) },
-      canNest && entry.indent === 0 && { icon: 'text-indent', label: 'Put under the line above', keys: 'Alt+→', run: () => nest(1) },
-      canNest && entry.indent > 0 && { icon: 'text-outdent', label: 'Bring it out', keys: 'Alt+←', run: () => nest(-1) },
-      'line',
-      // Change what the line is (report 26 Nov).
-      ...KINDS.filter(([k]) => k !== entry.mark).map(([k, name]): ContextItem => ({ icon: 'swap', label: `Make it ${k === 'event' ? 'an' : 'a'} ${name.toLowerCase()}`, run: () => void ctx.run('entry.setMark', { ...at, mark: k }) })),
-      'line',
-      canCancel && { icon: 'x', label: entry.state === 'cancelled' ? 'Bring back' : letGoHere ? 'Let go' : 'Cancel', run: cancel },
-      { icon: 'archive', label: 'Archive', run: () => void ctx.run('entry.archive', at) },
-    ];
-    offerMenu(items.filter((i): i is Offered => !!i));
+    if (entry.mark === 'focus' || !entry.id) return;
+    pointAt({ kind: 'line', item: { date, id: entry.id, row: me } });
   }
 
   function step(from: HTMLElement, by: number) {
@@ -205,9 +200,9 @@
       selection.pick(null);
       event.stopPropagation();
     } else if (key === 'arrowdown' || key === 'arrowup') step(row, key === 'arrowdown' ? 1 : -1);
-    else if (key === ' ') void ctx.run('entry.done', at);
+    else if (key === ' ') lineDo.done(ctx, at);
     else if (key === 'e' || key === 'enter') onedit(true);
-    else if (key === 't' && top3Here && (openTask || inTop3)) toTop3();
+    else if (key === 't' && canTop3) toTop3();
     else if (key === 'm' && (canMove || wasMoved)) pop = 'move';
     else if (key === '#' && canTag) pop = 'tag';
     else return;
@@ -221,14 +216,14 @@
     {date}
     today={ctx.today}
     onsave={(text) => { onedit(false); void ctx.run('entry.edit', { ...at, text }); }}
-    onarchive={() => { onedit(false); void ctx.run('entry.archive', at); }}
+    onarchive={() => { onedit(false); lineDo.archive(ctx, at); }}
     oncancel={() => onedit(false)}
   />
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
   <div class="wrap" class:holding={pop} class:selected class:dragging class:nested={entry.indent > 0 && entry.mark !== 'focus'} style:--depth={entry.mark === 'focus' ? 0 : entry.indent / 2}
     data-row data-id={entry.id} tabindex="0" {onkeydown} {onclick} {onpointerdown} ondblclick={() => entry.mark !== 'focus' && onedit(true)} {oncontextmenu} role="listitem">
-    <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => ctx.run('entry.done', at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
+    <Row {entry} {rank} {focused} today={ctx.today} ontoggle={() => lineDo.done(ctx, at)} ontag={canTag ? () => (pop = 'tag') : undefined}>
       {#snippet actions()}
         {#if onMonth}<span class="onmonth label-s">On the month</span>{/if}
         {#if since}<span class="since label-s" class:long={since.long}>{since.text}</span>{/if}
@@ -240,7 +235,7 @@
       <div class="bar">
         <span class="grip" title="Drag to move it (or Alt+↑ ↓)" aria-hidden="true"><Icon name="dots-six-vertical" size={16} weight="bold" /></span>
         {#if canDone}
-          <ActionButton icon={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} on={entry.state === 'done'} title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => void ctx.run('entry.done', at)} />
+          <ActionButton icon={entry.state === 'done' ? 'arrow-counter-clockwise' : 'check'} on={entry.state === 'done'} title="{entry.state === 'done' ? 'Not done' : 'Done'} (Space)" onclick={() => lineDo.done(ctx, at)} />
           <span class="sep"></span>
         {/if}
         {#if canTop3}
@@ -300,7 +295,7 @@
     {:else if pop === 'kind'}
       <Popover title="Kind of line" width={180} onclose={() => (pop = null)}>
         {#each ['task', 'event', 'note', 'mood'] as const as k (k)}
-          <button class="option" class:current={entry.mark === k} onclick={() => { pop = null; if (k !== entry.mark) void ctx.run('entry.setMark', { ...at, mark: k }); }}>
+          <button class="option" class:current={entry.mark === k} onclick={() => { pop = null; if (k !== entry.mark) lineDo.setMark(ctx, at, k); }}>
             <span class="glyph"><MarkIcon mark={k} /></span>{KIND_NAMES[k]}
           </button>
         {/each}

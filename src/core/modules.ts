@@ -10,6 +10,7 @@ import type { DevicePrefs, Settings, Tag } from './model';
 import type { DayClock } from './rules/time';
 import { safePath } from '../platform/storage';
 import type { Command, Registry } from './commands/registry';
+import type { ActionDef } from './commandList';
 import type { SearchHit, SearchSource } from './search';
 import type { FocusMode, FocusState, FocusTask } from './rules/focus';
 import type { Mark } from './model';
@@ -32,6 +33,8 @@ export interface PageContext {
   run(name: string, params?: unknown): Promise<void>;
   /** Is this page there (its module switched on)? */
   has(module: string, page: string): boolean;
+  /** Opens Settings at one section (its card's title: "Calendar"). Optional (contract 2): a module checks it's there. */
+  openSettings?(section: string): void;
   /** Opens a page (of any module) in the Panel. Does nothing when its module is off. */
   open(module: string, page: string, date?: string): void;
   /**
@@ -375,6 +378,8 @@ export type DateSource = (from: string, to: string) => Promise<DateItem[]>;
 export interface ModuleApi {
   pages: { add(page: Page): void };
   commands: { add(command: Command): void; run(name: string, params?: unknown): Promise<unknown> };
+  /** Its actions for Ctrl+K, right-click and Help (foundation B4.3): anywhere, while it's open, or on an item kind (`ITEM_KINDS`). */
+  actions: { add(action: ActionDef): void };
   /** Files inside the module's own vault folder only. */
   files: Storage;
   rituals: { add(ritual: Ritual): void };
@@ -435,6 +440,8 @@ export interface LoadedModule {
   settingsSections: Component<SlotProps>[];
   /** The roles it fills (core/roles.ts). */
   fills: Fill[];
+  /** Its actions (core/commandList.ts), in the order it added them. */
+  actions: ActionDef[];
   background: Array<(ctx: PageContext) => void | Promise<void>>;
 }
 
@@ -484,7 +491,7 @@ export function loadModules(
     })
     .map((def) => {
       const loaded: LoadedModule = {
-        def, pages: [], rituals: [], widgets: [], peeks: [], dockReminders: [], settingsSections: [], fills: [], background: [],
+        def, pages: [], rituals: [], widgets: [], peeks: [], dockReminders: [], settingsSections: [], fills: [], actions: [], background: [],
       };
       def.setup({
         pages: { add: (page) => loaded.pages.push(page) },
@@ -499,6 +506,7 @@ export function loadModules(
         dock: { reminder: (component) => loaded.dockReminders.push(component) },
         settings: { section: (component) => loaded.settingsSections.push(component) },
         roles: { fill: (role, impl) => void loaded.fills.push({ role, impl }) },
+        actions: { add: (action) => void loaded.actions.push(action) },
         background: (job) => loaded.background.push(job),
         vault: ownedStorage(services.storage, [def.folder, ...(def.owns ?? [])]),
         get ctx() {

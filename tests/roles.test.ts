@@ -24,7 +24,7 @@ describe('roles (B3)', () => {
 
   it('nobody filling a role gives nothing, and asking still works (B3.3)', async () => {
     const b = board([]);
-    for (const role of ['calendar-view', 'day-page', 'timer', 'outside-calendars'] as const) expect(b.role(role)).toBeUndefined();
+    for (const role of ['calendar-view', 'day-page', 'timer'] as const) expect(b.role(role)).toBeUndefined();
     expect(await b.roles('things-on-date')('2026-12-01', '2026-12-31')).toEqual([]);
     expect(b.roles('todays-tasks').top()).toEqual([]);
     expect(b.roles('todays-tasks').all()).toEqual([]);
@@ -119,6 +119,14 @@ describe('the contract (B3.4)', () => {
     expect(refused).toEqual(['newer']);
   });
 
+  it('G3 (decision 0020): the contract is 2, a module written for 3 is not loaded, and the temporary role is gone', () => {
+    expect(CONTRACT).toBe(2);
+    const def = (id: string, contract: number) => defineModule({ id, name: id, icon: 'x', folder: id, contract, setup: () => {} });
+    expect(loadModules([def('two', 2), def('three', 3)], {}, { storage: memoryStorage(), registry: registry() }).map((m) => m.def.id)).toEqual(['two']);
+    expect(Object.keys(ROLES)).not.toContain('outside-calendars');
+    expect(Object.values(ROLES).some((info) => 'temporary' in info)).toBe(false);
+  });
+
   const src = join(import.meta.dirname, '../src');
 
   it('a refused module is written in the action log at start (boot hands loadModules the refusal)', () => {
@@ -132,7 +140,7 @@ describe('the contract (B3.4)', () => {
     expect(readFileSync(join(src, 'features/tools/tools.ts'), 'utf8')).toMatch(/contract: CONTRACT/);
   });
 
-  it('every role in the list is filled by a built-in module, or marked reserved or temporary', () => {
+  it('every role in the list is filled by a built-in module, or marked reserved', () => {
     const filled = new Set(moduleFiles.flatMap((t) => [...t.matchAll(/roles\.fill\('([^']+)'/g)].map((m) => m[1])));
     for (const [role, info] of Object.entries(ROLES) as [RoleName, (typeof ROLES)[RoleName]][]) {
       if ('reserved' in info && info.reserved) expect(filled.has(role), `${role} is reserved`).toBe(false);

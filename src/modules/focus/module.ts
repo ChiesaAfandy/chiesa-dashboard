@@ -38,6 +38,9 @@ export default defineModule({
     api.peek.add({ id: 'today', name: 'Today', panel: 'focus', component: FocusPeek, height: 300 });
     api.peek.add({ id: 'week', name: 'Week', panel: 'focus', component: FocusPeek, height: 300 });
     api.settings.section(FocusSettings);
+    // Its action (G3): Ctrl+K and the right-click quick menu (after Search), and Search's first rows.
+    api.actions.add({ id: 'focus', get name() { return focusUi.open ? 'Hide the Focus card' : 'Focus'; }, icon: 'timer', where: 'anywhere', menu: 12, first: 30,
+      words: 'pomodoro timer start', run: () => { api.ctx.close(); focusUi.open = !focusUi.open; } });
     api.roles.fill('timer', {
       show: () => void (focusUi.open = true),
       toggle: () => void (focusUi.open = !focusUi.open),

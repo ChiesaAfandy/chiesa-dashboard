@@ -119,7 +119,7 @@
   // "Used for…" (B3.2): only for a one-at-a-time role that two or more modules fill. Changing it never touches data.
   const usedFor = $derived(
     (Object.keys(ROLES) as OneRole[])
-      .filter((role) => ROLES[role].kind === 'one' && !('temporary' in ROLES[role]))
+      .filter((role) => ROLES[role].kind === 'one')
       .map((role) => ({ role, name: ROLES[role].name, fillers: pageCtx.fillers(role), current: pageCtx.role(role)?.module }))
       .filter((r) => r.fillers.length > 1),
   );
