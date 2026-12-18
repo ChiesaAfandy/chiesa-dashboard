@@ -20,3 +20,5 @@ export interface CloseSummary {
 }
 
 export const closeSide = $state({ summary: null as CloseSummary | null });
+/** Forgets the last summary (the Journal's reset). */
+export const resetCloseSide = () => void (closeSide.summary = null);

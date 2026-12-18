@@ -12,6 +12,9 @@ export const selection = {
   },
 };
 
+/** No line picked (the Journal's reset). */
+export const resetSelection = () => void (id = null);
+
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', (event) => {
     const target = event.target as Element | null;

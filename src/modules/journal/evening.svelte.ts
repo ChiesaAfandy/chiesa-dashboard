@@ -51,6 +51,18 @@ export function currentEvening(ctx: PageContext): Evening {
   return { kind: phase === 'open' ? 'day' : phase, date: today };
 }
 
+/** Goes up with each reset: a job that started before it doesn't write into the fresh findings. */
+let generation = 0;
+
+/** Forgets what the background job found (the Journal's reset); its next run works it out again. */
+export function resetEvening(): void {
+  generation++;
+  found.yesterdayLate = false;
+  found.quiet = [];
+  found.monthDue = null;
+  found.weekDue = null;
+}
+
 export const isLate = (evening: Evening) => evening.kind === 'late' || evening.kind === 'yesterday';
 
 /**
@@ -60,16 +72,20 @@ export const isLate = (evening: Evening) => evening.kind === 'late' || evening.k
  * @param files the Journal's own view of the vault (Days and Journal)
  */
 export async function refreshEvening(ctx: PageContext, files: ModuleApi['vault']): Promise<void> {
+  const mine = generation; // noted before the first await, so a reset during any read counts
   const today = ctx.today;
   if (!today) return;
   // The day file is the Journal's: it writes today's (an intention is written into it only from Close the day).
   if ((await files.read(dayPath(today))) === null) await files.write(dayPath(today), newDayText(today));
 
   const read = async (date: string) => ((await files.read(dayPath(date))) === null ? null : readDoc(files, dayPath(date)));
-  found.yesterdayLate = needsClosing(await read(addDays(today, -1)));
-  found.quiet = found.yesterdayLate ? [] : await quietDays(read, today);
-  found.monthDue = await monthStartDue(files, today.slice(0, 7));
-  found.weekDue = await weekCloseDue(files, closableWeek(today, ctx.now.getHours()));
+  // Everything is worked out first and written together, unless the Journal was reset meanwhile.
+  const yesterdayLate = needsClosing(await read(addDays(today, -1)));
+  const quiet = yesterdayLate ? [] : await quietDays(read, today);
+  const monthDue = await monthStartDue(files, today.slice(0, 7));
+  const weekDue = await weekCloseDue(files, closableWeek(today, ctx.now.getHours()));
+  if (mine !== generation) return;
+  Object.assign(found, { yesterdayLate, quiet, monthDue, weekDue });
   closeDayNotice(ctx);
 }
 

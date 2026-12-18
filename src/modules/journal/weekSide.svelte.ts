@@ -11,3 +11,5 @@ export interface WeekSummary {
 }
 
 export const weekSide = $state({ summary: null as WeekSummary | null });
+/** Forgets the last summary (the Journal's reset). */
+export const resetWeekSide = () => void (weekSide.summary = null);

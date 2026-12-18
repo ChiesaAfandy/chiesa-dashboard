@@ -15,3 +15,5 @@ export interface MonthSummary {
 }
 
 export const monthSide = $state({ summary: null as MonthSummary | null });
+/** Forgets the last summary (the Journal's reset). */
+export const resetMonthSide = () => void (monthSide.summary = null);
