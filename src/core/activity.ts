@@ -11,7 +11,9 @@
 // The Calendar's Activity page shows these; "what matters" hides the small
 // changes (edits, unticks, tags).
 
-import { kindOf, placeName, type Place } from './places';
+import { kindOf, placeName, readPlace, type Place } from './places';
+import { findEntry, parseDoc, type Doc } from './format/doc';
+import { refMatches, type EventLine, type EventRef } from './rules/events';
 import type { Storage } from '../platform/storage';
 import { shortDate } from './dates/time';
 import { writeDate } from './dates';
@@ -30,6 +32,8 @@ export interface LogNote {
   /** The place it happened (core/places.ts). */
   where?: Place;
   tag?: string;
+  /** Which line, when the command knows it best (a new line's ID): the event log keeps this, never `item` (G7). */
+  ref?: { place: string; id: string };
   /** Shown under "What matters". Edits, unticks and tags are small changes. */
   matters: boolean;
 }
@@ -44,10 +48,81 @@ export interface Action extends LogNote {
 const SMALL: ActionKind[] = ['undone', 'restored', 'edited', 'tagged', 'untop', 'settings', 'other'];
 export const mattersByDefault = (kind: ActionKind) => !SMALL.includes(kind);
 
-/** Reads one month of the log from every device, oldest first. */
-export async function readActions(files: Storage, month: string, titles: Record<string, string> = {}): Promise<Action[]> {
-  const names = (await files.list('.dashboard/history')).filter((n) => n.startsWith(`${month}.`) && n.endsWith('.jsonl'));
+/** What Activity says for a line it can't find any more (deleted by hand outside the app; spec 2026-12-19). */
+export const REMOVED_LINE = 'a removed line';
+// Kinds that are about one line: their words come from the journal, found by the event's ref (G7).
+const ABOUT_A_LINE: ActionKind[] = ['done', 'undone', 'cancelled', 'restored', 'added', 'moved', 'edited', 'tagged', 'archived', 'top', 'untop', 'routine'];
+// Rituals name themselves (the app's words, never the journal's).
+const RITUALS: Record<string, string> = { 'day.catchUp': 'Caught up', 'month.start': 'Started the month', 'week.close': 'Closed the week' };
+
+/** Finds a line's current words by its ref: its page, where it moved to, the archive, then Someday, Future and Routines. */
+function lineFinder(files: Storage) {
+  const docs = new Map<string, Promise<Doc | null>>();
+  const doc = (place: string) => {
+    if (!docs.has(place)) docs.set(place, readPlace(files, place).catch(() => null));
+    return docs.get(place)!;
+  };
+  let archive: Promise<Doc[]> | null = null;
+  const archived = () =>
+    (archive ??= files.list('Journal/Archive').then((names) =>
+      Promise.all(names.filter((n) => n.endsWith('.md')).map(async (n) => parseDoc((await files.read(`Journal/Archive/${n}`)) ?? '')))).catch(() => []));
+  const inDoc = (d: Doc | null, ref: EventRef) => {
+    if (!d) return undefined;
+    if (!ref.id.startsWith('r-*-')) return findEntry(d, ref.id)?.entry.text;
+    return d.lines.find((l) => refMatches(ref, l.entry?.id))?.entry?.text;
+  };
+  return async (ref: EventRef, to?: string): Promise<string | undefined> => {
+    for (const place of [ref.place, to]) {
+      const found = place ? inDoc(await doc(place), ref) : undefined;
+      if (found !== undefined) return found;
+    }
+    for (const d of await archived()) {
+      const found = inDoc(d, ref);
+      if (found !== undefined) return found;
+    }
+    for (const place of ['someday', 'future', 'routines']) {
+      const found = inDoc(await doc(place), ref);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+}
+
+/** One month of the event log (G7) as actions: the words looked up in the journal, never read from the log. */
+async function readEvents(files: Storage, month: string, titles: Record<string, string>): Promise<Action[]> {
+  const names = (await files.list('.dashboard/events').catch(() => [] as string[])).filter((n) => n.startsWith(`${month}.`) && n.endsWith('.jsonl'));
+  const find = lineFinder(files);
+  const lines: EventLine[] = [];
+  for (const name of names) {
+    for (const raw of ((await files.read(`.dashboard/events/${name}`)) ?? '').split('\n')) {
+      if (!raw.trim()) continue;
+      try { lines.push(JSON.parse(raw)); } catch { /* a cut line from a crash */ }
+    }
+  }
+  // Where each line went last, so an "Added" finds a line that moved on later.
+  const movedTo = new Map<string, string>();
+  for (const l of lines) if (l.ref && l.detail?.to && l.result !== 'undone') movedTo.set(l.ref.id, l.detail.to);
   const actions: Action[] = [];
+  {
+    for (const line of lines) {
+      const d = line.detail;
+      if (line.event !== 'ran' || line.result === 'undone' || !line.action || !d?.kind) continue;
+      const kind = d.kind as ActionKind;
+      let item: string | undefined;
+      if (line.ref) item = (await find(line.ref, d.to ?? movedTo.get(line.ref.id))) ?? (ABOUT_A_LINE.includes(kind) ? REMOVED_LINE : undefined);
+      else if (ABOUT_A_LINE.includes(kind)) item = REMOVED_LINE;
+      else if (kind === 'ritual') item = RITUALS[line.action] ?? titles[line.action] ?? line.action;
+      else if (kind === 'settings' || kind === 'other') item = titles[line.action] ?? line.action;
+      actions.push({ at: line.at, command: line.action, kind, item, detail: d.note, where: d.place, tag: d.tag, matters: d.matters ?? mattersByDefault(kind) });
+    }
+  }
+  return actions;
+}
+
+/** Reads one month of the log from every device, oldest first: the event log (G7) and the action log before it. */
+export async function readActions(files: Storage, month: string, titles: Record<string, string> = {}): Promise<Action[]> {
+  const names = (await files.list('.dashboard/history').catch(() => [] as string[])).filter((n) => n.startsWith(`${month}.`) && n.endsWith('.jsonl'));
+  const actions: Action[] = await readEvents(files, month, titles);
   for (const name of names) {
     const text = (await files.read(`.dashboard/history/${name}`)) ?? '';
     for (const raw of text.split('\n')) {
@@ -87,7 +162,7 @@ export function sentence(a: Action): Array<[string, boolean]> {
     case 'top': return [['Put ', false], [item, true], [' in Top 3', false]];
     case 'untop': return [['Took ', false], [item, true], [' out of Top 3', false]];
     case 'mood': return [['Felt ', false], [a.detail ?? '', true], [item ? ` — “${item}”` : '', false]];
-    case 'mind': return [['Wrote on your mind: ', false], [`“${item}”`, false]];
+    case 'mind': return item ? [['Wrote on your mind: ', false], [`“${item}”`, false]] : [['Wrote on your mind', false]];
     case 'focus': return item ? [['Focused ', false], [a.detail ?? '', true], [` on ${item}`, false]] : [['Focused ', false], [a.detail ?? '', true]];
     case 'closed': return [['Closed the day', true], [a.detail ? `: ${a.detail}` : '', false]];
     case 'ritual': return [[item, true], [a.detail ? `: ${a.detail}` : '', false]];

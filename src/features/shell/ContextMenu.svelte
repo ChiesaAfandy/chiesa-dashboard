@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viaDoor } from '../../state/events.svelte';
   import { stageZoom } from '../../ui/stage';
   // Right-click anywhere in the dashboard: the quick menu. "Report this…" (a
   // screenshot with a ring where you clicked, and the name of what you clicked,
@@ -66,7 +67,7 @@
 
   function pick(item: Exclude<Item, 'line'>) {
     if (item.label !== 'Report this…') menu = null;
-    item.run();
+    viaDoor('right-click', () => item.run()); // the event log's `how` (G7)
   }
 
   // ↑ ↓ move between items (Enter clicks the focused one).

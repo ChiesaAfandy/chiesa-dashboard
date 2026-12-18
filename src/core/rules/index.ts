@@ -2,6 +2,7 @@
 // The core's own files keep importing each other directly.
 export * from './clockface';
 export * from './copies';
+export * from './events';
 export * from './focus';
 export * from './layout';
 export * from './overlap';

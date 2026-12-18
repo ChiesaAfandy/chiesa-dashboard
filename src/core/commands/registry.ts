@@ -49,14 +49,15 @@ export interface Command<P = any> {
 
 export interface Registry {
   add(command: Command): void;
-  run(name: string, params?: unknown): Promise<Result>;
+  /** `meta`: how and where it was asked for, handed to `afterRun` for the event log (G7). */
+  run(name: string, params?: unknown, meta?: unknown): Promise<Result>;
   list(): Command[];
 }
 
 /** `afterRun` is where the app hooks in Undo, the toast and the history file. */
 export function createRegistry(
   ctx: Ctx,
-  afterRun?: (command: Command, params: unknown, result: Result) => void,
+  afterRun?: (command: Command, params: unknown, result: Result, meta?: unknown) => void,
 ): Registry {
   const commands = new Map<string, Command>();
   return {
@@ -64,11 +65,11 @@ export function createRegistry(
       if (commands.has(command.name)) throw new Error(`Command exists already: ${command.name}`);
       commands.set(command.name, command);
     },
-    async run(name, params) {
+    async run(name, params, meta) {
       const command = commands.get(name);
       if (!command) throw new Error(`Unknown command: ${name}`);
       const result = await command.run(ctx, params);
-      afterRun?.(command, params, result);
+      afterRun?.(command, params, result, meta);
       return result;
     },
     list: () => [...commands.values()],

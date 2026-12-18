@@ -1,5 +1,5 @@
-// Changes and the log (foundation B2.4): the command registry every button and key runs through, with Undo,
-// and the action log every change lands in. G7 turns this log into the one event log (B2.9).
+// Changes and the log (foundation B2.4, B4.6): the command registry every button and key runs through, with Undo,
+// and every action into the one event log (B2.9, G7): what ran, how and where, which line by its ID, never its words.
 import { readActions, type LogNote } from '../core/activity';
 import { entryCommands } from '../core/commands/entry';
 import { moveCommands } from '../core/commands/move';
@@ -8,7 +8,9 @@ import { tagCommands } from '../core/commands/tags';
 import { findEntry } from '../core/format/doc';
 import { readPlace } from '../core/places';
 import { journalDate } from '../core/dates/time';
-import { deviceName } from '../platform/vault';
+import { ranEvent, whereNow, type AppEvent, type How, type Where } from '../core/rules';
+import { howNow, record } from './events.svelte';
+import { screen } from './usage.svelte';
 import { changed, files } from './journal.svelte';
 import { settings } from './settings.svelte';
 import { noteResult, report, showToast } from './ui.svelte';
@@ -21,9 +23,15 @@ let registry: Registry | undefined;
 export function startCommands(): Registry {
   registry = createRegistry(
     { files: files(), now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
-    (command, params, result) => {
+    (command, params, result, meta) => {
+      const asked = (meta as Asked | undefined) ?? asking();
       noteResult(result);
-      if (result.undo || result.log) void writeHistory(command, params, result).catch(report);
+      if (result.undo) {
+        // Undo is logged too, as the same action with result `undone`.
+        const undo = result.undo;
+        result.undo = async () => { await undo(); record({ event: 'ran', action: command.name, result: 'undone', how: howNow(), where: whereNow(screen()) }); };
+      }
+      void logRun(command, params, result, asked).catch(report);
     },
   );
   [...entryCommands, ...moveCommands, ...tagCommands].forEach((command) => registry!.add(command));
@@ -33,37 +41,38 @@ export function startCommands(): Registry {
 /** Runs a command by name. This is what every button and key calls. */
 export async function run(name: string, params?: unknown): Promise<void> {
   if (!registry) return;
+  const asked = asking();
   try {
-    await registry.run(name, params);
+    await registry.run(name, params, asked);
   } catch (error) {
     console.error(error);
+    record({ event: 'error', action: name, result: 'error', ...asked });
     showToast(error instanceof Error ? error.message : String(error));
   }
 }
 
+type Asked = { how: How; where: Where };
+/** How and where an action is asked for, read when it starts (the screen may change while it runs). */
+const asking = (): Asked => ({ how: howNow(), where: whereNow(screen()) });
+
+/** An action that isn't a command (an action list entry, ctx.log) ran: into the event log. */
+export function logRan(action: string, module?: string, note?: LogNote): void {
+  record(ranEvent(action, undefined, note, { ...asking(), ...(module ? { module } : {}) }));
+}
+
 /** Something that happened that isn't a command, into the action log (ctx.log). */
 export function logAction(action: string, note: LogNote): void {
-  void appendHistory(action, undefined, note).catch(report);
+  logRan(action, undefined, note);
 }
 
 /** A month of the action log, read back as sentences (ctx.actions). */
 export const readLog = (month: string) =>
   readActions(files(), month, Object.fromEntries((registry?.list() ?? []).map((c) => [c.name, c.title])));
 
-/**
- * The action log: one line per change, one file per device and month
- * (.dashboard/history/2026-11.pc-voqk.jsonl). Every command that changed
- * something lands here; modules add their own actions with ctx.log.
- */
-async function writeHistory(command: Command, params: unknown, result: Result): Promise<void> {
+/** A command ran: its own log note (Command.log) gives the kind and the line; the event keeps only what's safe. */
+async function logRun(command: Command, params: unknown, result: Result, asked: Asked): Promise<void> {
   const find = async (place: string, id: string) => findEntry(await readPlace(files(), place), id)?.entry;
-  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other', item: command.title, matters: false };
-  await appendHistory(command.name, params, note);
-}
-
-async function appendHistory(command: string, params: unknown, log: LogNote): Promise<void> {
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const line = JSON.stringify({ at: now.toISOString(), by: 'user', command, params, log });
-  await files().append(`.dashboard/history/${month}.${deviceName()}.jsonl`, line + '\n');
+  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other' as const, matters: false };
+  const event: AppEvent = ranEvent(command.name, params, note, asked);
+  record(event);
 }

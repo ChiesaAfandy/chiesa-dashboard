@@ -200,7 +200,7 @@ const add: Command<AddParams> = {
     // "Added" when it stayed on the day you are on; otherwise say where it went ("Added to Someday").
     const stayed = kindOf(target.place) === 'day' && target.place === params.date && !draft.date;
     const label = target.place === 'future' ? monthName(target.section, today) : placeName(target.place, today);
-    const log: LogNote = { kind: 'added', item: entry.text, where: target.place, tag: entry.tag, matters: true };
+    const log: LogNote = { kind: 'added', item: entry.text, where: target.place, tag: entry.tag, ref: { place: target.place, id: entry.id! }, matters: true };
     return { undo, log, toast: `✓ ${stayed ? 'Added' : `Added to ${label}`} · ${entry.text}` };
   },
 };

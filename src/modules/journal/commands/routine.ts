@@ -58,7 +58,7 @@ const add: Command<{ text: string; rhythm: string; kind?: 'habit' | 'reminder' |
         await writeRepeats(files, now.map((o) => ({ id: entry.id!, text: entry.text, tag: entry.tag, ...o })));
       }
     });
-    return { undo, log: { kind: 'added', item: entry.text, where: 'routines', tag: entry.tag, matters: true }, toast: `✓ Routine added · ${entry.text}` };
+    return { undo, log: { kind: 'added', item: entry.text, where: 'routines', tag: entry.tag, ref: { place: 'routines', id: entry.id! }, matters: true }, toast: `✓ Routine added · ${entry.text}` };
   },
 };
 
@@ -84,7 +84,7 @@ const tick: Command<{ date: string; id: string; text: string }> = {
   },
   async log({ date, id, text }, { find }) {
     const ticked = !!(await find(date, id));
-    return { kind: ticked ? 'routine' : 'undone', item: text, where: date, matters: ticked };
+    return { kind: ticked ? 'routine' : 'undone', item: text, where: date, ref: { place: 'routines', id }, matters: ticked };
   },
 };
 
@@ -141,7 +141,7 @@ const pause: Command<{ id: string }> = {
   },
   async log({ id }, { find }) {
     const e = await find('routines', id);
-    return e && { kind: 'edited', item: e.text, detail: 'paused or resumed', where: 'routines', matters: false };
+    return e && { kind: 'edited', item: e.text, detail: 'paused or resumed', where: 'routines', ref: { place: 'routines', id }, matters: false };
   },
 };
 
@@ -160,7 +160,7 @@ const setRhythm: Command<{ id: string; rhythm: string }> = {
   },
   async log({ id }, { find }) {
     const e = await find('routines', id);
-    return e && { kind: 'edited', item: e.text, where: 'routines', matters: false };
+    return e && { kind: 'edited', item: e.text, where: 'routines', ref: { place: 'routines', id }, matters: false };
   },
 };
 

@@ -28,7 +28,7 @@ const log: Command<{ date: string; under?: string; text: string; id?: string }> 
   async log({ date, under, text }, { find }) {
     const task = under ? await find(date, under) : undefined;
     const minutes = /^(\d+) min/.exec(text)?.[1];
-    return { kind: 'focus', item: task?.text, detail: minutes ? `${minutes} min` : text, where: date, tag: task?.tag, matters: true };
+    return { kind: 'focus', item: task?.text, detail: minutes ? `${minutes} min` : text, where: date, tag: task?.tag, ...(under ? { ref: { place: date, id: under } } : {}), matters: true };
   },
 };
 

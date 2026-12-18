@@ -12,8 +12,8 @@ const withPeek = (quick: string, side: 'left' | 'right' = 'left'): UsageScreen =
 };
 
 describe('the view log (spec 2026-12-13)', () => {
-  it('a small sheet opening is one open, with its module', () => {
-    expect(opensBetween(home(), withPeek('journal:day'))).toEqual([{ event: 'open', what: 'peek', module: 'journal' }]);
+  it('a small sheet opening is one open, with its module and its tab (G7)', () => {
+    expect(opensBetween(home(), withPeek('journal:day'))).toEqual([{ event: 'open', what: 'peek', module: 'journal', tab: 'day' }]);
   });
 
   it('a re-render with the same screen writes nothing', () => {
@@ -26,11 +26,11 @@ describe('the view log (spec 2026-12-13)', () => {
   });
 
   it('a side switching from one module to another counts as an open', () => {
-    expect(opensBetween(withPeek('journal:day'), withPeek('calendar:month'))).toEqual([{ event: 'open', what: 'peek', module: 'calendar' }]);
+    expect(opensBetween(withPeek('journal:day'), withPeek('calendar:month'))).toEqual([{ event: 'open', what: 'peek', module: 'calendar', tab: 'month' }]);
   });
 
-  it('the same module moving to its other page on the same side is not a new open', () => {
-    expect(opensBetween(withPeek('journal:day'), withPeek('journal:month'))).toEqual([]);
+  it('the same module moving to its other page on the same side is not a new open, but a view of that tab (G7)', () => {
+    expect(opensBetween(withPeek('journal:day'), withPeek('journal:month'))).toEqual([{ event: 'view', what: 'peek', module: 'journal', tab: 'month' }]);
   });
 
   it('the tools module carries its page: Settings and Help are different things', () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { noteInput } from './state/events.svelte';
   import { captureSeed } from './features/tools/captureSeed.svelte';
   // The whole window: 1920 × 1080 on the side monitor.
   // Standalone mode draws the sky background; overlay mode is transparent and
@@ -94,6 +95,7 @@
   });
 
   function onkeydown(event: KeyboardEvent) {
+    noteInput('key'); // the event log's `how` (G7)
     if (event.key === 'Escape' && foldRow()) {
       event.preventDefault(); // Compact's row of keys folds first
       return;
@@ -141,6 +143,7 @@
   // themselves are data-neutral. The press then does its normal job.
   // In overlay mode a click on the app behind arrives as "clicked-through" (boot.svelte.ts).
   function onpress(event: PointerEvent) {
+    noteInput('click');
     if (event.button !== 0) return;
     const target = event.target as Element | null;
     if (!target?.closest) return;
