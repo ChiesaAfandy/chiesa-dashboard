@@ -4,7 +4,7 @@
   // The reminder card, top right (Figma "Home · reminder, class in 15
   // minutes"): what, how soon, Snooze 5 min · Open Day. A Windows
   // notification goes out at the same moment (state/reminders.svelte.ts).
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { inWords } from '../../core/rules/reminders';
   import { clock } from '../../state/clock.svelte';
   import { dismissReminder, reminders, snooze, SNOOZE_MINUTES } from '../../state/reminders.svelte';

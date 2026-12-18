@@ -5,7 +5,8 @@
   // lets clicks through wherever nothing is marked `data-hit`.
   import { onMount, untrack } from 'svelte';
   import { applyLayoutVars } from './core/rules/layout';
-  import { boot, pageCtx } from './boot.svelte';
+  import { boot } from './boot.svelte';
+  import { pageCtx } from './features/shell/context.svelte';
   import { morph, pressDuringMorph, sheetToFull } from './features/shell/navigate.svelte';
   import { openToday } from './state/journal.svelte';
   import Book from './features/book/Book.svelte';

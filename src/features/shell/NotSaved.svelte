@@ -6,7 +6,7 @@
   // it is never written over. The chip then stops trying and offers Copy my version
   // (the dashboard's text, to paste where you want it) and Drop my version (logged first).
   import { changedText, dropChanged, retryable, safety } from '../../state/safety.svelte';
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from './context.svelte';
   import Icon from '../../ui/Icon.svelte';
 
   let open = $state(false);

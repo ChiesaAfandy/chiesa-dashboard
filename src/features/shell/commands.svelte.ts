@@ -8,7 +8,7 @@ import {
   type ActionSource, type ActionWorld, type AppAction, type Command, type ItemEntry, type ItemKind,
 } from '../../core/commandList';
 import type { Pointed } from '../../ui/contextItems';
-import { pageCtx } from '../../boot.svelte';
+import { pageCtx } from './context.svelte';
 import { loaded } from '../../state/modules.svelte';
 
 export type { ItemEntry };

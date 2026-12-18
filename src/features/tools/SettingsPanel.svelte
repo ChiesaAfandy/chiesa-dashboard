@@ -22,7 +22,7 @@
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
   import { chooseReportFolder, openCaptureBox, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { loaded } from '../../state/modules.svelte';
   import { MODULES as BUILT_IN } from '../../modules';
   import { ROLES, type OneRole } from '../../core/roles';

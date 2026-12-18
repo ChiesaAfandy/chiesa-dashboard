@@ -13,7 +13,7 @@
   // reminders away for a while (at least 30 min) and shows what is next.
   import { fly } from 'svelte/transition';
   import type { NextUp } from '../../core/modules';
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { clock } from '../../state/clock.svelte';
   import { device, settings } from '../../state/settings.svelte';
   import { NUDGE_ABOVE, RANK } from '../../core/rules/ranks';

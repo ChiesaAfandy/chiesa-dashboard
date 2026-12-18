@@ -12,7 +12,7 @@
   // While Focus runs it is the timer (Figma 130): the ring is the time left
   // (sky, purple on a break), the countdown big, and the time of day under
   // it. A click then opens the Focus card; otherwise the Calendar.
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { clockReading, CORNERS, pieces, pointAt, skyAt, sunHeight } from '../../core/rules/clockface';
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
   import { clashGroups, lanes } from '../../core/rules/overlap';

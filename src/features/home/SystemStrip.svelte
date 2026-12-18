@@ -9,7 +9,7 @@
   //   Compact   Full → Compact in one press, closing whatever is open (state/view.svelte.ts).
   //   Hide      a toggle (foundation B5.8); Hidden leaves the Show key, bottom left.
   // Also in the right-click menu, the tray and their keys. A WAI-ARIA toolbar: ← → move.
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { toggleHidden } from '../../state/fade.svelte';
   import { toggleMonitor } from '../../state/placement.svelte';
   import { setOverlayMode, ui } from '../../state/ui.svelte';

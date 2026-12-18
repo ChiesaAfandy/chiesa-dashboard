@@ -7,7 +7,7 @@
   // matching Panel page. With both sides open, "⇄ linked" says they follow
   // each other's day (click to unlink).
   // One per lane: `ui.lanes[side].quick` holds its open page as "module:page".
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../shell/context.svelte';
   import { loaded } from '../../state/modules.svelte';
   import { ui, type Side } from '../../state/ui.svelte';
   import Tabs from '../../ui/Tabs.svelte';

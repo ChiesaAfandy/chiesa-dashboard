@@ -3,7 +3,7 @@
   // the open module's pages. Each page brings its own content; a page that is
   // not built yet says so. One host per Home side (lane): the Journal's panel
   // on the left can stay open beside the Calendar's on the right.
-  import { pageCtx } from '../../boot.svelte';
+  import { pageCtx } from './context.svelte';
   import { findPage } from '../../state/modules.svelte';
   import { ui, type Side } from '../../state/ui.svelte';
   import CloseButton from '../../ui/CloseButton.svelte';

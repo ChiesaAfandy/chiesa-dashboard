@@ -1,118 +1,39 @@
-import { withoutCopies } from './core/rules/copies';
+// Starting the app (foundation B1, G6): finds the journal folder, starts the services in order and shows the
+// first screen. Nothing else lives here; each job has its own file (spec 2026-12-19-boot-split):
+// state/modules, state/journal, state/commands (services); features/shell/navigate, settingsActions,
+// listeners and context (the shell).
 import { isTauri } from '@tauri-apps/api/core';
-import { emitTo, listen } from '@tauri-apps/api/event';
-import { entryCommands } from './core/commands/entry';
-import { moveCommands } from './core/commands/move';
-import { createRegistry, type Command, type Registry, type Result } from './core/commands/registry';
-import { readActions, type LogNote } from './core/activity';
-import { findEntry, getMeta } from './core/format/doc';
-import { tagCommands } from './core/commands/tags';
-import { withOutside } from './core/roles';
-import { between, loggedDays } from './core/dates';
-import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
-import { monthPlace, placeOfPath, readPlace } from './core/places';
+import { loadModules } from './core/modules';
 import { addDays, journalDate } from './core/rules/time';
-import { safetyName } from './core/rules/restore';
-import { restoreBackup, undoRestore, usePreviewBackups } from './platform/backups';
-import { isClosed } from './core/format/day';
-import { queryOf } from './core/search';
-import { MODULES } from './modules';
+import { pageCtx } from './features/shell/context.svelte';
+import { listenToWindows } from './features/shell/listeners';
+import { restartToUpdate } from './features/shell/settingsActions';
 import { coreTools } from './features/tools/tools';
-import { settingsJump } from './features/tools/settingsJump.svelte';
-import Clock from './features/home/Clock.svelte';
-import { getAutostart, notify, openFolder, setAlwaysOnTop, setAutostart } from './platform/native';
+import { MODULES } from './modules';
+import { usePreviewBackups } from './platform/backups';
+import { setAlwaysOnTop } from './platform/native';
+import { appVersion } from './platform/reports';
 import { sampleFiles } from './platform/sample';
 import type { Storage } from './platform/storage';
 import { memoryStorage } from './platform/storage.memory';
 import { tauriStorage } from './platform/storage.tauri';
-import { deviceName, pickPlace, places, type Places } from './platform/vault';
-import { clock, startClock } from './state/clock.svelte';
-import { focusApi, startFocus } from './state/focus.svelte';
-import { snoozedFor, startReminders } from './state/reminders.svelte';
+import { pickPlace, places, type Places } from './platform/vault';
+import { startClock } from './state/clock.svelte';
+import { startCommands } from './state/commands.svelte';
+import { startFocus } from './state/focus.svelte';
+import { files, openToday, runBackground, useStorage } from './state/journal.svelte';
+import { board, loaded, useContext } from './state/modules.svelte';
 import { startPlacement } from './state/placement.svelte';
-import { backupFolder, backupToday, deleteEverything, retryUnsaved, safety } from './state/safety.svelte';
-import { device, intentionFor, loadSettings, setDevice, settings, updateSettings } from './state/settings.svelte';
-import { bothOpen, clearLanes, closeModule, dismissPress, noteResult, report, setLaneOf, setOverlayMode, showToast, showUndoable, ui } from './state/ui.svelte';
-import { appVersion, undoReport } from './platform/reports';
-import { flushUsage, startUsage } from './state/usage.svelte';
-import { checkForUpdates, installUpdate, startUpdateChecks, updates } from './state/updates.svelte';
-import { setHidden, toggleHidden } from './state/fade.svelte';
-import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
-import { screen } from './features/shell/navigate.svelte';
-import { prefs, restartToUpdate } from './features/shell/settingsActions';
-import { listenToWindows } from './features/shell/listeners';
-import { logAction, readLog, run, startCommands } from './state/commands.svelte';
-import { changed, files, openToday, plainFiles, reloadVault, runBackground, useStorage } from './state/journal.svelte';
-import { board, findPage, loaded, runJobs, useContext } from './state/modules.svelte';
-import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
-
+import { startReminders } from './state/reminders.svelte';
+import { safety } from './state/safety.svelte';
+import { device, loadSettings, settings } from './state/settings.svelte';
+import { report, showToast, ui } from './state/ui.svelte';
+import { startUpdateChecks } from './state/updates.svelte';
+import { startUsage } from './state/usage.svelte';
+import { vault, watchDays } from './state/vault.svelte';
 
 /** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
 export const vaultCheck: { missing: string } = $state({ missing: '' });
-
-/** What pages and rituals get (see PageContext in core/modules.ts). */
-export const pageCtx: PageContext = {
-  get today() {
-    return vault.today;
-  },
-  get now() {
-    return clock.now;
-  },
-  get tags() {
-    return settings.tags;
-  },
-  get clock() {
-    return settings.clock;
-  },
-  day: (date) => vault.days[date],
-  async ensureDay(date) {
-    if (!vault.days[date]) await loadDay(files(), date);
-  },
-  run,
-  has: (module, page) => !!findPage(module, page),
-  ...screen,
-  /** The month's focus (Month page, Start the month) shows two days in three; the other intentions take the third. */
-  intentionFor(date) {
-    const month = vault.pages[monthPlace(date.slice(0, 7))];
-    const focus = month ? getMeta(month, 'focus') : '';
-    const day = Math.floor(new Date(`${date}T12:00:00`).getTime() / 86_400_000);
-    return focus && (day % 3 !== 0 || settings.intentions.length <= 1) ? focus : intentionFor(date);
-  },
-  get version() {
-    return vault.version;
-  },
-  page: (place) => vault.pages[place],
-  async ensurePage(place) {
-    if (!vault.pages[place]) await loadPage(files(), place);
-  },
-  between: (from, to, options = {}) => between([board.roles('things-on-date')], from, to).then((all) => withOutside(all, options.outside)),
-  loggedDays: (from, to) => loggedDays(files(), from, to),
-  MainClock: Clock,
-  toggleOverlay() {
-    setOverlayMode(!ui.overlay);
-  },
-  focus: focusApi,
-  get view() {
-    return ui;
-  },
-  addLine(open) {
-    ui.adding = open;
-  },
-  alert(on) {
-    if (ui.alert !== on) ui.alert = on;
-  },
-  role: (role) => board.role(role),
-  roles: (role) => board.roles(role),
-  fillers: (role) => board.fillers(role),
-  routeCapture: (text, options = {}) => board.roles('capture-into')(text, { ...options, today: vault.today }),
-  snoozedUntil: (title) => snoozedFor(title),
-  notify(title, body) {
-    void notify(title, body);
-  },
-  log: logAction,
-  actions: readLog,
-  prefs,
-};
 
 export async function boot(): Promise<void> {
   try {

@@ -53,10 +53,10 @@ const UPWARD_TODAY = [
 // B1.2 · how many times each file outside modules/ writes a module's name ('journal', 'calendar', 'focus'), in quotes.
 // Some are other words spelled the same (the focus mark, a month's focus field); they still count, so the list stays
 // honest until roles (G2) and actions (G3) take the rest away. 62 in 25 files on 17 Dec (R13 G5 counted ~44 real
-// ones by line). Only shrinks.
+// ones by line). Only shrinks. G6 (19 Dec): boot's 4 went (3 now ask roles); the one look-alike moved with its
+// code to features/shell/context (62 → 59).
 const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
-  'boot.svelte.ts': 1,
   'core/activity.ts': 3,
   'core/commands/entry.ts': 2,
   'core/dates.ts': 3,
@@ -70,6 +70,7 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'features/home/Home.svelte': 2,
   'features/home/Peek.svelte': 1,
   'features/home/Welcome.svelte': 1,
+  'features/shell/context.svelte.ts': 1, // the month's focus field (getMeta), moved from boot with G6 (spec 2026-12-19)
   'platform/sample.ts': 3,
   'state/focus.svelte.ts': 3,
   'state/ui.svelte.ts': 1,
