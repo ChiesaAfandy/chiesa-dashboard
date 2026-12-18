@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime } from '../../core/dates/showtime.svelte';
   import Icon from '../../ui/Icon.svelte';
   // The reminder card, top right (Figma "Home · reminder, class in 15
   // minutes"): what, how soon, Snooze 5 min · Open Day. A Windows

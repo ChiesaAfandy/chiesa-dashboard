@@ -10,7 +10,7 @@
   import { kindOf, monthPlace, type Place } from '../../../core/places';
   import { pointAt, selectItem, selectedItem, type Pointed } from '../../../ui/contextItems';
   import Icon from '../../../ui/Icon.svelte';
-  import { shortDate, showTime } from '../../../core/rules';
+  import { shortDate, showTime } from '../../../core/dates';
   import ActionButton from '../../../kit/ActionButton.svelte';
   import { focusedLabel, focusedUnder } from './focused';
   import MovePicker from './MovePicker.svelte';

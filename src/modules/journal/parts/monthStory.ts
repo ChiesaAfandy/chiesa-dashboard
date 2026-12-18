@@ -5,7 +5,7 @@
 
 import { findEntry, getMeta, type Doc, type Pick } from '../../../core/format';
 import { MOODS, type Entry, type Mood } from '../../../core/model';
-import { addDays, dateOf } from '../../../core/rules';
+import { addDays, dateOf } from '../../../core/dates';
 import { isDue, parseRhythm } from '../rules/routines';
 import { tickedIn } from '../lists';
 import { weekId } from '../rules/week';

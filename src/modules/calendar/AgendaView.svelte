@@ -2,7 +2,7 @@
   // Calendar · Agenda panel (Figma 124): what is coming from today, two
   // columns of days. Empty days are skipped and named at the bottom.
   import type { PageProps } from '../../core/modules';
-  import { addDays, shortDate } from '../../core/rules';
+  import { addDays, shortDate } from '../../core/dates';
   import AgendaDays from './AgendaDays.svelte';
   import CalendarFrame from './CalendarFrame.svelte';
   import { daysBetween, type DayInfo } from './items';

@@ -7,7 +7,8 @@
 // before the Journal's "Nothing else today" (90). The chip treats it as
 // something waiting, so little reminders only roll over it once in a while.
 
-import { sheetOpen, RANK, addDays, shortDate } from '../../core/rules';
+import { sheetOpen, RANK } from '../../core/rules';
+import { addDays, shortDate } from '../../core/dates';
 import type { DateItem, NextUp, PageContext } from '../../core/modules';
 
 // The days ahead are read from files (async); the chip asks synchronously, so

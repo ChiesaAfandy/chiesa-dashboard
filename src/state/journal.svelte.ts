@@ -4,7 +4,7 @@
 import { withoutCopies } from '../core/rules/copies';
 import { isClosed } from '../core/format/day';
 import { monthPlace, placeOfPath } from '../core/places';
-import { journalDate } from '../core/rules/time';
+import { journalDate } from '../core/dates/time';
 import type { Storage } from '../platform/storage';
 import { clock } from './clock.svelte';
 import { context, runJobs } from './modules.svelte';

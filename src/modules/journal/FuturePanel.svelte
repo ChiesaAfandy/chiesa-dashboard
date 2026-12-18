@@ -3,7 +3,7 @@
   // targets, waiting lines and what your days already hold, then any later month that has something.
   // The add line writes into the month picked with the month buttons.
   import type { DateItem, PageProps } from '../../core/modules';
-  import { isoDate, monthName, nextMonth } from '../../core/rules';
+  import { isoDate, monthName, nextMonth } from '../../core/dates';
   import FutureMonth from './parts/FutureMonth.svelte';
   import OpenLine from './parts/OpenLine.svelte';
   import PageHead from './parts/PageHead.svelte';

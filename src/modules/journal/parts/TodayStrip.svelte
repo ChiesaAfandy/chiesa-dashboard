@@ -5,7 +5,7 @@
   // with nothing to tick. Past days show their habits only (to tick late), never reminders.
   import type { PageContext } from '../../../core/modules';
   import type { Entry } from '../../../core/model';
-  import { addDays, dateOf, minutesOf, shortDate } from '../../../core/rules';
+  import { addDays, dateOf, minutesOf, shortDate, writeDate } from '../../../core/dates';
   import { isDue, missedDays, parseRhythm, slotId, splitRhythm } from '../rules/routines';
   import { coming as comingOf, reminders, routines, tickLine, tickState, tickedIn } from '../lists';
   import { getMeta } from '../../../core/format';
@@ -74,7 +74,7 @@
     return comingOf(list, date, (d) => ctx.day(d), (m) => { const doc = ctx.page(monthPlace(m)); return !!doc && !!getMeta(doc, 'started'); });
   });
   const inDays = (n: number) => (n === 1 ? 'tomorrow' : `in ${n} days`);
-  const dayWord = (d: string) => (d === ctx.today ? 'Today' : `${dateOf(d).toLocaleDateString('en-GB', { weekday: 'short' })} ${Number(d.slice(8))}`);
+  const dayWord = (d: string) => (d === ctx.today ? 'Today' : `${writeDate(dateOf(d), 'weekday')} ${Number(d.slice(8))}`);
 </script>
 
 {#if chips.length || habits.length || missed.length || soon.length}

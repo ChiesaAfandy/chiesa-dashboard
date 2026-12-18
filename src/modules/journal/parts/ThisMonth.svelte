@@ -9,6 +9,7 @@
   import Popover from '../../../kit/Popover.svelte';
   import JournalRow from './JournalRow.svelte';
   import { monthTargets } from '../lists';
+  import { writeDate } from '../../../core/dates';
 
   let { ctx, month }: { ctx: PageContext; month: string } = $props();
   const place = $derived(monthPlace(month));
@@ -57,7 +58,7 @@
       {#if writing !== null}
         <div class="write">
           <!-- svelte-ignore a11y_autofocus -->
-          <input bind:value={writing} placeholder="a milestone for {new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' })}…" autofocus
+          <input bind:value={writing} placeholder="a milestone for {writeDate(new Date(`${month}-01T12:00:00`), 'month')}…" autofocus
             onkeydown={(e) => { if (e.key === 'Enter') addTarget(); if (e.key === 'Escape') writing = null; }} />
           <button class="key main" onclick={addTarget}>Add</button>
         </div>

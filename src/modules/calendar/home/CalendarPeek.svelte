@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { showTime, addDays, shortDate, brackets } from '../../../core/rules';
+  import { brackets } from '../../../core/rules';
+import { addDays, shortDate, showTime, writeDate } from '../../../core/dates';
   import Icon from '../../../ui/Icon.svelte';
   // The Calendar's peek pages (level 1, Figma 118), under its widget:
   // In the order of the tabs:
@@ -105,7 +106,7 @@
     {/each}
   </div>
 {:else}
-  <p class="title"><span>{new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' })}</span><small>at a glance · deeper sky = more planned</small></p>
+  <p class="title"><span>{writeDate(new Date(`${month}-01T12:00:00`), 'month')}</span><small>at a glance · deeper sky = more planned</small></p>
   <div class="glance">
     {#each ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as n}<span class="wd">{n}</span>{/each}
     {#each monthCells(month) as date (date)}

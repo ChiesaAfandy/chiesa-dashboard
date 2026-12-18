@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDoc } from '../src/core/format/doc';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 import { dayStory } from '../src/modules/journal/parts/timeline';
 
 // Reports 28 Nov 22.23 / 22.25 (option C): still to come above now, the day so far below, grouped.

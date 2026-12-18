@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { showTime, timeFormat } from '../src/core/rules/showtime.svelte';
+import { showTime, timeFormat } from '../src/core/dates/showtime.svelte';
 
 describe('one time format everywhere', () => {
   it('12-hour', () => {
@@ -13,7 +13,7 @@ describe('one time format everywhere', () => {
   it('leaves non-times alone', () => expect(showTime('soon')).toBe('soon'));
 });
 
-import { showSpan } from '../src/core/rules/showtime.svelte';
+import { showSpan } from '../src/core/dates/showtime.svelte';
 describe('showSpan (the crowded block, 9 Dec)', () => {
   it('12-hour: one AM/PM when both match, both when they differ; 24-hour as written', () => {
     timeFormat.hour24 = false;

@@ -8,7 +8,8 @@
 
 import type { Entry } from './model';
 import type { Place } from './places';
-import { shortDate } from './rules/time';
+import { shortDate } from './dates/time';
+import { writeDate } from './dates';
 
 export interface SearchHit {
   /** The heading it is listed under: "Day · Tue 17", "Someday", "Month · October". */
@@ -81,7 +82,7 @@ export function wentNote(entry: Entry): string | undefined {
   if (!entry.link || (entry.state !== 'moved' && entry.state !== 'scheduled')) return undefined;
   if (/^\d{4}-\d{2}-\d{2}$/.test(entry.link)) return `moved to ${shortDate(entry.link)}`;
   if (/^\d{4}-\d{2}$/.test(entry.link)) {
-    const name = new Date(`${entry.link}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'short' });
+    const name = writeDate(new Date(`${entry.link}-01T12:00:00`), 'monthShort');
     return `moved to ${name}`;
   }
   return `moved to ${entry.link}`;

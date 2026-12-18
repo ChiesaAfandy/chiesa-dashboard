@@ -2,7 +2,7 @@
   // Calendar · Full page · Week (Figma 125): the hour grid across the screen,
   // the picked day on the right, its column wide in the grid (1.9.0 F).
   import type { PageProps } from '../../../core/modules';
-  import { addDays } from '../../../core/rules';
+  import { addDays, weekdayIndex } from '../../../core/dates';
   import WeekHours from '../WeekHours.svelte';
   import { daysBetween, mondayOf, weekTitle, type DayInfo, mine } from '../items';
   import FullHead from './FullHead.svelte';
@@ -26,7 +26,7 @@
     const d = new Date(`${monday}T12:00:00`);
     d.setDate(d.getDate() + 3);
     const first = new Date(d.getFullYear(), 0, 4, 12);
-    return 1 + Math.round(((d.getTime() - first.getTime()) / 86_400_000 - 3 + ((first.getDay() + 6) % 7)) / 7);
+    return 1 + Math.round(((d.getTime() - first.getTime()) / 86_400_000 - 3 + (weekdayIndex(first))) / 7);
   });
   const go = (d: string) => ctx.openFull('week', d, undefined, 'calendar');
   const pick = (d: string) => (d === day && !!ctx.role('day-page') ? ctx.openDay(d) : (picked = d));

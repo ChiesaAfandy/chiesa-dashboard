@@ -7,7 +7,7 @@ import { createRegistry, type Command, type Registry, type Result } from '../cor
 import { tagCommands } from '../core/commands/tags';
 import { findEntry } from '../core/format/doc';
 import { readPlace } from '../core/places';
-import { journalDate } from '../core/rules/time';
+import { journalDate } from '../core/dates/time';
 import { deviceName } from '../platform/vault';
 import { changed, files } from './journal.svelte';
 import { settings } from './settings.svelte';

@@ -17,8 +17,8 @@
   import type { PageProps } from '../../core/modules';
   import Icon from '../../ui/Icon.svelte';
   import { applyTheme } from '../../ui/theme.svelte';
-  import { showTime } from '../../core/rules/showtime.svelte';
-  import { shortDate } from '../../core/rules/time';
+  import { showTime } from '../../core/dates/showtime.svelte';
+  import { shortDate } from '../../core/dates/time';
   import { DARK_FROM, LIGHT_FROM, THEME_CHOICES, type ThemeChoice } from '../../core/rules/theme';
   import TagManager from './TagManager.svelte';
   import { chooseReportFolder, openCaptureBox, openReportBox, reportPlace, type ReportPlace } from '../../platform/reports';

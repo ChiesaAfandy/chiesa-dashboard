@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, dateOf } from '../../core/rules';
+  import { dateOf, showTime, writeDate } from '../../core/dates';
   // A week as seven columns (Figma 122): a band with the day name and its
   // diamond date (✓ closed, today white on sky), then the day's things as
   // small cards: the time (or "to do"), the title (up to two lines), a bar in
@@ -24,7 +24,7 @@
     {@const today = date === ctx.today}
     {@const cut = today ? split(list) : -1}
     <div class="col" class:today class:weekend={i >= 5}>
-      <button class="band" onclick={() => onopen(date)} title="Open {dateOf(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric' })}">
+      <button class="band" onclick={() => onopen(date)} title="Open {writeDate(dateOf(date), 'weekdayDay')}">
         <span class:sun={i === 6}>{NAMES[i]}</span>
         {#if today}<span class="todaymark">{Number(date.slice(8))}</span>{:else}<DateMark num={Number(date.slice(8))} size={28} closed={days[date]?.closed} dim={date < ctx.today} />{/if}
       </button>

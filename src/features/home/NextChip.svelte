@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime } from '../../core/dates/showtime.svelte';
   // The chip beside the clock: the clock's caption. The ring shows today's
   // timed marks; this says the most pressing thing in words. Modules suggest
   // through the "what's next" role (the Journal: next event, Close the day, a Top 3 task);

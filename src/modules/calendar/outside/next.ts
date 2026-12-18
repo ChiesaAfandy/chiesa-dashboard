@@ -4,7 +4,8 @@
 // offered. A click opens the Calendar's Month sheet, whose day list has it.
 
 import type { NextUp, PageContext } from '../../../core/modules';
-import { clashing, RANK, sheetOpen, minutesOf } from '../../../core/rules';
+import { clashing, RANK, sheetOpen } from '../../../core/rules';
+import { minutesOf } from '../../../core/dates';
 import { dayStartMinutes, todayOutside } from './feeds.svelte';
 
 export function outsideNext(ctx: PageContext): NextUp | null {

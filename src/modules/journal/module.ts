@@ -11,7 +11,8 @@
 import { dayDoc, dayFileSource, dayFilesBetween } from '../../core/dates';
 import { getMeta, dayLines, isClosed, log, top3, top3Slots } from '../../core/format';
 import { monthPlace, readPlace, weekPlace } from '../../core/places';
-import { addDays, nextMonth, type FocusTask } from '../../core/rules';
+import { type FocusTask } from '../../core/rules';
+import { addDays, nextMonth } from '../../core/dates';
 import { defineModule, type DateItem, type PageContext } from '../../core/modules';
 import { routeCapture, type CapturePage } from './capture';
 import { dayCommands } from './commands/day';

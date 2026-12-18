@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../../core/rules';
+  import { showTime } from '../../../core/dates';
   import Mark from '../../../ui/Mark.svelte';
   // The Journal's part of Settings (Figma "Settings · rituals, tags,
   // notifications"): when the evening ritual starts, when a day is late, the

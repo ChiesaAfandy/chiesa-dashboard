@@ -16,7 +16,7 @@
   import type { Entry } from '../../core/model';
   import { getMeta, sectionEntries, LOG, TOP3 } from '../../core/format';
   import { monthPlace } from '../../core/places';
-  import { addDays, dateOf, monthName, shortDate, showTime } from '../../core/rules';
+  import { addDays, dateOf, monthName, shortDate, showTime, writeDate } from '../../core/dates';
   import Popover from '../../kit/Popover.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
@@ -50,7 +50,7 @@
   const focus = $derived((monthDoc && getMeta(monthDoc, 'focus')) || '');
   const targets = $derived(monthTargets(monthDoc).map((e) => e.entry).filter((e) => e.state === 'open'));
   const word = (m: string) => monthName(m, ctx.today).split(' ')[0];
-  const dayWord = (d: string) => (d === ctx.today ? 'Today' : `${dateOf(d).toLocaleDateString('en-GB', { weekday: 'short' })} ${Number(d.slice(8))}`);
+  const dayWord = (d: string) => (d === ctx.today ? 'Today' : `${writeDate(dateOf(d), 'weekday')} ${Number(d.slice(8))}`);
 
   /** Habits on set days that the week missed (nothing written for a planned day). */
   const missed = $derived.by(() => {

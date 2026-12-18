@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, shortDate } from '../../core/rules';
+  import { showTime, shortDate } from '../../core/dates';
   // A month as a table (Figma 119/120): a band with the day names (from the
   // attendance boards), then 6 weeks of cells. Each cell: the diamond date,
   // the first lines of that day, "+n more"; ✓ when the day was closed; today

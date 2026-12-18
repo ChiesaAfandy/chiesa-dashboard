@@ -3,12 +3,12 @@
 //   Close the week   Sunday at 18.00; Monday to Wednesday still due (at Close the day's time) until closed.
 //   Start the month  the month's last day, at Close the day's time, until the next month is started.
 
-import { addDays, dateOf, nextMonth } from '../../core/rules';
+import { addDays, dateOf, nextMonth, writeDate } from '../../core/dates';
 import { closableWeek, weekId, weekName } from './rules/week';
 
 export interface DueRitual { date: string; time: string; text: string; ritual: 'weekClose' | 'monthStart' }
 
-const monthWord = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' });
+const monthWord = (m: string) => writeDate(new Date(`${m}-01T12:00:00`), 'month');
 
 /**
  * The rituals on the days from..to. `closed(week)` and `started(month)` say what's already done;

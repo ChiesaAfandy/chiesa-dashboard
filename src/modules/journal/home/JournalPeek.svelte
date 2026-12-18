@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/rules';
+  import { showTime, addDays, isoDate, monthName, nextMonth, shortDate } from '../../../core/dates';
   import Icon from '../../../ui/Icon.svelte';
   // The Journal's peek pages (level 1, Figma "Home · quick view"): Timeline ·
   // Day · Month · Future · Someday · Routines. The core draws the pager

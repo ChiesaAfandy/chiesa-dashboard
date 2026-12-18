@@ -4,7 +4,7 @@ process.env.TZ = 'Asia/Jakarta';
 import { describe, expect, it, vi } from 'vitest';
 import { sameThing, withoutCopies } from '../src/core/rules/copies';
 import { dueNow } from '../src/core/rules/reminders';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 import { queryOf } from '../src/core/search';
 
 const ICS = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:s', 'SUMMARY:Team standup', 'LOCATION:Meet', 'DTSTART:20261120T020000Z', 'DTEND:20261120T023000Z', 'RRULE:FREQ=DAILY;COUNT=5', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');

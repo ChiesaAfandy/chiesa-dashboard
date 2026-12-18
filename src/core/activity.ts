@@ -13,7 +13,8 @@
 
 import { kindOf, placeName, type Place } from './places';
 import type { Storage } from '../platform/storage';
-import { shortDate } from './rules/time';
+import { shortDate } from './dates/time';
+import { writeDate } from './dates';
 
 export type ActionKind =
   | 'done' | 'undone' | 'cancelled' | 'restored' | 'added' | 'moved' | 'edited' | 'tagged' | 'archived'
@@ -126,10 +127,10 @@ export function activityMarkdown(month: string, actions: Action[], today: string
     if (!day.startsWith(month)) continue;
     days.set(day, [...(days.get(day) ?? []), a]);
   }
-  const name = new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const name = writeDate(new Date(`${month}-01T12:00:00`), 'monthYear');
   const out = [`# Activity · ${name}`, '', '_Written by the dashboard from its action log. Exporting again rewrites this file._', ''];
   for (const [day, list] of [...days].sort((a, b) => b[0].localeCompare(a[0]))) {
-    const title = new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const title = writeDate(new Date(`${day}T12:00:00`), 'weekdayDayMonthLong');
     out.push(`## ${title} · [[${day}]]`, '');
     for (const a of list.filter((x) => x.matters)) {
       const text = sentence(a).map(([s, bold]) => (bold && s ? `**${s}**` : s)).join('');

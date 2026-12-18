@@ -1,3 +1,4 @@
+import { weekdayIndex } from '../../../core/dates';
 // Made-up outside calendars for the plain browser (npm run dev, flows, visual
 // checks), around today: a work calendar with a daily standup and a meeting
 // that clashes with the sample day's fitting, and a holidays calendar.
@@ -23,7 +24,7 @@ export function sampleCalendars() {
 }
 
 function workIcs(): string {
-  const monday = shift(-((new Date().getDay() + 6) % 7) - 7);
+  const monday = shift(-(weekdayIndex(new Date())) - 7);
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//sample//work//EN',
     'BEGIN:VEVENT', 'UID:standup', 'SUMMARY:Team standup', 'LOCATION:Meet',

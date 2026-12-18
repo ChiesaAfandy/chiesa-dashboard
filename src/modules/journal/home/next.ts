@@ -11,7 +11,8 @@
 // day, then an event within 3 hours, then a Top 3 task, then a later event.
 // "Nothing else" ranks last, so the core's little reminders take its place.
 
-import { RANK, minutesOf, clashing, sheetOpen } from '../../../core/rules';
+import { RANK, clashing, sheetOpen } from '../../../core/rules';
+import { minutesOf } from '../../../core/dates';
 import { lines } from '../../../core/dates';
 import { top3Slots } from '../../../core/format';
 import type { NextUp, PageContext } from '../../../core/modules';

@@ -10,7 +10,7 @@
   // Left: the three lists and Resting, each with visible Edit and Pause, and the add line.
   // Right: this month's habit grid (1 → last, no sideways scroll) and the numbers.
   import type { PageProps } from '../../../core/modules';
-  import { addDays, dateOf } from '../../../core/rules';
+  import { addDays, dateOf, writeDate } from '../../../core/dates';
   import BookHead from '../parts/BookHead.svelte';
   import RhythmPicker from '../parts/RhythmPicker.svelte';
   import RoutineLine from '../parts/RoutineLine.svelte';
@@ -138,7 +138,7 @@
           {#if kind === 'repeat'}
             <RepeatBuilder value={rule} today={ctx.today} onchange={(v) => (rule = v)} />
             {#if monthStarted && thisMonthTimes.length}
-              <button class="also" class:on={alsoNow} aria-pressed={alsoNow} onclick={() => (alsoNow = !alsoNow)}><i></i>Also this month ({thisMonthTimes.length === 1 ? (thisMonthTimes[0].date ? dateOf(thisMonthTimes[0].date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : "the month's list") : `${thisMonthTimes.length} times`})</button>
+              <button class="also" class:on={alsoNow} aria-pressed={alsoNow} onclick={() => (alsoNow = !alsoNow)}><i></i>Also this month ({thisMonthTimes.length === 1 ? (thisMonthTimes[0].date ? writeDate(dateOf(thisMonthTimes[0].date), 'weekdayDayMonth') : "the month's list") : `${thisMonthTimes.length} times`})</button>
             {/if}
           {:else}
             <RhythmPicker value={rhythm} onchange={(v) => (rhythm = v)} />
@@ -151,7 +151,7 @@
 
   <div class="right">
     <ScrollArea>
-      <Section title="Habits · {dateOf(`${month}-01`).toLocaleDateString('en-GB', { month: 'long' })}" />
+      <Section title="Habits · {writeDate(dateOf(`${month}-01`), 'month')}" />
       {#if habits.length}
         <!-- Two halves (1–15, 16–end) so each day is about 24 px wide to click (30 Nov). -->
         {#each [dates.slice(0, 15), dates.slice(15)] as part, half (half)}

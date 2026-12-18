@@ -9,7 +9,7 @@ import { newId } from '../format/ids';
 import { archivePath, editDoc } from '../files';
 import type { Mark } from '../model';
 import { editPlace, kindOf, mainSection, monthPlace, monthTarget, placeLink, placeName, type Place } from '../places';
-import { fileTime, isoDate, monthName, nextMonth } from '../rules/time';
+import { fileTime, isoDate, monthName, nextMonth } from '../dates/time';
 import { moveLine } from './move';
 import type { Command } from './registry';
 import type { LogNote } from '../activity';

@@ -7,7 +7,7 @@ import { ALSO, PAUSED, REMINDERS, REPEATING, ROUTINES, editPlace, monthPlace } f
 import { isRepeat, occurrences, parseRepeat, taskId } from '../rules/repeat';
 import type { Entry } from '../../../core/model';
 import { joinRhythm, splitRhythm } from '../rules/routines';
-import { fileTime } from '../../../core/rules';
+import { fileTime } from '../../../core/dates';
 import { type Command, tracked } from '../../../core/commands';
 
 /** Section of the day file that holds the ticks. */

@@ -2,7 +2,7 @@
   // "When you close", beside the Close the day book (1.2.0, report 28 Nov 00.34): exactly what the
   // button will do, in words, so nothing closing does stays hidden (rule R-visible).
   import type { RitualProps } from '../../core/modules';
-  import { longDate, showTime } from '../../core/rules';
+  import { longDate, showTime } from '../../core/dates';
   import Icon from '../../ui/Icon.svelte';
   import { plural } from './closeDayDraft.svelte';
   import { closeSide } from './closeSide.svelte';

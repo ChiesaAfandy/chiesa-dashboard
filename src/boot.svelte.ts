@@ -4,7 +4,7 @@
 // listeners and context (the shell).
 import { isTauri } from '@tauri-apps/api/core';
 import { loadModules } from './core/modules';
-import { addDays, journalDate } from './core/rules/time';
+import { addDays, journalDate } from './core/dates/time';
 import { pageCtx } from './features/shell/context.svelte';
 import { listenToWindows } from './features/shell/listeners';
 import { restartToUpdate } from './features/shell/settingsActions';

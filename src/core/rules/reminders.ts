@@ -4,7 +4,7 @@
 // it fire again later.
 
 import type { DateItem } from '../modules';
-import { addDays, minutesOf, type DayClock } from './time';
+import { addDays, minutesOf, type DayClock } from '../dates/time';
 
 export interface Due {
   /** "2026-11-17:e19abc:19.00": a moved event (new time) reminds again. */

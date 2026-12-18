@@ -2,7 +2,7 @@
 // Rule: an open task stays on the timeline until it's ticked, moved or dropped; its time passing doesn't hide it.
 import { describe, expect, it } from 'vitest';
 import { parseDoc } from '../src/core/format/doc';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 import { buildTimeline, dayStory } from '../src/modules/journal/parts/timeline';
 
 const doc = parseDoc(`## Log

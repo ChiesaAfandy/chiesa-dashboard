@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, addDays, longDate, shortDate } from '../../core/rules';
+  import { showTime, addDays, longDate, shortDate } from '../../core/dates';
   // The Day page in the Panel (Figma "Day · Panel · default" and "another
   // date"): Top 3 and the Log, the routines asked for that day, and the open
   // line pinned under the list. Past and planned days work the same way; the

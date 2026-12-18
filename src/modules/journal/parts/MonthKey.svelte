@@ -7,7 +7,7 @@
   import type { PageContext } from '../../../core/modules';
   import { monthPlace, weekPlace } from '../../../core/places';
   import { closableWeek, weekName } from '../rules/week';
-  import { addDays, nextMonth } from '../../../core/rules';
+  import { addDays, nextMonth, writeDate } from '../../../core/dates';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
 
@@ -23,7 +23,7 @@
     if (week) void ctx.ensurePage(weekPlace(week));
   });
   const started = (m: string) => { const doc = ctx.page(monthPlace(m)); return !!doc && !!getMeta(doc, 'started'); };
-  const name = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' });
+  const name = (m: string) => writeDate(new Date(`${m}-01T12:00:00`), 'month');
   /** The last 3 days of the month. */
   const ending = $derived(addDays(ctx.today, 3).slice(0, 7) !== thisMonth);
   const key = $derived(

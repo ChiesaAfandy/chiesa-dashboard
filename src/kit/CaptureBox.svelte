@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { journalDate, showTime } from '../core/dates';
   import MarkIcon from '../ui/Mark.svelte';
   // The capture field (Figma "Capture · Panel"): the mark glyph, the line, the
   // tag it will get, the mark chips. One capture input (R5): the marks, their order
@@ -8,7 +9,6 @@
   // the small window that Ctrl+Alt+. opens over any app.
   import type { Mark } from '../core/model';
   import { parseDraft } from '../core/format/draft';
-  import { showTime } from '../core/rules/showtime.svelte';
   import Tag from '../ui/Tag.svelte';
 
   let {
@@ -16,6 +16,7 @@
     onsave,
     onclose,
     initial = '',
+    today = journalDate(new Date()),
   }: {
     /** Where this line would land ("Someday · an idea · Me"), or '' when nothing takes it. */
     where: (text: string, mark: Mark) => string | Promise<string>;
@@ -23,6 +24,8 @@
     onclose: () => void;
     /** Text already typed (type to capture: the first letters typed on Home). */
     initial?: string;
+    /** The journal day (it turns at the day clock's 04:00), for "tomorrow" and weekdays while typing. */
+    today?: string;
   } = $props();
 
   const MARKS: Mark[] = ['task', 'event', 'note', 'mood']; // the add line's order
@@ -51,7 +54,7 @@
   // A time makes it an event, as on the add line ("tmr 15.00", "at 9"): the chip says so.
   const asEvent = $derived.by(() => {
     if (!text.trim() || mark === 'event') return null;
-    const draft = parseDraft(mark, text, new Date().toISOString().slice(0, 10));
+    const draft = parseDraft(mark, text, today);
     return draft.entry.mark === 'event' ? draft.entry.time : null;
   });
   const tag = $derived.by(() => {

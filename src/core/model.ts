@@ -2,7 +2,7 @@ import type { ThemeChoice } from './rules/theme';
 // The words the whole app uses for journal content.
 // One Entry = one list line in a Markdown file (see 12-architecture.md §3.2).
 
-import type { DayClock } from './rules/time';
+import type { DayClock } from './dates/time';
 
 export type Mark = 'task' | 'event' | 'note' | 'mood' | 'focus';
 

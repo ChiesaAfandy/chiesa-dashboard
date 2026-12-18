@@ -11,7 +11,7 @@
 //              so a thin bracket can join them (a group, not a warning).
 //   clashing() the pill: the other things overlapping one thing ("+1").
 
-import { minutesOf } from './time';
+import { minutesOf } from '../dates/time';
 
 export interface Timed {
   time?: string;

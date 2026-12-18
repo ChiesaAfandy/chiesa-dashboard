@@ -7,7 +7,7 @@
   import type { PageProps } from '../../core/modules';
   import type { Entry } from '../../core/model';
   import { monthPlace } from '../../core/places';
-  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../core/rules';
+  import { addDays, dateOf, monthName, nextMonth, shortDate, writeDate } from '../../core/dates';
   import JournalRow from './parts/JournalRow.svelte';
   import OpenLine from './parts/OpenLine.svelte';
   import PageHead from './parts/PageHead.svelte';
@@ -48,7 +48,7 @@
 </script>
 
 <div class="page">
-  <PageHead {ctx} onfull={() => ctx.openFull('month', first)} tag="Month" title={dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} {meta}
+  <PageHead {ctx} onfull={() => ctx.openFull('month', first)} tag="Month" title={writeDate(dateOf(first), 'monthYear')} {meta}
     nav={{ back: () => go(previousMonth(month)), home: () => go(thisMonth), next: () => go(nextMonth(first)), backLabel: short(previousMonth(month)), homeLabel: 'This month', nextLabel: short(nextMonth(first)), atHome: month === thisMonth }} />
   <ThisMonth {ctx} {month} />
   <ScrollArea>

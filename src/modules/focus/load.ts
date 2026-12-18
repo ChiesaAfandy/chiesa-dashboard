@@ -2,6 +2,7 @@
 // when needed, the one before).
 import type { PageContext } from '../../core/modules';
 import { sessionsOf, type Session } from './stats';
+import { weekdayIndex } from '../../core/dates';
 
 export async function loadSessions(ctx: PageContext, months = 2): Promise<Session[]> {
   const d = new Date(`${ctx.today}T12:00:00`);
@@ -17,7 +18,7 @@ export async function loadSessions(ctx: PageContext, months = 2): Promise<Sessio
 /** Monday … Sunday of today's week. */
 export function weekOf(today: string): string[] {
   const d = new Date(`${today}T12:00:00`);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  d.setDate(d.getDate() - (weekdayIndex(d)));
   return Array.from({ length: 7 }, (_, i) => {
     const x = new Date(d);
     x.setDate(d.getDate() + i);

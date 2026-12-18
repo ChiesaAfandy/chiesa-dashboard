@@ -13,7 +13,7 @@
   import type { Entry } from '../../core/model';
   import { getMeta, picksOf } from '../../core/format';
   import { monthPlace } from '../../core/places';
-  import { monthName, nextMonth, shortDate, addDays } from '../../core/rules';
+  import { monthName, nextMonth, shortDate, addDays } from '../../core/dates';
   import DateDiamonds from '../../kit/DateDiamonds.svelte';
   import Popover from '../../kit/Popover.svelte';
   import Diamond from '../../ui/Diamond.svelte';

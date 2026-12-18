@@ -7,14 +7,14 @@ import type { Entry } from '../../core/model';
 import { ALSO, ARCHIVED, AWAY, IDEAS, monthPlace, NEXT_WEEK, PAUSED, REMINDERS, REPEATING, ROUTINES, TARGETS, TOWARD, type Place } from '../../core/places';
 import { isRepeat, parseRepeat, repeatLabel } from './rules/repeat';
 import { mondayOfWeek, weekName } from './rules/week';
-import { addDays, shortDate } from '../../core/rules';
+import { addDays, shortDate, writeDate } from '../../core/dates';
 import { parseRhythm, rhythmLabel } from './rules/routines';
 import type { ModuleApi } from '../../core/modules';
 import { dayDoc, dayFilesBetween } from '../../core/dates';
 import { matches, wentNote, type SearchHit, type SearchQuery, type SearchSource } from '../../core/search';
 import { MIND } from './commands/day';
 
-const monthLabel = (month: string) => new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const monthLabel = (month: string) => writeDate(new Date(`${month}-01T12:00:00`), 'monthYear');
 
 /** Where an archived line came from: from:[[2026-11-16]] → that day; [[Future#2026-12]] → Future. */
 function cameFrom(entry: Entry): Place {

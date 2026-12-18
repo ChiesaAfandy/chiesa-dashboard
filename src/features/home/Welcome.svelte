@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime } from '../../core/dates/showtime.svelte';
   // First launch (Figma "Home · first launch"): three things to know.
   // "Show me around" opens the menu on the Journal pages.
   import { settings } from '../../state/settings.svelte';

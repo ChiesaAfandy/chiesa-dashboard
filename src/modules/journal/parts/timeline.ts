@@ -6,7 +6,7 @@
 
 import { LOG, TOP3, sectionEntries, type Doc } from '../../../core/format';
 import type { Entry } from '../../../core/model';
-import { minutesOf, type DayClock } from '../../../core/rules';
+import { minutesOf, type DayClock } from '../../../core/dates';
 
 export type TimelineKind = 'event' | 'note' | 'mood' | 'done' | 'moved' | 'now' | 'ritual' | 'lights' | 'reminder' | 'end';
 

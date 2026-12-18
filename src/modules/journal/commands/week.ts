@@ -8,7 +8,7 @@
 import { entryLine, putInSection, sectionEntries, setMeta, updateEntry, LOG, parseDraft, newId } from '../../../core/format';
 import type { Entry } from '../../../core/model';
 import { AWAY, NEXT_WEEK, TARGETS, TOWARD, editPlace, monthPlace, monthTarget, weekPlace } from '../../../core/places';
-import { fileTime, isoDate, shortDate, addDays } from '../../../core/rules';
+import { fileTime, isoDate, shortDate, addDays } from '../../../core/dates';
 import { moveLine, type Command, tracked } from '../../../core/commands';
 import { TICKS } from './routine';
 import { mondayOfWeek, weekName } from '../rules/week';

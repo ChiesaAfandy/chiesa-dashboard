@@ -22,7 +22,7 @@
   import ReminderCard from './features/home/ReminderCard.svelte';
   import NotSaved from './features/shell/NotSaved.svelte';
   import { device, settings } from './state/settings.svelte';
-  import { timeFormat } from './core/rules/showtime.svelte';
+  import { timeFormat } from './core/dates/showtime.svelte';
   import { clock } from './state/clock.svelte';
   import { back, dismissPress, pressWouldClose, report, ui, undoLast } from './state/ui.svelte';
   import Problem from './ui/Problem.svelte';

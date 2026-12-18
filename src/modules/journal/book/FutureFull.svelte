@@ -8,7 +8,7 @@
   import type { DateItem, PageProps } from '../../../core/modules';
   import { getMeta } from '../../../core/format';
   import { monthPlace } from '../../../core/places';
-  import { dateOf, isoDate, monthName, nextMonth } from '../../../core/rules';
+  import { dateOf, isoDate, monthName, nextMonth, writeDate } from '../../../core/dates';
   import BookHead from '../parts/BookHead.svelte';
   import FutureMonth from '../parts/FutureMonth.svelte';
   import Icon from '../../../ui/Icon.svelte';
@@ -34,7 +34,7 @@
   const rightQ = $derived(qMonths(qStart(offset + 1)));
   const shown = $derived([...leftQ, ...rightQ]);
   const qName = (first: string) => `Q${Math.floor((Number(first.slice(5, 7)) - 1) / 3) + 1} ${first.slice(0, 4)}`;
-  const short = (m: string) => dateOf(`${m}-01`).toLocaleDateString('en-GB', { month: 'short' });
+  const short = (m: string) => writeDate(dateOf(`${m}-01`), 'monthShort');
   $effect(() => {
     for (const m of shown) void ctx.ensurePage(monthPlace(m));
   });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { addDays, dateOf, isoDate, minutesOf, monthName, nextMonth, shortDate, showTime, timeFormat, weekdayIndex } from '../core/dates';
   // One picker for "when" (report 26 Nov: the separate hour grid and day diamonds were unclear):
   // the day on the left (quick picks, then the month), the time on the right (a list, opening on
   // the time coming up). 1.2.0 (report 28 Nov: "I can't add a time range other than typing it"):
@@ -6,8 +7,6 @@
   // A reminder row shows where reminders apply. Done takes it all; the line at the bottom says what you'll get.
   import Icon from '../ui/Icon.svelte';
   import Popover from './Popover.svelte';
-  import { showTime, timeFormat } from '../core/rules/showtime.svelte';
-  import { addDays, dateOf, isoDate, minutesOf, monthName, nextMonth, shortDate } from '../core/rules/time';
 
   let {
     today,
@@ -57,7 +56,7 @@
   /** The month as weeks from Monday; days outside it are blank. */
   const grid = $derived.by(() => {
     const first = dateOf(`${month}-01`);
-    const lead = (first.getDay() + 6) % 7;
+    const lead = weekdayIndex(first);
     const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)];
   });

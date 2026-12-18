@@ -7,7 +7,7 @@ import type { Component } from 'svelte';
 import type { Storage } from '../platform/storage';
 import type { Doc } from './format/doc';
 import type { DevicePrefs, Settings, Tag } from './model';
-import type { DayClock } from './rules/time';
+import type { DayClock } from './dates/time';
 import { safePath } from '../platform/storage';
 import type { Command, Registry } from './commands/registry';
 import type { ActionDef } from './commandList';

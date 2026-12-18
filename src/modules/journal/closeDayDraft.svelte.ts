@@ -9,7 +9,7 @@ import { MIND } from './commands/day';
 import type { Entry, Mood } from '../../core/model';
 import type { PageContext } from '../../core/modules';
 import { dayPhase } from './rules/day';
-import { addDays, minutesOf } from '../../core/rules';
+import { addDays, minutesOf } from '../../core/dates';
 import { closeSide } from './closeSide.svelte';
 
 export function closeDayDraft(ctx: PageContext, getDate: () => string) {

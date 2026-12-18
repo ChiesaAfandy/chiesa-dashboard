@@ -4,7 +4,7 @@
   // "Closed 00.35" afterwards, which opens Close the day again.
   import { isClosed, getMeta } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { showTime } from '../../../core/rules';
+  import { showTime } from '../../../core/dates';
   import Diamond from '../../../ui/Diamond.svelte';
   import Icon from '../../../ui/Icon.svelte';
   import { dayPhase } from '../rules/day';

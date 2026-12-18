@@ -8,7 +8,8 @@ import { counts, dayPath, isClosed, newDayText, getMeta, sectionEntries } from '
 import type { ModuleApi, PageContext } from '../../core/modules';
 import { monthPlace, placePath, readPlace, weekPlace } from '../../core/places';
 import { closableWeek, mondayOfWeek, weekDays } from './rules/week';
-import { addDays, startOf } from '../../core/rules';
+import { startOf } from '../../core/rules';
+import { addDays } from '../../core/dates';
 import { previousMonth } from './commands/month';
 import { dayPhase, needsClosing, quietDays } from './rules/day';
 

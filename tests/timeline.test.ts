@@ -1,7 +1,7 @@
 // Phase 3b: the time line, the calendar week, and Month start changing a rhythm.
 import { describe, expect, it } from 'vitest';
 import { parseDoc } from '../src/core/format/doc';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 import { buildTimeline, dayMinutes } from '../src/modules/journal/parts/timeline';
 import { mondayOf } from '../src/modules/calendar/items';
 

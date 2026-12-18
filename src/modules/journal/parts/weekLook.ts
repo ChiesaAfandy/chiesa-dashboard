@@ -4,7 +4,7 @@
 import { getMeta, sectionEntries, type Doc, dayLines, isClosed } from '../../../core/format';
 import { MOODS, type Entry, type Mood } from '../../../core/model';
 import { AWAY, NEXT_WEEK, TARGETS, TOWARD } from '../../../core/places';
-import { dateOf } from '../../../core/rules';
+import { dateOf, writeDate } from '../../../core/dates';
 import { mondayOfWeek, weekDays } from '../rules/week';
 
 export interface WeekDay {
@@ -38,7 +38,7 @@ export function weekLook(week: string, today: string, day: (date: string) => Doc
     const mood = doc ? (getMeta(doc, 'mood') as Mood | undefined) : undefined;
     days.push({
       date,
-      name: dateOf(date).toLocaleDateString('en-GB', { weekday: 'short' }),
+      name: writeDate(dateOf(date), 'weekday'),
       mood: mood && (MOODS as readonly string[]).includes(mood) ? mood : undefined,
       closed: !!doc && isClosed(doc),
       done: lines.filter((e) => e.mark === 'task' && e.state === 'done').length,

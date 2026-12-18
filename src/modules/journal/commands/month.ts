@@ -10,7 +10,7 @@
 import { writeRepeats } from './routine';
 import { entryLine, putInSection, setMeta, takeEntry, updateEntry, parseDraft, newId, setPick } from '../../../core/format';
 import { PAUSED, TARGETS, editPlace, monthPlace } from '../../../core/places';
-import { fileTime, isoDate, nextMonth } from '../../../core/rules';
+import { fileTime, isoDate, nextMonth, writeDate } from '../../../core/dates';
 import { moveLine, type Command, tracked } from '../../../core/commands';
 
 /** carry = into the new month · "2027-01" = a later month (the Future log) · someday · drop. */
@@ -121,7 +121,7 @@ const start: Command<MonthStartParams> = {
         setMeta(doc, 'started', `${isoDate(now)}T${fileTime(now)}`);
       });
     });
-    const name = new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' });
+    const name = writeDate(new Date(`${month}-01T12:00:00`), 'month');
     return { undo, log: { kind: 'ritual', item: 'Started the month', detail: name, where: place, matters: true }, toast: `✓ ${name} started` };
   },
 };

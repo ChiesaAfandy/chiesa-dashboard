@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showTime } from '../core/dates';
   // The one list row (audit R4c 6; Material/Fluent list item anatomy):
   //   lead (a journal mark or an icon) · time chip · text · meta · tag · trailing
   // Three densities, the same parts in every list: book (40 px, the Book's pages),
@@ -7,7 +8,6 @@
   // The journal's own lines (tick the mark, hover actions) are parts/Row.svelte,
   // drawn to the same measures.
   import type { Snippet } from 'svelte';
-  import { showTime } from '../core/rules/showtime.svelte';
   import Icon from './Icon.svelte';
   import Mark from './Mark.svelte';
   import Tag from './Tag.svelte';

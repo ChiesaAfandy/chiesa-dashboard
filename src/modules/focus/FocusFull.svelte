@@ -4,7 +4,7 @@
   // sessions, this week, time per task, the month, streak, best focus time);
   // the main clock on the right, big, with the controls under it.
   import type { PageProps } from '../../core/modules';
-  import { longDate } from '../../core/rules';
+  import { longDate, weekdayIndex, writeDate } from '../../core/dates';
   import Tag from '../../ui/Tag.svelte';
   import DayStrip from './DayStrip.svelte';
   import FocusControls from './FocusControls.svelte';
@@ -32,7 +32,7 @@
   // The month as diamonds: deeper sky = more focus that day.
   const monthDays = $derived.by(() => {
     const first = new Date(`${month}-01T12:00:00`);
-    const lead = (first.getDay() + 6) % 7;
+    const lead = weekdayIndex(first);
     const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)];
   });
@@ -66,7 +66,7 @@
       {/each}
     </div>
     <div>
-      <p class="label">{new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' })} <b>{duration(total(inMonth))}</b></p>
+      <p class="label">{writeDate(new Date(`${month}-01T12:00:00`), 'month')} <b>{duration(total(inMonth))}</b></p>
       <div class="month">
         {#each ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as n}<span class="wd">{n}</span>{/each}
         {#each monthDays as d}

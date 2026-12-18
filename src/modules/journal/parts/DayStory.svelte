@@ -3,7 +3,7 @@
   // "now" bar, then what's still to come at its real time (flipped 29 Nov, like the Month's record). Lines written
   // under a line stay under it. A time shows once per run of lines written in the same minute; written
   // times are lighter than the times things happen.
-  import { showTime } from '../../../core/rules';
+  import { showTime } from '../../../core/dates';
   import Mark from '../../../ui/Mark.svelte';
   import Tag from '../../../ui/Tag.svelte';
   import TimelineList from './TimelineList.svelte';

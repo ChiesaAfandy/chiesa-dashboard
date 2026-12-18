@@ -3,7 +3,7 @@
   import { top3Slots } from '../../../core/format';
   import type { DateItem, PageProps } from '../../../core/modules';
   import { monthPlace } from '../../../core/places';
-  import { monthName, shortDate } from '../../../core/rules';
+  import { monthName, shortDate } from '../../../core/dates';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import Tag from '../../../ui/Tag.svelte';
 
