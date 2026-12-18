@@ -97,10 +97,10 @@ _Comes through auto-update (50–51 above, with 1.16.0)._
 
 ## Actions (1.17.0)
 _Comes through auto-update (50–51 above, with 1.17.0)._
-57. ☐ Right-click a line in the Journal (an open task, a done one, yesterday's moved one): the same items as before (Done, Make it a priority, Move to…, Tag…, Edit…), and Done, Move to… and Edit work. Right-click an outside event on the Calendar: "Write in today's log" writes it in.
-58. ☐ Pick a line on Home (a click), press Ctrl+K: "The selected line" with its actions comes first; click Done: that line is ticked.
-59. ☐ Press **?**: after "From any app" and "On the dashboard" come Journal (with "On a line"), Calendar (with "On an outside event") and Focus.
-60. ☐ Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
+57. ✓ (18 Dec) Right-click a line in the Journal (an open task, a done one, yesterday's moved one): the same items as before (Done, Make it a priority, Move to…, Tag…, Edit…), and Done, Move to… and Edit work. Right-click an outside event on the Calendar: "Write in today's log" writes it in.
+58. ✓ (18 Dec; Ctrl+K works once the dashboard has the keyboard, a window key by Chiesa's pick; a second Ctrl+K didn't close Search → fixed in 1.17.1, item 61) Pick a line on Home (a click), press Ctrl+K: "The selected line" with its actions comes first; click Done: that line is ticked.
+59. ✓ (18 Dec) Press **?**: after "From any app" and "On the dashboard" come Journal (with "On a line"), Calendar (with "On an outside event") and Focus.
+60. ✓ (18 Dec) Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
 
 ## Ctrl+K closes Search (1.17.1)
 61. ☐ Click the dashboard, press Ctrl+K: Search opens; press Ctrl+K again: it closes.
