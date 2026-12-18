@@ -42,11 +42,12 @@ pub fn capture_open(app: AppHandle) {
 }
 
 /// The key: a second Ctrl+Alt+. closes the box it opened (foundation B6.6; Chiesa's report 18 Dec);
-/// before, it re-opened the box and cleared what was typed. The box hides itself when it loses the
-/// keyboard, so "visible" means it's the box in front.
+/// before, it re-opened the box and cleared what was typed. Only a box that's showing *and* has the
+/// keyboard closes: one drawn without the keyboard (Windows refused the focus), or caught between
+/// losing it and hiding itself, is brought forward again instead.
 pub fn toggle(app: &AppHandle) {
     match app.get_webview_window(LABEL) {
-        Some(window) if window.is_visible().unwrap_or(false) => {
+        Some(window) if window.is_visible().unwrap_or(false) && window.is_focused().unwrap_or(false) => {
             let _ = window.hide();
         }
         _ => show(app),
