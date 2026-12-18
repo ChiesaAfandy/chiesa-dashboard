@@ -124,10 +124,12 @@
       captureSeed.text = event.key;
       pageCtx.open('tools', 'capture');
     }
-    // Ctrl+K: Search on Home (the Full page has its own bar for it).
+    // Ctrl+K: Search on Home (the Full page has its own bar for it). A second Ctrl+K closes it
+    // (foundation B6.6: what opens something closes it; Chiesa's report 18 Dec).
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && ui.stage === 'ready' && !ui.book) {
       event.preventDefault();
-      pageCtx.open('tools', 'search');
+      if (ui.tool?.module === 'tools' && ui.tool.page === 'search') ui.tool = null; // only Search: never a ritual under it
+      else pageCtx.open('tools', 'search');
     }
   }
 

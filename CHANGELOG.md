@@ -2,6 +2,9 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.17.1 · 18 Dec 2026 (Ctrl+K closes Search)
+- **A second Ctrl+K closes Search,** like a second click on a card closes what it opened. (Ctrl+K still works only while the dashboard has the keyboard: after a restart, click it once first, as decided on 18 Dec.)
+
 ## 1.17.0 · 18 Dec 2026 (actions)
 - **Help shows each module's actions in its own group.** After "From any app" and "On the dashboard" come **Journal** (Close the day, then "On a line": Done, Make it a priority, Move to…, Tag…, Edit and the rest, each with its key), **Calendar** (Outside calendars…, Refresh, Show / Hide the Journal on the Calendar, then "On an outside event": Write in today's log) and **Focus**. A switched-off module's group isn't there. The old "On a line" keys are now "Between lines" (↑ ↓ and Double-click).
 - **Ctrl+K can act on the selected line.** Pick a line on Home, press Ctrl+K: its actions come first under **The selected line**, the same ones its right-click offers.

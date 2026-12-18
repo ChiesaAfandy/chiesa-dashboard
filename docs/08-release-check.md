@@ -102,7 +102,10 @@ _Comes through auto-update (50–51 above, with 1.17.0)._
 59. ☐ Press **?**: after "From any app" and "On the dashboard" come Journal (with "On a line"), Calendar (with "On an outside event") and Focus.
 60. ☐ Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
 
+## Ctrl+K closes Search (1.17.1)
+61. ☐ Click the dashboard, press Ctrl+K: Search opens; press Ctrl+K again: it closes.
+
 ## Delete all data (only when you mean it)
-57. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+62. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.
