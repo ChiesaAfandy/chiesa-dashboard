@@ -115,6 +115,7 @@ const pick = async (p, label) => { await p.locator('[role="menu"] button').filte
     await p.keyboard.press('Control+k'); await p.waitForTimeout(400);
     check('A second Ctrl+K closes Search (B6.6; report 18 Dec)', !/The selected line/.test(await text(p)));
     await p.keyboard.press('Control+k'); await p.waitForTimeout(400);
+    check('…and Ctrl+K opens it again, the selected line still first', /^The selected line/.test(await p.locator('.body').first().innerText()));
     await p.locator('.body').getByText('Done', { exact: true }).first().click(); await p.waitForTimeout(700);
     check('…and Done ticks that line (a click in Search lets go of the selection; the copy still acts)', /- \[x\] Buy vitamins/.test(await file(p)));
     await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.mouse.click(960, 700); await p.waitForTimeout(300);

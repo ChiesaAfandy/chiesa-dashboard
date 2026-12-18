@@ -4,7 +4,7 @@ _Replaced at the end of every chat (compass §1): the brief for the next chat, a
 
 ## Next: module state reset
 ```
-Module state reset (07's Now, S). This chat makes switching a module off and on start it clean (foundation C1.4), as one pull request and one patch version (1.17.1).
+Module state reset (07's Now, S). This chat makes switching a module off and on start it clean (foundation C1.4), as one pull request and one patch version (1.17.2).
 
 STATE (since the last commit; don't re-check):
 - G3 · Actions is 1.17.0 (merged 18 Dec) and the Ctrl+K fix is 1.17.1 (pull request fix/ctrl-k-closes-search). Before any code: is 1.17.1 merged, and are 08 57–61 ticked? The Windows gate (compass §10.6): if not, stop and ask Chiesa to tick it; this fix doesn't hurt data or block use, so it can't go first.
