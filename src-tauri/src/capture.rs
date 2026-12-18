@@ -41,6 +41,18 @@ pub fn capture_open(app: AppHandle) {
     show(&app);
 }
 
+/// The key: a second Ctrl+Alt+. closes the box it opened (foundation B6.6; Chiesa's report 18 Dec);
+/// before, it re-opened the box and cleared what was typed. The box hides itself when it loses the
+/// keyboard, so "visible" means it's the box in front.
+pub fn toggle(app: &AppHandle) {
+    match app.get_webview_window(LABEL) {
+        Some(window) if window.is_visible().unwrap_or(false) => {
+            let _ = window.hide();
+        }
+        _ => show(app),
+    }
+}
+
 /// Shows the box near the top of the monitor under the mouse, and gives it the keyboard.
 pub fn show(app: &AppHandle) {
     let Some(window) = app.get_webview_window(LABEL) else {
