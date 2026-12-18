@@ -17,7 +17,8 @@
   // journal and calendar fully): a page on a shelf opens as its full page, and closing it comes
   // back to Compact. Only the small clock and the Full key bring Full back.
   import { tick } from 'svelte';
-  import { loaded, openFullPage, pageCtx } from '../../boot.svelte';
+  import { openFullPage, pageCtx } from '../../boot.svelte';
+  import { loaded } from '../../state/modules.svelte';
   import { ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';

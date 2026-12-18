@@ -2,7 +2,8 @@
   // A centre tool (Search, Capture): drawn over the middle of Home, between
   // the columns and above the dock. It takes no lane, so the peeks and panels
   // on both sides stay open under it (docs/foundation.md).
-  import { findPage, pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../../boot.svelte';
+  import { findPage } from '../../state/modules.svelte';
   import { ui } from '../../state/ui.svelte';
 
   const found = $derived(ui.tool ? findPage(ui.tool.module, ui.tool.page) : undefined);

@@ -1,7 +1,8 @@
 <script lang="ts">
   // Shows the open ritual (Close the day, Quiet days). Rituals come from the
   // modules, like pages do.
-  import { loaded, pageCtx } from '../../boot.svelte';
+  import { pageCtx } from '../../boot.svelte';
+  import { loaded } from '../../state/modules.svelte';
   import { ui } from '../../state/ui.svelte';
 
   const ritual = $derived(

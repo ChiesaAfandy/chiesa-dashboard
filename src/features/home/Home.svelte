@@ -4,7 +4,8 @@
   // Each widget has a side (Settings → Home layout); a module's peek opens
   // under its widget. The clock corner, and the dock. Modules fill the slots;
   // with a module off its parts are simply not here.
-  import { loaded, pageCtx, panelSide } from '../../boot.svelte';
+  import { pageCtx, panelSide } from '../../boot.svelte';
+  import { loaded } from '../../state/modules.svelte';
   import { GAP, LEFT_BOTTOM, RIGHT_BOTTOM, TOP } from '../../core/rules/layout';
   import { registerPinned, ui } from '../../state/ui.svelte';
   import Diamond from '../../ui/Diamond.svelte';

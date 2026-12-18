@@ -7,7 +7,7 @@ import { createRegistry, type Command, type Registry, type Result } from './core
 import { readActions, type LogNote } from './core/activity';
 import { findEntry, getMeta } from './core/format/doc';
 import { tagCommands } from './core/commands/tags';
-import { createRoleBoard, withOutside } from './core/roles';
+import { withOutside } from './core/roles';
 import { between, loggedDays } from './core/dates';
 import { loadModules, type CaptureRoute, type LoadedModule, type PageContext } from './core/modules';
 import { monthPlace, placeOfPath, readPlace } from './core/places';
@@ -39,6 +39,7 @@ import { checkForUpdates, installUpdate, startUpdateChecks, updates } from './st
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
+import { board, findPage, loaded, runJobs, useContext } from './state/modules.svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
 let registry: Registry | undefined;
@@ -49,16 +50,6 @@ let plain: Storage;
 /** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
 export const vaultCheck: { missing: string } = $state({ missing: '' });
 
-/** The modules that are switched on, with their pages and rituals. Filled by `start`. */
-export const loaded: { modules: LoadedModule[]; refused: string[] } = $state({ modules: [], refused: [] });
-
-/** Where modules help each other: the roles (foundation B3, core/roles.ts). Asked each time, so it follows
- *  the modules that are on and the "Used for…" choices in Settings. */
-const board = createRoleBoard(
-  () => loaded.modules.map((m) => ({ id: m.def.id, name: m.def.name, colour: m.def.colour ?? 'var(--accent-sky)', fills: m.fills })),
-  () => settings.roles,
-);
-
 /** Runs a command by name. This is what every button and key calls. */
 export async function run(name: string, params?: unknown): Promise<void> {
   if (!registry) return;
@@ -68,19 +59,6 @@ export async function run(name: string, params?: unknown): Promise<void> {
     console.error(error);
     showToast(error instanceof Error ? error.message : String(error));
   }
-}
-
-/**
- * Finds a page: in the module itself, or in a module that joins its shelf
- * (Focus joins "tools"). Undefined when it is not there (its module is off).
- */
-export function findPage(moduleId: string, pageId: string) {
-  for (const module of loaded.modules) {
-    if (module.def.id !== moduleId && module.def.menu !== moduleId) continue;
-    const page = module.pages.find((p) => p.id === pageId);
-    if (page) return { module, page };
-  }
-  return undefined;
 }
 
 /**
@@ -584,6 +562,7 @@ async function start(chosen: Storage): Promise<void> {
   // The core's own commands: lines in any page, moving, tags. Modules add theirs in setup.
   [...entryCommands, ...moveCommands, ...tagCommands].forEach((command) => registry!.add(command));
   ui.starting = 'loading modules';
+  useContext(pageCtx); // the modules' background jobs get it (state/modules)
   const modules = loadModules(MODULES, settings.modules, {
     storage, registry, ctx: pageCtx,
     // Written for a newer roles contract (B3.4): not loaded, noted in the action log.
@@ -670,13 +649,7 @@ async function reloadVault(): Promise<void> {
 }
 
 async function runBackground(): Promise<void> {
-  for (const job of loaded.modules.flatMap((m) => m.background)) {
-    try {
-      await job(pageCtx);
-    } catch (error) {
-      report(error); // an extra: say so, keep the app running
-    }
-  }
+  await runJobs();
   // Outside calendars' events too (the clock ring draws those shown on Home); reminders skip them unless
   // Settings → Calendar → Remind me is on (1.8.0); a journal copy of one shows once (core/rules/copies).
   if (vault.today) vault.items = withoutCopies(await pageCtx.between(vault.today, vault.today, { outside: true }).catch(() => []));
