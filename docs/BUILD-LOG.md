@@ -4,6 +4,13 @@ Newest first, from 1 Dec on. Each entry: what was built, how it was checked, wha
 
 
 
+## 18 Dec 2026 · 1.17.2 (Chiesa 18 Dec 15.09, after 1.17.1's Ctrl+K fix: "same with ctrl alt .")
+- **The report, as read:** with the Capture box open (Ctrl+Alt+. from any app), a second Ctrl+Alt+. didn't close it: it re-opened the box and cleared what was typed. Against foundation B6.6, the same rule as 1.17.1's Ctrl+K.
+- **Built:** `src-tauri/src/capture.rs`: `toggle`, which the global Ctrl+Alt+. now calls (`lib.rs`): the box closes when it's showing and has the keyboard; otherwise it opens or comes forward as before. The tray's Capture and Settings' "Capture from anywhere" still only open it. Also: 1.17.0's `08` 57–60 recorded ✓ (Chiesa 18 Dec); `08`'s Delete-all-data item renumbered 62 → 63; B6.6's "Checked by" names `08` 62. (Built on 1.17.1's branch after it had merged and released, so moved here as its own version.)
+- **Checked:** `npm run check` → 0 errors, 0 warnings; Tests 334 passed (334); doc-check "All docs match.". The Rust part can't build in the Linux workspace (no GTK): the Windows CI job (cargo test, clippy with warnings as errors, the installer) is its check, and Chiesa's `08` 62. Nothing looks different, so no screenshots.
+- **The independent review (3 findings):** (1) a box drawn without the keyboard (Windows refusing the focus) would close on the next press instead of coming forward → fixed: it closes only when it's showing and has the keyboard. (2) a press right after clicking away could catch the box before it hid itself → the same fix. (3) nothing checks Ctrl+Alt+. automatically → answered: it's a Windows global key; B6.6 now names `08` 62.
+- **Test on Windows:** `08` 62.
+
 ## 18 Dec 2026 · 1.17.1 (Chiesa 18 Dec 13.39: "clicking ctrl k again doesnt close it too"; 13.41: "lets fix the quick fix for the open search didnt close")
 - **The report, as read:** with Search open on Home, pressing Ctrl+K again left it open; the key only opened it. Against foundation B6.6 (what opens something closes it). The other half (after a restart Ctrl+K goes to the app in front until the dashboard has the keyboard) stays as it is: Ctrl+K is a window key, a global Ctrl+K would take it from Chrome, Discord and VS Code (Chiesa's pick 18 Dec 13.41: keep it a dashboard key).
 - **Built:** `src/App.svelte`: Ctrl+K closes Search when Search is the open tool (it clears only the tool, so a ritual under it stays), else opens it, as before. The full page's Ctrl+K (the capture bar) is unchanged. `08`'s "Delete all data" item renumbered 57 → 62 (1.17.0's section had taken 57–60).

@@ -95,7 +95,7 @@ pub fn run() {
                         return;
                     }
                     if *shortcut == capture::shortcut() {
-                        capture::show(app);
+                        capture::toggle(app);
                     } else if *shortcut == report::shortcut() {
                         report::open(app);
                     } else if *shortcut == visibility::shortcut() {

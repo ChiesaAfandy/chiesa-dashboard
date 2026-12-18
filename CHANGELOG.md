@@ -2,6 +2,9 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.17.2 · 18 Dec 2026 (Ctrl+Alt+. closes the Capture box)
+- **A second Ctrl+Alt+. closes the Capture box** (from any app), like a second Ctrl+K closes Search. If the box is showing but hasn't got the keyboard, the key brings it forward instead.
+
 ## 1.17.1 · 18 Dec 2026 (Ctrl+K closes Search)
 - **A second Ctrl+K closes Search,** like a second click on a card closes what it opened. (Ctrl+K still works only while the dashboard has the keyboard: after a restart, click it once first, as decided on 18 Dec.)
 
