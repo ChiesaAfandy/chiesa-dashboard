@@ -40,6 +40,8 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 ## 5. End of a chat
 `07` is updated in the pull request, and so is `docs/next-chat.md`: the brief for the next chat, plus a draft for the one after (the next chat updates the draft). The reply ends with the first brief, ready to copy. One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up (10 Dec: one chat ran out of room across four versions).
 
+**The usage line (19 Dec, Chiesa):** at the end of every chat, run the usage breakdown (the explain-usage skill) and add one line to that version's `BUILD-LOG` entry: `Usage: <steps> steps; top costs: …`. A chat without a version adds it to the pull request body instead.
+
 **The brief's shape** (18 Dec, from Anthropic's prompting and Claude Code guides: say what the repo can't show, give a check to run, start fresh from a written spec). Plain labelled parts, in this order, about 30–50 lines:
 1. **One line:** the item, its size, what this chat delivers (a spec, a build, a fix) and what it doesn't. Closed decisions are named as closed, so they aren't reopened.
 2. **STATE:** only what changed since the last commit, or what git can't show (a merge, an `08` tick, a choice made in chat, open reports). Marked "don't re-check".

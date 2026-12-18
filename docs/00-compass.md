@@ -90,7 +90,7 @@ Permissions per window, no browser behaviour, closing never quits (both window m
 | A decision | a file in `docs/decisions/` (the question, the options, the pick, why) and a line in `06`'s decision log that links it; a changed decision gets a new file that supersedes the old, never an edit |
 | A release, something tried and reverted | one line in `06` |
 | An idea, a plan, a leftover, something parked or dropped | a row in `07`'s list, with its status |
-| The end of every chat | `docs/next-chat.md`: the next chat's brief and a draft of the one after (its shape: the skill §5) |
+| The end of every chat | `docs/next-chat.md`: the next chat's brief and a draft of the one after (its shape: the skill §5); the usage line (`Usage: <steps> steps; top costs: …`, from the explain-usage breakdown) in that version's `BUILD-LOG` entry, or the pull request body when there's no version (19 Dec) |
 | A report fixed | tick it with its version, move it to `D:\Dashboard\Reports\done\<month>.md` |
 | A review or a big discussion | a file in `docs/reviews/`, linked from `06` |
 
