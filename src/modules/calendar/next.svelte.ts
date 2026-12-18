@@ -16,6 +16,11 @@ import { addDays, shortDate } from '../../core/rules/time';
 // the answer is kept here and refreshed when the day or the vault changes.
 let found = $state<{ key: string; item: DateItem | null }>({ key: '', item: null });
 let asked = '';
+/** Forgets the last answer (the module's reset): the next ask reads the days again. */
+export function resetCalendarNext(): void {
+  found = { key: '', item: null };
+  asked = '';
+}
 
 export function calendarNext(ctx: PageContext): NextUp | null {
   const today = ctx.today;

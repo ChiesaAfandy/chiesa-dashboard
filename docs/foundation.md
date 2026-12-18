@@ -134,7 +134,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 - **C1.1 · A module is views and behaviour on the core's data.** It fills roles, declares its actions, registers its pages, card and settings, and keeps its own data in its own folder. Why: it can be switched off or replaced without breaking anything. Checked by: `modules.test`. Was: D 16 Nov, D 16 Dec.
 - **C1.2 · A module imports only `core/`, `ui/`, `kit/` and its own folder; it never imports another module.** Why: modules stay detachable. Checked by: `modules.test`. Was: compass §7.
 - **C1.3 · A module talks to other modules only through roles** (B3), changes data only through commands (B2.4), and changes the screen only through verbs (B6.8). Why: three doors, all checkable. Checked by: types, `modules.test`. Was: 05 §4.
-- **C1.4 · A module can be switched off with nothing else breaking,** and it doesn't ship until that's true. Why: "like apps on a phone". Checked by: `modules.test` (off = not loaded); flows with a module off. Was: 05 §8.
+- **C1.4 · A module can be switched off with nothing else breaking,** and it doesn't ship until that's true. **Switched on again, it starts clean:** whatever a module keeps in file-level variables is reset by its own setup, first thing, in one place (`modules/<id>/reset.ts`, or its one state file); its live data (the outside calendars' list) is emptied there and read from disk again, never dropped; stores that clear themselves as rows mount and unmount stay out of it. Why: "like apps on a phone"; the checks set every module up many times in one run, and a module swapped while the app runs (the Focus rebuild) must not inherit the old one's state. Checked by: `modules.test` (off = not loaded; off then on starts clean, per module); flows with a module off. Was: 05 §8, R13 G7.
 - **C1.5 · Modules ship inside the app;** there's no plugin store or outside plugins. Why: a one-person app needs safety more than a marketplace. Checked by: eye. Was: R14 §2.
 
 ### C2 · The four levels
@@ -167,7 +167,7 @@ A new module, or a big change to one, goes through the same steps, so nobody has
 3. **The file format and a round-trip test** before any screen, if it stores anything.
 4. **Build** through the slots, roles, commands and verbs; the guards (B1) and `npm run check` pass.
 5. **Checks:** a layout scene, flows with the module on and off, screenshots of every level.
-6. **Switching off** works with nothing else breaking (C1.4).
+6. **Switching off** works with nothing else breaking, and switching on again starts clean: the module's file-level state has its reset, and `modules.test` sets it up twice (C1.4).
 
 Why: a known recipe means less exploring, fewer mistakes, and less usage per module. Checked by: the independent review against the spec. Was: 05 §8, the skill.
 

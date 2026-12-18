@@ -51,6 +51,14 @@ export function currentEvening(ctx: PageContext): Evening {
   return { kind: phase === 'open' ? 'day' : phase, date: today };
 }
 
+/** Forgets what the background job found (the Journal's reset); its next run works it out again. */
+export function resetEvening(): void {
+  found.yesterdayLate = false;
+  found.quiet = [];
+  found.monthDue = null;
+  found.weekDue = null;
+}
+
 export const isLate = (evening: Evening) => evening.kind === 'late' || evening.kind === 'yesterday';
 
 /**

@@ -13,6 +13,7 @@ import { defineModule, type DateItem } from '../../core/modules';
 import ActivityView from './ActivityView.svelte';
 import AgendaView from './AgendaView.svelte';
 import { setCalendarFiles } from './files';
+import { resetCalendar } from './reset';
 import ActivityFull from './full/ActivityFull.svelte';
 import AgendaFull from './full/AgendaFull.svelte';
 import WeekFull from './full/WeekFull.svelte';
@@ -40,6 +41,7 @@ export default defineModule({
   colour: 'var(--accent-sky)',
   note: 'Month · Week · Agenda, and the clock opens it',
   setup(api) {
+    resetCalendar(); // first: a fresh start every time it's set up (C1.4)
     setCalendarFiles(api.files);
     api.pages.add({ id: 'month', name: 'Month', icon: 'calendar', panel: MonthView, frame: 'own', full: MonthFull, fullFrame: 'own' });
     api.pages.add({ id: 'week', name: 'Week', icon: 'columns', panel: WeekView, frame: 'own', full: WeekFull, fullFrame: 'own' });

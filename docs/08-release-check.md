@@ -103,10 +103,10 @@ _Comes through auto-update (50–51 above, with 1.17.0)._
 60. ✓ (18 Dec) Settings → Modules: switch the Calendar off, Restart: Help has no Calendar group and Ctrl+K "outside" finds no outside-calendar actions. Switch it back on, Restart: they're back.
 
 ## Ctrl+K closes Search (1.17.1)
-61. ☐ Click the dashboard, press Ctrl+K: Search opens; press Ctrl+K again: it closes.
+61. ✓ (18 Dec) Click the dashboard, press Ctrl+K: Search opens; press Ctrl+K again: it closes.
 
 ## Ctrl+Alt+. closes the Capture box (1.17.2)
-62. ☐ In another app, press Ctrl+Alt+.: the Capture box opens; type a word, press Ctrl+Alt+. again: it closes, and you're back in that app.
+62. ✓ (18 Dec) In another app, press Ctrl+Alt+.: the Capture box opens; type a word, press Ctrl+Alt+. again: it closes, and you're back in that app.
 
 ## Delete all data (only when you mean it)
 63. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.

@@ -23,6 +23,7 @@ import { routineCommands } from './commands/routine';
 import { somedayCommands } from './commands/someday';
 import { top3Commands } from './commands/top3';
 import { refreshEvening } from './evening.svelte';
+import { resetJournal } from './reset';
 import { journalNext } from './home/next';
 import CloseDayBook from './CloseDayBook.svelte';
 import CloseDaySide from './CloseDaySide.svelte';
@@ -75,6 +76,7 @@ export default defineModule({
   colour: 'var(--accent-sky)',
   note: 'Day, Month, Future, Someday, Routines, Close the day, and the Today card',
   setup(api) {
+    resetJournal(); // first: a fresh start every time it's set up (C1.4)
     [...top3Commands, ...dayCommands, ...routineCommands, ...monthCommands, ...focusCommands, ...somedayCommands, ...weekCommands].forEach((c) => api.commands.add(c));
 
     api.pages.add({ id: 'timeline', name: 'Timeline', icon: 'timeline', panel: TimelinePanel, full: TimelineFull, widget: RoutinesWidget });

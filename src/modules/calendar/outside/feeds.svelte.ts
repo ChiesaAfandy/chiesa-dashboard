@@ -83,22 +83,35 @@ export function homeShows(feed: Feed, now: Date, work: WorkHours = outside.work)
 }
 
 let loading: Promise<void> | null = null;
+/** Goes up with each reset: a load that started before it doesn't write into the fresh store. */
+let generation = 0;
+/** The focus and wake listeners are added once per run, however often the module is set up. */
+let listening = false;
 export function load(): Promise<void> {
+  const mine = generation;
+  const stale = () => mine !== generation;
   loading ??= (async () => {
     try {
       const raw = JSON.parse(await native.list());
+      if (stale()) return;
       const list = Array.isArray(raw) ? raw : raw.calendars ?? [];
       outside.feeds = list.map((f: Partial<Feed>) => ({ id: String(f.id), name: f.name ?? 'Calendar', colour: f.colour ?? PALETTE[0].hex, home: f.home ?? 'always', hidden: !!f.hidden, preset: f.preset }));
       if (!Array.isArray(raw) && raw.work) outside.work = { ...outside.work, ...raw.work };
       if (!Array.isArray(raw) && typeof raw.remind === 'number') outside.remind = raw.remind;
       if (!Array.isArray(raw) && typeof raw.journalHidden === 'boolean') outside.journalHidden = raw.journalHidden;
     } catch {
+      if (stale()) return;
       outside.feeds = [];
     }
-    for (const feed of outside.feeds) outside.copies[feed.id] = await native.cached(feed.id).catch(() => ({}));
+    for (const feed of outside.feeds) {
+      const copy = await native.cached(feed.id).catch(() => ({}));
+      if (stale()) return;
+      outside.copies[feed.id] = copy;
+    }
     outside.loaded = true;
     outside.version++;
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !listening) {
+      listening = true;
       // Waking the PC or coming back to the app: fetch what's older than 5 minutes.
       window.addEventListener('focus', () => void refreshDue(ON_OPEN));
       document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void refreshDue(ON_OPEN));
@@ -195,6 +208,24 @@ export const dayStartMinutes = () => dayStart();
 
 // Reading a calendar is the costly part: keep the last few answers.
 const memo = new Map<string, OutsideEvent[]>();
+
+/** The module's reset: the list, copies and settings are the module's live data, so they're emptied
+ *  here and read from disk again by the next `load()` (setup calls it); nothing on disk changes. */
+export function resetOutside(): void {
+  generation++;
+  loading = null;
+  outside.feeds = [];
+  outside.work = { days: [1, 2, 3, 4, 5], from: '08.00', to: '17.00' };
+  outside.remind = 0;
+  outside.journalHidden = false;
+  outside.copies = {};
+  outside.busy = {};
+  outside.tried = {};
+  outside.loaded = false;
+  outside.version++; // pages that read it fetch again
+  dayStart = () => 0;
+  memo.clear();
+}
 function eventsOf(feed: Feed, from: string, to: string): OutsideEvent[] {
   const copy = outside.copies[feed.id];
   if (!copy?.text) return [];

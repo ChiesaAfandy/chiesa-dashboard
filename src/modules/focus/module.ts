@@ -13,7 +13,7 @@ import FocusFull from './FocusFull.svelte';
 import FocusPanel from './FocusPanel.svelte';
 import FocusPeek from './FocusPeek.svelte';
 import FocusSettings from './FocusSettings.svelte';
-import { focusUi } from './state.svelte';
+import { focusUi, resetFocus } from './state.svelte';
 import { CONTRACT } from '../../core/roles';
 
 export default defineModule({
@@ -26,6 +26,7 @@ export default defineModule({
   colour: 'var(--accent-violet)', // its violet skin (C3.3)
   note: 'Pomodoro, Timer and Stopwatch, in Tools',
   setup(api) {
+    resetFocus(); // first: a fresh start every time it's set up (C1.4)
     api.pages.add({ id: 'focus', name: 'Focus', icon: 'clock', panel: FocusPanel, frame: 'own', full: FocusFull, fullFrame: 'own' });
     // The card shows when asked, and by itself when a session just ended.
     api.home.widget(FocusCard, {

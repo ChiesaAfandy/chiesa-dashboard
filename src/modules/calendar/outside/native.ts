@@ -15,6 +15,11 @@ export interface Copy {
 
 let browserList: string | null = null;
 const forgotten = new Set<string>();
+/** The browser stand-in lives for one run, like the app's memory: the module's reset starts it again. */
+export function resetBrowserCalendars(): void {
+  browserList = null;
+  forgotten.clear();
+}
 
 export const native = {
   list: (): Promise<string> => (isTauri() ? invoke<string>('calendars_list') : Promise.resolve(browserList ?? JSON.stringify(sampleCalendars()))),

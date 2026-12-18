@@ -5,6 +5,8 @@ type Storage = ModuleApi['files'];
 
 let files: Storage | undefined;
 export const setCalendarFiles = (storage: Storage) => void (files = storage);
+/** Forgets the folder (the module's reset, before setup hands it in again). */
+export const resetCalendarFiles = () => void (files = undefined);
 
 /** Writes the month's activity as Markdown; returns the vault path. */
 export async function writeActivity(month: string, markdown: string): Promise<string> {
