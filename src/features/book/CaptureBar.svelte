@@ -6,7 +6,8 @@
   //   Day → that day's log · Month → the typed date or the month plan ·
   //   Future → the typed or next month · Someday → an idea · Routines → a routine
   // /t /f /s /r at the start send it to Today · Future · Someday · a Routine.
-  import { pageCtx, run } from '../../boot.svelte';
+  import { pageCtx } from '../../boot.svelte';
+  import { run } from '../../state/commands.svelte';
   import type { SearchHit } from '../../core/search';
   import { shortDate } from '../../core/rules/time';
   import { vault } from '../../state/vault.svelte';

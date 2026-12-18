@@ -39,25 +39,14 @@ import { checkForUpdates, installUpdate, startUpdateChecks, updates } from './st
 import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { tick } from 'svelte';
+import { logAction, readLog, run, startCommands } from './state/commands.svelte';
 import { changed, files, openToday, plainFiles, reloadVault, runBackground, useStorage } from './state/journal.svelte';
 import { board, findPage, loaded, runJobs, useContext } from './state/modules.svelte';
 import { loadDay, loadPage, vault, watchDays } from './state/vault.svelte';
 
-let registry: Registry | undefined;
 
 /** The saved journal folder when it can't be found at start-up (moved or renamed); "" otherwise. */
 export const vaultCheck: { missing: string } = $state({ missing: '' });
-
-/** Runs a command by name. This is what every button and key calls. */
-export async function run(name: string, params?: unknown): Promise<void> {
-  if (!registry) return;
-  try {
-    await registry.run(name, params);
-  } catch (error) {
-    console.error(error);
-    showToast(error instanceof Error ? error.message : String(error));
-  }
-}
 
 /**
  * The side of Home a panel covers (docs/foundation.md): a panel always sits
@@ -352,10 +341,8 @@ export const pageCtx: PageContext = {
   notify(title, body) {
     void notify(title, body);
   },
-  log(action, note) {
-    void appendHistory(action, undefined, note).catch(report);
-  },
-  actions: (month) => readActions(files(), month, Object.fromEntries((registry?.list() ?? []).map((c) => [c.name, c.title]))),
+  log: logAction,
+  actions: readLog,
   prefs: {
     get shared() {
       return settings;
@@ -545,15 +532,7 @@ async function start(chosen: Storage): Promise<void> {
   // Browser only, for trying things: ?off=journal starts with that module switched off.
   if (!isTauri()) for (const id of new URLSearchParams(location.search).getAll('off')) settings.modules[id] = false;
 
-  registry = createRegistry(
-    { files: files(), now: () => new Date(), today: () => vault.today || journalDate(new Date(), settings.clock), changed },
-    (command, params, result) => {
-      noteResult(result);
-      if (result.undo || result.log) void writeHistory(command, params, result).catch(report);
-    },
-  );
-  // The core's own commands: lines in any page, moving, tags. Modules add theirs in setup.
-  [...entryCommands, ...moveCommands, ...tagCommands].forEach((command) => registry!.add(command));
+  const registry = startCommands(); // the core's own commands; modules add theirs in setup
   ui.starting = 'loading modules';
   useContext(pageCtx); // the modules' background jobs get it (state/modules)
   const modules = loadModules(MODULES, settings.modules, {
@@ -626,24 +605,6 @@ async function restartToUpdate(): Promise<void> {
     if (!(await backupToday(vault.today, true))) throw new Error(safety.backup.error || "the backup didn't finish");
     await flushUsage();
   });
-}
-
-/**
- * The action log: one line per change, one file per device and month
- * (.dashboard/history/2026-11.pc-voqk.jsonl). Every command that changed
- * something lands here; modules add their own actions with ctx.log.
- */
-async function writeHistory(command: Command, params: unknown, result: Result): Promise<void> {
-  const find = async (place: string, id: string) => findEntry(await readPlace(files(), place), id)?.entry;
-  const note = result.log ?? (await command.log?.(params, { result, today: vault.today, find })) ?? { kind: 'other', item: command.title, matters: false };
-  await appendHistory(command.name, params, note);
-}
-
-async function appendHistory(command: string, params: unknown, log: LogNote): Promise<void> {
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const line = JSON.stringify({ at: now.toISOString(), by: 'user', command, params, log });
-  await files().append(`.dashboard/history/${month}.${deviceName()}.jsonl`, line + '\n');
 }
 
 // The app wires itself together at start (boot sets the lane rule in ui, modules
