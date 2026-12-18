@@ -15,6 +15,8 @@ import { snoozedFor } from '../../state/reminders.svelte';
 import { intentionFor, settings } from '../../state/settings.svelte';
 import { setOverlayMode, ui } from '../../state/ui.svelte';
 import { loadDay, loadPage, vault } from '../../state/vault.svelte';
+// Clock imports pageCtx back; that is safe because this file is always evaluated first (App → boot → context) and
+// Clock reads pageCtx only when it draws. Import this file before Clock anywhere new (G6 review).
 import Clock from '../home/Clock.svelte';
 import { screen } from './navigate.svelte';
 import { prefs } from './settingsActions';
