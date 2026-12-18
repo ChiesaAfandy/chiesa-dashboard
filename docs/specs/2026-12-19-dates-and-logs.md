@@ -48,6 +48,15 @@ What the code does today (checked 19 Dec):
 - **Activity shows the line's current words.** After an edit, the line reads as it is now, not as it was then. That's the price of not keeping words, and it matches "the files stay the truth" (B2.11).
 - **A tag from Settings' list is kept** in `detail`: it is a category that Chiesa chose once, not something he wrote in a line. Activity's "what matters" filter uses it.
 
+Found during the build (19 Dec, Claude's, explained here):
+- **A routine's ID starts with a word from its text** ("r-japanese-k3f9"), so the log keeps only its random end ("r-*-k3f9"), and Activity finds it by that end. Other line IDs are the app's six random letters. A hand-made block ID is left out.
+- **A sheet moving to another tab** is a `view` event with the tab, not a new `open`, so a sheet's opens keep counting as before (the view-log spec's rule) and the report still sees each tab.
+- **How an action was asked for** comes from the window's last key or press (within 2 s; nothing recent means the app did it itself, `auto`), and from the door when one says so (right-click, the palette). The palette counts as `ctrl-k`, whether it was opened by the key or the Search diamond.
+- **An action from the action list that runs a command is two `ran` lines** (the action, then the command). The report counts commands for changes, and the action ids for what was asked for.
+- **A mood's note and "on your mind"** aren't a line with an ID, so Activity shows "Felt okay" and "Wrote on your mind" without the words (they're on the day's page). Rituals name themselves in the app's words ("Closed the week").
+- **Undo is logged** as the same action with `result: "undone"`; Activity leaves those out, as before.
+- **The Capture box is a shared part (`kit/`):** it takes `today` from the page that shows it (Home's journal day; the Capture window gets it from the dashboard).
+
 ## Screens it touches
 - Calendar · Activity (rule 4; the one new phrase).
 - Home · This week (the highlighted day turns at 04:00).

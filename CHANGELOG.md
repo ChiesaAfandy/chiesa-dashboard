@@ -2,6 +2,12 @@
 
 Versions (decided 3 Dec): every build that reaches the PC gets its own number, and a number that reached the PC is closed. Fix or polish: 1.5.1 → 1.5.2. New feature or a change in how something works: → 1.6.0. Big rethink or a change in how the data is stored: → 2.0.0.
 
+## 1.19.0 · 19 Dec 2026 (dates and logs)
+- **The Capture box knows what day it is.** Between 04:00 and 07:00 it used to read "tomorrow" (and the weekdays) from the world clock, a day behind; it now uses the journal day, which turns at 04:00, like everything else.
+- **This week's highlighted day turns at 04:00,** not at midnight.
+- **Calendar → Activity shows each line as it is now.** The log no longer keeps your words: it keeps which line it was, and Activity finds the line in your journal (an edited line shows its new words). A line deleted by hand outside the app shows as "a removed line". Older months read as before. A mood's note and what you wrote "on your mind" aren't repeated in Activity any more; they're on the day's page.
+- **Nothing else looks different.** Under the hood, dates come from one place (what today is, where the week starts, how dates are written), and everything the app does goes into one log (`.dashboard/events`) that says what was opened or done, how (a click, a key, right-click, Ctrl+K) and where, and marks test runs apart from your own use, so the next usage report counts only you, page by page.
+
 ## 1.18.0 · 19 Dec 2026 (the start-up file split)
 - **Nothing looks or works differently.** Under the hood, the file that starts the app used to do eight jobs; each now has its own file (the modules that are on, the journal on screen, changes and the log, moving between pages, Settings' actions, messages from Windows, what modules are given), and the start-up file only starts things. The modules also reach the core only through three front doors now. This is so the next steps (dates and logs, links, the Focus rebuild, Finance) each change one small part.
 

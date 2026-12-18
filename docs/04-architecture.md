@@ -24,18 +24,21 @@ core/                   no UI: the rules and contracts. Modules enter only by it
   roles.ts              the roles (foundation B3): the one list, `CONTRACT`, how many combine, the role board
   model.ts              Settings, DevicePrefs, shared types
   activity.ts           the action log read back as sentences + Markdown
-  dates.ts              the date spine ("what is on these dates?")
+  dates/                the dates front door (B2.7, G7): time.ts (the day clock, journalDate, addDays…), week.ts (the week starts
+                        Monday: weekdayIndex, mondayOf), format.ts (writeDate: how a date is written), showtime (12/24 h), spine.ts
+                        (the date spine, "what is on these dates?"). Nothing else works out today, a week or a date's words
   places.ts             every journal page as a "place" (a day, month:2026-11, future, someday, routines)
   search.ts (a hit may carry `open` and `rank`, 1.8.0), files.ts
   format/               the line-by-line Markdown reader/writer (never breaks a hand-edited file)
   commandList.ts        the one list of commands for the doors (quick menu, Ctrl+K palette, Help): type, matching, clashes, reference keys
   commands/             data commands (entry/move/tag…, with Undo) and the history writer
-  rules/                pure rules: time (day clock), layout (Home zones), surfaces, view (Full · Compact · Hidden), sheets
-                        (is a module's sheet open: toggles), ranks, clockface, focus, reminders, showtime (one 12/24 h format), theme
+  rules/                pure rules: events (the event log's one shape, G7), usage (what is open on screen), layout (Home zones), surfaces, view (Full · Compact · Hidden), sheets
+                        (is a module's sheet open: toggles), ranks, clockface, focus, reminders, theme
 state/                  live app state (Svelte runes): ui (lanes, levels, surfaces), view (Full · Compact · Hidden), placement (monitor),
                         vault, settings, clock, focus, reminders, safety; and the services boot had (G6): modules (the loaded
                         modules, findPage, the roles board, the background jobs), journal (the storage, opening today, reloading
-                        after a change or a restore), commands (the registry, run, the action log)
+                        after a change or a restore), commands (the registry, run, every action into the event log), events (the event log's writer: batches, the
+                        test-until mark, how an action was asked for), usage (the screen watcher)
 ui/                     shared look: tokens.css (light + dark), controls.css (keycaps), Icon (Phosphor), Mark, Diamond, Tabs, TitleTag,
                         ListRow, Tooltips, Tag, Toast, Problem, ToolPanel, RitualPanel, CloseButton, LevelBar; stage.ts (zoom); theme.svelte.ts;
                         cardPress.ts (a Home card's press and toggle)
@@ -92,8 +95,12 @@ Journal/Routines.md              ## Reminders · ## Routines (habits) · ## Repe
 Journal/Archive/2026-11.md       archived lines with from: and archived:
 Calendar/Activity/2026-11.md     Activity exports (written only when you press Export)
 .dashboard/settings.json         tags, day clock, intentions, reminders, focus, modules (shared)
-.dashboard/history/2026-11.<device>.jsonl   the action log, one line per change
-.dashboard/usage/2026-12.<device>.jsonl     the view log (1.12.0): start, shown/hidden, view, open; read by tools/pc/usage-report.cjs
+.dashboard/events/2026-12.<device>.jsonl    the event log (1.19.0): every open and every action, one JSON line each:
+                                            at, session (own · test · dev), event, action, module, page, tab, where, how,
+                                            result, ref (a line's page and ID), detail (short app-written values). Never a
+                                            line's words. Read by Activity and tools/pc/usage-report.cjs
+.dashboard/test-until                       optional: "2026-12-19T15:30": until then every event is marked test (Claude writes it)
+.dashboard/history/, .dashboard/usage/      the action log and the view log before 1.19.0: no longer written, still read
 ```
 - **Outside calendars** (1.7.0) live only on this PC, never in the journal folder: the links in **Windows Credential Manager** (service "Chiesa Dashboard calendars", one entry per calendar id), the list and the last good copies in the app's data folder (`calendars/calendars.json`, `calendars/<id>.ics`, `calendars/<id>.at`). `src-tauri/src/calendars.rs`: `calendars_list` · `calendars_save` · `calendar_set_link` · `calendar_has_link` · `calendar_forget` · `calendar_cached` · `calendar_fetch` (GET only, 25 s timeout, 15 MB cap, must contain BEGIN:VCALENDAR). Read with `ical.js` (`modules/calendar/outside/ics.ts`; Windows zone names mapped in `zones.ts`).
 - **Per-device things** live in the app's own data folder, not the journal: overlay, always on top, reduce motion, backup folder, card sides, the running Focus timer.
@@ -156,6 +163,7 @@ Free text, kept exactly (shown as "Journal" on the Day page and in Close the day
   - **Journal:** `day.close/catchUp/setMood/setMind`, `top3.add/rank/replace/remove`, `routine.add/tick/pause/replace/setRhythm/setTimes`, `month.start/focus/pick/target`, `week.close`, `someday.letGo/bringBack`, `focus.log/edit/card`.
 - **What a command does:** it changes the file(s), returns what's needed for Undo, and describes itself for the action log.
 - **Undo** is a file snapshot. It refuses if the file changed since ("It was changed again since, so nothing was undone.").
+- **The log (G7):** after a command runs, `state/commands.svelte.ts` writes one `ran` event: the command's name, how it was asked for (the last key or press, or the door: right-click, Ctrl+K) and where (`whereNow`), read when it started; the line as `ref` (from its params, or `LogNote.ref` for a new line); the kind, place, tag and short note from the command's `log`. An error writes `error`; its Undo writes `undone`. Actions from the action list write `ran` too. Activity (`core/activity.ts` `readActions`) finds each line's words in the journal by `ref`.
 - **Before every write:** the app checks the file is still what it read. If Obsidian changed it, it re-reads and re-applies by line ID.
 
 ## 7. Screen state (`state/ui.svelte.ts`)

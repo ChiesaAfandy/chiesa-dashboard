@@ -115,7 +115,13 @@ The start-up file was split into parts; nothing should look or work differently.
 65. ✓ (19 Dec) Ctrl+Alt+/ (Report box): the report's "on screen" line names what was open (for example "full page journal:…" on the Journal's full page), then Undo it from the toast.
 66. ✓ (19 Dec) Ctrl+Alt+C switches Compact ⇄ Full; Ctrl+Alt+H hides and shows it.
 
+## Dates and logs (1.19.0)
+67. ☐ Use the dashboard as usual for a few minutes: add a line and tick it, open the Calendar's sheet and switch its tab, right-click a line, Ctrl+K something. Then open `D:\Dashboard\Journal\.dashboard\events\2026-12.<this PC>.jsonl` in Notepad: the lines say `"session":"own"`, the actions have `"how"` (click, key, right-click, ctrl-k), and none of your lines' words are in it.
+68. ☐ Calendar → Activity: today's changes read as before, with the lines' words; edit a line and look again: it shows the new words.
+69. ☐ If you're up between 04:00 and 07:00 one day: Ctrl+Alt+., type `test tomorrow`: the box says it lands on tomorrow's day (it said today's before). Undo it.
+70. ☐ With Claude (it writes `.dashboard\test-until` through the PC bridge): the lines from then until that time say `"session":"test"`, and later ones `"own"` again.
+
 ## Delete all data (only when you mean it)
-67. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
+71. ☐ Settings → Start over → **Delete all data…** → type `delete` → the button. Check: `D:\Dashboard\Backups` has `before-delete-….zip`; `D:\Dashboard\Journal` no longer has `Days`, `Journal`, `.dashboard` (your `.rar` is still there); the dashboard shows Welcome. **To get it back:** close the dashboard, unzip that zip into `D:\Dashboard\Journal`, start it again.
 
 If everything is ☐ → ✓, tell Claude "release check passed". Anything that fails goes into the next fix batch.
