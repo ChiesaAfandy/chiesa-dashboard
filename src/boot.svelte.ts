@@ -40,6 +40,7 @@ import { setHidden, toggleHidden } from './state/fade.svelte';
 import { foldRow, onClickBehind, toggleCompact } from './state/view.svelte';
 import { screen } from './features/shell/navigate.svelte';
 import { prefs, restartToUpdate } from './features/shell/settingsActions';
+import { listenToWindows } from './features/shell/listeners';
 import { logAction, readLog, run, startCommands } from './state/commands.svelte';
 import { changed, files, openToday, plainFiles, reloadVault, runBackground, useStorage } from './state/journal.svelte';
 import { board, findPage, loaded, runJobs, useContext } from './state/modules.svelte';
@@ -122,63 +123,12 @@ export async function boot(): Promise<void> {
   }
 }
 
-/** What the dashboard shows right now, in words (for reports). */
-function onScreen(): string {
-  const side = (s: 'left' | 'right') => ui.lanes[s].panel ? `${ui.lanes[s].panel!.module}:${ui.lanes[s].panel!.page} panel` : ui.lanes[s].quick ? `${ui.lanes[s].quick} peek` : null;
-  const parts = [
-    ui.book ? `full page ${ui.book.module ?? 'journal'}:${ui.book.page}${ui.book.ritual ? ` (${ui.book.ritual})` : ''}` : 'Home',
-    side('left') && `left: ${side('left')}`,
-    side('right') && `right: ${side('right')}`,
-    ui.tool && `tool: ${ui.tool.module}:${ui.tool.page}`,
-    ui.ritual && `ritual: ${ui.ritual.id}`,
-    focusApi.state.phase !== 'idle' && `focus: ${focusApi.state.phase}`,
-    ui.menuOpen && 'menu open',
-    ui.view === 'compact' && (ui.autoCompact ? 'compact (from clicks behind)' : 'compact'),
-    ui.overlay && 'overlay on',
-  ];
-  return parts.filter(Boolean).join(', ');
-}
-
 async function bootSteps(): Promise<void> {
   void startPlacement(); // the Monitor key (Ctrl+Alt+M)
   if (isTauri()) {
     const found = await places();
     const folder = found.vault;
-    void listen('toggle-overlay', () => setOverlayMode(!ui.overlay)); // from the tray menu
-    // Hidden (foundation B5.8): Rust owns the toggle (Hide key, tray, Ctrl+Alt+H, closing the window).
-    void listen<boolean>('hidden-changed', ({ payload }) => setHidden(payload));
-    void listen('open-settings', () => pageCtx.open('tools', 'settings')); // tray → Settings…
-    // Ctrl+Alt+C from any app: Compact ⇄ Full. Hidden: it shows the dashboard first, as it was.
-    void listen('toggle-compact', () => (ui.hidden ? void toggleHidden() : toggleCompact()));
-    // Overlay: a click went to the app behind (core/rules/view.ts): two of them step into Compact for a moment.
-    void listen('clicked-through', () => {
-      // Fold Compact's row and close what's open first: a click that closed something never counts.
-      const closed = foldRow() || dismissPress(undefined, undefined, undefined, true) > 0; // the app behind: the Focus card closes too
-      onClickBehind(closed);
-    });
-    // The small Capture window (Ctrl+Alt+.) only draws the box. It asks here
-    // where a line would go (the modules decide), and sends it here to be
-    // written (with Undo in the toast).
-    void listen('capture-hello', () => void emitTo('capture', 'capture-context', { today: vault.today || journalDate(new Date(), settings.clock), tags: settings.tags }));
-    // The Report box (Ctrl+Alt+/) asks what is on screen, so each report says where it happened.
-    void listen('report-hello', () => void emitTo('report', 'report-context', { screen: onScreen() }));
-    void listen<{ open: number; list: string; head: string }>('report-saved', ({ payload }) =>
-      showUndoable(
-        `Report saved · ${payload.open} open`,
-        async () => void (await undoReport(payload.head)),
-        // Open shows the report list in the app (report 27 Nov), not the Markdown file.
-        { label: 'Open', run: () => pageCtx.open('tools', 'reports') },
-        'Report saved', // "2 open" is out of date once it's undone (08, 14 Dec)
-      ),
-    );
-    void listen<{ text: string; mark: string; ask: number }>('capture-route', ({ payload }) => {
-      const route = ui.stage === 'ready' ? pageCtx.routeCapture(payload.text, { mark: payload.mark as never }) : null;
-      void emitTo('capture', 'capture-routed', { ask: payload.ask, route });
-    });
-    void listen<{ text: string; mark: string }>('capture', ({ payload }) => {
-      const route: CaptureRoute | null = ui.stage === 'ready' ? pageCtx.routeCapture(payload.text, { mark: payload.mark as never }) : null;
-      if (route?.body) void run(route.name, route.params);
-    });
+    listenToWindows(pageCtx); // the tray, Hidden, the Compact key, clicks behind, the Capture and Report windows
     if (!folder) {
       ui.stage = 'vault';
       return;
