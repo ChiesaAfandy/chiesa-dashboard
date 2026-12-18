@@ -16,8 +16,11 @@ import { addDays, shortDate } from '../../core/rules/time';
 // the answer is kept here and refreshed when the day or the vault changes.
 let found = $state<{ key: string; item: DateItem | null }>({ key: '', item: null });
 let asked = '';
+/** Goes up with each reset: an answer asked for before it is thrown away. */
+let generation = 0;
 /** Forgets the last answer (the module's reset): the next ask reads the days again. */
 export function resetCalendarNext(): void {
+  generation++;
   found = { key: '', item: null };
   asked = '';
 }
@@ -28,7 +31,9 @@ export function calendarNext(ctx: PageContext): NextUp | null {
   const key = `${today}:${ctx.version}`;
   if (asked !== key) {
     asked = key;
+    const mine = generation;
     void ctx.between(addDays(today, 1), addDays(today, 7)).then((items) => {
+      if (asked !== key || mine !== generation) return; // a newer ask, or a reset, came first: a late answer doesn't overwrite it
       const first = items
         .filter((i) => i.kind !== 'info')
         .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'))[0];

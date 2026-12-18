@@ -145,6 +145,31 @@ describe('switched off and on, a module starts clean (C1.4)', () => {
     expect([closeSide.summary, monthSide.summary, weekSide.summary]).toEqual([null, null, null]);
   });
 
+  it('a job from before the reset finishes late: its answer is thrown away (the Journal, the Calendar)', async () => {
+    // The Journal's evening job: started, then the module is set up again before it has read the files.
+    const ctx = context();
+    const first = setUp(true, ctx);
+    await first.storage.write(dayPath('2026-11-19'), `${newDayText('2026-11-19')}\n- a sample line\n`);
+    const late = Promise.all(first.loaded.find((m) => m.def.id === 'journal')!.background.map((job) => job(ctx)));
+    setUp(true, ctx);
+    await late;
+    expect(currentEvening(ctx).kind).not.toBe('yesterday');
+
+    // The Calendar's next-up: the old ask answers after the new one, with a thing tomorrow.
+    let answerOld: (items: DateItem[]) => void = () => {};
+    let asks = 0;
+    const calendarCtx = context(() => (++asks === 1 ? new Promise<DateItem[]>((resolve) => (answerOld = resolve)) : Promise.resolve([])));
+    setUp(true, calendarCtx);
+    calendarNext(calendarCtx);
+    setUp(true, calendarCtx);
+    calendarNext(calendarCtx); // the same day and version, so the same key as the old ask
+    await Promise.resolve();
+    answerOld([{ date: '2026-11-21', title: 'Old answer', kind: 'event', module: 'calendar' } as DateItem]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(asks).toBe(2);
+    expect(calendarNext(calendarCtx)).toBeNull();
+  });
+
   it('Focus: the card starts closed', () => {
     setUp(true, context());
     focusUi.open = true;
