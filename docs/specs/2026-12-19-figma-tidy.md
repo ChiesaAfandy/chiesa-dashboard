@@ -9,10 +9,10 @@ _19 Dec 2026 · M (docs and Figma only, no app change) · done in this chat thro
 - The common page list is Cover · tokens · components · screens by flow or feature · Archive (Design Shack, LogRocket, Figma's "Team, folder, and file organization"). Figma's guide: a cover with the file's name and a short description; sections to group work; split into pages once a page holds hundreds of frames.
 - Doctolib: once a feature is built, clean the work file and move iterations to an archive, so the main file stays light.
 - Figma's canvas runs from −65,000 to +65,000 on each axis; work moved past that can't be scrolled to (Figma forum). That was the "empty" Archive: its brainstorm section ran down to about +133,000.
-- The free plan: co-edited files have at most 3 pages (Figma pricing FAQ), so the plan uses the 8 pages that already exist and adds none. The Figma connector allows 20 calls a month on Starter (Figma's MCP docs), so Claude works through the bridge, with scripts on (`tools/figma-bridge/README.md`).
+- The file is in Drafts, where pages aren't limited (Chiesa, 19 Dec 21.41), so a new module gets a new page. The Figma connector allows 20 calls a month on Starter (Figma's MCP docs), so Claude works through the bridge, with scripts on (`tools/figma-bridge/README.md`).
 
 ## The rules
-1. **One page per module.** The 8 pages became: 0 · Start here · 1 · Foundations · 2 · Kit · 3 · Home and tools · 4 · Journal · 5 · Calendar · 6 · References · 9 · Archive. A new module gets its own page when the plan allows one; pages are never deleted, only renamed.
+1. **One page per module.** The 8 pages became: 0 · Start here · 1 · Foundations · 2 · Kit · 3 · Home and tools · 4 · Journal · 5 · Calendar · 6 · References · 9 · Archive. A new module gets its own page; pages are never deleted, only renamed.
 2. **On a module page:** open questions top left, then built work newest first, left to right, in rows about 16,000 px wide with 400 px between groups. A page header (big title and one line) sits above everything.
 3. **Every group is a section named `Status · what · (date)`.** Status words: **Exploring** (being drawn), **Picked** (chosen, not built), **Built** (the app matches it, with the version), **Old** (replaced or not used; on page 9 with the reason). The loose "status · Built" chips are folded into the names and kept on page 9. Page headers and the Archive's block headers are plain text above the groups, not groups, so they carry no status word.
 4. **After a decision** the pick stays on its module page; the other options go to page 9 with the reason.
@@ -51,4 +51,5 @@ _Figma only; the app is unchanged._
 ## Decisions
 - 19 Dec 14.52: no Figma Pro and an unreliable bridge; Claude's own design canvas was offered and declined (15.11: "i would still like use figma").
 - 19 Dec 15.11: keep Figma, clean it up through the bridge, archive instead of deleting, merge and compact; research good practice and write structure rules (this page, decision 0022).
-- 19 Dec 15.11: plan B (one page per module) fitted to the 8 existing pages, done on Chiesa's "Go"; the bridge restarted with scripts on (20.21).
+- 19 Dec 21.41: pages aren't limited in Drafts, so new modules get new pages (a "file per big module" idea was dropped).
+- 19 Dec 15.11: plan B (one page per module) on the 8 existing pages, done on Chiesa's "Go"; the bridge restarted with scripts on (20.21).

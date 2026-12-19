@@ -9,7 +9,7 @@ G9 part 2 · The Figma kit (07's Now, M). On page "2 · Kit" of "Chiesa Dashboar
 STATE (since the last commit; don't re-check):
 - G9 part 1 is done (19 Dec, docs pull request docs/figma-tidy, decision 0022): the file is one page per module, groups named "Status · what · (date)", old work on page 9; the rules are on page 0 · Start here and in docs/specs/2026-12-19-figma-tidy.md.
 - Work through the Figma bridge with scripts on (foundation E7). If run_script says it's off, an older bridge holds Figma: Chiesa quits Claude fully (or restarts the PC) and reruns the plugin. The Figma connector allows 20 calls a month on the free plan: don't spend it. get_node on a whole page is too big (20 MB); read with a short run_script that returns names, ids and bounds.
-- The free plan adds no pages: the kit lives on page 2 only. Keep everything within 60,000 px of the centre.
+- The file is in Drafts: pages aren't limited, but the kit lives on page 2. Keep everything within 60,000 px of the centre.
 - Fonts in the file: Jost (headings) and Nunito (text) load in scripts.
 - Ctrl+K sometimes does nothing: 07's first row in Next (S), its own chat.
 - The repo is public since 18 Dec: add nothing personal.
