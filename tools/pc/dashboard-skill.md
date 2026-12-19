@@ -35,10 +35,12 @@ The rules are in the compass (`docs/00-compass.md`); how a change ships is in `C
 2. Watch CI (`gh api repos/ChiesaAfandy/chiesa-dashboard/commits/<sha>/check-runs`): both jobs green. A red job is fixed on the branch, never worked around. The Windows job's installer is an artifact Chiesa can try before merging.
 3. **The independent review (every pull request):** start a fresh subagent that never saw the work; give it only the diff (`git diff origin/main...`), `CLAUDE.md`, the `.claude/rules/` files for the folders it touches (or `docs/foundation.md`) and the spec if any; ask for "gaps that affect correctness, skip style". Fix each finding on the branch or answer it, and fill the pull request's "Independent review" section with the findings and how each was handled (`gh api -X PATCH repos/ChiesaAfandy/chiesa-dashboard/pulls/<n> -F body=@<file>`).
 4. **The Claude project copy:** `00-compass.md` and `07` only, and only when they changed: copy into the working directory, then `project_write` with `local_path`. Never copy the other docs: a refused write pastes the whole old doc into the chat.
-5. Tell Chiesa in a few lines: the pull request link, what changed, the version, what to test, and what the review found. **He merges.** For a new version he then runs GitHub → Actions → Release → Run workflow and installs from Releases.
+5. Tell Chiesa in a few lines: the pull request link, what changed, the version, what to test (the `08` items written out, below), and what the review found. **He merges.** For a new version he then runs GitHub → Actions → Release → Run workflow and installs from Releases.
 
 ## 5. End of a chat
 `07` is updated in the pull request, and so is `docs/next-chat.md`: the brief for the next chat, plus a draft for the one after (the next chat updates the draft). The reply ends with the first brief, ready to copy. One chat per item: **a merged pull request ends the chat**, even when the next step is a small follow-up (10 Dec: one chat ran out of room across four versions).
+
+**Asking for `08` ticks (Chiesa 19 Dec):** never only the numbers. Each item is written out in the reply (what to do, what should happen), with where the list lives: `docs/08-release-check.md` (on GitHub: the link to the file on `main`, or the branch before the merge; on the PC: `D:\Project\Personal Dashboard\app\docs\08-release-check.md`), and how to answer ("67–70 ok", or which one failed and what he saw; Claude ticks them, he never edits the file).
 
 **The usage line (19 Dec, Chiesa):** at the end of every chat, run the usage breakdown (the explain-usage skill) and add one line to that version's `BUILD-LOG` entry: `Usage: <steps> steps; top costs: …`. A chat without a version adds it to the pull request body instead.
 
