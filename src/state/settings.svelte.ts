@@ -4,7 +4,7 @@
 // folder) live in the app's own storage instead (`device`).
 
 import { DEFAULT_TAGS, type DevicePrefs, type Settings, type Tag } from '../core/model';
-import { DEFAULT_CLOCK } from '../core/rules/time';
+import { DEFAULT_CLOCK } from '../core/dates/time';
 import { isChangedOnDisk, type Storage } from '../platform/storage';
 import { isThemeChoice } from '../core/rules/theme';
 

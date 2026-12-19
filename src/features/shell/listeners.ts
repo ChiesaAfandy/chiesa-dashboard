@@ -2,7 +2,7 @@
 // small Capture and Report windows. Set up once at start, before the journal folder is known.
 import { emitTo, listen } from '@tauri-apps/api/event';
 import type { CaptureRoute, PageContext } from '../../core/modules';
-import { journalDate } from '../../core/rules/time';
+import { journalDate } from '../../core/dates/time';
 import { undoReport } from '../../platform/reports';
 import { run } from '../../state/commands.svelte';
 import { setHidden, toggleHidden } from '../../state/fade.svelte';

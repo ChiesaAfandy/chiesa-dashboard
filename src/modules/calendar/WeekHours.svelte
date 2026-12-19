@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { showSpan, showTime, groups, minutesOf } from '../../core/rules';
+  import { groups } from '../../core/rules';
+import { showSpan, showTime, minutesOf } from '../../core/dates';
   // A week with hours (Figma 123/125): 08–24 down the side, events as blocks
   // in their tag's colour, things without a time in the "to do" row on top,
   // the now line in today's column. The hour height follows the space given.

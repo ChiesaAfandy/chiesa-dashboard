@@ -2,7 +2,7 @@
 // "2026-W48" (23 – 29 Nov 2026). It can be closed from Sunday 18:00 until the end of Wednesday
 // (the method: a short, pleasant look back at the end of the week; a late one still counts).
 
-import { addDays, dateOf } from '../../../core/rules';
+import { addDays, dateOf, weekdayIndex, writeDate } from '../../../core/dates';
 
 /** The Monday of the week a date is in. */
 export function mondayOf(date: string): string {
@@ -16,7 +16,7 @@ export function weekId(date: string): string {
   const year = thursday.getFullYear();
   const jan4 = dateOf(`${year}-01-04`);
   const firstMonday = new Date(jan4);
-  firstMonday.setDate(jan4.getDate() - ((jan4.getDay() + 6) % 7));
+  firstMonday.setDate(jan4.getDate() - (weekdayIndex(jan4)));
   const n = Math.round((thursday.getTime() - firstMonday.getTime()) / (7 * 864e5)) + 1;
   return `${year}-W${String(n).padStart(2, '0')}`;
 }
@@ -56,7 +56,7 @@ export function daysAhead(today: string, closing: string): string[] {
 export function weekRange(id: string): string {
   const mon = mondayOfWeek(id);
   const sun = addDays(mon, 6);
-  const m = (d: string) => dateOf(d).toLocaleDateString('en-GB', { month: 'short' });
+  const m = (d: string) => writeDate(dateOf(d), 'monthShort');
   return m(mon) === m(sun) ? `${Number(mon.slice(8))} – ${Number(sun.slice(8))} ${m(sun)}` : `${Number(mon.slice(8))} ${m(mon)} – ${Number(sun.slice(8))} ${m(sun)}`;
 }
 

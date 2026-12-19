@@ -10,9 +10,10 @@
   import ActivityLog from '../ActivityLog.svelte';
   import MonthGlance from '../MonthGlance.svelte';
   import FullHead from './FullHead.svelte';
+  import { writeDate } from '../../../core/dates';
 
   let { ctx, date: shown }: PageProps = $props();
-  const monthName = $derived(new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' }));
+  const monthName = $derived(writeDate(new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`), 'month'));
   function goMonth(by: number) {
     const d = new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`);
     d.setMonth(d.getMonth() + by);
@@ -76,7 +77,7 @@
   nav={{ back: () => goMonth(-1), today: () => ctx.openFull('activity', ctx.today, undefined, 'calendar'), next: () => goMonth(1), atToday: month === ctx.today.slice(0, 7) }} />
 
 <aside class="side" data-hit>
-  <h2>{new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' })} at a glance</h2>
+  <h2>{writeDate(new Date(`${month}-01T12:00:00`), 'month')} at a glance</h2>
   <MonthGlance {month} today={ctx.today} {counts} {closed} picked={day} size={36} onpick={(d) => (picked = d)} />
   <p class="label">So far this month</p>
   <dl>
@@ -87,7 +88,7 @@
     <div><dt><i style:background="var(--ritual-deep)"></i>Days closed</dt><dd>{closed.length} of {daysSoFar}</dd></div>
     <div><dt><i style:background="var(--ink-secondary)"></i>All actions</dt><dd>{inMonth.length}</dd></div>
   </dl>
-  <button class="primary" onclick={exportMonth}>Export {new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' })} as Markdown</button>
+  <button class="primary" onclick={exportMonth}>Export {writeDate(new Date(`${month}-01T12:00:00`), 'month')} as Markdown</button>
   <button class="secondary" onclick={copyDay}>Copy {day === ctx.today ? 'today' : `${Number(day.slice(8))}/${Number(day.slice(5, 7))}`} as text</button>
   {#if note}<p class="note">{note}</p>{/if}
 </aside>

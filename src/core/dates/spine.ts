@@ -4,10 +4,10 @@
 // Users: Month's "Coming up", Future's dated items, the Calendar panel,
 // the clock ring and the Timeline.
 
-import type { Storage } from '../platform/storage';
-import { LOG, TOP3, dayPath } from './format/day';
-import { parseDoc, sectionEntries, type Doc } from './format/doc';
-import type { DateItem, DateSource } from './modules';
+import type { Storage } from '../../platform/storage';
+import { LOG, TOP3, dayPath } from '../format/day';
+import { parseDoc, sectionEntries, type Doc } from '../format/doc';
+import type { DateItem, DateSource } from '../modules';
 
 /** Day files that exist between two dates (inclusive), oldest first. */
 export async function dayFilesBetween(files: Storage, from: string, to: string): Promise<string[]> {

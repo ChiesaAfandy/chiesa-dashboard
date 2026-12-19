@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viaDoor } from '../../state/events.svelte';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   // Search (Figma "Search · Panel", "· typing", "· no results"). Before typing:
@@ -63,11 +64,11 @@
   const count = $derived(lineFound.length + found.length + hits.length + typedRows.length);
   function runCommand(command: Command, full = false) {
     ctx.close();
-    command.run(full);
+    viaDoor('ctrl-k', () => command.run(full)); // the palette door, for the event log's `how` (G7)
   }
   function runOnLine(entry: ItemEntry) {
     ctx.close();
-    entry.run();
+    viaDoor('ctrl-k', () => entry.run());
   }
 
   // Recent: kept in this browser only (a convenience, not journal data).
@@ -96,7 +97,7 @@
   function logIt(to: 'today' | 'someday') {
     const route = routeTo(to);
     if (!route?.body) return;
-    void ctx.run(route.name, route.params);
+    viaDoor('ctrl-k', () => void ctx.run(route.name, route.params));
     ctx.close();
   }
 

@@ -4,7 +4,7 @@
   // Edit and Pause buttons (Start again when resting). Edit opens the name, rhythm, times and Archive.
   import type { Entry } from '../../../core/model';
   import type { PageContext } from '../../../core/modules';
-  import { shortDate, dateOf } from '../../../core/rules';
+  import { dateOf, shortDate, writeDate } from '../../../core/dates';
   import { isDue, isOnTrack, missedDays, rhythmLabel, slotId, splitRhythm, weekCount } from '../rules/routines';
   import { tickState, tickedIn } from '../lists';
   import RhythmPicker from './RhythmPicker.svelte';
@@ -24,7 +24,7 @@
       if (resting) return null;
       const n = nextDates(rep, ctx.today, 1)[0];
       if (!n) return { text: 'ended', tone: '' };
-      const when = n.date ? `next ${dateOf(n.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : `${dateOf(`${n.month}-01`).toLocaleDateString('en-GB', { month: 'long' })}, any day`;
+      const when = n.date ? `next ${writeDate(dateOf(n.date), 'weekdayDayMonth')}` : `${writeDate(dateOf(`${n.month}-01`), 'month')}, any day`;
       return { text: rep.ahead ? `${when} · heads-up ${rep.ahead === 7 ? '1 week' : rep.ahead === 1 ? '1 day' : `${rep.ahead} days`}` : when, tone: '' };
     }
     if (resting || reminder || parts.rhythm.kind === 'whenever') return null;

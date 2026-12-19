@@ -14,6 +14,7 @@ import type { Entry } from '../model';
 import { IDEAS, editPlace, isDay, kindOf, mainSection, monthTarget, placeName, placePath, readPlace, type Place } from '../places';
 import type { Command } from './registry';
 import { tracked } from './track';
+import { writeDate } from '../dates';
 
 /** Where a move lands: which file and which section. */
 function destination(to: string, today: string): { place: Place; section: string } {
@@ -97,7 +98,7 @@ const move: Command<{ date: Place; id: string; to: string }> = {
     const undo = await tracked(ctx, async (files) => {
       await moveLine(files, date, id, to, ctx.today());
     });
-    const log = line && { kind: 'moved' as const, item: line.text, detail: isDay(to) ? placeName(to, ctx.today()) : /^\d{4}-\d{2}$/.test(to) ? new Date(`${to}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' }) : to[0].toUpperCase() + to.slice(1), where: date, tag: line.tag, matters: true };
+    const log = line && { kind: 'moved' as const, item: line.text, detail: isDay(to) ? placeName(to, ctx.today()) : /^\d{4}-\d{2}$/.test(to) ? writeDate(new Date(`${to}-01T12:00:00`), 'month') : to[0].toUpperCase() + to.slice(1), where: date, tag: line.tag, matters: true };
     return { undo, log: undo ? log : undefined, toast: undo ? '✓ Moved' : undefined };
   },
 };

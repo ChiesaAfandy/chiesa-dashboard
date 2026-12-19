@@ -9,7 +9,7 @@
   import { pageCtx } from '../shell/context.svelte';
   import { run } from '../../state/commands.svelte';
   import type { SearchHit } from '../../core/search';
-  import { shortDate } from '../../core/rules/time';
+  import { shortDate } from '../../core/dates/time';
   import { vault } from '../../state/vault.svelte';
 
   let { page, date }: { page: string; date?: string } = $props();

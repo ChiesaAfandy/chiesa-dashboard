@@ -1,14 +1,17 @@
-// The usage report (compass §10.6, the evidence gate; spec docs/specs/2026-12-13-view-log.md rule 6).
-// Reads the view log (.dashboard/usage) and the action log (.dashboard/history) of a journal folder
-// and prints what was opened, how often, and what wasn't. Reads only; writes nothing.
+// The usage report (compass §10.6, the evidence gate; specs 2026-12-13-view-log.md rule 6 and
+// 2026-12-19-dates-and-logs.md rule 7). Reads the event log (.dashboard/events, since 1.19.0) and the two logs
+// before it (.dashboard/usage, .dashboard/history) of a journal folder, and prints what was opened, per page
+// and tab, how actions were asked for, and what wasn't opened. Only Chiesa's own sessions count (test and dev
+// runs are marked since 1.19.0; `--all` counts them too). Reads only; writes nothing.
 //   node tools/pc/usage-report.cjs "D:\Dashboard\Journal"                 the last 14 days
-//   node tools/pc/usage-report.cjs "D:\Dashboard\Journal" --since 2026-12-14
+//   node tools/pc/usage-report.cjs "D:\Dashboard\Journal" --since 2026-12-14 [--all]
 const fs = require('fs');
 const path = require('path');
 
 const args = process.argv.slice(2);
 const folder = args.find((a) => !a.startsWith('--'));
-if (!folder) { console.error('Usage: node tools/pc/usage-report.cjs <journal folder> [--since yyyy-mm-dd]'); process.exit(2); }
+if (!folder) { console.error('Usage: node tools/pc/usage-report.cjs <journal folder> [--since yyyy-mm-dd] [--all]'); process.exit(2); }
+const everyone = args.includes('--all');
 const sinceArg = args[args.indexOf('--since') + 1];
 const since = args.includes('--since') && /^\d{4}-\d{2}-\d{2}$/.test(sinceArg ?? '')
   ? new Date(`${sinceArg}T00:00:00`) : new Date(Date.now() - 14 * 86400_000);
@@ -28,14 +31,32 @@ function readLines(dir) {
   return out.filter((l) => l.at).sort((a, b) => a.at.localeCompare(b.at));
 }
 
-const views = readLines('usage');
-const changes = readLines('history');
+// The event log in the old logs' terms: screen events as view-log lines (what + module + tab), actions as
+// action-log lines (command + the date they were about). Test and dev sessions are left out unless --all.
+const KIND = { sheet: 'peek', half: 'panel', full: 'book', tool: 'tool', ritual: 'ritual', card: 'card' };
+const events = readLines('events');
+const counted = events.filter((e) => everyone || e.session === 'own');
+const skipped = events.length - counted.length;
+const asView = (e) => {
+  if (!['open', 'view', 'start', 'shown', 'hidden'].includes(e.event)) return null;
+  if (e.event === 'start') return { at: e.at, device: e.device, event: 'start', what: e.detail?.version };
+  if (e.event === 'view' && !e.module) return { at: e.at, device: e.device, event: 'view', what: e.page };
+  if (e.event === 'shown' || e.event === 'hidden') return { at: e.at, device: e.device, event: e.event };
+  const kind = KIND[e.where];
+  const what = !kind ? e.page ?? 'other' : (kind === 'peek' || kind === 'panel') && !e.page ? kind : kind === 'card' ? `card:${e.module}` : `${kind}:${e.page}`;
+  return { at: e.at, device: e.device, event: e.event, what, module: e.module, tab: e.tab, where: e.where };
+};
+const views = [...readLines('usage'), ...counted.map(asView).filter(Boolean)].sort((a, b) => a.at.localeCompare(b.at));
+const ran = counted.filter((e) => e.event === 'ran' && e.result !== 'undone' && e.action);
+const changes = [...readLines('history'), ...ran.filter((e) => e.detail?.kind)
+  .map((e) => ({ at: e.at, command: e.action, params: { date: e.detail?.place ?? e.ref?.place } }))].sort((a, b) => a.at.localeCompare(b.at));
 const inRange = (l) => new Date(l.at) >= since;
 const now = views.filter(inRange);
 const before = views.filter((l) => !inRange(l));
 const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
 
 console.log(`Usage since ${day(since.toISOString())} · ${folder}`);
+if (skipped) console.log(`(${skipped} events from test and dev sessions left out; --all counts them)`);
 if (!views.length) console.log('\nNo view log yet (it starts with 1.12.0).');
 
 // Time on screen: from start or shown to hidden; a quit (no event) ends at the last event before the next start.
@@ -76,6 +97,33 @@ if (table.size) {
   for (const [k, t] of rows) console.log(`  ${String(t.days.size).padStart(3)} days  ${String(t.opens).padStart(4)} opens  last ${day(t.last)}  ${k}`);
 }
 
+// Per page and tab (G7): opens, and a sheet moving to another tab (a `view`), from the event log only.
+const perPage = new Map();
+for (const l of now.filter((x) => (x.event === 'open' || (x.event === 'view' && x.module)) && x.where)) {
+  const k = [l.where, l.module, l.what.includes(':') ? l.what.split(':')[1] : null, l.tab].filter(Boolean).join(' · ');
+  const t = perPage.get(k) ?? { n: 0, days: new Set() };
+  t.n += 1; t.days.add(day(l.at));
+  perPage.set(k, t);
+}
+if (perPage.size) {
+  console.log('\nOpened, per page and tab (since 1.19.0):');
+  for (const [k, t] of [...perPage].sort((a, b) => b[1].days.size - a[1].days.size || b[1].n - a[1].n)) console.log(`  ${String(t.days.size).padStart(3)} days  ${String(t.n).padStart(4)} times  ${k}`);
+}
+
+// How actions were asked for (G7).
+// An action from the action list that runs a command writes two lines (the action, then the command): count it once.
+const asked = ran.filter((e, i) => {
+  if (!inRange(e) || !e.how) return false;
+  const before = ran[i - 1];
+  return !(e.detail?.kind && before && !before.detail?.kind && before.device === e.device && new Date(e.at) - new Date(before.at) < 1500);
+});
+if (asked.length) {
+  const how = new Map();
+  for (const e of asked) how.set(e.how, (how.get(e.how) ?? 0) + 1);
+  const order = ['click', 'key', 'right-click', 'ctrl-k', 'pill', 'drag', 'auto'];
+  console.log(`\nHow (${asked.length} actions): ${order.filter((h) => how.has(h)).map((h) => `${h} ${how.get(h)}`).join(' · ')}`);
+}
+
 // Seen before this period, not opened in it: shown as input to the work, never a reason to cut (compass §10.6, 16 Dec).
 // Before 1.12.1 a tools sheet was logged as plain "panel · tools" / "peek · tools"; since then it
 // names the tool ("panel:settings · tools"), so the old keys never come back and aren't "unused".
@@ -97,7 +145,7 @@ console.log(`  ${[...byCommand].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c
 // history goes back to the first change). "On the day" = a change to that day's own page;
 // "catching up" = an earlier day within a week; "filling in" = older pages typed in later;
 // "planning ahead" = a later day. Changes not tied to one day (Someday, Future, a month, settings) count as "other".
-// Until G7 marks them, Claude's test sessions on the PC are counted too.
+// Before 1.19.0 Claude's test sessions on the PC were not marked, so they are counted in those weeks.
 const monday = (iso) => { const d = new Date(iso); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return day(d.toISOString()); };
 const weeks = new Map();
 for (const l of changes) {

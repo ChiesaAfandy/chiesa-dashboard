@@ -31,15 +31,14 @@ const layerOf = (name: string) => LAYERS.findIndex(([, is]) => is(name));
 // Today's imports that go up a layer: shared parts (ui/, kit/) that read services. They move as G2–G6 give
 // the parts what they need from below. Only shrinks.
 const UPWARD_TODAY = [
+  'kit/CaptureBox.svelte → core/dates',
   'kit/CaptureBox.svelte → core/format/draft',
   'kit/CaptureBox.svelte → core/model',
-  'kit/CaptureBox.svelte → core/rules/showtime.svelte',
-  'kit/DateDiamonds.svelte → core/rules/time',
-  'kit/WhenPicker.svelte → core/rules/showtime.svelte',
-  'kit/WhenPicker.svelte → core/rules/time',
+  'kit/DateDiamonds.svelte → core/dates',
+  'kit/WhenPicker.svelte → core/dates',
   'ui/CloseButton.svelte → core/modules',
   'ui/LevelBar.svelte → core/modules',
-  'ui/ListRow.svelte → core/rules/showtime.svelte',
+  'ui/ListRow.svelte → core/dates',
   'ui/Problem.svelte → platform/native',
   'ui/Tag.svelte → state/settings.svelte',
   'ui/Toast.svelte → state/ui.svelte',
@@ -59,7 +58,7 @@ const MODULE_NAMES_TODAY: Record<string, number> = {
   'App.svelte': 1,
   'core/activity.ts': 3,
   'core/commands/entry.ts': 2,
-  'core/dates.ts': 3,
+  'core/dates/spine.ts': 3, // the date spine, moved into the dates front door with G7
   'core/format/day.ts': 2,
   'core/format/entry.ts': 2,
   'core/model.ts': 1,
@@ -109,6 +108,12 @@ const MODULE_IDS = ['journal', 'calendar', 'focus'];
 // core/<service>/index.ts. G6 (19 Dec) gave core/format, core/commands and core/rules their doors and the list
 // emptied; it stays empty.
 const CORE_INSIDES_TODAY: string[] = [];
+
+// B2.7 · dates come from one service (G7, 19 Dec): what today is, where the week starts and how a date is
+// written live in core/dates. These look-alikes elsewhere fail. Only shrinks: the outside calendars' time-zone
+// arithmetic (not a date on screen) and the browser preview's sample data.
+const DATE_WORK_TODAY = ['modules/calendar/outside/zones.ts', 'platform/sample.ts'];
+const DATE_WORK = /toLocale(Date|Time)?String\(|Intl\.DateTimeFormat|getDay\(\) \+ 6|toISOString\(\)\.(slice\(0, 10\)|split\('T'\))/;
 
 // One message per difference: what's new (fix the code) and what's gone (take it off the list).
 function againstToday(found: string[], today: string[], what: string) {
@@ -178,5 +183,9 @@ describe('the guards (foundation B1)', () => {
       .flatMap((f) => importsOf(f))
       .filter((t) => t.startsWith('core/') && t.split('/').length > 2 && !/^core\/[^/]+\/index$/.test(t));
     expect(againstToday(insides, CORE_INSIDES_TODAY, 'import of a core inside')).toEqual([]);
+  });
+  it('B2.7 · dates are worked out only in core/dates', () => {
+    const found = all.filter((f) => !f.name.startsWith('core/dates/') && DATE_WORK.test(f.text)).map((f) => f.name);
+    expect(againstToday(found, DATE_WORK_TODAY, 'date worked out outside core/dates')).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, shortDate } from '../../../core/rules';
+  import { showTime, shortDate } from '../../../core/dates';
   import Icon from '../../../ui/Icon.svelte';
   // The Today widget (Book, Month and Future pages): today's Top 3 with a
   // tick each, and the next thing with a time.

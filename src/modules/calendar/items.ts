@@ -4,7 +4,8 @@
 
 import { actionDay, type ActionKind } from '../../core/activity';
 import type { DateItem, PageContext } from '../../core/modules';
-import { addDays, dateOf, isoDate, minutesOf, withoutCopies } from '../../core/rules';
+import { withoutCopies } from '../../core/rules';
+import { addDays, dateOf, isoDate, minutesOf, weekdayIndex, writeDate } from '../../core/dates';
 import { hiddenOnPages, shownOnHome } from './outside/feeds.svelte';
 
 export type CalendarItem = DateItem;
@@ -55,7 +56,7 @@ export async function doneByDay(ctx: PageContext, month: string): Promise<Record
 
 /** Monday of the week a date is in. */
 export function mondayOf(date: string): string {
-  return addDays(date, -((dateOf(date).getDay() + 6) % 7));
+  return addDays(date, -(weekdayIndex(dateOf(date))));
 }
 
 /** The 6 × 7 dates a month table shows (Monday first). */
@@ -66,7 +67,7 @@ export function monthCells(month: string, weeks = 6): string[] {
 
 /** How many week rows a month needs: 4–6 (1.9.0 H: no empty row of the next month). */
 export function monthWeeks(month: string): number {
-  const offset = (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7;
+  const offset = weekdayIndex(new Date(`${month}-01T12:00:00`));
   return Math.ceil((offset + Number(lastOfMonth(month).slice(8))) / 7);
 }
 
@@ -89,7 +90,7 @@ export const LOG_GROUPS: Record<string, ActionKind[]> = {
 export function weekTitle(a: string, b: string): string {
   const x = dateOf(a);
   const y = dateOf(b);
-  const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long' });
+  const month = (d: Date) => writeDate(d, 'month');
   return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${y.getDate()} ${month(y)}` : `${x.getDate()} ${month(x)} – ${y.getDate()} ${month(y)}`;
 }
 

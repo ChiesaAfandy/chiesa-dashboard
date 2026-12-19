@@ -5,7 +5,7 @@
   import { onMount } from 'svelte';
   import type { PageProps } from '../../core/modules';
   import { backupShort, backupTitle, everythingNote, KIND_WORD, rows, sortBackups, type Backup, type Difference, type Row } from '../../core/rules/restore';
-  import { shortDate } from '../../core/rules/time';
+  import { shortDate } from '../../core/dates/time';
   import { compareBackup, listBackups } from '../../platform/backups';
   import Icon from '../../ui/Icon.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';

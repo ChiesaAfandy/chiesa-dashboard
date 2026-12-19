@@ -82,7 +82,7 @@ async function writeLog(s: rules.FocusState, minutes: number, end: number): Prom
   const text = rules.logText(minutes, s.since, end);
   const note = hooks.note;
   const went = note ? await note.under({ date, id: s.task?.id, module: s.task?.module }, text, id) : undefined;
-  if (!went) hooks.log('focus', { kind: 'focus', item: s.task?.text, detail: `${minutes} min`, where: date, tag: s.task?.tag, matters: true });
+  if (!went) hooks.log('focus', { kind: 'focus', item: s.task?.text, detail: `${minutes} min`, where: date, tag: s.task?.tag, ...(s.task?.id ? { ref: { place: date, id: s.task.id } } : {}), matters: true });
   return { minutes, date, id, text, module: went?.module, under: went?.under };
 }
 
@@ -165,7 +165,7 @@ export const focusApi: FocusApi = {
 /** Rewrites the session's line: "25 min focus 18.20–18.45 · outline done". */
 function writeLine(logged: NonNullable<rules.FocusState['logged']>, text: string, note?: string) {
   const line = note ? `${text} · ${note}` : text;
-  const toLog = () => hooks?.log('focus.edit', { kind: 'edited', item: line, where: logged.date, matters: false });
+  const toLog = () => hooks?.log('focus.edit', { kind: 'edited', item: line, where: logged.date, ref: { place: logged.date, id: logged.id }, matters: false });
   if (hooks?.note) void hooks.note.edit({ date: logged.date, id: logged.id, module: logged.module, under: logged.under }, line).then((r) => r === 'missing' && toLog());
   else toLog();
 }

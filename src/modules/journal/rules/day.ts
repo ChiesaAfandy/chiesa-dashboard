@@ -3,7 +3,7 @@
 // closed; days with nothing written are "quiet" and stay calm purple.
 
 import { type Doc, isBlank, isClosed } from '../../../core/format';
-import { addDays, isoDate, minutesOf, type DayClock } from '../../../core/rules';
+import { addDays, isoDate, minutesOf, type DayClock } from '../../../core/dates';
 
 export type DayPhase = 'open' | 'close' | 'late' | 'closed';
 

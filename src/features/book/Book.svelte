@@ -12,7 +12,7 @@
   import { pageCtx } from '../shell/context.svelte';
   import { loaded } from '../../state/modules.svelte';
   import { intention } from '../../core/format/day';
-  import { greeting } from '../../core/rules/time';
+  import { greeting } from '../../core/dates/time';
   import { clock } from '../../state/clock.svelte';
   import { vault } from '../../state/vault.svelte';
   import { intentionFor, settings } from '../../state/settings.svelte';

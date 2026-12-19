@@ -8,9 +8,10 @@
   import SideDay from './SideDay.svelte';
   import { daysBetween, lastOfMonth, monthCells, type DayInfo, mine, doneByDay } from '../items';
   import FullHead from './FullHead.svelte';
+  import { writeDate } from '../../../core/dates';
 
   let { ctx, date: shown }: PageProps = $props();
-  const monthName = $derived(new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long' }));
+  const monthName = $derived(writeDate(new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`), 'month'));
   function goMonth(by: number) {
     const d = new Date(`${(shown ?? ctx.today).slice(0, 7)}-01T12:00:00`);
     d.setMonth(d.getMonth() + by);

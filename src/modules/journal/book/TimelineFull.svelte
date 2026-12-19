@@ -11,7 +11,7 @@
   // No hour grid: only things that have a time (a meeting, a class) sit at one (no micro-managing).
   import { counts, dayLines, isClosed, isInTop3, top3Slots, getMeta } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { addDays, longDate, shortDate } from '../../../core/rules';
+  import { addDays, longDate, shortDate } from '../../../core/dates';
   import BookHead from '../parts/BookHead.svelte';
   import CloseKey from '../parts/CloseKey.svelte';
   import DayStory from '../parts/DayStory.svelte';

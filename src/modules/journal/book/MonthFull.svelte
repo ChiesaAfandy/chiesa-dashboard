@@ -12,7 +12,7 @@
   import type { Entry } from '../../../core/model';
   import { monthPlace, weekPlace } from '../../../core/places';
   import { weekReview } from '../parts/weekLook';
-  import { addDays, dateOf, monthName, nextMonth, shortDate } from '../../../core/rules';
+  import { addDays, dateOf, monthName, nextMonth, shortDate, writeDate } from '../../../core/dates';
   import BookHead from '../parts/BookHead.svelte';
   import JournalRow from '../parts/JournalRow.svelte';
   import MonthKey from '../parts/MonthKey.svelte';
@@ -89,7 +89,7 @@
 
 <div class="book-page">
   <div class="left">
-    <BookHead tag="Month" title={dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} {meta}
+    <BookHead tag="Month" title={writeDate(dateOf(first), 'monthYear')} {meta}
       nav={{ back: () => go(previousMonth(month)), home: () => (month === thisMonth ? story?.scrollToToday() : go(thisMonth)), next: () => go(nextMonth(first)), backLabel: short(previousMonth(month)), homeLabel: month === thisMonth ? 'Today' : 'This month', nextLabel: short(nextMonth(first)), atHome: false }} />
     <ThisMonth {ctx} {month} />
     <ScrollArea>

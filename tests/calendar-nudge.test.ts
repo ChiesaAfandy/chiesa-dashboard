@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PageContext } from '../src/core/modules';
 import { daysBetween } from '../src/modules/calendar/items';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 
 // Report 30 Nov 23.57: a reminder's moment ("Drink my medicine" at 09.00) is a nudge on the clock, not a Calendar item.
 describe('Calendar days', () => {

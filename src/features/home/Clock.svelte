@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime } from '../../core/rules/showtime.svelte';
+  import { showTime } from '../../core/dates/showtime.svelte';
   // The main clock (Figma 134). The ring is a 24-hour day: top 00 · right 06
   // · bottom 12 · left 18. The part of the day already gone is coloured like
   // the sky at that hour (night navy → dawn pink → day sky → sunset orange),
@@ -16,7 +16,7 @@
   import { clockReading, CORNERS, pieces, pointAt, skyAt, sunHeight } from '../../core/rules/clockface';
   import { breakMinutes, clockText, isActive } from '../../core/rules/focus';
   import { clashGroups, lanes } from '../../core/rules/overlap';
-  import { minutesOf } from '../../core/rules/time';
+  import { minutesOf } from '../../core/dates/time';
   import { clock } from '../../state/clock.svelte';
   import { settings } from '../../state/settings.svelte';
   import { vault } from '../../state/vault.svelte';

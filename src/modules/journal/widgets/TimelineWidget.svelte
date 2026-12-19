@@ -7,7 +7,7 @@
   // times, and how many open tasks have no time.
   import { isClosed } from '../../../core/format';
   import type { PageProps } from '../../../core/modules';
-  import { showTime } from '../../../core/rules';
+  import { showTime } from '../../../core/dates';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import TimelineList from '../parts/TimelineList.svelte';
   import { dayStory } from '../parts/timeline';

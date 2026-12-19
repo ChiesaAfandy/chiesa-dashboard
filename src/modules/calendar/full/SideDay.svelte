@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { showTime, dateOf, longDate, shortDate, brackets } from '../../../core/rules';
+  import { brackets } from '../../../core/rules';
+import { dateOf, longDate, shortDate, showTime, writeDate } from '../../../core/dates';
   import Icon from '../../../ui/Icon.svelte';
   // The right column of every Calendar full page (Figma 120, 125, 126): the
   // picked day (its lines, "On this day, a year ago", open in the Journal). Since 1.9.0 E it is the
@@ -22,7 +23,7 @@
   });
   const items = $derived(info?.items ?? []);
   const journal = $derived(!!ctx.role('day-page'));
-  const weekday = $derived(dateOf(day).toLocaleDateString('en-GB', { weekday: 'long' }));
+  const weekday = $derived(writeDate(dateOf(day), 'weekdayLong'));
   const openDay = () => journal && ctx.openDay(day);
   let next = $state<Next>(null);
   $effect(() => {

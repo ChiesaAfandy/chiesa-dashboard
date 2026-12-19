@@ -1,6 +1,7 @@
 <script lang="ts">
   import { cardPress, toggleSheet } from '../../ui/cardPress';
-  import { showTime, breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules';
+  import { breakMinutes, clockText, SESSIONS, type FocusMode, type FocusTask } from '../../core/rules';
+import { showTime } from '../../core/dates';
   import ListRow from '../../ui/ListRow.svelte';
   import Icon from '../../ui/Icon.svelte';
   import TitleTag from '../../ui/TitleTag.svelte';

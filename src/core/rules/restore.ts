@@ -1,7 +1,7 @@
 // Restore from a backup (spec docs/specs/2026-12-14-restore.md): the words and the comparing,
 // pure. Rust does the real restore (src-tauri/src/restore.rs); the browser preview uses
 // `compareFiles` and `planRestore` on its pretend files, so both follow the same rules.
-import { shortDate } from './time';
+import { shortDate } from '../dates/time';
 
 export type BackupKind = 'daily' | 'beforeDelete' | 'beforeRestore';
 

@@ -5,7 +5,7 @@
   import Popover from '../../../kit/Popover.svelte';
   import DateDiamonds from '../../../kit/DateDiamonds.svelte';
   import Icon from '../../../ui/Icon.svelte';
-  import { dateOf, nextMonth } from '../../../core/rules';
+  import { dateOf, nextMonth, writeDate } from '../../../core/dates';
 
   let { title, value, today, onpick, onclose, months }: {
     title: string;
@@ -19,7 +19,7 @@
   // Opens on the picked day's month (or today's) and is then walked with ‹ ›; it doesn't follow later changes.
   let month = $state(untrack(() => (value ?? today).slice(0, 7)));
   const prev = (m: string) => { const d = dateOf(`${m}-01`); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
-  const label = $derived(dateOf(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+  const label = $derived(writeDate(dateOf(`${month}-01`), 'monthYear'));
 </script>
 
 <Popover {title} width={300} {onclose}>

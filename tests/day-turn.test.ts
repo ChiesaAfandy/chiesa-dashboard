@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CLOCK, journalDate } from '../src/core/rules/time';
+import { DEFAULT_CLOCK, journalDate } from '../src/core/dates/time';
 import { dayPhase } from '../src/modules/journal/rules/day';
 
 // 28 Nov: "if I close the day already, it goes to the next day right away, unless I'm late or didn't close".

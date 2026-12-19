@@ -10,7 +10,7 @@
   import { focusedLabel, focusedUnder } from '../parts/focused';
   import type { SlotProps } from '../../../core/modules';
   import { counts, intention, top3Slots } from '../../../core/format';
-  import { dateOf, greeting } from '../../../core/rules';
+  import { dateOf, greeting, writeDate } from '../../../core/dates';
   import { ADD_LINE } from './addLine';
   import Row from '../parts/Row.svelte';
   import { flip } from 'svelte/animate';
@@ -43,7 +43,7 @@
   const slots = $derived(doc ? top3Slots(doc).map(({ entry }) => entry.id) : []);
   const count = $derived(doc ? counts(doc) : { open: 0, logged: 0 });
   const day = $derived(dateOf(ctx.today));
-  const dayName = $derived(`${day.toLocaleDateString('en-GB', { weekday: 'long' })}, ${day.toLocaleDateString('en-GB', { month: 'long' })}`);
+  const dayName = $derived(`${writeDate(day, 'weekdayLong')}, ${writeDate(day, 'month')}`);
   const hello = $derived(`${greeting(ctx.now)}, ${ctx.prefs.shared.name}`);
   // The day file's intention, or the rotating one from Settings.
   const line = $derived((doc && intention(doc)) || ctx.intentionFor(ctx.today));

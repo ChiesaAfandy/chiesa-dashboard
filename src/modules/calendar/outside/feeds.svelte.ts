@@ -11,7 +11,7 @@
 //     asked, so the Journal never sees them (D11).
 
 import type { DateItem } from '../../../core/modules';
-import { minutesOf } from '../../../core/rules';
+import { minutesOf, weekdayIndex } from '../../../core/dates';
 import { readIcs, type OutsideEvent } from './ics';
 import { native, type Copy } from './native';
 
@@ -77,7 +77,7 @@ export function markOf(feed: Feed, feeds: Feed[] = outside.feeds): string {
 export function homeShows(feed: Feed, now: Date, work: WorkHours = outside.work): boolean {
   if (feed.home === 'always') return true;
   if (feed.home === 'never') return false;
-  const day = ((now.getDay() + 6) % 7) + 1;
+  const day = (weekdayIndex(now)) + 1;
   const minute = now.getHours() * 60 + now.getMinutes();
   return work.days.includes(day) && minute >= minutesOf(work.from) && minute < minutesOf(work.to);
 }

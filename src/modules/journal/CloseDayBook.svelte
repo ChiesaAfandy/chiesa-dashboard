@@ -7,7 +7,7 @@
   // Beside the book, "When you close" says what the button will do (CloseDaySide).
   import { onDestroy, untrack } from 'svelte';
   import type { RitualProps } from '../../core/modules';
-  import { fileTime, longDate, shortDate, showTime } from '../../core/rules';
+  import { fileTime, longDate, shortDate, showTime } from '../../core/dates';
   import Diamond from '../../ui/Diamond.svelte';
   import Icon from '../../ui/Icon.svelte';
   import MarkIcon from '../../ui/Mark.svelte';

@@ -10,6 +10,7 @@ import {
 import type { Pointed } from '../../ui/contextItems';
 import { pageCtx } from './context.svelte';
 import { loaded } from '../../state/modules.svelte';
+import { logRan } from '../../state/commands.svelte';
 
 export type { ItemEntry };
 export { withLines };
@@ -34,7 +35,8 @@ export function commands(): Command[] {
   const list: Command[] = shownActions(sources(), world).map(({ source, action: a }) => ({
     id: a.id, name: a.name, icon: a.icon, keys: a.keys, group: a.group, menu: a.menu, first: a.first, words: a.words, on: a.on,
     module: source.id === 'tools' ? undefined : { id: source.id, name: source.name },
-    run: (full) => a.run(full),
+    // Every action is logged when it runs (B4.6, G7), with how and where it was asked for.
+    run: (full) => { logRan(a.id, source.id === 'tools' ? undefined : source.id); return a.run(full); },
   }));
 
   // Every page of every module: Enter opens its small sheet (or panel), Shift+Enter its full page.

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, longDate } from '../../core/rules';
+  import { showTime, longDate } from '../../core/dates';
   import Icon from '../../ui/Icon.svelte';
   // The action log as you read it (Figma 121): a header per day (✓ when it
   // was closed), then one sentence per action, newest first: the time, a

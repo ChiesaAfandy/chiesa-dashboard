@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, addDays, dateOf, longDate, shortDate } from '../../../core/rules';
+  import { addDays, dateOf, longDate, shortDate, showTime, weekdayIndex, writeDate } from '../../../core/dates';
   import Icon from '../../../ui/Icon.svelte';
   // Day · Full page (Figma "Day · Full page"). Left: Top 3 and the Log with
   // the open line. Right: this week as date diamonds, the day's schedule on a
@@ -24,7 +24,7 @@
   let { ctx, date: shown }: PageProps = $props();
 
   const date = $derived(shown ?? ctx.today);
-  const monday = $derived(addDays(date, -((dateOf(date).getDay() + 6) % 7)));
+  const monday = $derived(addDays(date, -(weekdayIndex(dateOf(date)))));
   const week = $derived(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
   $effect(() => {
     for (const d of week) void ctx.ensureDay(d);
@@ -105,7 +105,7 @@
 
   <div class="right">
     <!-- ‹ › a week at a time (report 26 Nov), for filling in older weeks. -->
-    <Section title={monday === addDays(ctx.today, -((dateOf(ctx.today).getDay() + 6) % 7)) ? 'This week' : `Week of ${dateOf(monday).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}>
+    <Section title={monday === addDays(ctx.today, -(weekdayIndex(dateOf(ctx.today)))) ? 'This week' : `Week of ${writeDate(dateOf(monday), 'dayMonth')}`}>
       <span class="weeknav">
         <button title="The week before" aria-label="The week before" onclick={() => go(addDays(date, -7))}><Icon name="caret-left" size={16} weight="bold" /></button>
         <button title="The week after" aria-label="The week after" onclick={() => go(addDays(date, 7))}><Icon name="caret-right" size={16} weight="bold" /></button>
@@ -115,7 +115,7 @@
       {#each week as d (d)}
         <button class="wd" class:today={d === ctx.today} class:on={d === date} onclick={() => go(d)}>
           <span class="dia"><i></i><b>{dateOf(d).getDate()}</b></span>
-          <span class="name">{dateOf(d).toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+          <span class="name">{writeDate(dateOf(d), 'weekday')}</span>
           <span class="dots">{#each { length: dots(d) } as _}<i></i>{/each}</span>
         </button>
       {/each}

@@ -9,7 +9,7 @@
   import type { CaptureRoute } from '../../core/modules';
   import type { Mark } from '../../core/model';
   import type { Tag } from '../../core/model';
-  import { journalDate, shortDate } from '../../core/rules/time';
+  import { journalDate, shortDate } from '../../core/dates/time';
   import { settings } from '../../state/settings.svelte';
   import CaptureBox from '../../kit/CaptureBox.svelte';
   import ToolPanel from '../../ui/ToolPanel.svelte';
@@ -65,6 +65,6 @@
 
 {#key opened}
   <ToolPanel icon="plus" title="Capture" note="logs to today · {shortDate(today)}" place="left: 0; top: 0; right: 0" onclose={hide}>
-    <CaptureBox {where} onsave={save} onclose={hide} />
+    <CaptureBox {where} {today} onsave={save} onclose={hide} />
   </ToolPanel>
 {/key}

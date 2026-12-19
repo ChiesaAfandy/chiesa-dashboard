@@ -14,7 +14,7 @@ import { headings, type Doc } from './format/doc';
 import { LOG, TOP3, dateOfPath, dayPath, ensureIds, newDayText } from './format/day';
 import { newId } from './format/ids';
 import { editDoc, readDoc } from './files';
-import { monthName, shortDate } from './rules/time';
+import { monthName, shortDate } from './dates/time';
 
 export type Place = string;
 export type PlaceKind = 'day' | 'month' | 'future' | 'someday' | 'routines' | 'week';

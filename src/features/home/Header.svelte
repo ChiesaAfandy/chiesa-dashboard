@@ -1,14 +1,15 @@
 <script lang="ts">
   // The header card: the date as a journal heading, a greeting, and today's intention in handwriting.
   import { intention } from '../../core/format/day';
-  import { dateOf, greeting } from '../../core/rules/time';
+  import { dateOf, greeting } from '../../core/dates/time';
   import { clock } from '../../state/clock.svelte';
   import { vault } from '../../state/vault.svelte';
   import { intentionFor, settings } from '../../state/settings.svelte';
+  import { writeDate } from '../../core/dates';
 
   const day = $derived(dateOf(vault.today));
-  const weekday = $derived(day.toLocaleDateString('en-GB', { weekday: 'short' }));
-  const month = $derived(day.toLocaleDateString('en-GB', { month: 'long' }));
+  const weekday = $derived(writeDate(day, 'weekday'));
+  const month = $derived(writeDate(day, 'month'));
   const doc = $derived(vault.days[vault.today]);
   // The day file's intention, or (no day file, the Journal off) the one from Settings.
   const line = $derived((doc && intention(doc)) || intentionFor(vault.today));

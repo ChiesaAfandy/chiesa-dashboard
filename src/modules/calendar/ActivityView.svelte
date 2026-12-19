@@ -4,7 +4,7 @@
   // filters and export, is the full page.
   import { actionDay, type Action } from '../../core/activity';
   import type { PageProps } from '../../core/modules';
-  import { dateOf, isoDate, nextMonth } from '../../core/rules';
+  import { dateOf, isoDate, nextMonth, writeDate } from '../../core/dates';
   import ActivityLog from './ActivityLog.svelte';
   import CalendarFrame from './CalendarFrame.svelte';
   import MonthGlance from './MonthGlance.svelte';
@@ -37,7 +37,7 @@
     d.setMonth(d.getMonth() - 1);
     return isoDate(d).slice(0, 7);
   });
-  const title = $derived(dateOf(`${month}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+  const title = $derived(writeDate(dateOf(`${month}-01`), 'monthYear'));
 </script>
 
 <CalendarFrame {ctx} view="activity" {title} {date}

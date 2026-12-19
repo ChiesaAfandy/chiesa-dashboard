@@ -9,7 +9,7 @@ import { newId } from '../format/ids';
 import { archivePath, editDoc } from '../files';
 import type { Mark } from '../model';
 import { editPlace, kindOf, mainSection, monthPlace, monthTarget, placeLink, placeName, type Place } from '../places';
-import { fileTime, isoDate, monthName, nextMonth } from '../rules/time';
+import { fileTime, isoDate, monthName, nextMonth } from '../dates/time';
 import { moveLine } from './move';
 import type { Command } from './registry';
 import type { LogNote } from '../activity';
@@ -200,7 +200,7 @@ const add: Command<AddParams> = {
     // "Added" when it stayed on the day you are on; otherwise say where it went ("Added to Someday").
     const stayed = kindOf(target.place) === 'day' && target.place === params.date && !draft.date;
     const label = target.place === 'future' ? monthName(target.section, today) : placeName(target.place, today);
-    const log: LogNote = { kind: 'added', item: entry.text, where: target.place, tag: entry.tag, matters: true };
+    const log: LogNote = { kind: 'added', item: entry.text, where: target.place, tag: entry.tag, ref: { place: target.place, id: entry.id! }, matters: true };
     return { undo, log, toast: `✓ ${stayed ? 'Added' : `Added to ${label}`} · ${entry.text}` };
   },
 };
@@ -236,7 +236,7 @@ const edit: Command<At & { text: string }> = {
       if (state.moveTo) await moveLine(files, date, id, state.moveTo, ctx.today());
     });
     const log: LogNote = state.moveTo
-      ? { kind: 'moved', item: state.text, detail: placeName(state.moveTo, ctx.today()), where: date, matters: true }
+      ? { kind: 'moved', item: state.text, detail: placeName(state.moveTo, ctx.today()), where: date, to: state.moveTo, matters: true }
       : { kind: 'edited', item: state.text, where: date, matters: false };
     return { undo, log: state.text ? log : undefined, toast: state.moveTo ? `✓ Moved to ${placeName(state.moveTo, ctx.today())}` : undefined };
   },

@@ -5,7 +5,7 @@
 
 import { updateEntry } from '../../../core/format';
 import { editPlace } from '../../../core/places';
-import { fileTime, isoDate } from '../../../core/rules';
+import { fileTime, isoDate } from '../../../core/dates';
 import { type Command, tracked } from '../../../core/commands';
 
 const letGo: Command<{ id: string }> = {

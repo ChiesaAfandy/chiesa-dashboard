@@ -26,6 +26,8 @@ export interface UsageEvent {
   event: UsageEventName;
   what?: string;
   module?: string;
+  /** A sheet's or half page's tab ("month" on the Calendar's sheet), G7: so the report can answer per page. */
+  tab?: string;
 }
 
 /** One line of the file: nothing beyond these fields, ever (rule 2). */
@@ -37,6 +39,7 @@ interface Seen {
   key: string;
   what: string;
   module?: string;
+  tab?: string;
   /** Counted as open but never written: the page under a ritual (finishing it isn't an open). */
   silent?: boolean;
 }
@@ -50,9 +53,9 @@ const named = (prefix: string, id: string | undefined | null) => (safe(id) ? `${
 /** Everything open on this screen, with its key. */
 export function seenOn(s: UsageScreen): Seen[] {
   const out: Seen[] = [];
-  const add = (key: string, what: string, module?: string | null, silent = false) => {
+  const add = (key: string, what: string, module?: string | null, silent = false, tab?: string) => {
     const m = safe(module);
-    out.push({ key, what, ...(m ? { module: m } : {}), ...(silent ? { silent } : {}) });
+    out.push({ key, what, ...(m ? { module: m } : {}), ...(silent ? { silent } : {}), ...(tab ? { tab: safe(tab) ?? 'other' } : {}) });
   };
   if (s.welcome) add('welcome', 'welcome');
   if (s.adding) add('adding', 'adding', 'journal');
@@ -73,12 +76,12 @@ export function seenOn(s: UsageScreen): Seen[] {
     if (lane.quick) {
       const [module, page] = lane.quick.split(':');
       if (module === 'tools') add(`peek:${side}:tools:${page}`, named('peek', page), module);
-      else add(`peek:${side}:${module}`, 'peek', module);
+      else add(`peek:${side}:${module}`, 'peek', module, false, page);
     }
     if (lane.panel) {
       const { module, page } = lane.panel;
       if (module === 'tools' && page) add(`panel:${side}:tools:${page}`, named('panel', page), module);
-      else add(`panel:${side}:${module}`, 'panel', module);
+      else add(`panel:${side}:${module}`, 'panel', module, false, page);
     }
   }
   for (const name of s.pinned) add(`card:${name}`, named('card', name), name);
@@ -89,14 +92,17 @@ export function seenOn(s: UsageScreen): Seen[] {
 
 /** The `open` events between two screens (`before` null: nothing was open yet). */
 export function opensBetween(before: UsageScreen | null, after: UsageScreen): UsageEvent[] {
-  const had = new Set(before ? seenOn(before).map((x) => x.key) : []);
+  const had = new Map((before ? seenOn(before) : []).map((x) => [x.key, x.tab]));
   const done = new Set<string>();
   const events: UsageEvent[] = [];
   for (const x of seenOn(after)) {
-    if (had.has(x.key) || done.has(x.key)) continue;
+    if (done.has(x.key)) continue;
     done.add(x.key);
     if (x.silent) continue;
-    events.push(x.module ? { event: 'open', what: x.what, module: x.module } : { event: 'open', what: x.what });
+    const base: UsageEvent = { event: 'open', what: x.what, ...(x.module ? { module: x.module } : {}), ...(x.tab ? { tab: x.tab } : {}) };
+    // The same sheet on another tab isn't a new open; it is a `view` of that tab (G7: per-page answers).
+    if (had.has(x.key)) { if (x.tab && had.get(x.key) !== x.tab) events.push({ ...base, event: 'view' }); continue; }
+    events.push(base);
   }
   return events;
 }

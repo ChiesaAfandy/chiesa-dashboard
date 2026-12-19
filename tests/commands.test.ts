@@ -8,7 +8,7 @@ import { top3Commands } from '../src/modules/journal/commands/top3';
 import { parseDoc } from '../src/core/format/doc';
 import { dayPath, isClosed, log, newDayText, top3 } from '../src/core/format/day';
 import { dayPhase, quietDays } from '../src/modules/journal/rules/day';
-import { DEFAULT_CLOCK, journalDate } from '../src/core/rules/time';
+import { DEFAULT_CLOCK, journalDate } from '../src/core/dates/time';
 import { memoryStorage } from '../src/platform/storage.memory';
 
 const normal = readFileSync(new URL('./fixtures/day-normal.md', import.meta.url), 'utf8');

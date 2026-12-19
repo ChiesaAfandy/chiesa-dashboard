@@ -15,7 +15,7 @@
 //   end     e2027-06-30                 optional
 // e.g. "1m:d25:a3:s2026-11-30" (wages) · "2w:wsat:a0:s2026-11-30" (deep clean) · "2w:x3:a0:s2026-11-30".
 
-import { addDays, dateOf } from '../../../core/rules';
+import { addDays, dateOf, weekdayIndex, writeDate } from '../../../core/dates';
 
 export type RepeatUnit = 'd' | 'w' | 'm' | 'y';
 export type RepeatOn =
@@ -71,7 +71,7 @@ export function formatRepeat(rep: Repeat): string {
 }
 
 const UNIT_WORD: Record<RepeatUnit, [string, string]> = { d: ['day', 'days'], w: ['week', 'weeks'], m: ['month', 'months'], y: ['year', 'years'] };
-const short = (d: string) => dateOf(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const short = (d: string) => writeDate(dateOf(d), 'dayMonth');
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
 /** "every month · the 25th", "every 2 weeks · Sat", "3× every 2 weeks", "every year · 14 Mar". */
@@ -91,7 +91,7 @@ export function repeatLabel(rep: Repeat): string {
 const daysIn = (year: number, month: number) => new Date(year, month, 0).getDate(); // month 1–12
 const ym = (d: string) => [Number(d.slice(0, 4)), Number(d.slice(5, 7))] as const;
 const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const mondayOf = (d: string) => addDays(d, -((dateOf(d).getDay() + 6) % 7));
+const mondayOf = (d: string) => addDays(d, -(weekdayIndex(dateOf(d))));
 const between = (a: string, b: string) => Math.round((dateOf(b).getTime() - dateOf(a).getTime()) / 864e5);
 
 /** One time it comes: on a day, or (once a month, any day) on the month's list (`date` null, `month` set). */

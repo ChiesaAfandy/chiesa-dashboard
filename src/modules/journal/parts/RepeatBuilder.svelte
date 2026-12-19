@@ -9,7 +9,7 @@
   //   Next: Fri 25 Dec · Mon 25 Jan · Thu 25 Feb
   import Popover from '../../../kit/Popover.svelte';
   import Icon from '../../../ui/Icon.svelte';
-  import { dateOf } from '../../../core/rules';
+  import { dateOf, writeDate } from '../../../core/dates';
   import DayPick from './DayPick.svelte';
   import { formatRepeat, nextDates, parseRepeat, type Repeat, type RepeatOn, type RepeatUnit } from '../rules/repeat';
 
@@ -22,7 +22,7 @@
   const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const ORD: Array<[number, string]> = [[1, 'first'], [2, 'second'], [3, 'third'], [4, 'fourth'], [-1, 'last']];
   const AHEAD: Array<[number, string]> = [[0, 'none'], [1, '1 day'], [3, '3 days'], [7, '1 week']];
-  const day = (d: string) => dateOf(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const day = (d: string) => writeDate(dateOf(d), 'weekdayDayMonth');
   const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
   function unit(u: RepeatUnit) {
@@ -91,7 +91,7 @@
         </span>
       {:else}
         <span class="anchor">
-          <button class="pill" class:on={rep.on.kind === 'yearday'} onclick={() => (pop = 'year')}>{rep.on.kind === 'yearday' ? dateOf(`2026-${String(rep.on.month).padStart(2, '0')}-${String(rep.on.day).padStart(2, '0')}`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'a date'}<Icon name="caret-down" size={12} weight="bold" /></button>
+          <button class="pill" class:on={rep.on.kind === 'yearday'} onclick={() => (pop = 'year')}>{rep.on.kind === 'yearday' ? writeDate(dateOf(`2026-${String(rep.on.month).padStart(2, '0')}-${String(rep.on.day).padStart(2, '0')}`), 'dayMonth') : 'a date'}<Icon name="caret-down" size={12} weight="bold" /></button>
           {#if pop === 'year'}<DayPick title="The date each year" {today} value={rep.on.kind === 'yearday' ? `${today.slice(0, 4)}-${String(rep.on.month).padStart(2, '0')}-${String(rep.on.day).padStart(2, '0')}` : undefined} onpick={(d) => set({ on: { kind: 'yearday', month: Number(d.slice(5, 7)), day: Number(d.slice(8)) } })} onclose={() => (pop = null)} />{/if}
         </span>
       {/if}
@@ -126,7 +126,7 @@
     {#if rep.end}<button class="pill" onclick={() => set({ end: undefined })}>Never ends</button>{/if}
   </div>
 
-  <p class="next">Next: <b>{next.map((o) => (o.date ? day(o.date) : dateOf(`${o.month}-01`).toLocaleDateString('en-GB', { month: 'long' }) + ', any day')).join(' · ') || 'nothing ahead'}</b></p>
+  <p class="next">Next: <b>{next.map((o) => (o.date ? day(o.date) : writeDate(dateOf(`${o.month}-01`), 'month') + ', any day')).join(' · ') || 'nothing ahead'}</b></p>
 </div>
 
 <style>

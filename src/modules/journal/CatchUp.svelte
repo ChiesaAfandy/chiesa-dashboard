@@ -4,7 +4,7 @@
   // nothing written. One optional line each, or skip. Nothing resets, and it
   // stays calm purple (decided 16 Nov), never red.
   import type { RitualProps } from '../../core/modules';
-  import { shortDate } from '../../core/rules';
+  import { shortDate } from '../../core/dates';
   import RitualPanel from '../../ui/RitualPanel.svelte';
 
   let { ctx, dates = [] }: RitualProps = $props();

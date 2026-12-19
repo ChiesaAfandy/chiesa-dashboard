@@ -6,7 +6,7 @@
   // compact log (decided 28 Nov, option C; reports 22.23 and 22.25).
   import { counts, isClosed } from '../../core/format';
   import type { PageProps } from '../../core/modules';
-  import { longDate } from '../../core/rules';
+  import { longDate } from '../../core/dates';
   import PageHead from './parts/PageHead.svelte';
   import DayStory from './parts/DayStory.svelte';
   import { dayStory } from './parts/timeline';

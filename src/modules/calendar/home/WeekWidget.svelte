@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { cardPress, toggleSheet } from '../../../ui/cardPress';
-  import { showTime, addDays, minutesOf, shortDate } from '../../../core/rules';
+  import { addDays, dateOf, minutesOf, shortDate, showTime, weekdayIndex } from '../../../core/dates';
   import TitleTag from '../../../ui/TitleTag.svelte';
   // The Calendar's widget (level 0, Figma 117 "This week"): a small table of
   // the week. Day names in a band, a diamond date, dots for what is on it
@@ -55,7 +56,7 @@
     return day && own(day.items.length, day) ? hoverRows(shortDate(date), day.items, { dayStart: minutesOf(ctx.clock.dayStartsAt), show: showTime, colour: (i) => (i.ritual ? 'var(--ritual-purple)' : ctx.tags.find((t) => t.key === i.tag)?.color) }) : null;
   };
   const peek = () => ctx.peek('calendar');
-  let focusDay = $state(Math.max(0, (new Date().getDay() + 6) % 7));
+  let focusDay = $state(untrack(() => weekdayIndex(dateOf(ctx.today)))); // the arrow keys' starting day: today's column
   function weekKeys(event: KeyboardEvent) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();

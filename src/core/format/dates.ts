@@ -2,7 +2,7 @@
 // "next week". Each turns into a real date. A date already past this year
 // means next year ("14 jan" typed in November is next January).
 
-import { addDays, dateOf, isoDate } from '../rules/time';
+import { addDays, dateOf, isoDate } from '../dates/time';
 
 const WEEKDAYS: Record<string, number> = {
   sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2,

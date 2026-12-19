@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { addDays, dateOf, isoDate, weekdayIndex } from '../core/dates';
   // A month as date diamonds (Monday first). Today is sky, the picked date
   // has a sky ring, a dot under a date means something is written there.
-  import { addDays, dateOf, isoDate } from '../core/rules/time';
 
   let {
     month,
@@ -25,7 +25,7 @@
 
   const cells = $derived.by(() => {
     const first = `${month}-01`;
-    const offset = (dateOf(first).getDay() + 6) % 7; // Monday = 0
+    const offset = weekdayIndex(dateOf(first)); // Monday = 0
     const start = addDays(first, -offset);
     const last = isoDate(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0, 12));
     const weeks = Math.ceil((offset + Number(last.slice(8))) / 7);

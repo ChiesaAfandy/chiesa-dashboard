@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Coming months widget (Book, Someday page): what is planned for the next two months.
   import type { DateItem, PageProps } from '../../../core/modules';
-  import { dateOf, isoDate, nextMonth } from '../../../core/rules';
+  import { dateOf, isoDate, nextMonth, writeDate } from '../../../core/dates';
   import WidgetCard from '../parts/WidgetCard.svelte';
   import { futureMonth } from '../lists';
 
@@ -16,7 +16,7 @@
     const m = months[1];
     void ctx.between(`${months[0]}-01`, isoDate(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0, 12))).then((items) => (dated = items.filter((i) => i.kind === 'event')));
   });
-  const short = (m: string) => dateOf(`${m}-01`).toLocaleDateString('en-GB', { month: 'short' });
+  const short = (m: string) => writeDate(dateOf(`${m}-01`), 'monthShort');
   const rows = $derived([
     ...dated.map((i) => ({ text: `${i.title} · ${dateOf(i.date).getDate()} ${short(i.date.slice(0, 7))}`, month: short(i.date.slice(0, 7)) })),
     ...months.flatMap((m) => futureMonth(ctx.page('future'), m).map(({ entry }) => ({ text: entry.text, month: short(m) }))),

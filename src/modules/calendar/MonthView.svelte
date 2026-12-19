@@ -3,7 +3,7 @@
   // in a strip below. Click a day to see it here, click it again to open it
   // in the Journal (or the full page when the Journal is off).
   import type { PageProps } from '../../core/modules';
-  import { dateOf, isoDate, longDate, nextMonth } from '../../core/rules';
+  import { dateOf, isoDate, longDate, nextMonth, writeDate } from '../../core/dates';
   import CalendarFrame from './CalendarFrame.svelte';
   import DateMark from './DateMark.svelte';
   import ItemLine from './ItemLine.svelte';
@@ -41,7 +41,7 @@
     d.setMonth(d.getMonth() - 1);
     return isoDate(d).slice(0, 7);
   });
-  const title = $derived(dateOf(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+  const title = $derived(writeDate(dateOf(first), 'monthYear'));
 </script>
 
 <CalendarFrame {ctx} view="month" {title} {date}

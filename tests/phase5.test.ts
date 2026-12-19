@@ -3,7 +3,7 @@ import { createRegistry } from '../src/core/commands/registry';
 import { tagCommands } from '../src/core/commands/tags';
 import { dayPath, newDayText } from '../src/core/format/day';
 import { dueNow, inWords, startOf } from '../src/core/rules/reminders';
-import { DEFAULT_CLOCK } from '../src/core/rules/time';
+import { DEFAULT_CLOCK } from '../src/core/dates/time';
 import type { DateItem } from '../src/core/modules';
 import { memoryStorage } from '../src/platform/storage.memory';
 

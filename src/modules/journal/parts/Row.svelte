@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showTime, monthName, shortDate } from '../../../core/rules';
+  import { showTime, monthName, shortDate } from '../../../core/dates';
   import Mark from '../../../ui/Mark.svelte';
   // One journal line: mark, time, text, where it went, tag. Used everywhere a
   // line is shown (Today card, Quick view, Day page). Clicking a task's mark

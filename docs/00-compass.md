@@ -65,7 +65,7 @@ Layers, services, roles, the module contract and the new-module recipe: `foundat
 4. **Version numbers** (Chiesa 3 Dec): every release that changes the built app gets its own number, and a released number is closed. Fix or polish: patch. A new feature or a change in how something works: minor. A big rethink or a change in how the data is stored: major. `npm run version -- <kind>` changes all five version files together and refuses until the CHANGELOG and BUILD-LOG name the new number. **No number** for changes that don't change the built app: docs, dev scripts, flow checks.
 5. **Checkpoints** before a big change or a new module: the release tag is the checkpoint (git keeps everything, so no snapshot files), plus a review in `docs/reviews/`.
 6. **Two gates (Chiesa 13 Dec, instead of the audit's two-week feature freeze, H4):** work keeps its pace, but nothing runs ahead of its checks.
-   - **The Windows gate:** a new version isn't started until Chiesa has ticked the previous version's section of `08` on Windows (✗ items become the next fix). A fix for something that hurts his data or blocks use may go first, and is checked with the version it fixes.
+   - **The Windows gate:** a new version isn't started until Chiesa has ticked the previous version's section of `08` on Windows (✗ items become the next fix). When Claude asks for the ticks, it writes each item out in the reply with the file's link and place, never only the numbers (19 Dec, the skill §5). A fix for something that hurts his data or blocks use may go first, and is checked with the version it fixes.
    - **The evidence gate (every L item, a new module or not):** before an L item starts, Claude runs `tools/pc/usage-report.cjs` over the view log and the action log (1.12.0) and reads it with Chiesa. It shapes the work (what's used most gets the most consistent rules and the quickest way in) and **never hides or removes a built feature** (Chiesa 16 Dec: "the whole reason it exists is to help, not to be cut"). S and M work isn't gated by it.
 
 ## 11. Professional app rules → foundation F
@@ -90,7 +90,7 @@ Permissions per window, no browser behaviour, closing never quits (both window m
 | A decision | a file in `docs/decisions/` (the question, the options, the pick, why) and a line in `06`'s decision log that links it; a changed decision gets a new file that supersedes the old, never an edit |
 | A release, something tried and reverted | one line in `06` |
 | An idea, a plan, a leftover, something parked or dropped | a row in `07`'s list, with its status |
-| The end of every chat | `docs/next-chat.md`: the next chat's brief and a draft of the one after (its shape: the skill §5) |
+| The end of every chat | `docs/next-chat.md`: the next chat's brief and a draft of the one after (its shape: the skill §5); the usage line (`Usage: <steps> steps; top costs: …`, from the explain-usage breakdown) in that version's `BUILD-LOG` entry, or the pull request body when there's no version (19 Dec) |
 | A report fixed | tick it with its version, move it to `D:\Dashboard\Reports\done\<month>.md` |
 | A review or a big discussion | a file in `docs/reviews/`, linked from `06` |
 

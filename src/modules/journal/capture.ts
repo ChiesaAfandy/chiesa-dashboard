@@ -1,4 +1,4 @@
-import { showTime, monthName, nextMonth, shortDate } from '../../core/rules';
+import { showTime, monthName, nextMonth, shortDate } from '../../core/dates';
 // Where a captured line goes, and how to say it before Enter. Shared by every
 // capture surface: the Capture panel, the small Ctrl+Alt+. window and the
 // Full page's bar.

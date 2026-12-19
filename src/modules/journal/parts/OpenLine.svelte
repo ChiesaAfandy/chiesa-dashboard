@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '../../../ui/Icon.svelte';
-  import { showTime, timeFormat, monthName, shortDate } from '../../../core/rules';
+  import { showTime, timeFormat, monthName, shortDate } from '../../../core/dates';
   import MarkIcon from '../../../ui/Mark.svelte';
   // The open line (Figma "Journal / open line"): the kind of line (one key that opens
   // its menu: Task · Event · Note · Mood; Tab still cycles), the text, a time, the tag

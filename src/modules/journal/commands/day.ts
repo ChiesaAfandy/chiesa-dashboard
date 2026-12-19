@@ -3,7 +3,7 @@
 import { entryLine, findEntry, putInSection, setMeta, getMeta, setSectionText, takeEntry, updateEntry, type Line, LOG, liftTop3, top3, parseDraft, newId } from '../../../core/format';
 import { editDay } from '../../../core/files';
 import type { Mood } from '../../../core/model';
-import { addDays, fileTime, isoDate, nextMonth } from '../../../core/rules';
+import { addDays, fileTime, isoDate, nextMonth } from '../../../core/dates';
 import { moveLine, type Command, tracked } from '../../../core/commands';
 
 const setMood: Command<{ date: string; mood: Mood }> = {
