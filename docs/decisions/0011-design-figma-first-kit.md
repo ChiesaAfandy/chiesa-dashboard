@@ -1,5 +1,5 @@
 # 0011 · Design: Figma first, code once, from a kit
-- 16 Dec 2026 · Accepted · Chiesa
+- 16 Dec 2026 · Accepted, partly superseded by 0022 (the file plan) · Chiesa
 
 ## Context
 Code-first design loops cost usage and looked worse; Chiesa wants "a good synergy".

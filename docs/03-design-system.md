@@ -193,39 +193,27 @@ Decided 20 Nov (option A). On screen, "Peek" and "Panel" are no longer used; `te
 ## 9. Icons
 Phosphor only (MIT), through `ui/Icon` at 12 · 16 · 20 px. Icon alone only when it can't be misread, otherwise icon + word (foundation D8). Regular by default, bold for small keys, fill for an "on" state. Journal marks are drawn by `ui/Mark`. Text glyphs as icons (◷ ⤢ ✕ ⇄ ☾ ✎ ▾ …) are not allowed in markup; `tests/design.test.ts` checks it. Arrows inside words (Open ›, ‹ Smaller) stay text.
 
-## 10. Figma map ("Chiesa Dashboard Design", tidied 21 Nov)
+## 10. Figma map ("Chiesa Dashboard Design", tidied 19 Dec; decision 0022)
 | Page | Holds |
 |---|---|
-| 0 · Cover | where things are |
-| 1 · Foundations | colours, type, spacing, layout rules |
-| 2 · Components | shared parts |
-| 3 · Screens · decided | the v1 flow and Calendar/Focus v2; every picked decision board, newest first, each with a status chip (R2, R3, R4c, R4c+, dark mode) |
-| 4 · Decide | open questions only (none on 21 Nov) |
-| 5 · Flows | flows between screens |
+| 0 · Start here | what's where, the status words, the rules, what's open |
+| 1 · Foundations | colours, type, spacing (16 Nov; the code wins) and the dotted grid |
+| 2 · Kit | the shared parts copied from the code (being built, G9 part 2); the hover list's Home pieces as its seed |
+| 3 · Home and tools | Home, dock and menu, sheets, Search, Capture, Settings, Focus, Quiet and Hide, dark mode, the hover list |
+| 4 · Journal | the Journal's pages and rituals (28–30 Nov boards, 1.2.0–1.4.0) |
+| 5 · Calendar | the Calendar since 9 Dec (1.6.1–1.8.0) |
 | 6 · References | moodboard, game references, sketches |
-| 9 · Archive | replaced drafts, each with the reason |
+| 9 · Archive | old and replaced work by date, newest at the top, each with the reason |
 
-PNG copies of page 1 are in `design/screens/` (the 16–17 Nov index is archived: `docs/archive/design-index-2026-11.md`).
+The rules (one page per module, `Status · what · (date)` names, the canvas edge): `foundation.md` E4–E5 and `specs/2026-12-19-figma-tidy.md`. PNG copies of the 16–17 Nov screens are in `design/screens/` (the index is archived: `docs/archive/design-index-2026-11.md`).
 
-**Working with the file:** Claude works in it through the Figma connector with the file's fixed key (`w2fxBVxdNSQOf6PDcoeq6Y`; foundation E7). No page is ever deleted; the plan to organise the pages as Kit · Decided · Open · Archive is a proposal until Chiesa picks it (foundation E4, G9).
+**Working with the file:** Claude works in it through the Figma bridge with scripts on (foundation E7; `tools/figma-bridge/README.md`); the Figma connector (fixed key `w2fxBVxdNSQOf6PDcoeq6Y`) is for a rare read, since the free plan allows 20 calls a month. No page is ever deleted.
 
 ## 11. Figma rules (how designs are organised and shown to Chiesa)
 _The rules are in `foundation.md` Part E (since 17 Dec); this section keeps the details of a decision board._
 _From Chiesa's own requests (real screens, concrete examples, a clear pick, never a rearranged version that leaves you guessing what changed, keep the file organised) and from established practice (file structure, recommendation-first presentation, at most three options)._
 
-**File structure**
-- **Pages in a fixed, numbered order:**
-  - **Cover:** what's decided and what's open, with links.
-  - **Foundations:** tokens and module skins.
-  - **Components:** every part, with all its states.
-  - **Screens · decided:** by module, then by flow.
-  - **Decide:** open decision boards.
-  - **Flows.**
-  - **Archive:** rejected work, kept with the date and the reason.
-  - The existing pages 0–9 map onto this; nothing is deleted when they're reorganised.
-- **Names:** `R2 · Buttons · B Soft pill`. Screens keep their running numbers (135, 136…).
-- **Status:** every frame gets a status chip: Exploring · Picked · Built · Rejected. "Built" means the app matches it.
-- **After a decision:** the winner is copied to "Screens · decided"; the other options move to the Archive with the reason. Never deleted.
+**File structure:** one page per module, groups named `Status · what · (date)` (Exploring · Picked · Built · Old), open questions top left, replaced work on the Archive page with the reason, everything within 60,000 px of the centre: `foundation.md` E4–E5, the map in §10 and `specs/2026-12-19-figma-tidy.md`. Screens keep their running numbers (135, 136…).
 
 **A decision board** (one per question, read left to right):
 1. **The question and what matters:** one line of question, and 2–4 things the answer is judged on (for example "readable at a glance · feels clickable · calm at rest").
