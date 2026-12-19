@@ -14,7 +14,7 @@ _19 Dec 2026 · M (docs and Figma only, no app change) · done in this chat thro
 ## The rules
 1. **One page per module.** The 8 pages became: 0 · Start here · 1 · Foundations · 2 · Kit · 3 · Home and tools · 4 · Journal · 5 · Calendar · 6 · References · 9 · Archive. A new module gets its own page when the plan allows one; pages are never deleted, only renamed.
 2. **On a module page:** open questions top left, then built work newest first, left to right, in rows about 16,000 px wide with 400 px between groups. A page header (big title and one line) sits above everything.
-3. **Every group is a section named `Status · what · (date)`.** Status words: **Exploring** (being drawn), **Picked** (chosen, not built), **Built** (the app matches it, with the version), **Old** (replaced or not used; on page 9 with the reason). The loose "status · Built" chips are folded into the names and kept on page 9.
+3. **Every group is a section named `Status · what · (date)`.** Status words: **Exploring** (being drawn), **Picked** (chosen, not built), **Built** (the app matches it, with the version), **Old** (replaced or not used; on page 9 with the reason). The loose "status · Built" chips are folded into the names and kept on page 9. Page headers and the Archive's block headers are plain text above the groups, not groups, so they carry no status word.
 4. **After a decision** the pick stays on its module page; the other options go to page 9 with the reason.
 5. **The canvas edge:** everything stays within 60,000 px of the centre. A section taller than that is folded into two columns.
 6. **The app is the truth for what's built** (E1): a screen that disagrees with the app is out of date, and a replaced one goes to page 9.
@@ -26,7 +26,7 @@ _Figma only; the app is unchanged._
 | --- | --- |
 | Page names | "0 · Start here", "1 · Foundations", "2 · Kit", "3 · Home and tools", "4 · Journal", "5 · Calendar", "6 · References", "9 · Archive" |
 | Page 0 | "Start here · how this file works (19 Dec)": the pages, the four status words, the rules above, "Open right now: Nothing open (19 Dec). Next: the Kit on page 2.", and how to add a design |
-| Page 2 | "Exploring · Kit, part 2 · the frame at each level, the top bar, shared parts, a blank module (to build)" (empty) and "Kit seed · Home pieces copied from the code (17 Dec)" |
+| Page 2 | "Exploring · Kit, part 2 · the frame at each level, the top bar, shared parts, a blank module (to build)" (empty) and "Built · Kit seed · Home pieces copied from the code (17 Dec)" |
 | Page 9 | "Archived · 16–30 Nov" and "Archived · 14–16 Nov" headers, each with one line saying what's there |
 
 ## Where everything went
@@ -37,14 +37,14 @@ _Figma only; the app is unchanged._
 - **4 · Journal:** the 28–30 Nov boards, each with its version (1.2.0 Close the day … 1.4.0 repeating tasks); "Picked D · Line panel". The repeating-tasks mock → page 9.
 - **5 · Calendar:** the four 9 Dec sections (1.6.1 + 1.7.0, 1.8.0). Calendar v1 and v2 (17 Nov) and the old Flows placeholder → page 9.
 - **6 · References:** unchanged.
-- **9 · Archive:** two blocks, newest at the top: 16–30 Nov (the first full flow v3, the interaction map, the first Calendar and Focus designs, old covers, the status chips) and 14–16 Nov (first directions, brainstorm ideas folded into two columns, the first design system and parts). Its extent is now x 0–48,740, y −62,400 to +20,921.
+- **9 · Archive:** two blocks, newest at the top: 16–30 Nov (the first full flow v3, the interaction map, the first Calendar and Focus designs, old covers, the status chips) and 14–16 Nov (first directions, brainstorm ideas folded into two columns, the first design system and parts). Its extent is now x 0–48,740, y −60,000 to +23,321.
 
 ## Out of scope
 - The kit itself (G9 part 2, its own chat): the frame at each level, the top bar, the parts, white on sky.
 - Restyling anything, or splitting the old flow v3 into module pages (it's history; the app wins).
 
 ## How it's checked
-- A script listed every page's groups after the moves: no two groups overlap on any page, and every page's extent sits inside ±65,000 (the Archive's lowest point is −62,400).
+- A script listed every page's groups after the moves: no two groups overlap on any page, and every page's extent sits inside ±60,000 (the Archive runs from −60,000 to +23,321).
 - A picture of a page header (Jost and Nunito render).
 - Chiesa looks through the file in Figma.
 

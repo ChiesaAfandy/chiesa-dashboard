@@ -163,7 +163,7 @@ _Written 17 Dec 2026 from the foundation interview (`reviews/R13-modularity-map.
 ### C5 · The new-module recipe (cheap on AI usage)
 A new module, or a big change to one, goes through the same steps, so nobody has to work out how each time:
 1. **Spec first**, from `docs/specs/_template.md`, from an interview with picks. Fixed sections: the problem in Chiesa's words; the roles it fills and asks for; its pages at each level (C2); its **Actions** (anywhere · on an item · inside, B4.4); its data and files; its settings; every word on screen; what's out of scope; how it's checked.
-2. **Figma from the kit** (Part E): only the body and the skin are new; the frames, top bar and parts come from the kit. Until G9 builds the kit, "the kit" is today's Components page (decision 0015).
+2. **Figma from the kit** (Part E): only the body and the skin are new; the frames, top bar and parts come from the kit. Until G9 builds the kit, "the kit" is page 2 · Kit, with the hover list's Home pieces as its seed (decision 0022). Was: "today's Components page" (decision 0015).
 3. **The file format and a round-trip test** before any screen, if it stores anything.
 4. **Build** through the slots, roles, commands and verbs; the guards (B1) and `npm run check` pass.
 5. **Checks:** a layout scene, flows with the module on and off, screenshots of every level.

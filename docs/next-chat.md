@@ -17,7 +17,7 @@ STATE (since the last commit; don't re-check):
 
 READ FIRST (only these, by section): docs/foundation.md E1–E7 and D4; docs/03-design-system.md §2–§7 (the values) and §11; the hover list's spec (docs/specs/2026-12-17-hover-list.md, its Figma part); src/ui/tokens.css; the part list in src/ui/ and src/kit/.
 
-WHERE IT STARTS (confirm in Figma): page 2 · Kit holds an empty section "Exploring · Kit, part 2 …" and "Kit seed · Home pieces copied from the code (17 Dec)". The shared parts in code are ui/ (ToolPanel, RitualPanel, ListRow, Tabs, TitleTag, LevelBar, CloseButton, HoverList) and kit/ (Popover, CaptureBox, DateDiamonds).
+WHERE IT STARTS (confirm in Figma): page 2 · Kit holds an empty section "Exploring · Kit, part 2 …" and "Built · Kit seed · Home pieces copied from the code (17 Dec)". The shared parts in code are ui/ (ToolPanel, RitualPanel, ListRow, Tabs, TitleTag, LevelBar, CloseButton, HoverList) and kit/ (Popover, CaptureBox, DateDiamonds).
 
 THE WORK: settled in the interview (likely: Figma variables from tokens.css, the frame at each level, the top bar, the parts in their states in one row each, a blank module template, then white on sky beside Home, a sheet and a full page).
 

@@ -213,19 +213,7 @@ The rules (one page per module, `Status · what · (date)` names, the canvas edg
 _The rules are in `foundation.md` Part E (since 17 Dec); this section keeps the details of a decision board._
 _From Chiesa's own requests (real screens, concrete examples, a clear pick, never a rearranged version that leaves you guessing what changed, keep the file organised) and from established practice (file structure, recommendation-first presentation, at most three options)._
 
-**File structure**
-- **Pages in a fixed, numbered order:**
-  - **Cover:** what's decided and what's open, with links.
-  - **Foundations:** tokens and module skins.
-  - **Components:** every part, with all its states.
-  - **Screens · decided:** by module, then by flow.
-  - **Decide:** open decision boards.
-  - **Flows.**
-  - **Archive:** rejected work, kept with the date and the reason.
-  - The existing pages 0–9 map onto this; nothing is deleted when they're reorganised.
-- **Names:** `R2 · Buttons · B Soft pill`. Screens keep their running numbers (135, 136…).
-- **Status:** every frame gets a status chip: Exploring · Picked · Built · Rejected. "Built" means the app matches it.
-- **After a decision:** the winner is copied to "Screens · decided"; the other options move to the Archive with the reason. Never deleted.
+**File structure:** one page per module, groups named `Status · what · (date)` (Exploring · Picked · Built · Old), open questions top left, replaced work on the Archive page with the reason, everything within 60,000 px of the centre: `foundation.md` E4–E5, the map in §10 and `specs/2026-12-19-figma-tidy.md`. Screens keep their running numbers (135, 136…).
 
 **A decision board** (one per question, read left to right):
 1. **The question and what matters:** one line of question, and 2–4 things the answer is judged on (for example "readable at a glance · feels clickable · calm at rest").
