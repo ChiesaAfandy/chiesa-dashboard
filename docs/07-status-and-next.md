@@ -3,7 +3,7 @@
 _Only the present. Every idea, plan and leftover lives in the list below and nowhere else (compass §12); built items and decisions go to `06`, versions to `app/CHANGELOG.md`._
 
 ## Where it stands
-- **App 1.19.0** (19 Dec, G7 · Dates and logs, pull request open): dates come from one place (`core/dates`), so the Capture box and This week turn at 04:00; one event log (`.dashboard/events`) records every open and action with how and where, a line only by its ID, and marks test and dev sessions; Activity reads the words from the journal. `08` 67–70.
+- **App 1.19.0** (19 Dec, G7 · Dates and logs, released): dates come from one place (`core/dates`), so the Capture box and This week turn at 04:00; one event log (`.dashboard/events`) records every open and action with how and where, a line only by its ID, and marks test and dev sessions; Activity reads the words from the journal. `08` 67–68 ✓ on 19 Dec (Claude read the events file: 33 lines, all `own`, no words); 69–70 are automatic tests since 19 Dec (Chiesa's pick).
 - **App 1.18.0** (19 Dec, G6 · boot split, released): the start-up file only starts the app; its eight jobs are their own files, and modules reach the core only through its front doors (B1.3); nothing looks different. `08` 63–66 ✓ on 19 Dec.
 - **App 1.17.3** (18 Dec, released): switched off and on, a module starts clean (foundation C1.4); nothing looks different, nothing new in `08`.
 - **App 1.17.2** (18 Dec, released): a second Ctrl+Alt+. closes the Capture box (Chiesa's report); `08` 62 ✓ on 18 Dec.
