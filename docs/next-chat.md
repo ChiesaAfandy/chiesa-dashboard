@@ -7,7 +7,7 @@ _Replaced at the end of every chat (compass §1): the brief for the next chat, a
 G9 · The Figma kit (07's Now, M). The shared parts in Figma, the page plan Chiesa picks (E4: pages repurposed, never deleted), white on sky in Blue Archive style (bold, never small, a thin deep-sky edge), checked for balance with the other screens before any code changes (foundation E3, E4, D4; decision 0019: before G4, whose frame and top bar are kit parts). This chat: an interview with picks, the drawings in Figma, a one-page spec of the picks. No code.
 
 STATE (since the last commit; don't re-check):
-- G7 · Dates and logs is 1.19.0 (pull request feature/dates-and-logs). Before anything: is it merged and released, and are 08 67–70 ticked (the Windows gate; 69 only if Chiesa was up between 04:00 and 07:00, 70 is done with Claude through the PC bridge: write D:\Dashboard\Journal\.dashboard\test-until with a time an hour ahead, try one thing in the installed app, read the events file)?
+- G7 · Dates and logs is 1.19.0, merged and released on 19 Dec; 08 67–68 ✓ (19 Dec), 69–70 covered by automatic tests (dates.test, events-writer.test; pull request tests/day-start-and-test-session). The Windows gate is clear.
 - A report said in chat on 19 Dec: Ctrl+K sometimes does nothing (07's first row in Next, S). It's its own chat; offer it before G9 if Chiesa prefers.
 - The repo is public since 18 Dec (free Actions minutes); Chiesa switches it back to private after the minutes reset. Add nothing personal.
 - Chiesa asked (18 Dec) for plain words and a picture when a pick is technical.

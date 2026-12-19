@@ -31,6 +31,18 @@ describe('core/dates', () => {
     expect(shortDate('2026-11-21')).toBe('Sat 21 Nov');
   });
 
+  it('a changed day start (Settings → "A new day starts at") moves today and the Capture box with it', () => {
+    const early = { ...DEFAULT_CLOCK, dayStartsAt: '03:00' };
+    const late = { ...DEFAULT_CLOCK, dayStartsAt: '08:00' };
+    expect(journalDate(new Date(2026, 11, 19, 2, 59), early)).toBe('2026-12-18');
+    expect(journalDate(new Date(2026, 11, 19, 3, 0), early)).toBe('2026-12-19');
+    // With 08:00, 07:30 is still yesterday's journal day, while the world clock (UTC) has already turned in Jakarta.
+    expect(journalDate(new Date(2026, 11, 19, 7, 30), late)).toBe('2026-12-18');
+    expect(parseDraft('task', 'call the venue tomorrow', journalDate(new Date(2026, 11, 19, 7, 30), late)).date).toBe('2026-12-19');
+    expect(journalDate(new Date(2026, 11, 19, 8, 0), late)).toBe('2026-12-19');
+    expect(parseDraft('task', 'call the venue tomorrow', journalDate(new Date(2026, 11, 19, 8, 0), late)).date).toBe('2026-12-20');
+  });
+
   it('the Capture box reads "tomorrow" from the journal day (bug: it used the world date before 07:00 in Jakarta)', () => {
     const today = journalDate(new Date(2026, 11, 19, 5, 0));
     expect(today).toBe('2026-12-19');
